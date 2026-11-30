@@ -122,11 +122,12 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         id: "card",
         group: "anyone",
         title: "제휴카드",
-        target: "신한·우리·하나카드",
+        target: "신한·하나카드",
         rates: { lift: 25, rental: 25, lesson: 10 },
         lessonNote: "5:1 한정",
         highlight: true,
-        notes: ["26/27 시즌 카드 할인은 신한·하나·우리카드에만 적용돼요.", "카드 종류와 상관없이 할인되지만 일부 클린(법인) 카드는 결제가 제한돼요."]
+        // 2026-11-30 공식 요금 페이지의 카드 안내 재확인: 신한·하나만 표기(우리카드 없음).
+        notes: ["26/27 시즌 카드 할인은 신한·하나카드에만 적용돼요.","카드 종류와 상관없이 할인되지만 일부 클린(법인) 카드는 결제가 제한돼요."]
       },
       {
         id: "guest",

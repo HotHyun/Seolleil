@@ -1,6 +1,9 @@
 import { CURRENT_SEASON, UPCOMING_SEASON } from "@/lib/constants";
 import type { PriceConfidence, PriceRule, PriceSourceType, RentalPriceRule, TimeSlot } from "@/lib/types";
 import { rentalShops } from "@/data/resorts";
+import { jisanShopRentalRules2627 } from "@/data/jisan-rental-shops-26-27";
+import { konjiamShopRentalRules2627 } from "@/data/konjiam-rental-shops-26-27";
+import { vivaldiShopRentalRules2627 } from "@/data/vivaldi-rental-shops-26-27";
 
 const seasonStart = "2025-12-01";
 const seasonEnd = "2026-03-31";
@@ -380,7 +383,31 @@ const daySpecificPriceRules: PriceRule[] = [
     verifiedByHuman: true,
     verificationNote: "공식 공지의 주말 6시간 정상가 기준.",
     memo: "날짜가 주말이면 all 규칙보다 우선 적용한다."
-  }
+  },
+  // 지산 25/26 정상가는 주말이 따로다. 종합요금의 all 규칙은 주중 값이라 주말에는 이 규칙이 우선한다.
+  ...([["2h", 82000], ["3h", 87000], ["4h", 92000], ["6h", 97000]] as const).map(([timeSlot, price]): PriceRule => ({
+    id: `jisan-lift-${timeSlot}-weekend`,
+    resortId: "jisan",
+    season: CURRENT_SEASON,
+    itemType: "lift_ticket",
+    label: `지산 포레스트 리조트 ${timeSlot} 리프트권 주말`,
+    validFrom: seasonStart,
+    validTo: seasonEnd,
+    dayType: "weekend",
+    timeSlot,
+    adultPrice: price,
+    priceMin: price,
+    priceMax: price,
+    sourceType: "official_site",
+    sourceName: "지산리조트 25/26 종합요금안내",
+    sourceUrl: "https://www.jisanresort.co.kr/m/ski/use/rental.asp",
+    bookingUrl: "https://www.jisanresort.co.kr/m/ski/use/rental.asp",
+    confidence: "confirmed",
+    lastCheckedAt: checkedAt,
+    verifiedByHuman: true,
+    verificationNote: "공식 25/26 리프트 정상가의 주말 값. 대인·소인 통합.",
+    memo: "날짜가 주말이면 all 규칙보다 우선 적용한다."
+  }))
 ];
 
 priceRules.push(...daySpecificPriceRules);
@@ -403,7 +430,6 @@ const rentalSeedOverrides: Record<string, RentalSeed> = {
   "konjiam-brothers": { shopId: "konjiam-brothers", sourceType: "official_booking", confidence: "confirmed", verifiedByHuman: true, verificationNote: "25/26 NOL 옵션 가격 기준. 4시간 일반 스키와 신상 의류 가격.", equipment: 20000, clothing: 20000, packagePrice: 40000, maxExtra: 10000 },
   "konjiam-skibucks": { shopId: "konjiam-skibucks", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 25/26 렌탈 요금표의 4시간 일반 장비와 고급 의류 세트 기준.", equipment: 20000, clothing: 20000, packagePrice: 40000, maxExtra: 30000 },
   "konjiam-ganjiboarder": { shopId: "konjiam-ganjiboarder", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 25/26 리프트+장비 패키지에서 장비 렌탈분 20,000원 기준. 의류 가격은 별도 문의 대상.", equipment: 20000, clothing: 0, packagePrice: 20000, maxExtra: 15000 },
-  "jisan-yg-leports": { shopId: "jisan-yg-leports", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 25/26 가격표의 장비·의류 시작가 및 리프트 결합 패키지 기준.", equipment: 10000, clothing: 10000, packagePrice: 20000, maxExtra: 10000 },
   "jisan-boss": { shopId: "jisan-boss", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 25/26 가격표의 4시간 일반 장비·일반 의류 가격 기준. 특수 장비와 프리미엄 의류는 추가금 범위로 반영.", equipment: 10000, clothing: 10000, packagePrice: 20000, maxExtra: 20000 },
   "vivaldi-vision": { shopId: "vivaldi-vision", sourceType: "official_booking", confidence: "confirmed", verifiedByHuman: true, verificationNote: "25/26 NOL 고급장비·고급의류 4시간권 기준.", equipment: 15000, clothing: 15000, packagePrice: 30000, maxExtra: 10000 },
   "vivaldi-jamesboard": { shopId: "vivaldi-jamesboard", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 현재 가격표의 일반 장비·의류 1일 시작가와 풀세트 가격 기준.", equipment: 25000, clothing: 15000, packagePrice: 40000, maxExtra: 15000 },
@@ -420,28 +446,6 @@ const rentalSeedOverrides: Record<string, RentalSeed> = {
   "muju-snowpark": { shopId: "muju-snowpark", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 25/26 가격표의 일반 장비·프리미엄 의류 가격 기준.", equipment: 20000, clothing: 20000, packagePrice: 40000, maxExtra: 10000 },
   "muju-hyundai": { shopId: "muju-hyundai", sourceType: "official_booking", confidence: "confirmed", verifiedByHuman: true, verificationNote: "25/26 NOL 고급 장비·고급 의류와 결합 가격 기준.", equipment: 20000, clothing: 20000, packagePrice: 40000, maxExtra: 20000 },
   "muju-skilife": { shopId: "muju-skilife", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 현재 공개 페이지의 주중/주말 장비·의류 및 풀세트 가격 기준.", equipment: 15000, clothing: 15000, packagePrice: 40000, maxExtra: 10000 },
-  "jisan-boong": {
-    shopId: "jisan-boong",
-    sourceType: "official_site",
-    confidence: "confirmed",
-    verifiedByHuman: true,
-    verificationNote: "업체 25/26 가격표의 장비·스탠다드 의류 단품 가격 기준.",
-    equipment: 10000,
-    clothing: 10000,
-    packagePrice: 20000,
-    maxExtra: 10000
-  },
-  "vivaldi-thedream": {
-    shopId: "vivaldi-thedream",
-    sourceType: "travel_agency",
-    confidence: "estimated",
-    verifiedByHuman: false,
-    verificationNote: "WAUG 더드림 패키지 노출가 기반. 옵션별 실제 결제금액 재확인 필요.",
-    equipment: 14000,
-    clothing: 20000,
-    packagePrice: 34000,
-    maxExtra: 15000
-  },
   "phoenix-junski": {
     shopId: "phoenix-junski",
     sourceType: "official_booking",
@@ -614,9 +618,15 @@ function rentalSeedForShop(shopId: string): RentalSeed {
   };
 }
 
+// 지난 시즌 요금표를 항목별로 직접 적은 업체. 아래의 대표값 규칙(없으면 추정 기본값)을 만들지 않는다.
+const itemizedPreviousSeasonShopIds = new Set([...jisanShopRentalRules2627, ...vivaldiShopRentalRules2627].filter(rule => rule.season === CURRENT_SEASON).map(rule => rule.rentalShopId));
+
 export const rentalPriceRules: RentalPriceRule[] = rentalShops.flatMap((shop) => {
+  if (itemizedPreviousSeasonShopIds.has(shop.id)) return [];
   const official = shop.id.endsWith("official-rental");
-  if (!official && shop.dataStatus && shop.dataStatus !== "verified_25_26") return [];
+  // 26/27 가격을 확인한 업체도 25/26 확인가가 있었다면 지난 시즌 규칙은 남긴다.
+  const hasPreviousPrices = shop.dataStatus === "verified_25_26" || (shop.dataStatus === "verified_26_27" && shop.id in rentalSeedOverrides);
+  if (!official && shop.dataStatus && !hasPreviousPrices) return [];
   const seed = rentalSeedForShop(shop.id);
   const providerType: RentalPriceRule["providerType"] = official ? "resort_official" : "external_shop";
   const common = {
@@ -857,7 +867,7 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     resortId: "high1",
     resortName: "하이원리조트",
     sourceName: "하이원 스키 이용요금(26/27 시즌)",
-    sourceUrl: "https://www.high1.com/ski/contents.do",
+    sourceUrl: "https://www.high1.com/ski/contents.do?key=750",
     validFrom: "2026-11-24",
     validTo: "2027-03-31",
     verificationNote: "공식 스키 이용요금 페이지의 리프트권(시간권) 표 기준(2026-11-20 확인). 표에 없는 2시간·5시간·6시간·야간권은 판매하지 않는 것으로 본다. 주중·주말 구분과 소인 가격은 표시되지 않는다.",
@@ -869,22 +879,52 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     ]
   },
   {
+    resortId: "wellihilli",
+    resortName: "웰리힐리파크",
+    sourceName: "웰리힐리파크 스노우파크 운영시간·이용요금",
+    sourceUrl: "https://www.wellihillipark.com/home/guide/pay/snowpark",
+    validFrom: "2026-11-01",
+    validTo: "2027-03-31",
+    lastCheckedAt: "2026-11-26",
+    verificationNote: "공식 이용요금 페이지의 리프트·장비 표(2026-11-26 확인). 표에 시즌 표기가 없고 같은 페이지에 '26/27 겨울시즌 준비중' 문구가 있어, 개장 전 게시 요금을 26/27 요금으로 본 판단이 포함된다. 할인안내 페이지도 개장일 미확정·3/1 종료 일정으로 새 시즌 기준이다. 대인·소인 같은 요금이며 표에 없는 2·3·6시간·종일권은 판매하지 않는 것으로 본다. 야간심야권(5.5시간) 66,000원과 1회권 20,000원은 시간권 슬롯에 맞지 않아 넣지 않았다.",
+    slots: [
+      { slot: "4h", adult: 76000, child: 76000, memo: "공식 4시간권(대·소인 동일). 리프트권 보증금 1,000원 별도.", replacementKey: "wellihilli|lift_ticket|4h|all|웰리힐리파크 4h 리프트권" },
+      { slot: "7h", adult: 91000, child: 91000, memo: "공식 7시간권(대·소인 동일)." },
+      { slot: "night", adult: 56000, child: 56000, memo: "공식 야간권(3.5시간, 대·소인 동일).", replacementKey: "wellihilli|lift_ticket|night|all|웰리힐리파크 night 리프트권" }
+    ]
+  },
+  {
+    resortId: "oakvalley",
+    resortName: "오크밸리",
+    sourceName: "오크밸리 스키 요금안내(26/27시즌)",
+    sourceUrl: "https://oakvalley.co.kr/ski/introduction/charge-info",
+    validFrom: "2026-11-01",
+    validTo: "2027-03-31",
+    lastCheckedAt: "2026-11-26",
+    verificationNote: "공식 요금안내 페이지의 '26/27시즌' 리프트 정상요금 표(2026-11-26 확인). 개장일이 '오픈일'로만 표기되어 가격 규칙은 시즌 초부터 둔다. 소인 가격은 표에 없다. 표에 없는 2·3·6시간권은 판매하지 않는 것으로 본다. 단일(오전·오후·야간) 66,000원, 복합(주간 8시간·오야) 80,000원이며 오야 복합권(13:00~22:00 주중/23:00 주말)은 시간권 슬롯에 맞지 않아 넣지 않았다.",
+    slots: [
+      { slot: "4h", adult: 66000, replacementKey: "oakvalley|lift_ticket|4h|all|오크밸리 4h 리프트권", memo: "공식 단일 오전권(09:00~13:00)·오후권(13:00~17:00) 4시간, 가격 동일." },
+      { slot: "night", adult: 66000, replacementKey: "oakvalley|lift_ticket|night|all|오크밸리 night 리프트권", memo: "공식 단일 야간권(주중 18:30~22:00 3.5시간, 주말 18:30~23:00 5시간). 야간 운영은 2026-12-11~폐장일(2/15~2/18, 2/21 제외)." },
+      { slot: "full_day", adult: 80000, replacementKey: "oakvalley|lift_ticket|full_day|all|오크밸리 full_day 리프트권", memo: "공식 복합 주간권(09:00~17:00, 8시간)." }
+    ]
+  },
+  {
     resortId: "konjiam",
     resortName: "곤지암리조트",
-    sourceName: "곤지암리조트 26/27 얼리버드 리프트권 판매 공지(2026-10-30)",
-    sourceUrl: "https://m.konjiamresort.co.kr/contact/notice.dev",
+    sourceName: "곤지암리조트 공식 요금 안내(리프트권 요금)",
+    sourceUrl: "https://m.konjiamresort.co.kr/ski/skiInfo.dev",
     // 개장은 '12월 중'으로만 공지됐다. 개장일이 확정되기 전 날짜도 가격이 비지 않도록 시즌 초부터 둔다.
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-11-21",
-    verificationNote: "공식 공지의 26/27 리프트권 정상가(주중·주말 2·4·6시간) 기준. 공지에 없는 3시간·야간·종일권은 판매하지 않는 것으로 본다. 소인 가격은 공지에 없다.",
+    lastCheckedAt: "2026-11-26",
+    verificationNote: "공식 요금 안내 페이지의 26/27 리프트권 정상가(주중·주말 2·4·6시간) 기준(2026-11-26 확인). 표에 없는 3시간·야간·종일권은 판매하지 않는 것으로 본다. 소인 가격은 표에 없다. 카드 할인가는 정상가의 75%(신한·하나카드, 2026-11-30 재확인)이며 총액에는 반영하지 않고 할인 안내로 따로 보여 준다.",
     slots: [
-      { slot: "2h", dayType: "weekday", adult: 69000, replacementKey: "konjiam|lift_ticket|2h|all|곤지암리조트 2h 리프트권", memo: "공식 공지 주중 2시간 정상가. 얼리버드(NOL 한정)는 정상가에 반영하지 않고 할인 안내로 따로 보여 준다." },
-      { slot: "2h", dayType: "weekend", adult: 83000, replacementKey: "konjiam|lift_ticket|2h|all|곤지암리조트 2h 리프트권", memo: "공식 공지 주말 2시간 정상가." },
-      { slot: "4h", dayType: "weekday", adult: 81000, memo: "공식 공지 주중 4시간 정상가(25/26과 동일)." },
-      { slot: "4h", dayType: "weekend", adult: 96000, memo: "공식 공지 주말 4시간 정상가(25/26과 동일)." },
-      { slot: "6h", dayType: "weekday", adult: 87000, memo: "공식 공지 주중 6시간 정상가(25/26과 동일)." },
-      { slot: "6h", dayType: "weekend", adult: 105000, memo: "공식 공지 주말 6시간 정상가(25/26과 동일)." }
+      { slot: "2h", dayType: "weekday", adult: 69000, replacementKey: "konjiam|lift_ticket|2h|all|곤지암리조트 2h 리프트권", memo: "공식 요금표 주중 2시간 정상가. 카드 할인·얼리버드(NOL 한정)는 정상가에 반영하지 않고 할인 안내로 따로 보여 준다." },
+      { slot: "2h", dayType: "weekend", adult: 83000, replacementKey: "konjiam|lift_ticket|2h|all|곤지암리조트 2h 리프트권", memo: "공식 요금표 주말 2시간 정상가." },
+      { slot: "4h", dayType: "weekday", adult: 81000, memo: "공식 요금표 주중 4시간 정상가(25/26과 동일)." },
+      { slot: "4h", dayType: "weekend", adult: 96000, memo: "공식 요금표 주말 4시간 정상가(25/26과 동일)." },
+      { slot: "6h", dayType: "weekday", adult: 87000, memo: "공식 요금표 주중 6시간 정상가(25/26과 동일)." },
+      { slot: "6h", dayType: "weekend", adult: 105000, memo: "공식 요금표 주말 6시간 정상가(25/26과 동일)." }
     ]
   },
   {
@@ -916,6 +956,24 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
       { slot: "full_day", adult: 76000, child: 57000, memo: "주간권 09:00~17:00(8시간). 주간 운영은 오픈일~12-18, 2027-02-14~03-07." },
       { slot: "7h", adult: 76000, child: 57000, memo: "후야권 13:00~21:30(7시간)." }
     ]
+  },
+  {
+    resortId: "elysian",
+    resortName: "엘리시안 강촌",
+    sourceName: "엘리시안 강촌 스키 이용요금(26/27 동계)",
+    sourceUrl: "https://www.elysian.co.kr/about-gangchon/ski",
+    validFrom: "2026-11-01",
+    validTo: "2027-03-31",
+    lastCheckedAt: "2026-11-26",
+    verificationNote: "공식 스키 이용요금 페이지의 리프트 정상가 표(대인·소인, 주중·주말) 기준(2026-11-26 확인). 소인 기준에 2027년 초등학교 졸업예정자가 명시되어 26/27 시즌 표다. 표에 없는 2시간·야간·종일권은 판매하지 않는 것으로 본다. 개장은 11월 25일 공지에 따라 12월 초로 안내된다.",
+    slots: [
+      { slot: "3h", dayType: "weekday", adult: 70000, child: 57000, replacementKey: "elysian|lift_ticket|3h|all|엘리시안 강촌 3h 리프트권", memo: "공식 주중(월~금) 3시간 대인 70,000원·소인 57,000원. 정상가이며 할인 전 가격이다." },
+      { slot: "3h", dayType: "weekend", adult: 86000, child: 69000, replacementKey: "elysian|lift_ticket|3h|all|엘리시안 강촌 3h 리프트권", memo: "공식 주말·공휴일 3시간 대인 86,000원·소인 69,000원." },
+      { slot: "4h", dayType: "weekday", adult: 75000, child: 61000, replacementKey: "elysian|lift_ticket|4h|all|엘리시안 강촌 4h 리프트권", memo: "공식 주중 4시간 대인 75,000원·소인 61,000원." },
+      { slot: "4h", dayType: "weekend", adult: 91000, child: 73000, replacementKey: "elysian|lift_ticket|4h|all|엘리시안 강촌 4h 리프트권", memo: "공식 주말·공휴일 4시간 대인 91,000원·소인 73,000원." },
+      { slot: "6h", dayType: "weekday", adult: 85000, child: 69000, replacementKey: "elysian|lift_ticket|6h|all|엘리시안 강촌 6h 리프트권", memo: "공식 주중 6시간 대인 85,000원·소인 69,000원." },
+      { slot: "6h", dayType: "weekend", adult: 101000, child: 81000, replacementKey: "elysian|lift_ticket|6h|all|엘리시안 강촌 6h 리프트권", memo: "공식 주말·공휴일 6시간 대인 101,000원·소인 81,000원." }
+    ]
   }
 ];
 
@@ -933,9 +991,9 @@ const vivaldiUpcomingRentalCommon = {
   sourceUrl: "https://www.sonohotelsresorts.com/skiboard/discount",
   bookingUrl: "https://www.sonohotelsresorts.com/skiboard/discount",
   confidence: "confirmed" as const,
-  lastCheckedAt: "2026-11-21",
+  lastCheckedAt: "2026-11-26",
   verifiedByHuman: true,
-  verificationNote: "공식 현재 요금표 기준. 페이지에는 26/27 표기가 없고, 공식 이용약관은 장비 대여 시간이 리프트권보다 1시간 길다고 명시한다. 의류 렌탈 가격은 표에 없다. 공식 주말가는 공휴일도 포함하지만 앱은 평일 공휴일을 주말로 자동 분류하지 않는다."
+  verificationNote: "공식 현재 요금표 기준(2026-11-26 재확인). 페이지에는 26/27 표기가 없고, 공식 이용약관은 장비 대여 시간이 리프트권보다 1시간 길다고 명시한다. 의류 렌탈 가격은 표에 없다. 공식 주말가는 공휴일도 포함하지만 앱은 평일 공휴일을 주말로 자동 분류하지 않는다."
 };
 
 const vivaldiRentalSlots = [
@@ -993,9 +1051,9 @@ const konjiamUpcomingRentalCommon = {
   sourceUrl: "https://m.konjiamresort.co.kr/ski/skiInfo.dev",
   bookingUrl: "https://m.konjiamresort.co.kr/ski/skiInfo.dev",
   confidence: "confirmed" as const,
-  lastCheckedAt: "2026-11-21",
+  lastCheckedAt: "2026-11-26",
   verifiedByHuman: true,
-  verificationNote: "공식 최신 요금 안내 페이지 기준. 리프트 표에는 26/27 카드 할인 안내가 있지만 렌탈 표 자체에는 시즌명이 없어 26/27 현재 요금으로 반영했다. 부분 장비 렌탈은 풀세트 가격과 구분했다."
+  verificationNote: "공식 최신 요금 안내 페이지 기준(2026-11-26 재확인). 리프트 표에는 26/27 카드 할인 안내가 있지만 렌탈 표 자체에는 시즌명이 없어 26/27 현재 요금으로 반영했다. 부분 장비 렌탈은 풀세트 가격과 구분했다."
 };
 const konjiamUpcomingRentalRates = [
   { dayType: "weekday" as const, price: 36000 },
@@ -1089,9 +1147,214 @@ const konjiamUpcomingRentalRules: RentalPriceRule[] = [
   }
 ];
 
+const high1UpcomingRentalCommon = {
+  rentalShopId: "high1-official-rental",
+  resortId: "high1",
+  providerType: "resort_official" as const,
+  season: UPCOMING_SEASON,
+  validFrom: "2026-11-24",
+  validTo: "2027-03-31",
+  dayType: "all" as const,
+  ageGroup: "adult" as const,
+  sourceType: "official_site" as const,
+  sourceName: "하이원리조트 스키 이용요금",
+  sourceUrl: "https://www.high1.com/ski/contents.do?key=750",
+  bookingUrl: "https://www.high1.com/ski/contents.do?key=750",
+  confidence: "confirmed" as const,
+  lastCheckedAt: "2026-11-26",
+  verifiedByHuman: true,
+  verificationNote: "공식 스키 이용요금 페이지의 스키&보드 대여 표 기준(2026-11-26 확인). 표 자체에 시즌 표기는 없지만 같은 페이지가 26/27 시즌 눈썰매장 미운영을 안내해 현재 게시 요금을 26/27로 반영했다. 의류 렌탈 가격은 페이지에 없고, 헬멧은 무료이며 부분품 대여는 할인 대상이 아니다."
+};
+// 공식 대여 시간은 4시간·7시간·종일이다. 리프트 3시간권은 4시간 대여로 묶는다.
+const high1UpcomingRentalRules: RentalPriceRule[] = ([
+  { timeSlot: "3h", price: 28000, hours: "4시간" },
+  { timeSlot: "4h", price: 28000, hours: "4시간" },
+  { timeSlot: "7h", price: 38000, hours: "7시간" },
+  { timeSlot: "full_day", price: 54000, hours: "종일" }
+] as const).flatMap(({ timeSlot, price, hours }) => (["ski", "snowboard"] as const).map(rideType => ({
+  ...high1UpcomingRentalCommon,
+  id: `high1-official-rental-equipment-${rideType}-${timeSlot}-26-27`,
+  itemType: "equipment" as const,
+  rideType,
+  timeSlot,
+  label: `${rideType === "ski" ? "스키" : "보드"} 장비 렌탈 ${hours}`,
+  representativePrice: price,
+  priceMin: price,
+  priceMax: price,
+  memo: `공식 스키·보드 대여 ${hours} ${price.toLocaleString()}원(스키·보드 같은 요금). 부분품 대여는 별도이며 할인되지 않는다. 헬멧은 무료.`
+})));
+
+const wellihilliUpcomingRentalCommon = {
+  rentalShopId: "wellihilli-official-rental",
+  resortId: "wellihilli",
+  providerType: "resort_official" as const,
+  season: UPCOMING_SEASON,
+  validFrom: "2026-11-01",
+  validTo: "2027-03-31",
+  dayType: "all" as const,
+  ageGroup: "adult" as const,
+  sourceType: "official_site" as const,
+  sourceName: "웰리힐리파크 스노우파크 운영시간·이용요금",
+  sourceUrl: "https://www.wellihillipark.com/home/guide/pay/snowpark",
+  bookingUrl: "https://www.wellihillipark.com/home/guide/pay/snowpark",
+  confidence: "confirmed" as const,
+  lastCheckedAt: "2026-11-26",
+  verifiedByHuman: true,
+  verificationNote: "공식 이용요금 페이지의 장비 풀세트·의류 세트(일반) 표 기준(2026-11-26 확인). 표에 시즌 표기가 없고 '26/27 겨울시즌 준비중' 문구가 있어 개장 전 게시 요금을 26/27로 본 판단이 포함된다. 부분 렌탈·용품(헬멧 등)은 별도 요금이며 할인 대상이 아니다."
+};
+const wellihilliRentalSlots = [
+  { timeSlot: "4h" as const, equipment: 35000, clothing: 25000, hours: "4시간" },
+  { timeSlot: "7h" as const, equipment: 40000, clothing: 30000, hours: "7시간" },
+  { timeSlot: "night" as const, equipment: 30000, clothing: undefined, hours: "야간(3.5시간)" }
+];
+const wellihilliUpcomingRentalRules: RentalPriceRule[] = wellihilliRentalSlots.flatMap(({ timeSlot, equipment, clothing, hours }) => [
+  ...(["ski", "snowboard"] as const).map(rideType => ({
+    ...wellihilliUpcomingRentalCommon,
+    id: `wellihilli-official-rental-equipment-${rideType}-${timeSlot}-26-27`,
+    itemType: "equipment" as const,
+    rideType,
+    timeSlot,
+    label: `${rideType === "ski" ? "스키" : "보드"} 장비 풀세트 ${hours}`,
+    representativePrice: equipment,
+    priceMin: equipment,
+    priceMax: equipment,
+    memo: `공식 장비 풀세트 ${hours} ${equipment.toLocaleString()}원. 부분 렌탈은 플레이트·부츠·스키폴을 따로 빌릴 때의 별도 요금이다.`
+  })),
+  ...(clothing === undefined ? [] : [{
+    ...wellihilliUpcomingRentalCommon,
+    id: `wellihilli-official-rental-clothing-${timeSlot}-26-27`,
+    itemType: "clothing" as const,
+    rideType: "all" as const,
+    timeSlot,
+    label: `의류 세트 ${hours}`,
+    representativePrice: clothing,
+    priceMin: clothing,
+    priceMax: clothing,
+    memo: `공식 의류 세트(일반) ${hours} ${clothing.toLocaleString()}원. 회원 요금은 ${(clothing - 3000).toLocaleString()}원.`
+  }])
+]);
+
+// 알펜시아·오크밸리 공식 렌탈: 리프트 시간권과 같은 구분의 요금을 슬롯별로 등록한다.
+function slotRentalRules(config: {
+  shopId: string;
+  resortId: string;
+  sourceName: string;
+  sourceUrl: string;
+  validFrom: string;
+  verificationNote: string;
+  /** 25/26 공식 렌탈 규칙(시간권 구분 없는 대표값)을 대체하는 키. 첫 슬롯 규칙에만 붙인다. */
+  replaces?: Partial<Record<"ski" | "snowboard" | "clothing" | "package", string>>;
+  slots: Array<{ timeSlot: TimeSlot; label: string; equipment: number; clothing?: number; childEquipment?: number }>;
+}): RentalPriceRule[] {
+  const common = {
+    rentalShopId: config.shopId,
+    resortId: config.resortId,
+    providerType: "resort_official" as const,
+    season: UPCOMING_SEASON,
+    validFrom: config.validFrom,
+    validTo: "2027-03-31",
+    dayType: "all" as const,
+    ageGroup: "adult" as const,
+    sourceType: "official_site" as const,
+    sourceName: config.sourceName,
+    sourceUrl: config.sourceUrl,
+    bookingUrl: config.sourceUrl,
+    confidence: "confirmed" as const,
+    lastCheckedAt: "2026-11-26",
+    verifiedByHuman: true,
+    verificationNote: config.verificationNote
+  };
+  return config.slots.flatMap(({ timeSlot, label, equipment, clothing, childEquipment }, index) => [
+    ...(["ski", "snowboard"] as const).map(rideType => ({
+      ...common,
+      replacementKey: index === 0 ? config.replaces?.[rideType] : undefined,
+      id: `${config.shopId}-equipment-${rideType}-${timeSlot}-26-27`,
+      itemType: "equipment" as const,
+      rideType,
+      timeSlot,
+      label: `${rideType === "ski" ? "스키" : "보드"} 장비 렌탈 ${label}`,
+      representativePrice: equipment,
+      priceMin: equipment,
+      priceMax: equipment,
+      memo: `공식 ${label} 장비 렌탈 대인 ${equipment.toLocaleString()}원${childEquipment ? `, 소인 ${childEquipment.toLocaleString()}원` : ""}. 부분 렌탈·헬멧은 별도 요금이며 할인 대상이 아니다.`
+    })),
+    ...(clothing === undefined ? [] : [{
+      ...common,
+      replacementKey: index === 0 ? config.replaces?.clothing : undefined,
+      id: `${config.shopId}-clothing-${timeSlot}-26-27`,
+      itemType: "clothing" as const,
+      rideType: "all" as const,
+      timeSlot,
+      label: `의류 set 렌탈 ${label}`,
+      representativePrice: clothing,
+      priceMin: clothing,
+      priceMax: clothing,
+      memo: `공식 의류 set(상+하) ${label} ${clothing.toLocaleString()}원. 대·소인 같은 요금이며 할인 적용 불가.`
+    }, {
+      ...common,
+      replacementKey: index === 0 ? config.replaces?.package : undefined,
+      id: `${config.shopId}-package-${timeSlot}-26-27`,
+      itemType: "equipment_clothing_package" as const,
+      rideType: "all" as const,
+      timeSlot,
+      label: `장비 + 의류 합산 ${label}`,
+      representativePrice: equipment + clothing,
+      priceMin: equipment + clothing,
+      priceMax: equipment + clothing,
+      memo: `공식 묶음상품이 아니다. 장비 ${equipment.toLocaleString()}원과 의류 set ${clothing.toLocaleString()}원을 각각 대여할 때의 합계.`
+    }])
+  ]);
+}
+
+const alpensiaUpcomingRentalRules = slotRentalRules({
+  shopId: "alpensia-official-rental",
+  resortId: "alpensia",
+  sourceName: "알펜시아 스키700 렌탈 & 시설 이용 요금",
+  sourceUrl: "https://www.alpensia.com/ski/use-cost-rental.do",
+  validFrom: "2026-12-01",
+  replaces: {
+    ski: "alpensia|alpensia-official-rental|equipment|all|all|ski|adult|스키 장비 렌탈",
+    snowboard: "alpensia|alpensia-official-rental|equipment|all|all|snowboard|adult|보드 장비 렌탈",
+    clothing: "alpensia|alpensia-official-rental|clothing|all|all|all|adult|의류 세트 렌탈",
+    package: "alpensia|alpensia-official-rental|equipment_clothing_package|all|all|all|adult|장비 + 의류 패키지"
+  },
+  verificationNote: "공식 렌탈 표(2026-11-26 확인)에 시즌 표기는 없지만 같은 페이지의 운영 일정이 26/27(2027-03-07 폐장)이다. 당일권(11시간) 장비 50,000원·의류 35,000원은 리프트 시간권 슬롯에 맞지 않아 넣지 않았다.",
+  slots: [
+    { timeSlot: "4h", label: "오전·오후권(4시간)", equipment: 32000, childEquipment: 26000, clothing: 20000 },
+    { timeSlot: "night", label: "야간권(3시간)", equipment: 32000, childEquipment: 26000, clothing: 20000 },
+    { timeSlot: "7h", label: "후야권(7시간)", equipment: 40000, childEquipment: 31000, clothing: 30000 },
+    { timeSlot: "full_day", label: "주간권(8시간)", equipment: 40000, childEquipment: 31000, clothing: 30000 }
+  ]
+});
+
+const oakvalleyUpcomingRentalRules = slotRentalRules({
+  shopId: "oakvalley-official-rental",
+  resortId: "oakvalley",
+  sourceName: "오크밸리 스키 요금안내(26/27시즌)",
+  sourceUrl: "https://oakvalley.co.kr/ski/introduction/charge-info",
+  validFrom: "2026-11-01",
+  replaces: {
+    ski: "oakvalley|oakvalley-official-rental|equipment|all|all|ski|adult|스키 장비 렌탈",
+    snowboard: "oakvalley|oakvalley-official-rental|equipment|all|all|snowboard|adult|보드 장비 렌탈"
+  },
+  verificationNote: "공식 요금안내 페이지의 '26/27시즌' 장비렌탈 정상요금 표(2026-11-26 확인). 의류 렌탈 가격은 페이지에 없다. 오야 복합(13:00~22:00 주중/23:00 주말) 35,000원은 시간권 슬롯에 맞지 않아 넣지 않았다.",
+  slots: [
+    { timeSlot: "4h", label: "단일 오전·오후(4시간)", equipment: 28000 },
+    { timeSlot: "night", label: "단일 야간", equipment: 28000 },
+    { timeSlot: "full_day", label: "복합 주간(8시간)", equipment: 35000 }
+  ]
+});
+
 rentalPriceRules.push(
   ...vivaldiUpcomingRentalRules,
+  ...alpensiaUpcomingRentalRules,
+  ...oakvalleyUpcomingRentalRules,
+  ...wellihilliUpcomingRentalRules,
+  ...high1UpcomingRentalRules,
   ...konjiamUpcomingRentalRules,
+  ...konjiamShopRentalRules2627,
+  ...jisanShopRentalRules2627,
+  ...vivaldiShopRentalRules2627,
   ...upcomingOfficialRentalRules({
     resortId: "yongpyong",
     sourceName: "모나용평 26/27시즌 장비·의류 렌탈 요금",
@@ -1102,17 +1365,6 @@ rentalPriceRules.push(
     memo: "일반 장비 대인 4시간 44,000원~8시간 54,000원(소인 39,000~49,000원), 의류 한벌 주간 33,000원~주간+야간 50,000원. 고급 장비·부분 렌탈·연일권은 대표값에 넣지 않았다.",
     equipment: { price: 44000, max: 54000 },
     clothing: { price: 33000, max: 50000 }
-  }),
-  ...upcomingOfficialRentalRules({
-    resortId: "alpensia",
-    sourceName: "알펜시아 스키700 렌탈 & 시설 이용 요금",
-    sourceUrl: "https://www.alpensia.com/ski/use-cost-rental.do",
-    validFrom: "2026-12-01",
-    validTo: "2027-03-07",
-    verificationNote: "공식 렌탈 표에 시즌 표기는 없지만 같은 페이지의 운영 일정이 26/27(2027-03-07 폐장)이다. 대표값은 오전·오후·야간 반일권(대인).",
-    memo: "스키·보드 반일 32,000원~당일권 50,000원(소인 26,000~40,000원), 의류 세트 반일 20,000원~당일 35,000원(대·소인 동일). 부분 렌탈과 헬멧은 대표값에 넣지 않았다.",
-    equipment: { price: 32000, max: 50000 },
-    clothing: { price: 20000, max: 35000 }
   })
 );
 

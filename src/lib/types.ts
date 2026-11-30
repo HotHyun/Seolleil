@@ -176,7 +176,7 @@ export type RentalShop = {
   locationSource?: "verified_coordinates" | "address_geocoding" | "place_search";
   locationCheckedAt?: string;
   phone?: string;
-  dataStatus?: "verified_25_26" | "listed_25_26" | "historical_needs_recheck";
+  dataStatus?: "verified_26_27" | "verified_25_26" | "listed_25_26" | "historical_needs_recheck";
   serviceNote?: string;
   distanceMinutes?: number;
   recommendationTags?: string[];
@@ -229,7 +229,9 @@ export type RentalPriceRule = {
     | "helmet"
     | "goggles"
     | "protective_gear"
-    | "lift_ticket";
+    | "lift_ticket"
+    /** 리프트권과 장비를 묶어서만 파는 상품. 의류 포함 여부는 includesClothing으로 구분한다. */
+    | "lift_equipment_package";
   timeSlot?: TimeSlot;
   rideType?: RideType | "all";
   ageGroup?: "adult" | "child" | "all";
@@ -237,9 +239,17 @@ export type RentalPriceRule = {
   validFrom: string;
   validTo: string;
   dayType: DayType;
+  /** lift_equipment_package에 의류가 들어 있는지. */
+  includesClothing?: boolean;
+  /** 장비와 의류를 모두 빌릴 때만 받을 수 있는 할인 리프트권. */
+  requiresFullRental?: boolean;
+  /** 업체가 금요일을 주말로 받는 경우, 이 평일 요금을 금요일에는 적용하지 않는다. */
+  excludesFriday?: boolean;
   referenceSeason?: string;
   upcomingFallback?: boolean;
   representativePrice?: number;
+  /** 정상가. 대표 가격(상시 예약가)이 정상가보다 낮을 때만 기록한다. */
+  listPrice?: number;
   priceMin?: number;
   priceMax?: number;
   sourceType: PriceSourceType;

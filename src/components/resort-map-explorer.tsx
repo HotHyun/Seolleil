@@ -1,5 +1,6 @@
 "use client";
 
+import { isVerifiedRentalShop } from "@/lib/rental-comparison";
 import { labelKakaoMapLinks } from "@/lib/kakao-map-a11y";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ChevronRight, ExternalLink, Hotel, List, MapPin, Search, Shirt } from "lucide-react";
@@ -20,6 +21,8 @@ import { cn } from "@/lib/utils";
 type KakaoMap = {
   setCenter: (latlng: unknown) => void;
   setLevel: (level: number) => void;
+  panTo: (latlng: unknown) => void;
+  setBounds: (bounds: unknown, paddingTop?: number, paddingRight?: number, paddingBottom?: number, paddingLeft?: number) => void;
 };
 
 type KakaoSearchResult = { x: string; y: string };
@@ -42,7 +45,8 @@ declare global {
         MarkerImage: new (src: string, size: unknown, options?: { offset?: unknown }) => unknown;
         Size: new (width: number, height: number) => unknown;
         Point: new (x: number, y: number) => unknown;
-        CustomOverlay: new (options: { content: HTMLElement; map?: KakaoMap; position: unknown; yAnchor?: number }) => KakaoCustomOverlay;
+        CustomOverlay: new (options: { content: HTMLElement; map?: KakaoMap; position: unknown; yAnchor?: number; xAnchor?: number; zIndex?: number; clickable?: boolean }) => KakaoCustomOverlay;
+        LatLngBounds: new () => { extend: (latlng: unknown) => void };
         event: {
           addListener: (target: KakaoMarker, type: string, handler: () => void) => void;
         };
@@ -79,7 +83,7 @@ export function ResortMapExplorer({ resorts, rentalShops }: { resorts: SkiResort
     [rentalShops, selected]
   );
   const selectedNearby = nearbyItems.find((item) => item.id === selectedNearbyId) ?? null;
-  const filteredNearbyItems = nearbyItems.filter((item) => nearbyFilter === "all" || item.type === nearbyFilter || (nearbyFilter === "pickup" && item.pickupAvailable) || (nearbyFilter === "priced" && item.dataStatus === "verified_25_26"));
+  const filteredNearbyItems = nearbyItems.filter((item) => nearbyFilter === "all" || item.type === nearbyFilter || (nearbyFilter === "pickup" && item.pickupAvailable) || (nearbyFilter === "priced" && isVerifiedRentalShop(item)));
   const kakaoKey = process.env.NEXT_PUBLIC_KAKAO_MAP_APP_KEY;
   const filteredRows = rows.filter(({ resort }) => {
     const term = query.trim().toLowerCase();
@@ -410,7 +414,7 @@ function NearbySidebar({
                 <div className="min-w-0">
                   <div className="truncate font-semibold">{item.name}</div>
                   <div className="mt-1 text-xs text-muted-foreground">{item.meta}</div>
-                  <div className="mt-2 flex flex-wrap gap-1">{item.pickupAvailable ? <StatusBadge>픽업</StatusBadge> : null}{item.clothingRentalAvailable ? <StatusBadge>의류</StatusBadge> : null}{item.liftTicketSalesAvailable ? <StatusBadge>리프트권</StatusBadge> : null}{item.dataStatus === "verified_25_26" ? <StatusBadge tone="good">가격 확인</StatusBadge> : null}</div>
+                  <div className="mt-2 flex flex-wrap gap-1">{item.pickupAvailable ? <StatusBadge>픽업</StatusBadge> : null}{item.clothingRentalAvailable ? <StatusBadge>의류</StatusBadge> : null}{item.liftTicketSalesAvailable ? <StatusBadge>리프트권</StatusBadge> : null}{isVerifiedRentalShop(item) ? <StatusBadge tone="good">가격 확인</StatusBadge> : null}</div>
                 </div>
               </div>
             </button>

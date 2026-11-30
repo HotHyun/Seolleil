@@ -133,6 +133,10 @@ export function TripWorkspaceNav({ basePath, activeView, tasks, children, backHr
               <DrawerTitle className="text-xl font-semibold">트립 메뉴</DrawerTitle>
               <DrawerDescription className="text-sm leading-6 text-muted-foreground">필요한 계획 화면으로 바로 이동하세요.</DrawerDescription>
             </DrawerHeader>
+            <div className="mb-3">
+              <p className="flex items-baseline justify-between text-sm text-muted-foreground">준비 진행률 <span className="text-xl font-semibold tabular-nums text-foreground">{progress}%</span></p>
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} /></div>
+            </div>
             <nav className="grid grid-cols-2 gap-2" aria-label="트립 기능">
               {items.map(item => <DrawerClose key={item.id} asChild><WorkspaceLink {...item} href={`${basePath}?view=${item.id}`} active={activeView === item.id} onNavigate={prepareWorkspaceNavigation} /></DrawerClose>)}
             </nav>
@@ -140,7 +144,7 @@ export function TripWorkspaceNav({ basePath, activeView, tasks, children, backHr
           </DrawerContent>
         </Drawer>
       </div>
-      <div className={cn("grid min-w-0 gap-3 px-3 pb-24 transition-[grid-template-columns] duration-300 motion-reduce:transition-none sm:px-4 lg:grid lg:gap-0 lg:px-0 lg:pb-0", collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[248px_minmax(0,1fr)]")}>
+      <div data-trip-workspace className={cn("grid min-w-0 gap-3 px-3 pb-24 transition-[grid-template-columns] duration-300 motion-reduce:transition-none sm:px-4 lg:grid lg:gap-0 lg:px-0 lg:pb-0", collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[248px_minmax(0,1fr)]")}>
         <aside aria-label="트립 기능" className="sticky top-16 hidden h-[calc(100svh-4rem)] self-start border-r bg-card lg:flex lg:flex-col">
           <div className={cn("border-b py-5", collapsed ? "px-3" : "px-5")}>
             {collapsed ? <p className="text-center text-sm font-semibold text-muted-foreground" aria-label={`준비 진행률 ${progress}%`}>{progress}%</p> : <>

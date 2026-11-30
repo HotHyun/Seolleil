@@ -14,6 +14,12 @@ export type SeasonOpening = {
 export const seasonOpenings: SeasonOpening[] = [
   { resortId: "yongpyong", openDate: "2026-11-22", status: "official", source: "모나용평 공식 26/27 리프트 요금 안내(개장 특가 11/22)", checkedAt: "2026-11-19" },
   { resortId: "high1", openDate: "2026-11-24", status: "official", source: "하이원리조트 공식 공지 '2026/27 동계시즌 하이원 스키장 개장 안내'(2026-11-18, 11/24 12:00~16:00 제우스 3-1·주피터)", checkedAt: "2026-11-20" },
-  { resortId: "o2", openDate: "2026-12-05", status: "target", source: "오투리조트 26/27 시즌권 이용 시작일(공식 개장 공지 확인 필요)", checkedAt: "2026-11-19" },
+  { resortId: "phoenix", openDate: "2026-11-22", status: "official", source: "휘닉스파크 공식 '26/27 개장 기념 리프트·장비 대여 특가'(11/22 개장일부터)", checkedAt: "2026-11-21" },
+  { resortId: "o2", openDate: "2026-11-26", status: "official", source: "오투리조트 공식 홈페이지 개장 안내(11/26 09:00, 드림1)", checkedAt: "2026-11-29" },
+  { resortId: "vivaldi", openDate: "2026-11-27", status: "official", source: "비발디파크 공식 공지 '26/27 비발디파크 스키장/스노위랜드 오픈 안내'(2026-11-24)", checkedAt: "2026-11-29" },
+  { resortId: "muju", openDate: "2026-11-27", status: "official", source: "무주덕유산리조트 공식 공지 '26/27 동계시즌 개장안내'(2026-11-25, 11/27 09:00)", checkedAt: "2026-11-29" },
+  { resortId: "alpensia", openDate: "2026-11-28", status: "official", source: "알펜시아 공식 공지 '26/27 동계시즌 스키장 운영 일정 안내'(2026-11-27)", checkedAt: "2026-11-29" },
+  { resortId: "elysian", openDate: "2026-11-28", status: "official", source: "엘리시안 강촌 공식 공지 '26/27 동계시즌 스키장 오픈 안내'(2026-11-25)", checkedAt: "2026-11-29" },
+  { resortId: "wellihilli", openDate: "2026-12-04", status: "official", source: "웰리힐리파크 공식 공지 '26/27 웰리힐리 스노우파크 오픈 안내'(2026-11-26, 12/4 09:00)", checkedAt: "2026-11-29" },
   { resortId: "oakvalley", openDate: "2026-12-11", status: "official", source: "오크밸리 26/27 시즌권 안내의 스키장 개장일", checkedAt: "2026-11-19" }
 ];

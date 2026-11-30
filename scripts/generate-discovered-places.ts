@@ -17,7 +17,9 @@ const TODAY = "2026-11-19";
 const CAP_RENTAL = 6, CAP_LODGING = 4, MAX_M = 4000;
 const manualPlaces: Record<string, string> = { "oakvalley-snb": "오크밸리 SNB 렌탈샵", "oakvalley-cat-ski": "오크밸리 야옹이 렌탈샵", "oakvalley-kang-pro": "강윤정프로샵 오크밸리점", "high1-high-and-high": "하이앤하이", "high1-wolnam": "월남스키", "high1-sereno": "쎄레노스키샵", "elysian-mobydic": "엘리시안강촌 모비딕 스키강습렌탈샵", "phoenix-baekya": "휘닉스파크 렌탈샵 백야" };
 
-const existingIds = new Set<string>(rentalShops.map(s => s.kakaoPlaceId).filter(Boolean) as string[]);
+// 운영자가 목록에서 뺀 장소. 곤지암 2026-11-30: 킹스키(미확인), 알파스키 두 건(타고놀자로 바뀜), 아이원(26/27 미준비), 조이강습센터(강습 전용).
+const excludedPlaceIds = ["939836491", "1728013164", "2094343410", "11701454", "1417303275", "16007036", "14560262", "1664228177", "1517824190", "1076294107", "9945048", "655995239", "174594683", "1813849191"];
+const existingIds = new Set<string>([...excludedPlaceIds, ...(rentalShops.map(s => s.kakaoPlaceId).filter(Boolean) as string[])]);
 const manual: Record<string, Row> = {};
 for (const [shopId, placeName] of Object.entries(manualPlaces)) {
   const resort = rentalShops.find(s => s.id === shopId)!.resortId;

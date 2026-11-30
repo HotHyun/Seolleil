@@ -1,20 +1,22 @@
 import { priceRules, rentalPriceRules } from "@/data/prices";
+import { getResortLiftGuide } from "@/data/lift-discounts";
 import { getRentalShopsForResort, getResort, resorts } from "@/data/resorts";
 import { getSkiShuttleRoutes } from "@/data/ski-shuttles";
 import { CURRENT_SEASON, UPCOMING_SEASON, timeSlotLabels } from "@/lib/constants";
-import type { DayType, PriceConfidence, RentalShop, SkiResort, SkiShuttleRoute } from "@/lib/types";
+import type { DayType, PriceConfidence, SkiResort, SkiShuttleRoute } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 
-export const guideTopics = ["lift-prices", "rental-shops", "shuttle"] as const;
+export const guideTopics = ["lift-prices", "rental-prices", "rental-shops", "shuttle"] as const;
 export type GuideTopic = (typeof guideTopics)[number];
 
 export const guideTopicLabels: Record<GuideTopic, string> = {
   "lift-prices": "리프트권 가격",
+  "rental-prices": "렌탈 요금·할인",
   "rental-shops": "렌탈샵 비교",
   shuttle: "스키버스·셔틀"
 };
 
-const dayTypeLabels: Record<DayType, string> = {
+export const dayTypeLabels: Record<DayType, string> = {
   weekday: "평일",
   friday: "금요일",
   weekend: "주말",
@@ -80,29 +82,31 @@ export type RentalGuideRow = {
   liftTickets: boolean;
   fromPrice?: number;
   priceLabel?: string;
+  listPrice?: number;
   confidence?: PriceConfidence;
   needsRecheck: boolean;
   url?: string;
   mapUrl?: string;
 };
 
-function shopPrice(shop: RentalShop) {
-  const rules = rentalPriceRules.filter(
-    (rule) =>
-      rule.rentalShopId === shop.id &&
-      (rule.itemType === "equipment" || rule.itemType === "equipment_clothing_package") &&
-      (rule.representativePrice ?? rule.priceMin) !== undefined
-  );
+/** 샵의 장비·패키지 시작가. 26/27 규칙이 있으면 지난 시즌 가격은 섞지 않는다. */
+export function getShopStartingPrice(shopId: string) {
+  const shopRules = rentalPriceRules.filter((rule) => rule.rentalShopId === shopId && (rule.representativePrice ?? rule.priceMin) !== undefined);
+  const rentalOnly = shopRules.filter((rule) => rule.itemType === "equipment" || rule.itemType === "equipment_clothing_package");
+  // 단품 없이 리프트 포함 묶음상품만 파는 업체는 묶음상품 시작가를 보여 준다(상품명으로 구분된다).
+  const priced = rentalOnly.length ? rentalOnly : shopRules.filter((rule) => rule.itemType === "lift_equipment_package");
+  const upcoming = priced.filter((rule) => rule.season === UPCOMING_SEASON);
+  const rules = upcoming.length ? upcoming : priced;
   if (!rules.length) return undefined;
   const best = rules.reduce((min, rule) => ((rule.representativePrice ?? rule.priceMin ?? Infinity) < (min.representativePrice ?? min.priceMin ?? Infinity) ? rule : min));
   const confidence = rules.reduce<PriceConfidence>((worst, rule) => (confidenceRank[rule.confidence] > confidenceRank[worst] ? rule.confidence : worst), "confirmed");
-  return { price: best.representativePrice ?? best.priceMin, label: best.label, confidence };
+  return { price: best.representativePrice ?? best.priceMin, listPrice: best.listPrice, label: best.label, confidence };
 }
 
 export function getRentalGuideRows(resortId: string): RentalGuideRow[] {
   return getRentalShopsForResort(resortId)
     .map((shop) => {
-      const price = shopPrice(shop);
+      const price = getShopStartingPrice(shop.id);
       return {
         id: shop.id,
         name: shop.name,
@@ -113,6 +117,7 @@ export function getRentalGuideRows(resortId: string): RentalGuideRow[] {
         liftTickets: Boolean(shop.liftTicketSalesAvailable),
         fromPrice: price?.price,
         priceLabel: price?.label,
+        listPrice: price?.listPrice,
         confidence: price?.confidence,
         needsRecheck: shop.dataStatus === "historical_needs_recheck",
         url: shop.url,
@@ -161,6 +166,7 @@ export function getShuttleGuideRows(resortId: string): ShuttleGuideRow[] {
 
 export function hasGuideContent(resortId: string, topic: GuideTopic) {
   if (topic === "lift-prices") return getLiftGuideRows(resortId).length > 0;
+  if (topic === "rental-prices") return Boolean(getResortLiftGuide(resortId)?.rental);
   if (topic === "rental-shops") return getRentalGuideRows(resortId).length > 0;
   return getShuttleGuideRows(resortId).length > 0;
 }

@@ -62,27 +62,12 @@ export const verifiedRentalShops2526: RentalShop[] = [
     recommendationTags: ["업체사이트", "리조트인근", "리프트권"], sourceUrl: "https://www.xn--699am62b71bmvgcmk.com/", lastCheckedAt: checkedAt
   },
   {
-    id: "konjiam-iwon", resortId: "konjiam", name: "아이원 렌탈샵", url: "https://pf.kakao.com/_xoaJln",
-    mapLinks: { naver: "https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%20%EA%B4%91%EC%A3%BC%EC%8B%9C%20%EB%8F%84%EC%B2%99%EB%A9%B4%20%EB%8F%84%EC%B2%99%EC%9C%97%EB%A1%9C%20102" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: false,
-    address: "경기도 광주시 도척면 도척윗로 102", phone: "0507-1381-3780", dataStatus: "listed_25_26",
-    serviceNote: "카카오 공식 채널과 24시간 영업·장비 렌탈 정보 확인. 상세 품목과 가격은 문의 필요.",
-    recommendationTags: ["카카오문의", "24시간", "장비의류"], sourceUrl: "https://pf.kakao.com/_xoaJln", lastCheckedAt: checkedAt
-  },
-  {
     id: "konjiam-vski", resortId: "konjiam", name: "V스키",
     mapLinks: { naver: "https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%20%EA%B4%91%EC%A3%BC%EC%8B%9C%20%EB%8F%84%EC%B2%99%EB%A9%B4%20%EB%8F%84%EC%B2%99%EC%9C%97%EB%A1%9C%20218" },
     equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: true,
     address: "경기도 광주시 도척면 도척윗로 218", dataStatus: "listed_25_26",
     serviceNote: "장비·의류·보호구 및 할인 리프트권 판매 안내 확인. 독립 예약 사이트는 추가 확인 필요.",
     recommendationTags: ["리프트권", "보호구", "주소확인"], sourceUrl: "https://kr.trip.com/moments/theme/poi-konjiam-resort-36584553-attraction-993137/", lastCheckedAt: checkedAt
-  },
-  {
-    id: "konjiam-joy", resortId: "konjiam", name: "조이강습센터", url: "https://www.ski2.co.kr/page/page29",
-    mapLinks: { naver: "https://map.naver.com/p/search/%EA%B3%A4%EC%A7%80%EC%95%94%20%EC%A1%B0%EC%9D%B4%EA%B0%95%EC%8A%B5%EC%84%BC%ED%84%B0" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: true,
-    dataStatus: "listed_25_26", serviceNote: "25/26 강습 연계 장비·의류와 리프트 요금표 확인. 일반 렌탈 이용 가능 여부는 사전 문의 필요.",
-    recommendationTags: ["25/26확인", "강습연계", "의류"], sourceUrl: "https://www.ski2.co.kr/page/page29", lastCheckedAt: checkedAt
   },
   {
     id: "jisan-yg-leports",
@@ -121,14 +106,6 @@ export const verifiedRentalShops2526: RentalShop[] = [
     recommendationTags: ["25/26상품", "리프트패키지", "숙박연결"], sourceUrl: "https://boardbox.co.kr/", lastCheckedAt: checkedAt
   },
   {
-    id: "jisan-camp", resortId: "jisan", name: "지산캠프", url: "https://leisure-web.yanolja.com/leisure/10276970",
-    mapLinks: { naver: "https://map.naver.com/p/search/경기도 이천시 마장면 지산로 257-7" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: true, deliveryAvailable: false, liftTicketSalesAvailable: false,
-    address: "경기도 이천시 마장면 지산로 257-7", dataStatus: "listed_25_26", distanceMinutes: 1,
-    serviceNote: "장비·의류 렌탈과 강습 패키지, 이용 하루 전 예약 조건의 무료 픽업 확인. 25/26 단품 최종가는 예약 단계에서 확인 필요.",
-    recommendationTags: ["리조트인근", "무료픽업", "강습패키지"], sourceUrl: "https://leisure-web.yanolja.com/leisure/10276970", lastCheckedAt: checkedAt
-  },
-  {
     id: "jisan-rshop", resortId: "jisan", name: "샵알 지산점", url: "https://www.r-jisan.com/",
     mapLinks: { naver: "https://map.naver.com/p/search/경기도 이천시 마장면 지산로 138" },
     equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: true, deliveryAvailable: false, liftTicketSalesAvailable: false,
@@ -142,21 +119,6 @@ export const verifiedRentalShops2526: RentalShop[] = [
     equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: true, deliveryAvailable: false, liftTicketSalesAvailable: true,
     dataStatus: "listed_25_26", serviceNote: "현재 업체 사이트에서 장비·의류·리프트 패키지와 강습·셔틀 이용 경로 확인. 정확한 주소와 25/26 단품 최종가는 문의 필요.",
     recommendationTags: ["리프트패키지", "셔틀", "강습"], sourceUrl: "https://youthski.co.kr/pages/package03", lastCheckedAt: checkedAt
-  },
-  {
-    id: "jisan-season-company", resortId: "jisan", name: "시즌컴퍼니", url: "https://seasoncompany.shop/",
-    mapLinks: { naver: "https://map.naver.com/p/search/경기도 이천시 마장면 지산로 222" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: false,
-    address: "경기도 이천시 마장면 지산로 222", dataStatus: "listed_25_26",
-    serviceNote: "지산 프리미엄 스키·보드 렌탈과 강습 예약 사이트 확인. 25/26 상세 품목·가격과 리프트권 취급은 문의 필요.",
-    recommendationTags: ["프리미엄장비", "강습", "문의필요"], sourceUrl: "https://seasoncompany.shop/", lastCheckedAt: checkedAt
-  },
-  {
-    id: "jisan-roky", resortId: "jisan", name: "로키스키 지산점", url: "https://rokyski.com/",
-    mapLinks: { naver: "https://map.naver.com/p/search/지산리조트 로키스키" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: true,
-    dataStatus: "listed_25_26", serviceNote: "현재 업체 사이트에서 장비·의류, 리프트권·강습·숙박 패키지 운영 확인. 주소와 25/26 단품 최종가는 문의 필요.",
-    recommendationTags: ["업체사이트", "리프트권", "숙박연결"], sourceUrl: "https://rokyski.com/", lastCheckedAt: checkedAt
   },
   {
     id: "jisan-snowman", resortId: "jisan", name: "눈사람 렌탈샵", url: "https://www.instagram.com/snowman_jisan_/",

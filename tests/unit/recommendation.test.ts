@@ -10,7 +10,8 @@ describe("recommendation", () => {
   });
 
   it("returns operating resorts with explanations and cost", () => {
-    const recommendations = getRecommendations(tripInput());
+    // 26/27 개장일 이전 날짜는 아직 열지 않은 스키장이 빠지므로 시즌 중 날짜로 확인한다.
+    const recommendations = getRecommendations(tripInput({ visitDate: "2027-01-09" }));
 
     expect(recommendations.length).toBeGreaterThan(3);
     expect(recommendations.every((item) => item.resort.operationStatus === "operating")).toBe(true);

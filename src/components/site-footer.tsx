@@ -3,7 +3,7 @@ import { legal } from "@/lib/legal";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t">
+    <footer className="site-footer mt-16 border-t">
       <div className="page-shell flex flex-col gap-3 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <p className="font-semibold text-foreground">{legal.serviceName}</p>

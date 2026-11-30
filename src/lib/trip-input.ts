@@ -29,7 +29,7 @@ export const tripInputSchema = z.object({
   priority1: prioritySchema,
   priority2: prioritySchema,
   priority3: prioritySchema,
-  liftTicketTimeSlot: z.enum(["2h", "3h", "4h", "6h", "night", "full_day", "all"]),
+  liftTicketTimeSlot: z.enum(["2h", "3h", "4h", "5h", "6h", "7h", "night", "full_day", "all"]),
   lodgingCostInput: z.coerce.number().int().optional()
 });
 

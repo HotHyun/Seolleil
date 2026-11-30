@@ -10,7 +10,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Field } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select-field";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { liftSlotOptions } from "@/lib/lift-slots";
+import { liftSlotOptions, sellableLiftSlot } from "@/lib/lift-slots";
 import {
   enumerateTripDates,
   toDateOnly,
@@ -46,7 +46,7 @@ export function TripSkiPlanEditor({ trip, editToken, shareToken, canEdit = true 
     setDays(current => {
       const next = new Map(current);
       if (next.has(date)) next.delete(date);
-      else next.set(date, trip.skiPlan.days.find(day => day.date === date)?.timeSlot ?? "4h");
+      else next.set(date, trip.skiPlan.days.find(day => day.date === date)?.timeSlot ?? sellableLiftSlot(trip.resortId, date, "4h"));
       return next;
     });
   }

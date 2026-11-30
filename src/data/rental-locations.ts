@@ -61,30 +61,12 @@ export const rentalLocationRecords = {
     "locationSource": "place_search",
     "locationCheckedAt": "2026-07-16"
   },
-  "konjiam-iwon": {
-    "latitude": 37.34057527012618,
-    "longitude": 127.32947112406318,
-    "kakaoPlaceId": "11701454",
-    "kakaoMapUrl": "https://place.map.kakao.com/11701454",
-    "address": "경기 광주시 도척면 도척윗로 102",
-    "locationSource": "place_search",
-    "locationCheckedAt": "2026-07-16"
-  },
   "konjiam-vski": {
     "latitude": 37.336241642019,
     "longitude": 127.318164492539,
     "kakaoPlaceId": "22810510",
     "kakaoMapUrl": "https://place.map.kakao.com/22810510",
     "address": "경기 광주시 도척면 도척윗로 218",
-    "locationSource": "place_search",
-    "locationCheckedAt": "2026-07-16"
-  },
-  "konjiam-joy": {
-    "latitude": 37.3349967216579,
-    "longitude": 127.316035567993,
-    "kakaoPlaceId": "1417303275",
-    "kakaoMapUrl": "https://place.map.kakao.com/1417303275",
-    "address": "경기 광주시 도척면 도척윗로 242",
     "locationSource": "place_search",
     "locationCheckedAt": "2026-07-16"
   },
@@ -115,15 +97,6 @@ export const rentalLocationRecords = {
     "locationSource": "place_search",
     "locationCheckedAt": "2026-07-16"
   },
-  "jisan-camp": {
-    "latitude": 37.21642333260071,
-    "longitude": 127.34836391787947,
-    "kakaoPlaceId": "14560262",
-    "kakaoMapUrl": "https://place.map.kakao.com/14560262",
-    "address": "경기 이천시 마장면 지산로 257-7",
-    "locationSource": "place_search",
-    "locationCheckedAt": "2026-07-16"
-  },
   "jisan-rshop": {
     "latitude": 37.2139679626755,
     "longitude": 127.360713760683,
@@ -139,15 +112,6 @@ export const rentalLocationRecords = {
     "kakaoPlaceId": "755818684",
     "kakaoMapUrl": "https://place.map.kakao.com/755818684",
     "address": "경기 이천시 마장면 지산로 142",
-    "locationSource": "place_search",
-    "locationCheckedAt": "2026-07-16"
-  },
-  "jisan-season-company": {
-    "latitude": 37.2155754948554,
-    "longitude": 127.35230886136513,
-    "kakaoPlaceId": "1664228177",
-    "kakaoMapUrl": "https://place.map.kakao.com/1664228177",
-    "address": "경기 이천시 마장면 지산로 222",
     "locationSource": "place_search",
     "locationCheckedAt": "2026-07-16"
   },

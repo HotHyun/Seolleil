@@ -1,3 +1,4 @@
+import { getShopStartingPrice } from "@/lib/guides";
 import { describe, expect, it } from "vitest";
 import { rentalPriceRules } from "@/data/prices";
 import { seasonResearchRecords } from "@/data/season-research";
@@ -47,10 +48,45 @@ describe("static data validation", () => {
     const shops = getRentalShopsForResort("konjiam");
 
     expect(shops.filter((shop) => !shop.id.endsWith("official-rental")).length).toBeGreaterThanOrEqual(10);
-    expect(shops.some((shop) => shop.id === "konjiam-skibucks" && shop.dataStatus === "verified_25_26")).toBe(true);
-    expect(shops.some((shop) => shop.id === "konjiam-coconut" && shop.dataStatus === "listed_25_26")).toBe(true);
-    expect(rentalPriceRules.some((rule) => rule.rentalShopId === "konjiam-skibucks")).toBe(true);
-    expect(rentalPriceRules.some((rule) => rule.rentalShopId === "konjiam-coconut")).toBe(false);
+    expect(shops.some((shop) => shop.id === "konjiam-coconut" && shop.dataStatus === "verified_26_27")).toBe(true);
+    // 목록에서 뺀 업체는 렌탈샵에도 가격 규칙에도 남지 않는다.
+    for (const removed of ["konjiam-iwon", "konjiam-joy", "konjiam-kk-939836491", "konjiam-kk-1728013164"]) {
+      expect(shops.some((shop) => shop.id === removed)).toBe(false);
+      expect(rentalPriceRules.some((rule) => rule.rentalShopId === removed)).toBe(false);
+    }
+    // 25/26 확인가는 남기고 26/27 요금을 따로 더한다. 처음 확인한 업체는 26/27 규칙만 있다.
+    const seasonsOf = (shopId: string) => new Set(rentalPriceRules.filter((rule) => rule.rentalShopId === shopId).map((rule) => rule.season));
+    expect(seasonsOf("konjiam-goodgear")).toEqual(new Set(["2025-2026", "2026-2027"]));
+    expect(seasonsOf("konjiam-coconut")).toEqual(new Set(["2026-2027"]));
+  });
+
+  it("uses the standing reservation price for Konjiam shops and keeps the list price alongside", () => {
+    const rule = (id: string) => rentalPriceRules.find((item) => item.id === id);
+
+    expect(rule("konjiam-brothers-equipment-ski-4h-26-27")).toMatchObject({ representativePrice: 15000, listPrice: 50000 });
+    expect(rule("konjiam-brothers-separate-sum-6h-26-27")).toMatchObject({ representativePrice: 45000, listPrice: 130000 });
+    expect(rule("konjiam-coconut-clothing-4h-26-27")).toMatchObject({ representativePrice: 14900, listPrice: 20000 });
+    expect(rule("konjiam-goodgear-equipment-ski-4h-26-27")?.listPrice).toBeUndefined();
+    // 표에 없는 6시간 단품 요금은 만들지 않고 종일권 올렌탈만 둔다.
+    expect(rule("konjiam-skibucks-equipment-ski-6h-26-27")).toBeUndefined();
+    expect(rule("konjiam-skibucks-package-weekend-6h-26-27")).toMatchObject({ representativePrice: 55000, dayType: "weekend" });
+    expect(rule("konjiam-youthski-clothing-6h-26-27")).toMatchObject({ representativePrice: 15000, confidence: "confirmed" });
+    expect(rule("konjiam-youthski-helmet-4h-26-27")).toMatchObject({ representativePrice: 5000, priceMax: 10000 });
+    expect(rentalPriceRules.filter((item) => item.listPrice !== undefined).every((item) => item.listPrice! >= item.representativePrice!)).toBe(true);
+    expect(new Set(rentalPriceRules.map((item) => item.id)).size).toBe(rentalPriceRules.length);
+  });
+
+  it("labels Konjiam shop lift tickets without a 26/27 price list as 25/26 references", () => {
+    const rule = (id: string) => rentalPriceRules.find((item) => item.id === id);
+
+    expect(rule("konjiam-kk-21962511-lift-4h-weekend-26-27")).toMatchObject({ itemType: "lift_ticket", representativePrice: 72000, listPrice: 96000, referenceSeason: "2025-2026", confidence: "estimated", verifiedByHuman: false });
+    expect(rule("konjiam-vski-lift-2h-weekday-26-27")).toMatchObject({ representativePrice: 54000, referenceSeason: "2025-2026" });
+    expect(rule("konjiam-skibucks-lift-2h-weekday-26-27")).toMatchObject({ representativePrice: 52000, confidence: "confirmed" });
+    expect(rule("konjiam-skibucks-lift-2h-weekday-26-27")?.referenceSeason).toBeUndefined();
+    expect(rule("konjiam-kk-1780581840-lift-6h-weekend-26-27")).toMatchObject({ representativePrice: 78000, confidence: "confirmed" });
+    expect(rule("konjiam-brothers-lift-4h-weekday-26-27")).toMatchObject({ representativePrice: 66000, listPrice: 81000, label: "리프트권 4시간 주중 (부가세 포함)" });
+    expect(rule("konjiam-ganjiboarder-lift-2h-weekend-26-27")).toMatchObject({ representativePrice: 65000, confidence: "confirmed" });
+    expect(rule("konjiam-wski-lift-6h-weekend-26-27")).toMatchObject({ representativePrice: 79000, listPrice: 105000 });
   });
 
   it("keeps the researched Yongpyong rental directory and verified prices separated", () => {
@@ -87,10 +123,30 @@ describe("static data validation", () => {
     const shops = getRentalShopsForResort("vivaldi");
 
     expect(shops.filter((shop) => !shop.id.endsWith("official-rental")).length).toBeGreaterThanOrEqual(7);
-    expect(shops.some((shop) => shop.id === "vivaldi-jamesboard" && shop.dataStatus === "verified_25_26")).toBe(true);
-    expect(shops.some((shop) => shop.id === "vivaldi-tomato" && shop.dataStatus === "listed_25_26")).toBe(true);
+    expect(shops.some((shop) => shop.id === "vivaldi-jamesboard" && shop.dataStatus === "verified_26_27")).toBe(true);
+    const removed = ["vivaldi-thedream", "vivaldi-kk-1076294107", "vivaldi-kk-1517824190", "vivaldi-kk-9945048", "vivaldi-kk-174594683", "vivaldi-kk-655995239"];
+    expect(shops.some((shop) => removed.includes(shop.id))).toBe(false);
+    expect(["vivaldi-boss", "vivaldi-snowview", "vivaldi-teamkorea"].every((id) => shops.some((shop) => shop.id === id && shop.dataStatus === "verified_26_27" && shop.latitude !== undefined))).toBe(true);
+    expect(shops.some((shop) => shop.id === "vivaldi-tomato" && shop.dataStatus === "verified_26_27")).toBe(true);
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "vivaldi-jamesboard")).toBe(true);
-    expect(rentalPriceRules.some((rule) => rule.rentalShopId === "vivaldi-tomato")).toBe(false);
+    const vivaldiRule = (id: string) => rentalPriceRules.find((item) => item.id === id);
+    expect(vivaldiRule("vivaldi-tomato-equipment-ski-5h-26-27")).toMatchObject({ representativePrice: 30000 });
+    expect(vivaldiRule("vivaldi-tomato-equipment-ski-7h-26-27")).toBeUndefined();
+    expect(vivaldiRule("vivaldi-tomato-lift-6h-weekend-26-27")).toMatchObject({ representativePrice: 57000 });
+    expect(vivaldiRule("vivaldi-smile-clothing-7h-26-27")).toMatchObject({ representativePrice: 30000 });
+    expect(vivaldiRule("vivaldi-smile-lift-5h-weekday-26-27")).toMatchObject({ representativePrice: 49500 });
+    expect(vivaldiRule("vivaldi-smile-lift-package-5h-weekday-26-27")).toMatchObject({ representativePrice: 66000, includesClothing: false });
+    expect(vivaldiRule("vivaldi-smile-lift-package-6h-weekend-clothing-26-27")).toMatchObject({ representativePrice: 110000, includesClothing: true });
+    expect(vivaldiRule("vivaldi-vision-lift-5h-weekend-26-27")).toMatchObject({ representativePrice: 51000 });
+    expect(vivaldiRule("vivaldi-vision-lift-package-6h-weekend-clothing-26-27")).toMatchObject({ representativePrice: 88000 });
+    expect(vivaldiRule("vivaldi-boardyoon-lift-5h-weekday-26-27")).toMatchObject({ representativePrice: 49500, listPrice: 75000 });
+    expect(vivaldiRule("vivaldi-teamkorea-equipment-ski-5h-26-27")).toMatchObject({ representativePrice: 25000 });
+    expect(vivaldiRule("vivaldi-teamkorea-equipment-ski-6h-26-27")).toMatchObject({ representativePrice: 30000 });
+    expect(vivaldiRule("vivaldi-kk-15185675-lift-package-5h-weekday-25-26")).toMatchObject({ representativePrice: 58000, upcomingFallback: true });
+    expect(vivaldiRule("vivaldi-kk-15185675-lift-package-5h-weekend-25-26")).toMatchObject({ representativePrice: 66000 });
+    expect(vivaldiRule("vivaldi-kk-15185675-lift-package-6h-weekend-25-26")).toMatchObject({ representativePrice: 80000 });
+    expect(vivaldiRule("vivaldi-kk-15185675-lift-package-6h-weekend-clothing-25-26")).toMatchObject({ representativePrice: 88000 });
+    expect(rentalPriceRules.filter((rule) => rule.rentalShopId === "vivaldi-kk-15185675").every((rule) => rule.confidence === "confirmed" && rule.itemType.startsWith("lift"))).toBe(true);
   });
 
   it("keeps the researched Eden Valley rental directory and verified prices separated", () => {
@@ -154,12 +210,40 @@ describe("static data validation", () => {
   it("keeps the researched Jisan directory and confirmed 25/26 prices separated", () => {
     const shops = getRentalShopsForResort("jisan");
 
-    expect(shops.filter((shop) => !shop.id.endsWith("official-rental")).length).toBeGreaterThanOrEqual(11);
-    expect(shops.some((shop) => shop.id === "jisan-boss" && shop.dataStatus === "verified_25_26")).toBe(true);
+    expect(shops.filter((shop) => !shop.id.endsWith("official-rental")).length).toBeGreaterThanOrEqual(12);
+    expect(shops.some((shop) => ["jisan-boong", "jisan-roky", "jisan-camp", "jisan-season-company", "jisan-kk-16007036"].includes(shop.id))).toBe(false);
+    expect(shops.some((shop) => shop.id === "jisan-boss" && shop.dataStatus === "verified_26_27")).toBe(true);
     expect(shops.some((shop) => shop.id === "jisan-snowman" && shop.pickupAvailable)).toBe(true);
-    expect(shops.some((shop) => shop.id === "jisan-boardbox" && shop.dataStatus === "listed_25_26")).toBe(true);
+    expect(shops.some((shop) => shop.id === "jisan-boardbox" && shop.dataStatus === "verified_25_26")).toBe(true);
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "jisan-boss" && rule.representativePrice === 10000)).toBe(true);
-    expect(rentalPriceRules.some((rule) => rule.rentalShopId === "jisan-boardbox")).toBe(false);
+    // 지난 시즌 요금만 확인한 업체는 참고가로 쓴다. YG는 단품 없이 리프트+장비 묶음상품만 판다.
+    expect(rentalPriceRules.filter((rule) => rule.rentalShopId === "jisan-yg-leports").every((rule) => rule.season === "2025-2026" && rule.upcomingFallback && rule.itemType === "lift_equipment_package")).toBe(true);
+  });
+
+  it("applies Jisan 26/27 shop prices by day type and lift period", () => {
+    const rule = (id: string) => rentalPriceRules.find((item) => item.id === id);
+
+    expect(rule("jisan-boss-equipment-ski-weekday-all-26-27")).toMatchObject({ representativePrice: 10000, dayType: "weekday", timeSlot: "all" });
+    expect(rule("jisan-boss-clothing-weekend-all-26-27")).toMatchObject({ representativePrice: 15000, dayType: "weekend" });
+    expect(rule("jisan-boss-separate-sum-weekend-all-26-27")).toMatchObject({ representativePrice: 30000 });
+    expect(rule("jisan-boss-lift-4h-weekday-low-26-27")).toMatchObject({ representativePrice: 38500, listPrice: 77000, validFrom: "2026-12-01", validTo: "2026-12-10" });
+    expect(rule("jisan-boss-lift-4h-weekday-high-26-27")).toMatchObject({ representativePrice: 57500, validFrom: "2026-12-11", validTo: "2027-02-28" });
+    expect(rule("jisan-rshop-equipment-ski-3h-26-27")).toMatchObject({ representativePrice: 10000, listPrice: 50000 });
+    expect(rule("jisan-rshop-separate-sum-6h-26-27")).toMatchObject({ representativePrice: 45000, listPrice: 115000 });
+    expect(rule("jisan-rshop-lift-6h-weekend-26-27")).toMatchObject({ representativePrice: 74000, listPrice: 99000 });
+    expect(rule("jisan-kk-15988543-equipment-ski-6h-26-27")).toMatchObject({ representativePrice: 15000, listPrice: 20000 });
+    expect(rule("jisan-youthski-lift-4h-weekday-26-27")).toMatchObject({ representativePrice: 56200, listPrice: 75000, referenceSeason: "2025-2026" });
+    expect(rule("jisan-snowland-clothing-all-26-27")).toMatchObject({ representativePrice: 10000, listPrice: 15000 });
+    expect(rentalPriceRules.some((item) => item.rentalShopId === "jisan-snowland" && item.itemType === "lift_ticket")).toBe(false);
+    expect(rule("jisan-snowman-lift-6h-weekend-26-27")).toMatchObject({ representativePrice: 82000 });
+    expect(rule("jisan-yg-leports-lift-package-4h-weekday-25-26")).toMatchObject({ representativePrice: 63000, includesClothing: false, upcomingFallback: true });
+    expect(rule("jisan-kk-21692268-lift-package-2h-weekend-25-26")).toMatchObject({ representativePrice: 72400, listPrice: 108000, includesClothing: true });
+    expect(rule("jisan-boardbox-package-weekday-4h-25-26")).toMatchObject({ representativePrice: 40000, listPrice: 80000 });
+    expect(rentalPriceRules.some((item) => item.id.startsWith("jisan-boardbox-package-") && item.timeSlot === "6h")).toBe(false);
+    expect(rule("jisan-kk-10542380-lift-4h-weekday-full-25-26")).toMatchObject({ representativePrice: 48800, requiresFullRental: true });
+    expect(rule("jisan-kk-391261606-lift-package-4h-weekday-25-26")).toMatchObject({ representativePrice: 60000, validFrom: "2026-02-01", validTo: "2026-02-28" });
+    expect(rule("jisan-kk-391261606-lift-package-4h-weekend-25-26")).toBeUndefined();
+    expect(getShopStartingPrice("jisan-yg-leports")).toMatchObject({ price: 55000, label: expect.stringContaining("리프트권+장비 묶음") });
   });
 
   it("keeps the researched Phoenix directory and confirmed 25/26 prices separated", () => {
@@ -199,28 +283,32 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 24,
+      completedTargetCount: 34,
       progressPercent: 6,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,
       priorityThreeResearchCount: 12,
-      preliminaryResearchCount: 9,
-      latestResearchAt: "2026-11-21"
+      preliminaryResearchCount: 5,
+      latestResearchAt: "2026-11-26"
     });
     expect(new Set(priorityOneIds)).toEqual(new Set(["high1", "vivaldi", "yongpyong", "phoenix"]));
     expect(new Set(priorityTwoIds)).toEqual(new Set(["konjiam", "jisan", "elysian", "wellihilli", "alpensia"]));
     expect(new Set(priorityThreeIds)).toEqual(new Set(["oakvalley", "o2", "muju", "edenvalley"]));
-    const partiallyPublished = new Set(["vivaldi", "konjiam", "yongpyong", "alpensia"]);
-    // 하이원은 26/27 리프트 요금표만 게시됐고 렌탈은 아직 없다.
-    const liftOnlyPublished = new Set(["high1"]);
+    const partiallyPublished = new Set(["vivaldi", "konjiam", "yongpyong", "alpensia", "high1", "wellihilli", "oakvalley"]);
+    // 엘리시안은 26/27 리프트 요금표만 게시됐고 렌탈은 아직 없다.
+    const liftOnlyPublished = new Set(["elysian"]);
+    // 지산은 렌탈샵 요금만 확인했고 공식 리프트 요금은 아직 없다.
+    const rentalOnlyPublished = new Set(["jisan"]);
     expect(report.seasonTransition.resorts.every(resort =>
       resort.shuttle.status === "not_published" &&
       (partiallyPublished.has(resort.resortId)
         ? resort.lift.status === "in_review" && resort.rental.status === "in_review"
         : liftOnlyPublished.has(resort.resortId)
           ? resort.lift.status === "in_review" && resort.rental.status === "not_published"
-          : resort.lift.status === "not_published" && resort.rental.status === "not_published")
+          : rentalOnlyPublished.has(resort.resortId)
+            ? resort.lift.status === "not_published" && resort.rental.status === "in_review"
+            : resort.lift.status === "not_published" && resort.rental.status === "not_published")
     )).toBe(true);
   });
 
@@ -277,7 +365,7 @@ describe("static data validation", () => {
   it("keeps verified rental coordinates and exact Kakao place links together", () => {
     const located = rentalShops.filter((shop) => shop.latitude !== undefined && shop.longitude !== undefined);
     expect(located.length).toBeGreaterThanOrEqual(80);
-    expect(located.every((shop) => shop.kakaoPlaceId && ["2026-07-16", "2026-11-19"].includes(shop.locationCheckedAt ?? ""))).toBe(true);
+    expect(located.every((shop) => shop.kakaoPlaceId && ["2026-07-16", "2026-11-19", "2026-11-30"].includes(shop.locationCheckedAt ?? ""))).toBe(true);
     expect(located.every((shop) => shop.mapLinks?.kakao === `https://place.map.kakao.com/${shop.kakaoPlaceId}`)).toBe(true);
   });
 
@@ -295,8 +383,12 @@ describe("static data validation", () => {
       expect(lodgings.filter((lodging) => lodging.resortId === resort.id).length).toBeLessThanOrEqual(4);
     }
     // 가격을 확인하지 않은 업체는 가격 규칙을 만들지 않고 위치·연락처만 보여 준다.
-    expect(discovered.every((shop) => shop.dataStatus === "listed_25_26" && shop.latitude !== undefined && shop.mapLinks?.kakao === `https://place.map.kakao.com/${shop.kakaoPlaceId}`)).toBe(true);
-    expect(rentalPriceRules.some((rule) => rule.rentalShopId?.includes("-kk-"))).toBe(false);
+    // 곤지암·지산처럼 가격을 확인해 올린 업체만 예외다.
+    expect(discovered.every((shop) => shop.latitude !== undefined && shop.mapLinks?.kakao === `https://place.map.kakao.com/${shop.kakaoPlaceId}`)).toBe(true);
+    const unverified = new Set(discovered.filter((shop) => shop.dataStatus === "listed_25_26").map((shop) => shop.id));
+    // 지산·비발디는 운영자가 확인한 업체만 가격 확인 상태가 된다.
+    expect(discovered.filter((shop) => !["konjiam", "jisan", "vivaldi"].includes(shop.resortId)).every((shop) => shop.dataStatus === "listed_25_26")).toBe(true);
+    expect(rentalPriceRules.some((rule) => unverified.has(rule.rentalShopId ?? ""))).toBe(false);
     expect(lodgings.every((lodging) => lodging.kakaoPlaceId && lodging.mapLinks?.kakao === `https://place.map.kakao.com/${lodging.kakaoPlaceId}`)).toBe(true);
   });
 

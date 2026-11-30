@@ -77,6 +77,11 @@ body {
   width: min(1220px, calc(100% - 32px));
 }
 
+/* 트립 작업공간은 사이드바가 푸터 경계선까지 이어져야 하므로 데스크톱에서 푸터 위 여백을 없앤다. */
+@media (min-width: 1024px) {
+  body:has([data-trip-workspace]) .site-footer { margin-top: 0; }
+}
+
 @layer components {
   .glass-panel {
     border: 1px solid hsl(var(--border));

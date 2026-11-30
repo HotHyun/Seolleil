@@ -120,6 +120,9 @@ Use CSS variables from `src/app/globals.css`.
 - Separate overview, checklist, and cost/settlement into local workspace views.
 - On desktop use a sticky local sidebar; on mobile use horizontally scrollable top tabs with at least 44px touch targets.
 - Keep the current trip identity card visible while switching workspace views.
+- Overview is two blocks: a summary header (name, resort, D-day countdown, date range, nights, people, official links) and one decision list with a row each for rental, lift ticket, lodging, and transport.
+- Each row carries a text status (정해야 해요, 예약 전, 준비 완료, 선택됨, 필요 없음) and the whole row links to its view. Do not nest cards inside the list.
+- Checklist progress lives only in the desktop sidebar and the mobile trip menu, not in the overview body.
 - Edit link warning should remain clear.
 - Logged-in trip detail should say the trip is saved to "내 트립".
 

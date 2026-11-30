@@ -28,3 +28,11 @@ export function getTripDashboardNextAction(state: TripDashboardNextActionState) 
   if (!state.checklistReady) return { view: "checklist", label: "체크리스트 마무리" } as const;
   return { view: "budget", label: "비용 정리하기" } as const;
 }
+
+// 날짜는 모두 YYYY-MM-DD 문자열이다. today는 한국 날짜를 넘긴다.
+export function getTripCountdown(startDate: string, endDate: string, today: string) {
+  if (today > endDate) return "다녀옴";
+  if (today > startDate) return "여행 중";
+  const days = Math.round((Date.parse(startDate) - Date.parse(today)) / 86_400_000);
+  return days === 0 ? "D-DAY" : `D-${days}`;
+}

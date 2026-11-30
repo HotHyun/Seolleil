@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getRentalOptionsForResort } from "@/lib/pricing";
 import { compareRentalShops, pickShopDay, type ComparisonContext } from "@/lib/rental-shop-comparison";
 import type { RentalPriceRule, RentalShop } from "@/lib/types";
 
@@ -136,5 +137,25 @@ describe("compareRentalShops", () => {
   it("compares only the lift ticket when the traveler owns all equipment", () => {
     const { results } = compareRentalShops(groups, [day], 1, { ...context, needsEquipment: false, needsClothing: false });
     expect(results.find(result => result.shopId === "cheap")).toMatchObject({ perPerson: 45_000, savings: { perPerson: 15_000, basis: "lift_only" } });
+  });
+});
+
+// 실제 화면과 같은 데이터·계산으로, 가격을 반영한 리조트의 외부 렌탈샵이 "가격 일부 미확인"으로 빠지지 않는지 확인한다.
+describe("refreshed resorts price coverage", () => {
+  const cases = [
+    { resortId: "konjiam", slots: ["2h", "4h", "6h"], withoutPrice: [] as string[] },
+    // YG레포츠와 산타마을은 리프트+장비 묶음만 있고 의류 가격이 없다.
+    { resortId: "jisan", slots: ["2h", "3h", "4h", "6h"], withoutPrice: ["jisan-kk-391261606", "jisan-yg-leports"] },
+    { resortId: "vivaldi", slots: ["5h", "6h"], withoutPrice: [] as string[] }
+  ] as const;
+
+  it.each(cases)("prices every external $resortId shop on its sellable lift slots", ({ resortId, slots, withoutPrice }) => {
+    for (const date of ["2026-12-05", "2027-01-13", "2027-02-27"]) {
+      for (const timeSlot of slots) {
+        const { results } = compareRentalShops(getRentalOptionsForResort(resortId), [{ date, timeSlot }], 2, { rideType: "ski", needsEquipment: true, needsClothing: true });
+        const incomplete = results.filter(result => !result.isOfficial && !result.complete).map(result => result.shopId).sort();
+        expect(incomplete, `${resortId} ${date} ${timeSlot}`).toEqual([...withoutPrice]);
+      }
+    }
   });
 });

@@ -11,7 +11,9 @@ import { earliestSelectableDate, formatOpenDate, getSeasonOpening } from "@/lib/
 import { Field, Input } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select-field";
 import { departureLocations, resorts } from "@/data/resorts";
-import { priorityLabels, timeSlotLabels } from "@/lib/constants";
+import { priorityLabels } from "@/lib/constants";
+import { liftSlotOptions, sellableLiftSlot } from "@/lib/lift-slots";
+import type { TimeSlot } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { normalizeTransportType } from "@/lib/transport";
 import { currentPathWithSearch, readPendingTripDraft } from "@/lib/pending-trip-draft";
@@ -62,6 +64,8 @@ export function TripBuilderForm({
   const [tripDuration, setTripDuration] = React.useState("same_day");
   const [visitDate, setVisitDate] = React.useState("");
   const [endDate, setEndDate] = React.useState("");
+  // 사용자가 직접 고른 시간권. 스키장이나 날짜가 바뀌면 판매하는 시간권 안에서 다시 맞춘다.
+  const [pickedLiftSlot, setPickedLiftSlot] = React.useState<TimeSlot>();
   const [draftRevision, setDraftRevision] = React.useState(0);
   const formRef = React.useRef<HTMLFormElement>(null);
   const progress = ((step + 1) / steps.length) * 100;
@@ -84,6 +88,9 @@ export function TripBuilderForm({
   }, [isAuthenticated]);
 
   const draftValue = (name: string, fallback?: string) => draftValues[name] ?? fallback;
+  const slotDate = visitDate || draftValue("visitDate", "")!;
+  const slotResortId = slotDate ? selectedResort?.id : undefined;
+  const liftSlot = sellableLiftSlot(slotResortId, slotDate, pickedLiftSlot ?? draftValue("liftTicketTimeSlot", "4h") as TimeSlot);
 
   function goToNextStep() {
     const form = formRef.current;
@@ -338,10 +345,9 @@ export function TripBuilderForm({
                   <Field label="리프트 이용 시간">
                     <SelectField
                       name="liftTicketTimeSlot"
-                      defaultValue={draftValue("liftTicketTimeSlot", "4h")}
-                      options={Object.entries(timeSlotLabels)
-                        .filter(([value]) => value !== "all")
-                        .map(([value, label]) => ({ value, label }))}
+                      value={liftSlot}
+                      onValueChange={value => setPickedLiftSlot(value as TimeSlot)}
+                      options={liftSlotOptions(slotResortId, slotDate)}
                     />
                   </Field>
                   <Field label="숙박비 직접 입력">

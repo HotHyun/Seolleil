@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { getResortMapPoint } from "@/data/resort-map";
 import { labelKakaoMapLinks } from "@/lib/kakao-map-a11y";
+import { groupOverlappingPins } from "@/lib/map-pins";
 import { isVerifiedRentalShop } from "@/lib/rental-comparison";
 import type { ShopComparison } from "@/lib/rental-shop-comparison";
 import type { RentalPriceRule, RentalShop } from "@/lib/types";
@@ -18,6 +19,9 @@ export type RentalMapGroup = { shop: RentalShop; options: RentalPriceRule[] };
 export type RentalMapFilter = "all" | "verified" | "pickup" | "clothing" | "lift";
 
 type Overlay = { setMap: (map: null) => void };
+// 겹친 핀을 묶을 때만 쓰는 지도 API. 공용 지도 타입에는 없는 부분이다.
+type ProjectedMap = { getProjection: () => { containerPointFromCoords: (latlng: unknown) => { x: number; y: number } } };
+type MapEvents = Record<"addListener" | "removeListener", (target: unknown, type: string, handler: () => void) => void>;
 type Needs = { equipment: boolean; clothing: boolean };
 
 const filters: Array<[RentalMapFilter, string]> = [["all", "전체"], ["verified", "가격 확인"], ["pickup", "픽업"], ["clothing", "의류"], ["lift", "리프트권"]];
@@ -46,7 +50,9 @@ export function RentalMapPicker({ resortId, groups, results, people, needs, save
   const state = useKakaoMapSdk();
   const placeQueries = useMemo(() => groups.map(({ shop }) => ({ id: shop.id, latitude: shop.latitude, longitude: shop.longitude, address: shop.address, query: `${shop.name} 스키 렌탈` })), [groups]);
   const points = usePlacePoints(state, placeQueries);
-  const [listOpen, setListOpen] = useState(false);
+  // true면 전체 목록, 배열이면 겹친 핀에 해당하는 샵만 보여 준다.
+  const [listOpen, setListOpen] = useState<boolean | string[]>(false);
+  const listGroups = Array.isArray(listOpen) ? groups.filter(({ shop }) => listOpen.includes(shop.id)) : groups;
   const resortPoint = getResortMapPoint(resortId);
   const selected = groups.find(({ shop }) => shop.id === selectedId) ?? null;
   const mappedCount = Object.keys(points).length;
@@ -72,27 +78,45 @@ export function RentalMapPicker({ resortId, groups, results, people, needs, save
       map.setBounds(bounds, 90, 40, 90, 40);
     }
 
-    overlaysRef.current.forEach(overlay => overlay.setMap(null));
-    overlaysRef.current = [];
-    if (resortPoint) overlaysRef.current.push(new maps.CustomOverlay({ map, position: new maps.LatLng(resortPoint.lat, resortPoint.lng), content: resortPin(), yAnchor: 0.5, xAnchor: 0.5, zIndex: 1 }));
-    groups.forEach(({ shop }) => {
-      const point = points[shop.id];
-      if (!point) return;
-      const result = results.get(shop.id);
-      const isSelected = shop.id === selectedId;
-      const saved = shop.id === savedShopId;
-      const total = result?.complete ? result.total! : null;
-      const element = createPin({
-        name: shop.name,
-        sub: total !== null ? formatCurrency(total) : "가격 일부 미확인",
-        ariaLabel: `${shop.name} ${total !== null ? `예상 총액 ${formatCurrency(total)}` : "가격 일부 미확인"}${saved ? " 선택한 샵" : ""}`,
-        saved,
-        selected: isSelected,
-        dashed: !result?.complete,
-        onClick: () => onSelect(shop.id)
+    // 겹치는 핀은 하나로 묶는다. 대표는 고른 샵, 확정한 샵, 목록 순서(총액이 낮은 순)로 정한다.
+    const drawPins = () => {
+      overlaysRef.current.forEach(overlay => overlay.setMap(null));
+      overlaysRef.current = [];
+      if (resortPoint) overlaysRef.current.push(new maps.CustomOverlay({ map, position: new maps.LatLng(resortPoint.lat, resortPoint.lng), content: resortPin(), yAnchor: 0.5, xAnchor: 0.5, zIndex: 1 }));
+      const projection = (map as unknown as ProjectedMap).getProjection();
+      const priority = (id: string) => id === selectedId ? 0 : id === savedShopId ? 1 : 2;
+      const positions = groups
+        .filter(({ shop }) => points[shop.id])
+        .map(({ shop }) => ({ id: shop.id, ...projection.containerPointFromCoords(new maps.LatLng(points[shop.id].lat, points[shop.id].lng)) }))
+        .map(({ id, x, y }) => ({ id, x, y }))
+        .sort((left, right) => priority(left.id) - priority(right.id));
+
+      groupOverlappingPins(positions).forEach(({ leader, ids }, index) => {
+        const { shop } = groups.find(group => group.shop.id === leader.id)!;
+        const point = points[shop.id];
+        const result = results.get(shop.id);
+        const isSelected = shop.id === selectedId;
+        const saved = ids.includes(savedShopId ?? "");
+        const total = result?.complete ? result.total! : null;
+        const others = ids.length - 1;
+        const price = total !== null ? formatCurrency(total) : "가격 일부 미확인";
+        const element = createPin({
+          name: shop.name,
+          sub: others ? `${price} 외 ${others}곳` : price,
+          ariaLabel: `${shop.name} ${total !== null ? `예상 총액 ${price}` : price}${saved ? " 선택한 샵" : ""}${others ? ` 외 ${others}곳, 눌러서 목록 보기` : ""}`,
+          saved: shop.id === savedShopId,
+          selected: isSelected,
+          dashed: !result?.complete,
+          onClick: () => { if (others) setListOpen(ids); else onSelect(shop.id); }
+        });
+        overlaysRef.current.push(new maps.CustomOverlay({ map, position: new maps.LatLng(point.lat, point.lng), content: element, yAnchor: 1, xAnchor: 0.5, zIndex: isSelected ? 300 : saved ? 200 : 100 - index, clickable: true }));
       });
-      overlaysRef.current.push(new maps.CustomOverlay({ map, position: new maps.LatLng(point.lat, point.lng), content: element, yAnchor: 1, xAnchor: 0.5, zIndex: isSelected ? 30 : saved ? 20 : 10, clickable: true }));
-    });
+    };
+    drawPins();
+    // 확대·축소하면 핀 사이 거리가 달라지므로 다시 묶는다.
+    const events = maps.event as unknown as MapEvents;
+    events.addListener(map, "zoom_changed", drawPins);
+    return () => events.removeListener(map, "zoom_changed", drawPins);
   }, [groups, onSelect, points, resortPoint, results, savedShopId, selectedId, state]);
 
   useEffect(() => {
@@ -126,11 +150,11 @@ export function RentalMapPicker({ resortId, groups, results, people, needs, save
       {selected ? card : null}
     </div>}
 
-    <Drawer open={listOpen} onOpenChange={setListOpen}>
+    <Drawer open={Boolean(listOpen)} onOpenChange={open => setListOpen(open)}>
       <DrawerContent className="lg:mx-auto lg:max-w-xl">
-        <DrawerTitle className="text-lg font-semibold">렌탈샵 목록</DrawerTitle>
+        <DrawerTitle className="text-lg font-semibold">{Array.isArray(listOpen) ? `이 위치의 렌탈샵 ${listGroups.length}곳` : "렌탈샵 목록"}</DrawerTitle>
         <DrawerDescription className="mb-3 mt-1 text-sm text-muted-foreground">전체 일정 기준 예상 총액이 낮은 순이에요. 고르면 지도에서 위치를 보여 줘요.</DrawerDescription>
-        <ShopList groups={groups} results={results} savedShopId={savedShopId} selectedId={selectedId} onSelect={id => { onSelect(id); setListOpen(false); }} />
+        <ShopList groups={listGroups} results={results} savedShopId={savedShopId} selectedId={selectedId} onSelect={id => { onSelect(id); setListOpen(false); }} />
       </DrawerContent>
     </Drawer>
   </>;

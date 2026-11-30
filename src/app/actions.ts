@@ -11,6 +11,7 @@ import { estimateTripCost, getRentalOptionsForResort } from "@/lib/pricing";
 import { pickShopDay } from "@/lib/rental-shop-comparison";
 import { isLegacyTransportType, normalizeTransportType } from "@/lib/transport";
 import { buildRequiredTasks, getRecommendations } from "@/lib/recommendation";
+import { sellableLiftSlot } from "@/lib/lift-slots";
 import { createToken, hashToken } from "@/lib/tokens";
 import { canEditOwnedTrip, canManageTripSharing, canMutateWithSharePermission, createdTripDestination } from "@/lib/trip-access";
 import { parseTripInput } from "@/lib/trip-input";
@@ -135,6 +136,8 @@ export async function createTripAction(formData: FormData) {
     throw new Error("선택한 스키장 추천 결과를 찾을 수 없습니다.");
   }
 
+  // 추천 화면에서 고른 시간권을 이 스키장이 팔지 않으면 판매하는 시간권으로 저장한다.
+  input.liftTicketTimeSlot = sellableLiftSlot(resortId, input.visitDate, input.liftTicketTimeSlot);
   const editToken = createToken();
   const shareToken = createToken();
   const { visitDate, endDate } = resolveTripRange(input);
@@ -238,6 +241,7 @@ export async function createDirectTripAction(formData: FormData) {
     throw new Error("선택한 스키장을 찾을 수 없습니다.");
   }
 
+  input.liftTicketTimeSlot = sellableLiftSlot(resort.id, input.visitDate, input.liftTicketTimeSlot);
   const departure = departureLocations.find((location) => location.id === input.departureLocation);
   const distance = departure?.distances[resort.id];
   const cost = estimateTripCost(resort, input);
@@ -683,7 +687,7 @@ export async function updateTripDecisionSafeAction(formData: FormData) {
       taskCategory = "lift_ticket";
     } else if (decision === "lift") {
       const value = String(formData.get("liftTicketTimeSlot") ?? "");
-      if (!["2h", "3h", "4h", "6h", "night", "full_day"].includes(value)) throw new AppError("INVALID_INPUT", "리프트권을 다시 선택해 주세요.");
+      if (!["2h", "3h", "4h", "5h", "6h", "7h", "night", "full_day"].includes(value)) throw new AppError("INVALID_INPUT", "리프트권을 다시 선택해 주세요.");
       patch.liftTicketTimeSlot = value;
       patch.selectedLiftTicketOptionId = null;
       taskCategory = "lift_ticket";

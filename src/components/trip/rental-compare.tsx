@@ -3,9 +3,12 @@
 import { useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { RentalMapPicker, type RentalMapFilter, type RentalMapGroup } from "@/components/trip/rental-map-picker";
+import { formatSummaryDate } from "@/components/trip/day-summary-panel";
 import { ShopPriceBreakdown } from "@/components/trip/rental-compare-parts";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { timeSlotLabels } from "@/lib/constants";
+import { getSellableLiftSlots, isLiftSlotNotSold } from "@/lib/pricing";
 import { isVerifiedRentalShop } from "@/lib/rental-comparison";
 import { compareRentalShops } from "@/lib/rental-shop-comparison";
 import type { SkiDayPlan } from "@/lib/trip-ski-plan";
@@ -15,7 +18,7 @@ import { formatCurrency } from "@/lib/utils";
 type Access = { name: string; value: string };
 
 // 첫 질문 "어디서 빌리고 리프트권을 살까요?"에 답하는 지도. 핀에는 예상 총액이, 카드에는 리프트권·장비·의류 가격과 공식 대비 절약액이 나온다.
-export function RentalCompare({ resortId, groups, days, peopleCount, rideType, ownsEquipment, ownsClothing, savedShopId, canEdit, access, save }: {
+export function RentalCompare({ resortId, groups, days, peopleCount, rideType, ownsEquipment, ownsClothing, savedShopId, canEdit, access, save, onEditSchedule }: {
   resortId: string;
   groups: RentalMapGroup[];
   days: SkiDayPlan[];
@@ -27,6 +30,7 @@ export function RentalCompare({ resortId, groups, days, peopleCount, rideType, o
   canEdit: boolean;
   access: Access;
   save: (data: FormData) => Promise<boolean>;
+  onEditSchedule?: () => void;
 }) {
   const needs = useMemo(() => ({ equipment: !ownsEquipment, clothing: !ownsClothing }), [ownsClothing, ownsEquipment]);
   const [filter, setFilter] = useState<RentalMapFilter>("all");
@@ -47,6 +51,9 @@ export function RentalCompare({ resortId, groups, days, peopleCount, rideType, o
     const visibleByPrice = result.complete || showUnpriced || shop.id === savedShopId;
     return matches && visibleByPrice ? [group] : [];
   }), [filter, groupById, results, savedShopId, showUnpriced]);
+  // 리조트가 팔지 않는 시간권이 하루라도 있으면 그 날짜 때문에 총액이나 공식 비교가 빠지므로 이유를 알려 준다.
+  const unsoldDays = useMemo(() => days.filter(day => isLiftSlotNotSold(resortId, day.timeSlot, day.date)), [days, resortId]);
+  const noneComplete = results.every(result => !result.complete);
   const unpricedCount = results.filter(result => !result.complete).length;
   const chosen = savedShopId ? resultById.get(savedShopId) : undefined;
   const chosenShop = savedShopId ? groupById.get(savedShopId)?.shop : undefined;
@@ -71,6 +78,15 @@ export function RentalCompare({ resortId, groups, days, peopleCount, rideType, o
     {chosen?.complete && chosenShop ? <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-emerald-500/40 bg-emerald-500/[0.06] px-3.5 py-2.5" role="status">
       <p className="flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-200"><Check aria-hidden="true" className="h-4 w-4" />{chosenShop.name}으로 정했어요</p>
       <p className="text-sm font-semibold tabular-nums">{formatCurrency(chosen.total!)}{chosen.savings && chosen.savings.perPerson > 0 ? <span className="ml-2 text-emerald-800 dark:text-emerald-200">공식보다 {formatCurrency(chosen.savings.total)} 아낌</span> : null}</p>
+    </div> : null}
+
+    {unsoldDays.length ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-3" role="alert">
+      <div className="min-w-0 text-sm leading-6">
+        <p className="font-semibold">리조트가 팔지 않는 이용 시간이 있어요</p>
+        <ul className="text-xs text-muted-foreground">{unsoldDays.map(day => <li key={day.date}>{formatSummaryDate(day.date)} {timeSlotLabels[day.timeSlot]} · 판매 중: {getSellableLiftSlots(resortId, day.date).map(slot => timeSlotLabels[slot]).join(", ")}</li>)}</ul>
+        <p className="text-xs text-muted-foreground">{noneComplete ? "그래서 모든 샵의 총액을 계산할 수 없어요. 이용 시간을 바꾸면 가격이 보여요." : "이 날짜는 공식 가격과 비교할 수 없고, 가격이 빠지는 샵이 있어요."}</p>
+      </div>
+      {canEdit && onEditSchedule ? <Button type="button" variant="secondary" className="h-10 shrink-0 px-3 text-xs" onClick={onEditSchedule}>스키 일정 수정</Button> : null}
     </div> : null}
 
     <RentalMapPicker resortId={resortId} groups={visibleGroups} results={resultById} people={peopleCount} needs={needs} savedShopId={savedShopId} selectedId={selectedId} onSelect={setSelectedId} filter={filter} onFilter={setFilter} canEdit={canEdit} onPick={setConfirmId} unpricedToggle={unpricedCount ? { count: unpricedCount, active: showUnpriced, onToggle: () => setShowUnpriced(value => !value) } : undefined} />

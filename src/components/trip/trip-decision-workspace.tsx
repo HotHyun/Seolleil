@@ -65,7 +65,7 @@ export function TripDecisionWorkspace({ view, trip, rentalGroups, lodgingOptions
 
     {view === "rental_lift" ? <>
     <section id="compare" className="scroll-mt-28">
-      {trip.skiPlan.days.length ? <RentalCompare resortId={trip.resortId} groups={rentalGroups} days={trip.skiPlan.days} peopleCount={trip.peopleCount} rideType={trip.rideType} ownsEquipment={Boolean(trip.ownsEquipment)} ownsClothing={Boolean(trip.ownsClothing)} savedShopId={trip.skiPlan.days[0]?.rentalShopId ?? null} canEdit={canEdit} access={access} save={saveDecision} /> : <div className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">먼저 스키를 탈 날짜를 저장해 주세요.{canEdit ? <Button type="button" variant="secondary" className="ml-2 h-9" onClick={() => setScheduleOpen(true)}>일정 정하기</Button> : null}</div>}
+      {trip.skiPlan.days.length ? <RentalCompare resortId={trip.resortId} groups={rentalGroups} days={trip.skiPlan.days} peopleCount={trip.peopleCount} rideType={trip.rideType} ownsEquipment={Boolean(trip.ownsEquipment)} ownsClothing={Boolean(trip.ownsClothing)} savedShopId={trip.skiPlan.days[0]?.rentalShopId ?? null} canEdit={canEdit} access={access} save={saveDecision} onEditSchedule={() => setScheduleOpen(true)} /> : <div className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">먼저 스키를 탈 날짜를 저장해 주세요.{canEdit ? <Button type="button" variant="secondary" className="ml-2 h-9" onClick={() => setScheduleOpen(true)}>일정 정하기</Button> : null}</div>}
       <NearbyPlaceHelp resortName={resortName} kind="rental" className="mt-3" />
     </section>
 

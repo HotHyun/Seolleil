@@ -72,7 +72,7 @@ describe("pricing", () => {
       liftOption.id
     );
 
-    expect(resolveLiftPrice("jisan", "4h", "2027-01-16")).toMatchObject({ referenceSeason: "2025-2026", confidence: "estimated", adultPrice: 75000 });
+    expect(resolveLiftPrice("jisan", "4h", "2027-01-16")).toMatchObject({ referenceSeason: "2025-2026", confidence: "estimated", adultPrice: 92000 });
     expect(resolveLiftPrice("konjiam", "4h", "2027-01-16")).toMatchObject({ season: "2026-2027", confidence: "confirmed", adultPrice: 96000 });
     expect(resolveLiftPrice("konjiam", "4h", "2027-01-16")).not.toHaveProperty("referenceSeason");
     expect(resolveLiftPrice("konjiam", "4h", "2027-01-14")).toMatchObject({ adultPrice: 81000 });
@@ -375,5 +375,15 @@ describe("lift and equipment packages", () => {
     const estimate = estimateTripCost(jisan, input, undefined, undefined, undefined, plan);
     expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 0 });
     expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 126000, referenceSeason: "2025-2026" });
+  });
+});
+
+describe("Jisan weekend lift prices", () => {
+  it("uses the weekend price on weekends and the weekday price otherwise, including 26/27 reference dates", () => {
+    expect(resolveLiftPrice("jisan", "4h", "2027-01-16")).toMatchObject({ adultPrice: 92000, referenceSeason: "2025-2026" });
+    expect(resolveLiftPrice("jisan", "2h", "2027-01-17")).toMatchObject({ adultPrice: 82000 });
+    expect(resolveLiftPrice("jisan", "6h", "2027-01-16")).toMatchObject({ adultPrice: 97000 });
+    expect(resolveLiftPrice("jisan", "4h", "2027-01-13")).toMatchObject({ adultPrice: 75000 });
+    expect(resolveLiftPrice("jisan", "4h", "2027-01-15")).toMatchObject({ adultPrice: 75000 });
   });
 });

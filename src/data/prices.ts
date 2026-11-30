@@ -383,7 +383,31 @@ const daySpecificPriceRules: PriceRule[] = [
     verifiedByHuman: true,
     verificationNote: "공식 공지의 주말 6시간 정상가 기준.",
     memo: "날짜가 주말이면 all 규칙보다 우선 적용한다."
-  }
+  },
+  // 지산 25/26 정상가는 주말이 따로다. 종합요금의 all 규칙은 주중 값이라 주말에는 이 규칙이 우선한다.
+  ...([["2h", 82000], ["3h", 87000], ["4h", 92000], ["6h", 97000]] as const).map(([timeSlot, price]): PriceRule => ({
+    id: `jisan-lift-${timeSlot}-weekend`,
+    resortId: "jisan",
+    season: CURRENT_SEASON,
+    itemType: "lift_ticket",
+    label: `지산 포레스트 리조트 ${timeSlot} 리프트권 주말`,
+    validFrom: seasonStart,
+    validTo: seasonEnd,
+    dayType: "weekend",
+    timeSlot,
+    adultPrice: price,
+    priceMin: price,
+    priceMax: price,
+    sourceType: "official_site",
+    sourceName: "지산리조트 25/26 종합요금안내",
+    sourceUrl: "https://www.jisanresort.co.kr/m/ski/use/rental.asp",
+    bookingUrl: "https://www.jisanresort.co.kr/m/ski/use/rental.asp",
+    confidence: "confirmed",
+    lastCheckedAt: checkedAt,
+    verifiedByHuman: true,
+    verificationNote: "공식 25/26 리프트 정상가의 주말 값. 대인·소인 통합.",
+    memo: "날짜가 주말이면 all 규칙보다 우선 적용한다."
+  }))
 ];
 
 priceRules.push(...daySpecificPriceRules);

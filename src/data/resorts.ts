@@ -1,4 +1,5 @@
 import { jisanShopUpdates2627 } from "@/data/jisan-rental-shops-26-27";
+import { vivaldiAddedRentalShops, vivaldiShopUpdates2627 } from "@/data/vivaldi-rental-shops-26-27";
 import { konjiamShopUpdates2627 } from "@/data/konjiam-rental-shops-26-27";
 import type { RentalShop, SkiResort } from "@/lib/types";
 import { rentalLocationRecords } from "@/data/rental-locations";
@@ -375,23 +376,7 @@ export const resorts: SkiResort[] = [
 export const rentalShops: RentalShop[] = [
   ...verifiedRentalShops2526,
   ...discoveredRentalShops,
-  {
-    id: "vivaldi-thedream",
-    resortId: "vivaldi",
-    name: "더드림 렌탈 패키지",
-    url: "https://www.waug.com/ko/themes/506/",
-    mapLinks: {
-      naver: "https://map.naver.com/p/search/%EB%B9%84%EB%B0%9C%EB%94%94%ED%8C%8C%ED%81%AC%20%EB%8D%94%EB%93%9C%EB%A6%BC%20%EB%A0%8C%ED%83%88"
-    },
-    equipmentRentalAvailable: true,
-    clothingRentalAvailable: true,
-    pickupAvailable: true,
-    deliveryAvailable: false,
-    distanceMinutes: 10,
-    recommendationTags: ["외부샵", "패키지", "예약처"],
-    sourceUrl: "https://www.waug.com/ko/themes/506/",
-    lastCheckedAt: checkedAt
-  },
+  ...vivaldiAddedRentalShops,
   {
     id: "yongpyong-drsnow",
     resortId: "yongpyong",
@@ -784,7 +769,7 @@ const verifiedLegacyRentalShopIds = new Set([
 ]);
 
 for (const shop of rentalShops) {
-  Object.assign(shop, konjiamShopUpdates2627[shop.id], jisanShopUpdates2627[shop.id]);
+  Object.assign(shop, konjiamShopUpdates2627[shop.id], jisanShopUpdates2627[shop.id], vivaldiShopUpdates2627[shop.id]);
   const location = rentalLocationRecords[shop.id as keyof typeof rentalLocationRecords];
   if (location) {
     shop.latitude = location.latitude;

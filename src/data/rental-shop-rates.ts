@@ -26,8 +26,10 @@ export type ShopRates = {
   weekendClothing?: Tier;
   /** 지난 시즌(25/26) 요금표만 확인한 업체. 26/27 방문일에는 참고가로 보여 준다. */
   referenceOnly?: boolean;
-  /** 리프트권과 장비를 묶어서 파는 상품. */
-  liftPackage?: LiftPackage;
+  /** 리프트권과 장비를 묶어서 파는 상품. 의류 포함 여부별로 여러 개면 배열로 적는다. */
+  liftPackage?: LiftPackage | LiftPackage[];
+  /** 업체의 대여 시간 구분이 리조트 기본값과 다른 경우. */
+  slots?: Record<TierKey, readonly TimeSlot[]>;
   /** 금요일도 주말 요금을 받는 업체. */
   fridayAsWeekend?: boolean;
   /** 업체가 파는 장비+의류 묶음상품. 장비·의류를 따로 빌리는 합계와 함께 보여 준다. */
@@ -58,6 +60,8 @@ export type ShopLift = {
 };
 
 export type LiftPackage = {
+  /** 한 업체에 묶음상품이 여러 개일 때 규칙 id를 나누는 말. */
+  key?: string;
   includesClothing: boolean;
   memo: string;
   period?: { label: string; validFrom: string; validTo: string };
@@ -124,7 +128,7 @@ function rulesForShop(shop: ShopRates, config: Config): RentalPriceRule[] {
   };
   const slots: Array<[TierKey, TimeSlot]> = shop.anyTime
     ? [["short", "all"]]
-    : (["short", "long"] as const).flatMap(tier => config.slots[tier].map((timeSlot): [TierKey, TimeSlot] => [tier, timeSlot]));
+    : (["short", "long"] as const).flatMap(tier => (shop.slots ?? config.slots)[tier].map((timeSlot): [TierKey, TimeSlot] => [tier, timeSlot]));
 
   const rentalRules = slots.flatMap(([tier, timeSlot]) => {
     const hours = shop.anyTime ? "" : shop.hours?.[tier] ?? (tier === "short" ? "4시간" : "6시간");
@@ -200,15 +204,15 @@ function rulesForShop(shop: ShopRates, config: Config): RentalPriceRule[] {
     memo: lift.memo
   }))));
 
-  const pack = shop.liftPackage;
-  const packageRules = (pack?.prices ?? []).flatMap(({ timeSlot, ...prices }) => (["weekday", "weekend"] as const).flatMap((dayType): RentalPriceRule[] => {
+  const packs = shop.liftPackage === undefined ? [] : Array.isArray(shop.liftPackage) ? shop.liftPackage : [shop.liftPackage];
+  const packageRules = packs.flatMap(pack => pack.prices.flatMap(({ timeSlot, ...prices }) => (["weekday", "weekend"] as const).flatMap((dayType): RentalPriceRule[] => {
     const price = prices[dayType];
-    if (!pack || price === undefined) return [];
+    if (price === undefined) return [];
     const parts = pack.includesClothing ? "리프트권+장비+의류" : "리프트권+장비";
     return [{
       ...common,
       ...priceFields(price),
-      id: `${shop.shopId}-lift-package-${timeSlot}-${dayType}-${seasonKey}`,
+      id: `${shop.shopId}-lift-package-${timeSlot}-${dayType}${pack.key ? `-${pack.key}` : ""}-${seasonKey}`,
       itemType: "lift_equipment_package",
       includesClothing: pack.includesClothing,
       rideType: "all",
@@ -219,7 +223,7 @@ function rulesForShop(shop: ShopRates, config: Config): RentalPriceRule[] {
       label: `${parts} 묶음 ${timeSlot.replace("h", "시간")} ${dayType === "weekday" ? "주중" : "주말"}${pack.period ? ` ${pack.period.label}` : ""}`,
       memo: pack.memo
     }];
-  }));
+  })));
 
   return [...rentalRules, ...liftRules, ...packageRules];
 }

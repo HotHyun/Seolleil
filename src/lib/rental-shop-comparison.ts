@@ -172,10 +172,12 @@ export function pickShopDay(group: ComparisonGroup, day: ComparisonDay, context:
 
   // 리프트권+장비 묶음상품(의류가 없으면 따로 빌린 값을 더한다)이 따로 사는 것보다 쌀 때만 고른다.
   if (!context.needsEquipment) return separate;
-  const liftPackage = applicable
-    .filter(option => option.itemType === "lift_equipment_package" && priceOf(option) > 0)
+  const liftPackages = applicable.filter(option => option.itemType === "lift_equipment_package" && priceOf(option) > 0);
+  // 업체가 의류까지 넣은 묶음상품을 따로 팔면 그 값을 쓰고, 의류 없는 묶음에 의류를 더해 만들지 않는다.
+  const sellsClothingPackage = liftPackages.some(option => option.includesClothing);
+  const liftPackage = liftPackages
     .map(option => {
-      const extra = context.needsClothing && !option.includesClothing ? clothing : undefined;
+      const extra = context.needsClothing && !option.includesClothing && !sellsClothingPackage ? clothing : undefined;
       const usable = !context.needsClothing || option.includesClothing || Boolean(extra);
       return { option, extra, total: usable ? priceOf(option) + (extra ? priceOf(extra) : 0) : Number.POSITIVE_INFINITY };
     })
@@ -288,7 +290,8 @@ export function compareRentalShops(groups: ComparisonGroup[], days: ComparisonDa
 
   results.sort((left, right) => {
     if (left.complete !== right.complete) return Number(right.complete) - Number(left.complete);
-    if (left.complete) return (right.savings?.perPerson ?? -Infinity) - (left.savings?.perPerson ?? -Infinity) || (left.perPerson ?? 0) - (right.perPerson ?? 0);
+    // 절약액은 비교 기준이 샵마다 달라질 수 있어(공식 렌탈 가격이 일부 없는 리조트) 총액으로 정렬한다.
+    if (left.complete) return (left.perPerson ?? 0) - (right.perPerson ?? 0);
     return 0;
   });
   return { baseline, results };

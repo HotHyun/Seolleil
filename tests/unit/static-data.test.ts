@@ -123,10 +123,30 @@ describe("static data validation", () => {
     const shops = getRentalShopsForResort("vivaldi");
 
     expect(shops.filter((shop) => !shop.id.endsWith("official-rental")).length).toBeGreaterThanOrEqual(7);
-    expect(shops.some((shop) => shop.id === "vivaldi-jamesboard" && shop.dataStatus === "verified_25_26")).toBe(true);
-    expect(shops.some((shop) => shop.id === "vivaldi-tomato" && shop.dataStatus === "listed_25_26")).toBe(true);
+    expect(shops.some((shop) => shop.id === "vivaldi-jamesboard" && shop.dataStatus === "verified_26_27")).toBe(true);
+    const removed = ["vivaldi-thedream", "vivaldi-kk-1076294107", "vivaldi-kk-1517824190", "vivaldi-kk-9945048", "vivaldi-kk-174594683", "vivaldi-kk-655995239"];
+    expect(shops.some((shop) => removed.includes(shop.id))).toBe(false);
+    expect(["vivaldi-boss", "vivaldi-snowview", "vivaldi-teamkorea"].every((id) => shops.some((shop) => shop.id === id && shop.dataStatus === "verified_26_27" && shop.latitude !== undefined))).toBe(true);
+    expect(shops.some((shop) => shop.id === "vivaldi-tomato" && shop.dataStatus === "verified_26_27")).toBe(true);
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "vivaldi-jamesboard")).toBe(true);
-    expect(rentalPriceRules.some((rule) => rule.rentalShopId === "vivaldi-tomato")).toBe(false);
+    const vivaldiRule = (id: string) => rentalPriceRules.find((item) => item.id === id);
+    expect(vivaldiRule("vivaldi-tomato-equipment-ski-5h-26-27")).toMatchObject({ representativePrice: 30000 });
+    expect(vivaldiRule("vivaldi-tomato-equipment-ski-7h-26-27")).toBeUndefined();
+    expect(vivaldiRule("vivaldi-tomato-lift-6h-weekend-26-27")).toMatchObject({ representativePrice: 57000 });
+    expect(vivaldiRule("vivaldi-smile-clothing-7h-26-27")).toMatchObject({ representativePrice: 30000 });
+    expect(vivaldiRule("vivaldi-smile-lift-5h-weekday-26-27")).toMatchObject({ representativePrice: 49500 });
+    expect(vivaldiRule("vivaldi-smile-lift-package-5h-weekday-26-27")).toMatchObject({ representativePrice: 66000, includesClothing: false });
+    expect(vivaldiRule("vivaldi-smile-lift-package-6h-weekend-clothing-26-27")).toMatchObject({ representativePrice: 110000, includesClothing: true });
+    expect(vivaldiRule("vivaldi-vision-lift-5h-weekend-26-27")).toMatchObject({ representativePrice: 51000 });
+    expect(vivaldiRule("vivaldi-vision-lift-package-6h-weekend-clothing-26-27")).toMatchObject({ representativePrice: 88000 });
+    expect(vivaldiRule("vivaldi-boardyoon-lift-5h-weekday-26-27")).toMatchObject({ representativePrice: 49500, listPrice: 75000 });
+    expect(vivaldiRule("vivaldi-teamkorea-equipment-ski-5h-26-27")).toMatchObject({ representativePrice: 25000 });
+    expect(vivaldiRule("vivaldi-teamkorea-equipment-ski-6h-26-27")).toMatchObject({ representativePrice: 30000 });
+    expect(vivaldiRule("vivaldi-kk-15185675-lift-package-5h-weekday-25-26")).toMatchObject({ representativePrice: 58000, upcomingFallback: true });
+    expect(vivaldiRule("vivaldi-kk-15185675-lift-package-5h-weekend-25-26")).toMatchObject({ representativePrice: 66000 });
+    expect(vivaldiRule("vivaldi-kk-15185675-lift-package-6h-weekend-25-26")).toMatchObject({ representativePrice: 80000 });
+    expect(vivaldiRule("vivaldi-kk-15185675-lift-package-6h-weekend-clothing-25-26")).toMatchObject({ representativePrice: 88000 });
+    expect(rentalPriceRules.filter((rule) => rule.rentalShopId === "vivaldi-kk-15185675").every((rule) => rule.confidence === "confirmed" && rule.itemType.startsWith("lift"))).toBe(true);
   });
 
   it("keeps the researched Eden Valley rental directory and verified prices separated", () => {
@@ -264,7 +284,7 @@ describe("static data validation", () => {
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
       completedTargetCount: 34,
-      progressPercent: 7,
+      progressPercent: 6,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,
@@ -345,7 +365,7 @@ describe("static data validation", () => {
   it("keeps verified rental coordinates and exact Kakao place links together", () => {
     const located = rentalShops.filter((shop) => shop.latitude !== undefined && shop.longitude !== undefined);
     expect(located.length).toBeGreaterThanOrEqual(80);
-    expect(located.every((shop) => shop.kakaoPlaceId && ["2026-07-16", "2026-11-19"].includes(shop.locationCheckedAt ?? ""))).toBe(true);
+    expect(located.every((shop) => shop.kakaoPlaceId && ["2026-07-16", "2026-11-19", "2026-11-30"].includes(shop.locationCheckedAt ?? ""))).toBe(true);
     expect(located.every((shop) => shop.mapLinks?.kakao === `https://place.map.kakao.com/${shop.kakaoPlaceId}`)).toBe(true);
   });
 
@@ -366,8 +386,8 @@ describe("static data validation", () => {
     // 곤지암·지산처럼 가격을 확인해 올린 업체만 예외다.
     expect(discovered.every((shop) => shop.latitude !== undefined && shop.mapLinks?.kakao === `https://place.map.kakao.com/${shop.kakaoPlaceId}`)).toBe(true);
     const unverified = new Set(discovered.filter((shop) => shop.dataStatus === "listed_25_26").map((shop) => shop.id));
-    // 지산은 운영자가 확인한 업체만 가격 확인 상태가 된다.
-    expect(discovered.filter((shop) => !["konjiam", "jisan"].includes(shop.resortId)).every((shop) => shop.dataStatus === "listed_25_26")).toBe(true);
+    // 지산·비발디는 운영자가 확인한 업체만 가격 확인 상태가 된다.
+    expect(discovered.filter((shop) => !["konjiam", "jisan", "vivaldi"].includes(shop.resortId)).every((shop) => shop.dataStatus === "listed_25_26")).toBe(true);
     expect(rentalPriceRules.some((rule) => unverified.has(rule.rentalShopId ?? ""))).toBe(false);
     expect(lodgings.every((lodging) => lodging.kakaoPlaceId && lodging.mapLinks?.kakao === `https://place.map.kakao.com/${lodging.kakaoPlaceId}`)).toBe(true);
   });

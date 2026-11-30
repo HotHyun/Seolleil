@@ -77,6 +77,16 @@ describe("lift and equipment packages", () => {
     expect(pickShopDay(group, day, context)).toMatchObject({ lift: 45_000, rental: 40_000, liftBundle: 0 });
   });
 
+  it("uses the shop's own package with clothing instead of adding clothing to the smaller package", () => {
+    const group = { shop: shop("two-packages"), options: [
+      rule("two-packages", "clothing", 10_000),
+      rule("two-packages", "lift_equipment_package", 60_000, { includesClothing: false }),
+      rule("two-packages", "lift_equipment_package", 80_000, { includesClothing: true })
+    ] };
+    expect(pickShopDay(group, day, context)).toMatchObject({ rental: 80_000, clothing: 0, liftBundleHasClothing: true });
+    expect(pickShopDay(group, day, { ...context, needsClothing: false })).toMatchObject({ rental: 60_000 });
+  });
+
   it("compares a package against the official lift ticket plus official rental only", () => {
     const [result] = compareRentalShops([equipmentOnly], [day], 1, context).results;
     expect(result).toMatchObject({ complete: true, perPerson: 73_000, savings: null });
@@ -104,10 +114,17 @@ describe("compareRentalShops", () => {
     expect(byId["test-official-rental"].savings).toMatchObject({ perPerson: 0 });
   });
 
-  it("lists complete shops first by savings and leaves incomplete shops without a saving", () => {
+  it("lists complete shops first by total and leaves incomplete shops without a saving", () => {
     const { results } = compareRentalShops(groups, [day], 1, context);
     expect(results.map(result => result.shopId)).toEqual(["cheap", "bundled", "test-official-rental", "no-clothing"]);
     expect(results.at(-1)).toMatchObject({ complete: false, savings: null, perPerson: null, missing: ["clothing"] });
+  });
+
+  it("ranks a cheaper package first even when its saving cannot be computed", () => {
+    const packaged = { shop: shop("packaged"), options: [rule("packaged", "lift_equipment_package", 70_000, { includesClothing: true })] };
+    const { results } = compareRentalShops([cheap, packaged], [day], 1, context);
+    expect(results.map(result => result.shopId)).toEqual(["packaged", "cheap"]);
+    expect(results[0].savings).toBeNull();
   });
 
   it("falls back to a lift-only comparison when the resort has no official rental prices", () => {

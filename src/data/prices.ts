@@ -3,6 +3,7 @@ import type { PriceConfidence, PriceRule, PriceSourceType, RentalPriceRule, Time
 import { rentalShops } from "@/data/resorts";
 import { jisanShopRentalRules2627 } from "@/data/jisan-rental-shops-26-27";
 import { konjiamShopRentalRules2627 } from "@/data/konjiam-rental-shops-26-27";
+import { vivaldiShopRentalRules2627 } from "@/data/vivaldi-rental-shops-26-27";
 
 const seasonStart = "2025-12-01";
 const seasonEnd = "2026-03-31";
@@ -421,17 +422,6 @@ const rentalSeedOverrides: Record<string, RentalSeed> = {
   "muju-snowpark": { shopId: "muju-snowpark", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 25/26 가격표의 일반 장비·프리미엄 의류 가격 기준.", equipment: 20000, clothing: 20000, packagePrice: 40000, maxExtra: 10000 },
   "muju-hyundai": { shopId: "muju-hyundai", sourceType: "official_booking", confidence: "confirmed", verifiedByHuman: true, verificationNote: "25/26 NOL 고급 장비·고급 의류와 결합 가격 기준.", equipment: 20000, clothing: 20000, packagePrice: 40000, maxExtra: 20000 },
   "muju-skilife": { shopId: "muju-skilife", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 현재 공개 페이지의 주중/주말 장비·의류 및 풀세트 가격 기준.", equipment: 15000, clothing: 15000, packagePrice: 40000, maxExtra: 10000 },
-  "vivaldi-thedream": {
-    shopId: "vivaldi-thedream",
-    sourceType: "travel_agency",
-    confidence: "estimated",
-    verifiedByHuman: false,
-    verificationNote: "WAUG 더드림 패키지 노출가 기반. 옵션별 실제 결제금액 재확인 필요.",
-    equipment: 14000,
-    clothing: 20000,
-    packagePrice: 34000,
-    maxExtra: 15000
-  },
   "phoenix-junski": {
     shopId: "phoenix-junski",
     sourceType: "official_booking",
@@ -605,7 +595,7 @@ function rentalSeedForShop(shopId: string): RentalSeed {
 }
 
 // 지난 시즌 요금표를 항목별로 직접 적은 업체. 아래의 대표값 규칙(없으면 추정 기본값)을 만들지 않는다.
-const itemizedPreviousSeasonShopIds = new Set(jisanShopRentalRules2627.filter(rule => rule.season === CURRENT_SEASON).map(rule => rule.rentalShopId));
+const itemizedPreviousSeasonShopIds = new Set([...jisanShopRentalRules2627, ...vivaldiShopRentalRules2627].filter(rule => rule.season === CURRENT_SEASON).map(rule => rule.rentalShopId));
 
 export const rentalPriceRules: RentalPriceRule[] = rentalShops.flatMap((shop) => {
   if (itemizedPreviousSeasonShopIds.has(shop.id)) return [];
@@ -1340,6 +1330,7 @@ rentalPriceRules.push(
   ...konjiamUpcomingRentalRules,
   ...konjiamShopRentalRules2627,
   ...jisanShopRentalRules2627,
+  ...vivaldiShopRentalRules2627,
   ...upcomingOfficialRentalRules({
     resortId: "yongpyong",
     sourceName: "모나용평 26/27시즌 장비·의류 렌탈 요금",

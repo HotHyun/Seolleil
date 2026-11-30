@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Locator } from "@playwright/test";
-import { expectNoEmptyMain, expectNoHorizontalOverflow, planQuery } from "./helpers";
+import { expectNoEmptyMain, expectNoHorizontalOverflow, openRentalShopList, planQuery } from "./helpers";
 
 async function selectShuttleRoute(explorer: Locator, name: RegExp) {
   const route = explorer.getByRole("button", { name });
@@ -179,7 +179,8 @@ test.describe("production regression", () => {
       editUrl = page.url().split("?")[0];
       await expect(page.getByText("비공개 트립을 만들었어요.")).toBeVisible();
 
-      await expect(page.getByText("이번 여행, 지금 정해진 것")).toBeVisible();
+      // 첫 로딩 중에는 React 스트리밍의 숨김 사본이 잠깐 생기므로 접근성 역할로 찾는다.
+      await expect(page.getByRole("heading", { name: "이번 여행, 지금 정해진 것" })).toBeVisible();
       await expect(page.getByRole("menuitem", { name: "공유 관리" })).toHaveCount(0);
 
       const tripName = `회귀 스키 트립 ${Date.now()}`;
@@ -190,45 +191,49 @@ test.describe("production regression", () => {
       await expect(page.getByRole("heading", { name: tripName })).toBeVisible();
       await page.getByRole("link", { name: /스키 일정 & 렌탈/ }).first().click();
       const decisions = page.getByTestId("trip-decision-workspace");
-      await expect(decisions.getByRole("heading", { name: "렌탈샵과 상품" })).toBeVisible();
-      await expect(decisions.getByTestId("trip-place-map").or(decisions.getByTestId("trip-place-map-fallback")).first()).toBeVisible();
-      await decisions.getByRole("combobox", { name: "렌탈샵 정렬" }).click();
-      await page.getByRole("option", { name: "가격순" }).click();
-      await expect(decisions.getByRole("button", { name: "가격 확인", exact: true })).toBeVisible();
-      await decisions.getByRole("button", { name: "픽업", exact: true }).click();
-      await expect(decisions.getByRole("heading", { name: "간지보더" })).toBeVisible();
-      await decisions.getByRole("heading", { name: "간지보더" }).click();
-      // 26/27 공식 가격이 없는 날짜는 25/26 가격을 참고가로 쓰므로 가격 미공개 안내 대신 저장 폼이 보인다.
-      await expect(decisions.getByText("25/26 참고가").first()).toBeVisible();
-      await expect(decisions.getByText(/렌탈 가격 미공개/)).toHaveCount(0);
-      await decisions.getByRole("button", { name: /2027-01-10 렌탈 저장/ }).click();
+      const compare = decisions.getByTestId("rental-compare");
+      await expect(compare.getByRole("button", { name: "가격 확인", exact: true })).toBeVisible();
+      await compare.getByRole("button", { name: "픽업", exact: true }).click();
+      const shopList = await openRentalShopList(page, compare);
+      await shopList.getByRole("listitem").first().getByRole("button").click();
+      const shopCard = page.getByRole("region", { name: /가격 카드$/ });
+      const shopName = (await shopCard.getByRole("heading").innerText()).trim();
+      await shopCard.getByRole("button", { name: "이 샵으로 정하기" }).click();
+      await page.getByRole("dialog", { name: /계속 진행할까요/ }).getByRole("button", { name: "이 샵으로 진행" }).click();
       await expect(page.getByText("선택을 트립에 저장했어요.").last()).toBeVisible();
-      await decisions.getByTestId("day-summary-panel").getByRole("button", { name: /이 날짜 렌탈/ }).first().click();
+      const daySummary = decisions.getByTestId("day-summary-panel");
+      await expect(daySummary.getByText(shopName, { exact: true }).first()).toBeVisible();
+      await daySummary.getByRole("button", { name: /이 날짜 렌탈/ }).first().click();
       await page.getByRole("tab", { name: "리프트권" }).click();
       await page.locator("#lift").getByRole("combobox").click();
       await page.getByRole("option", { name: "6시간권" }).click();
       await page.locator("#lift").getByRole("button", { name: "이 날짜에 공식권 적용" }).click();
-      await expect(page.getByText("선택을 트립에 저장했어요.").last()).toBeVisible();
+      await expect(daySummary.getByText(/6시간권/).first()).toBeVisible();
       await page.getByRole("link", { name: /^교통/ }).first().click();
       const transportDecisions = page.getByTestId("trip-decision-workspace");
       await transportDecisions.locator("#transport").getByRole("combobox").click();
       await page.getByRole("option", { name: "대중교통", exact: true }).click();
       await transportDecisions.getByText("가는 길과 돌아오는 길에 같이 적용").click();
       await transportDecisions.locator("#transport").getByRole("button", { name: "이동수단 저장" }).click();
+      await expect(transportDecisions.getByRole("tab", { name: /돌아오는 길.*대중교통/ })).toBeVisible();
       await page.getByRole("link", { name: /^숙박/ }).first().click();
       const lodgingDecisions = page.getByTestId("trip-decision-workspace");
-      await lodgingDecisions.getByRole("button", { name: /다른 숙소 직접 입력/ }).click();
-      await lodgingDecisions.getByLabel("숙소 이름").fill("Playwright 테스트 숙소");
-      await lodgingDecisions.getByLabel("예약·숙소 링크").fill("https://example.com/test-lodging");
-      await lodgingDecisions.getByLabel("이 밤의 숙박비").fill("160000");
-      await lodgingDecisions.getByText("모든 숙박 밤에 적용").click();
-      await lodgingDecisions.getByRole("button", { name: /숙박 저장/ }).click();
-      await expect(page.getByText("선택을 트립에 저장했어요.").last()).toBeVisible();
+      await lodgingDecisions.getByRole("button", { name: "직접 입력", exact: true }).click();
+      const lodgingForm = page.getByRole("dialog", { name: /숙박 기록$/ });
+      await lodgingForm.getByLabel("숙소 이름").fill("Playwright 테스트 숙소");
+      await lodgingForm.getByLabel("예약·숙소 링크").fill("https://example.com/test-lodging");
+      await lodgingForm.getByLabel("이 밤의 숙박비").fill("160000");
+      await lodgingForm.getByText("모든 숙박 밤에 적용").click();
+      await lodgingForm.getByRole("button", { name: /숙박 저장/ }).click();
+      await expect(lodgingForm).toBeHidden();
+      await expect(lodgingDecisions.getByTestId("lodging-summary")).toContainText("2/2박 선택");
 
       await page.getByRole("link", { name: /트립 개요/ }).first().click();
-      await expect(page.getByText("Playwright 테스트 숙소")).toBeVisible();
-      await expect(page.getByText("6시간권")).toBeVisible();
-      await expect(page.getByText("대중교통").first()).toBeVisible();
+      await expect(page.getByRole("heading", { name: "이번 여행, 지금 정해진 것" })).toBeVisible();
+      const overviewRow = (label: string) => page.getByRole("listitem").filter({ has: page.getByRole("link", { name: label, exact: true }) });
+      await expect(overviewRow("숙박")).toContainText("Playwright 테스트 숙소");
+      await expect(overviewRow("리프트권")).toContainText("6시간권");
+      await expect(overviewRow("교통")).toContainText("대중교통");
 
       const marker = `회귀 체크 ${Date.now()}`;
       await page.getByRole("link", { name: /준비 체크리스트/ }).first().click();
@@ -241,16 +246,16 @@ test.describe("production regression", () => {
       await page.getByRole("link", { name: /비용·정산/ }).first().click();
       const budget = page.getByTestId("trip-budget-workspace");
       await expect(budget.getByRole("heading", { name: "비용 확정과 1/N 정산" })).toBeVisible();
-      await budget.getByLabel(/숙박비/).fill("240000");
+      await budget.getByRole("spinbutton", { name: /^숙박비/ }).fill("240000");
       await budget.getByRole("button", { name: "추가", exact: true }).click();
       await budget.getByLabel("비용 이름").fill("테스트 식비");
-      await budget.getByLabel("금액").fill("60000");
+      await budget.getByLabel("금액", { exact: true }).fill("60000");
       await budget.getByLabel("몇 명이 나눌까요?").fill("4");
       await budget.getByRole("button", { name: "변경사항 저장" }).click();
       await expect(page.getByText("비용과 정산 정보를 저장했어요.")).toBeVisible();
       await page.reload();
       await expect(page.getByTestId("trip-budget-workspace").getByText("Playwright 테스트 숙소")).toBeVisible();
-      await expect(page.getByTestId("trip-budget-workspace").getByLabel(/숙박비/)).toHaveValue("240000");
+      await expect(page.getByTestId("trip-budget-workspace").getByRole("spinbutton", { name: /^숙박비/ })).toHaveValue("240000");
       await expect(page.getByTestId("trip-budget-workspace").getByLabel("비용 이름")).toHaveValue("테스트 식비");
       await expect(page.getByTestId("trip-budget-workspace").getByLabel("몇 명이 나눌까요?")).toHaveValue("4");
 
@@ -258,7 +263,7 @@ test.describe("production regression", () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${editUrl}?view=rental_lift`);
       const mobileDecisions = page.getByTestId("trip-decision-workspace");
-      await expect(mobileDecisions.getByRole("heading", { name: "렌탈샵과 상품" })).toBeVisible();
+      await expect(mobileDecisions.getByTestId("rental-compare")).toBeVisible();
       await expect(mobileDecisions.getByTestId("trip-place-map").or(mobileDecisions.getByTestId("trip-place-map-fallback")).first()).toBeVisible();
       await expect(mobileDecisions.getByRole("button", { name: "가격 확인", exact: true })).toBeVisible();
       await page.getByRole("button", { name: "트립 메뉴 열기" }).click();

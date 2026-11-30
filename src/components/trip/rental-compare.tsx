@@ -6,6 +6,7 @@ import { RentalMapPicker, type RentalMapFilter, type RentalMapGroup } from "@/co
 import { ShopPriceBreakdown } from "@/components/trip/rental-compare-parts";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { isVerifiedRentalShop } from "@/lib/rental-comparison";
 import { compareRentalShops } from "@/lib/rental-shop-comparison";
 import type { SkiDayPlan } from "@/lib/trip-ski-plan";
 import type { RideType } from "@/lib/types";
@@ -41,7 +42,7 @@ export function RentalCompare({ resortId, groups, days, peopleCount, rideType, o
     const group = groupById.get(result.shopId);
     const shop = group?.shop;
     if (!group || !shop) return [];
-    const matches = filter === "all" || (filter === "verified" && shop.dataStatus === "verified_25_26") || (filter === "pickup" && shop.pickupAvailable) || (filter === "clothing" && shop.clothingRentalAvailable) || (filter === "lift" && shop.liftTicketSalesAvailable);
+    const matches = filter === "all" || (filter === "verified" && isVerifiedRentalShop(shop)) || (filter === "pickup" && shop.pickupAvailable) || (filter === "clothing" && shop.clothingRentalAvailable) || (filter === "lift" && shop.liftTicketSalesAvailable);
     // 가격을 확인하지 못한 샵은 기본으로 숨겨 빈 가격이 지도에 늘어서지 않게 한다. 이미 고른 샵은 항상 보인다.
     const visibleByPrice = result.complete || showUnpriced || shop.id === savedShopId;
     return matches && visibleByPrice ? [group] : [];

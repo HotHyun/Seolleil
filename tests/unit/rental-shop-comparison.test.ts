@@ -37,6 +37,15 @@ describe("pickShopDay", () => {
     expect(pickShopDay(cheap, day, context)).toMatchObject({ equipment: 25_000, clothing: 15_000, bundle: 0 });
   });
 
+  it("shows an equal-priced separate sum as equipment and clothing with their list prices", () => {
+    const group = { shop: shop("listed"), options: [
+      rule("listed", "equipment", 15_000, { listPrice: 50_000 }),
+      rule("listed", "clothing", 20_000),
+      rule("listed", "equipment_clothing_package", 35_000, { id: "listed-separate-sum-4h", listPrice: 70_000 })
+    ] };
+    expect(pickShopDay(group, day, context)).toMatchObject({ rental: 35_000, bundle: 0, equipment: 15_000, listEquipment: 50_000, listClothing: 20_000, packageOptionId: null });
+  });
+
   it("skips equipment or clothing the traveler already owns", () => {
     expect(pickShopDay(cheap, day, { ...context, needsClothing: false }).rental).toBe(25_000);
     expect(pickShopDay(cheap, day, { ...context, needsEquipment: false, needsClothing: false }).rental).toBe(0);
@@ -45,6 +54,41 @@ describe("pickShopDay", () => {
   it("reports what is missing instead of guessing a price", () => {
     expect(pickShopDay(noClothing, day, context)).toMatchObject({ rental: null, missing: ["clothing"] });
     expect(pickShopDay({ shop: shop("empty"), options: [] }, day, { ...context, officialLift: () => null }).missing).toEqual(["equipment", "clothing", "lift"]);
+  });
+});
+
+describe("lift and equipment packages", () => {
+  const equipmentOnly = { shop: shop("bundle-only"), options: [rule("bundle-only", "lift_equipment_package", 63_000, { includesClothing: false }), rule("bundle-only", "clothing", 10_000)] };
+
+  it("covers lift and equipment with one price and adds clothing that is not included", () => {
+    const pick = pickShopDay(equipmentOnly, day, context);
+    expect(pick).toMatchObject({ lift: 0, liftSource: "package", rental: 73_000, liftBundle: 63_000, clothing: 10_000, packageOptionId: equipmentOnly.options[0].id, clothingOptionId: equipmentOnly.options[1].id, liftTicketOptionId: null, missing: [] });
+  });
+
+  it("stays incomplete when required clothing has no price, and is skipped when equipment is owned", () => {
+    const group = { shop: equipmentOnly.shop, options: [equipmentOnly.options[0]] };
+    expect(pickShopDay(group, day, context).missing).toContain("clothing");
+    expect(pickShopDay(group, day, { ...context, needsClothing: false })).toMatchObject({ rental: 63_000, missing: [] });
+    expect(pickShopDay(group, day, { ...context, needsEquipment: false, needsClothing: false })).toMatchObject({ lift: 60_000, liftBundle: 0 });
+  });
+
+  it("keeps separate prices when they are not more expensive than the package", () => {
+    const group = { shop: shop("both"), options: [...cheap.options, rule("both", "lift_equipment_package", 90_000, { includesClothing: true })] };
+    expect(pickShopDay(group, day, context)).toMatchObject({ lift: 45_000, rental: 40_000, liftBundle: 0 });
+  });
+
+  it("compares a package against the official lift ticket plus official rental only", () => {
+    const [result] = compareRentalShops([equipmentOnly], [day], 1, context).results;
+    expect(result).toMatchObject({ complete: true, perPerson: 73_000, savings: null });
+    const both = compareRentalShops([official, equipmentOnly], [day], 1, context).results.find(item => item.shopId === "bundle-only");
+    expect(both?.savings).toMatchObject({ perPerson: 120_000 - 73_000, basis: "all" });
+    expect(both?.liftBundleHasClothing).toBe(false);
+  });
+
+  it("applies a full-rental discount ticket only when equipment and clothing are both rented", () => {
+    const group = { shop: shop("full"), options: [...cheap.options.slice(0, 2), rule("full", "lift_ticket", 50_000), rule("full", "lift_ticket", 40_000, { requiresFullRental: true })] };
+    expect(pickShopDay(group, day, context).lift).toBe(40_000);
+    expect(pickShopDay(group, day, { ...context, needsClothing: false }).lift).toBe(50_000);
   });
 });
 

@@ -131,7 +131,7 @@ function resolveRentalPrice(
   const resortRules = rentalRulesByResort.get(resortId) ?? [];
   if (selectedRentalOptionId) {
     const selected = resortRules.find(
-      (rule) => rule.id === selectedRentalOptionId && rule.resortId === resortId && rule.itemType !== "lift_ticket"
+      (rule) => rule.id === selectedRentalOptionId && rule.resortId === resortId && rule.itemType !== "lift_ticket" && rule.itemType !== "lift_equipment_package"
     );
     if (!selected) return undefined;
     if (!strictDate) return selected;
@@ -463,8 +463,13 @@ function estimateSkiPlanItems(resort: SkiResort, input: TripInput, plan: TripSki
     const discountedLift = day.liftTicketOptionId
       ? resortRentalRules.find(rule => rule.id === day.liftTicketOptionId && rule.itemType === "lift_ticket" && optionAppliesToDay(rule, day))
       : undefined;
+    const liftPackage = resortRentalRules.find(rule => rule.id === day.packageOptionId && rule.itemType === "lift_equipment_package" && optionAppliesToDay(rule, day));
     const lift = discountedLift ? ruleForDate(discountedLift, day.date) : resolveLiftPrice(resort.id, day.timeSlot, day.date);
-    if (lift) {
+    if (liftPackage) {
+      // 금액은 묶음상품으로 렌탈 쪽에 한 번만 넣는다.
+      const included = ruleForDate(liftPackage, day.date);
+      liftItems.push({ key: `lift_ticket:${day.date}`, label: `${day.date} · 리프트권은 렌탈 묶음상품에 포함`, representative: 0, min: 0, max: 0, confidence: included.confidence, referenceSeason: included.referenceSeason });
+    } else if (lift) {
       const adult = discountedLift
         ? discountedLift.representativePrice ?? discountedLift.priceMin
         : "adultPrice" in lift ? lift.adultPrice ?? lift.priceMin : lift.priceMin;

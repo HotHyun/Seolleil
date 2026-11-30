@@ -67,6 +67,12 @@ function resolveTripRange(input: Pick<TripInput, "visitDate" | "endDate" | "trip
   };
 }
 
+// 리프트권을 따로 고르면 리프트권이 포함된 묶음상품 선택은 해제한다(리프트 금액 중복·누락 방지).
+function withoutLiftPackage<T extends { packageOptionId: string | null }>(resortId: string, day: T): T {
+  const isLiftPackage = getRentalOptionsForResort(resortId).some(group => group.options.some(option => option.id === day.packageOptionId && option.itemType === "lift_equipment_package"));
+  return isLiftPackage ? { ...day, packageOptionId: null } : day;
+}
+
 async function findEditableTrip(formData: FormData) {
   const editToken = String(formData.get("editToken") ?? "");
   const shareToken = String(formData.get("shareToken") ?? "");
@@ -560,9 +566,12 @@ export async function updateTripDecisionSafeAction(formData: FormData) {
         }
         return option.id;
       };
-      const packageOptionId = optionFor("packageOptionId", ["equipment_clothing_package"]);
+      const packageOptionId = optionFor("packageOptionId", ["equipment_clothing_package", "lift_equipment_package"]);
+      const chosenPackage = group.options.find(item => item.id === packageOptionId);
+      const includesLift = chosenPackage?.itemType === "lift_equipment_package";
       const equipmentOptionId = packageOptionId ? null : optionFor("equipmentOptionId", ["equipment"]);
-      const clothingOptionId = packageOptionId ? null : optionFor("clothingOptionId", ["clothing"]);
+      // 의류가 빠진 리프트+장비 묶음상품은 의류를 따로 더할 수 있다.
+      const clothingOptionId = packageOptionId && !(includesLift && !chosenPackage?.includesClothing) ? null : optionFor("clothingOptionId", ["clothing"]);
       const rawAccessories = JSON.parse(String(formData.get("accessoryOptionIds") ?? "[]")) as unknown[];
       const accessoryOptionIds = rawAccessories.slice(0, 8).map(String).filter(id => {
         const option = group.options.find(item => item.id === id);
@@ -587,13 +596,15 @@ export async function updateTripDecisionSafeAction(formData: FormData) {
         ...trip.skiPlan,
         days: trip.skiPlan.days.map(target => {
           if (target.date !== skiDate && !applyAll) return target;
-          if (target.date === skiDate) return { ...target, ...sourceSelection };
+          if (target.date === skiDate) return { ...target, ...sourceSelection, ...(includesLift ? { liftTicketOptionId: null } : {}) };
+          const targetPackageId = equivalentFor(packageOptionId, target);
           return {
             ...target,
+            ...(includesLift && targetPackageId ? { liftTicketOptionId: null } : {}),
             rentalShopId: group.shop.id,
             equipmentOptionId: equivalentFor(equipmentOptionId, target),
             clothingOptionId: equivalentFor(clothingOptionId, target),
-            packageOptionId: equivalentFor(packageOptionId, target),
+            packageOptionId: targetPackageId,
             accessoryOptionIds: accessoryOptionIds.map(id => equivalentFor(id, target)).filter((id): id is string => Boolean(id))
           };
         })
@@ -653,7 +664,7 @@ export async function updateTripDecisionSafeAction(formData: FormData) {
       const skiDate = String(formData.get("skiDate") ?? "");
       const value = String(formData.get("liftTicketTimeSlot") ?? "") as TimeSlot;
       if (!["2h", "3h", "4h", "5h", "6h", "7h", "night", "full_day"].includes(value)) throw new AppError("INVALID_INPUT", "리프트권을 다시 선택해 주세요.");
-      const skiPlan: TripSkiPlan = { ...trip.skiPlan, days: trip.skiPlan.days.map(day => day.date === skiDate ? { ...day, timeSlot: value, liftTicketOptionId: null } : day) };
+      const skiPlan: TripSkiPlan = { ...trip.skiPlan, days: trip.skiPlan.days.map(day => day.date === skiDate ? { ...withoutLiftPackage(trip.resortId, day), timeSlot: value, liftTicketOptionId: null } : day) };
       if (!skiPlan.days.some(day => day.date === skiDate)) throw new AppError("INVALID_INPUT", "리프트권을 적용할 스키 날짜를 다시 선택해 주세요.");
       patch.skiPlan = skiPlan;
       patch.liftTicketTimeSlot = skiPlan.days[0].timeSlot;
@@ -665,7 +676,7 @@ export async function updateTripDecisionSafeAction(formData: FormData) {
       const optionId = String(formData.get("selectedLiftTicketOptionId") ?? "");
       const option = getRentalOptionsForResort(trip.resortId).flatMap(group => group.options).find(item => item.id === optionId && item.itemType === "lift_ticket");
       if (!day || !option || !option.timeSlot || !optionAppliesToDay(option, day)) throw new AppError("INVALID_INPUT", "선택한 날짜에 이용할 수 없는 할인 리프트권입니다.");
-      const skiPlan: TripSkiPlan = { ...trip.skiPlan, days: trip.skiPlan.days.map(item => item.date === skiDate ? { ...item, timeSlot: option.timeSlot!, liftTicketOptionId: option.id } : item) };
+      const skiPlan: TripSkiPlan = { ...trip.skiPlan, days: trip.skiPlan.days.map(item => item.date === skiDate ? { ...withoutLiftPackage(trip.resortId, item), timeSlot: option.timeSlot!, liftTicketOptionId: option.id } : item) };
       patch.skiPlan = skiPlan;
       patch.liftTicketTimeSlot = skiPlan.days[0].timeSlot;
       patch.selectedLiftTicketOptionId = skiPlan.days[0].liftTicketOptionId;

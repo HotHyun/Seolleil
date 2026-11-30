@@ -8,6 +8,7 @@ import { AffiliateNotice } from "@/components/affiliate-notice";
 import { LiftPriceBoard } from "@/components/lift-price-board";
 import { RentalPriceBoard } from "@/components/rental-price-board";
 import { ConfidenceBadge } from "@/components/confidence-badge";
+import { ListPrice } from "@/components/list-price";
 import { PriceContextBanner } from "@/components/price-context-banner";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -251,6 +252,7 @@ function RentalList({ resortId }: { resortId: string }) {
             </div>
             <div className="shrink-0 text-right">
               <p className="text-lg font-semibold tabular-nums">{row.fromPrice !== undefined ? `${formatCurrency(row.fromPrice)}~` : "가격 확인 필요"}</p>
+              <ListPrice amount={row.listPrice} price={row.fromPrice} className="block" />
               {row.priceLabel ? <p className="text-xs text-muted-foreground">{row.priceLabel}</p> : null}
             </div>
           </div>

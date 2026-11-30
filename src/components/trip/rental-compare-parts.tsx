@@ -1,4 +1,5 @@
 import { ConfidenceDot } from "@/components/confidence-badge";
+import { ListPrice } from "@/components/list-price";
 import type { MissingPart, ShopComparison } from "@/lib/rental-shop-comparison";
 import { cn, formatCurrency } from "@/lib/utils";
 
@@ -19,13 +20,18 @@ export function savingsHeadline(result: ShopComparison) {
 
 const basisText = { all: "", lift_only: "리프트권 기준으로 비교했어요", rental_only: "장비·의류 기준으로 비교했어요" } as const;
 
-type Row = { key: string; label: string; amount: number | null };
+type Row = { key: string; label: string; amount: number | null; listAmount?: number };
 
 function breakdownRows(result: ShopComparison, needs: { equipment: boolean; clothing: boolean }): Row[] {
-  const rows: Row[] = [{ key: "lift", label: result.usesShopLift ? "리프트권 (샵 할인권)" : "리프트권 (공식권)", amount: result.missing.includes("lift") ? null : result.lift }];
-  if (result.bundle > 0) rows.push({ key: "bundle", label: "장비+의류 패키지", amount: result.bundle });
-  if (needs.equipment && (result.equipment > 0 || result.bundle === 0)) rows.push({ key: "equipment", label: "장비 렌탈", amount: result.missing.includes("equipment") ? null : result.equipment });
-  if (needs.clothing && (result.clothing > 0 || result.bundle === 0)) rows.push({ key: "clothing", label: "의류 렌탈", amount: result.missing.includes("clothing") ? null : result.clothing });
+  const liftMissing = result.missing.includes("lift");
+  const rows: Row[] = [];
+  if (result.liftBundle > 0) rows.push({ key: "lift-bundle", label: result.liftBundleHasClothing ? "리프트권+장비+의류 묶음" : "리프트권+장비 묶음", amount: result.liftBundle, listAmount: result.listLiftBundle });
+  // 모든 날짜가 묶음상품이면 리프트권 줄은 보여 주지 않는다.
+  if (result.liftBundle === 0 || liftMissing || (result.lift ?? 0) > 0) rows.push({ key: "lift", label: result.usesShopLift ? "리프트권 (샵 할인권)" : "리프트권 (공식권)", amount: liftMissing ? null : result.lift, listAmount: result.listLift });
+  const noBundle = result.bundle === 0 && result.liftBundle === 0;
+  if (result.bundle > 0) rows.push({ key: "bundle", label: "장비+의류 패키지", amount: result.bundle, listAmount: result.listBundle });
+  if (needs.equipment && (result.equipment > 0 || noBundle)) rows.push({ key: "equipment", label: "장비 렌탈", amount: result.missing.includes("equipment") ? null : result.equipment, listAmount: result.listEquipment });
+  if (needs.clothing && (result.clothing > 0 || noBundle)) rows.push({ key: "clothing", label: "의류 렌탈", amount: result.missing.includes("clothing") ? null : result.clothing, listAmount: result.listClothing });
   return rows;
 }
 
@@ -37,7 +43,10 @@ export function ShopPriceBreakdown({ result, people, needs }: { result: ShopComp
     <ul className="divide-y rounded-xl border text-sm">
       {rows.map(row => <li key={row.key} className="flex items-center justify-between gap-3 px-3 py-2">
         <span className="text-muted-foreground">{row.label}</span>
-        <span className={cn("font-semibold tabular-nums", row.amount === null && "text-xs font-medium text-muted-foreground")}>{row.amount === null ? "가격 미확인" : formatCurrency(row.amount)}</span>
+        <span className="flex flex-wrap items-baseline justify-end gap-x-2">
+          <ListPrice amount={row.listAmount} price={row.amount} />
+          <span className={cn("font-semibold tabular-nums", row.amount === null && "text-xs font-medium text-muted-foreground")}>{row.amount === null ? "가격 미확인" : formatCurrency(row.amount)}</span>
+        </span>
       </li>)}
     </ul>
     <p className="mt-1 text-right text-xs text-muted-foreground">1인 기준{result.reference ? " · 25/26 참고가 포함" : ""}</p>

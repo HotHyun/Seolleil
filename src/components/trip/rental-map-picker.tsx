@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { getResortMapPoint } from "@/data/resort-map";
 import { labelKakaoMapLinks } from "@/lib/kakao-map-a11y";
+import { isVerifiedRentalShop } from "@/lib/rental-comparison";
 import type { ShopComparison } from "@/lib/rental-shop-comparison";
 import type { RentalPriceRule, RentalShop } from "@/lib/types";
 import { cn, formatCurrency } from "@/lib/utils";
@@ -149,7 +150,7 @@ function SelectedShopCard({ shop, result, people, needs, saved, canEdit, onPick,
       </div>
     </div>
     <div className="mt-2 flex flex-wrap gap-1.5">
-      {shop.dataStatus === "verified_25_26" ? <StatusBadge tone="good">가격 확인</StatusBadge> : shop.recommendationTags?.includes("가격미확인") ? <StatusBadge tone="warn">가격 미확인</StatusBadge> : <StatusBadge>가격 원문 확인</StatusBadge>}
+      {isVerifiedRentalShop(shop) ? <StatusBadge tone="good">가격 확인</StatusBadge> : shop.recommendationTags?.includes("가격미확인") ? <StatusBadge tone="warn">가격 미확인</StatusBadge> : <StatusBadge>가격 원문 확인</StatusBadge>}
       {shop.pickupAvailable ? <StatusBadge>픽업</StatusBadge> : null}
       {shop.clothingRentalAvailable ? <StatusBadge>의류</StatusBadge> : null}
       {shop.liftTicketSalesAvailable ? <StatusBadge>리프트권</StatusBadge> : null}
@@ -169,7 +170,7 @@ function ShopList({ groups, results, savedShopId, selectedId, onSelect }: { grou
     return <li key={shop.id}><button type="button" onClick={() => onSelect(shop.id)} aria-pressed={shop.id === selectedId} className={cn("flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", shop.id === selectedId ? "border-foreground/40 bg-muted" : "bg-background hover:bg-muted", result && !result.complete && "border-dashed")}>
       <span className="min-w-0"><span className="flex items-center gap-1.5 font-semibold">{shop.id === savedShopId ? <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-600" /> : null}<span className="truncate">{shop.name}</span></span><span className="mt-0.5 block text-xs text-muted-foreground">{shop.distanceMinutes !== undefined ? `약 ${shop.distanceMinutes}분` : "거리 미확인"}{shop.pickupAvailable ? " · 픽업" : ""}{shop.clothingRentalAvailable ? " · 의류" : ""}</span></span>
       <span className="shrink-0 text-right text-sm font-semibold">{result?.complete
-        ? <span className="block"><span className="block tabular-nums">{formatCurrency(result.total!)}</span>{result.savings && result.savings.perPerson > 0 ? <span className="block text-xs font-medium text-emerald-700 dark:text-emerald-300">공식보다 -{formatCurrency(result.savings.total)}</span> : null}</span>
+        ? <span className="block"><span className="block tabular-nums">{formatCurrency(result.total!)}</span>{result.savings && result.savings.perPerson > 0 ? <span className="block text-xs font-medium text-emerald-700 dark:text-emerald-300">공식보다 -{formatCurrency(result.savings.total)}</span> : null}{result.reference ? <span className="mt-1 inline-block rounded-md bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-200">25/26 참고가 포함</span> : null}</span>
         : <span className="text-xs font-medium text-muted-foreground">가격 일부 미확인</span>}</span>
     </button></li>;
   })}</ul>;

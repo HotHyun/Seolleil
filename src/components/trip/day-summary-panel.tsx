@@ -9,6 +9,7 @@ import { formatCurrency } from "@/lib/utils";
 const kindLabel: Record<DaySummaryLineKind, string> = {
   lift: "리프트권",
   package: "장비+의류 패키지",
+  lift_package: "리프트 포함 묶음",
   equipment: "장비",
   clothing: "의류",
   accessory: "보호·추가 장비"

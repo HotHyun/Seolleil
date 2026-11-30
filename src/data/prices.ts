@@ -1,6 +1,8 @@
 import { CURRENT_SEASON, UPCOMING_SEASON } from "@/lib/constants";
 import type { PriceConfidence, PriceRule, PriceSourceType, RentalPriceRule, TimeSlot } from "@/lib/types";
 import { rentalShops } from "@/data/resorts";
+import { jisanShopRentalRules2627 } from "@/data/jisan-rental-shops-26-27";
+import { konjiamShopRentalRules2627 } from "@/data/konjiam-rental-shops-26-27";
 
 const seasonStart = "2025-12-01";
 const seasonEnd = "2026-03-31";
@@ -403,7 +405,6 @@ const rentalSeedOverrides: Record<string, RentalSeed> = {
   "konjiam-brothers": { shopId: "konjiam-brothers", sourceType: "official_booking", confidence: "confirmed", verifiedByHuman: true, verificationNote: "25/26 NOL 옵션 가격 기준. 4시간 일반 스키와 신상 의류 가격.", equipment: 20000, clothing: 20000, packagePrice: 40000, maxExtra: 10000 },
   "konjiam-skibucks": { shopId: "konjiam-skibucks", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 25/26 렌탈 요금표의 4시간 일반 장비와 고급 의류 세트 기준.", equipment: 20000, clothing: 20000, packagePrice: 40000, maxExtra: 30000 },
   "konjiam-ganjiboarder": { shopId: "konjiam-ganjiboarder", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 25/26 리프트+장비 패키지에서 장비 렌탈분 20,000원 기준. 의류 가격은 별도 문의 대상.", equipment: 20000, clothing: 0, packagePrice: 20000, maxExtra: 15000 },
-  "jisan-yg-leports": { shopId: "jisan-yg-leports", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 25/26 가격표의 장비·의류 시작가 및 리프트 결합 패키지 기준.", equipment: 10000, clothing: 10000, packagePrice: 20000, maxExtra: 10000 },
   "jisan-boss": { shopId: "jisan-boss", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 25/26 가격표의 4시간 일반 장비·일반 의류 가격 기준. 특수 장비와 프리미엄 의류는 추가금 범위로 반영.", equipment: 10000, clothing: 10000, packagePrice: 20000, maxExtra: 20000 },
   "vivaldi-vision": { shopId: "vivaldi-vision", sourceType: "official_booking", confidence: "confirmed", verifiedByHuman: true, verificationNote: "25/26 NOL 고급장비·고급의류 4시간권 기준.", equipment: 15000, clothing: 15000, packagePrice: 30000, maxExtra: 10000 },
   "vivaldi-jamesboard": { shopId: "vivaldi-jamesboard", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 현재 가격표의 일반 장비·의류 1일 시작가와 풀세트 가격 기준.", equipment: 25000, clothing: 15000, packagePrice: 40000, maxExtra: 15000 },
@@ -420,17 +421,6 @@ const rentalSeedOverrides: Record<string, RentalSeed> = {
   "muju-snowpark": { shopId: "muju-snowpark", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 25/26 가격표의 일반 장비·프리미엄 의류 가격 기준.", equipment: 20000, clothing: 20000, packagePrice: 40000, maxExtra: 10000 },
   "muju-hyundai": { shopId: "muju-hyundai", sourceType: "official_booking", confidence: "confirmed", verifiedByHuman: true, verificationNote: "25/26 NOL 고급 장비·고급 의류와 결합 가격 기준.", equipment: 20000, clothing: 20000, packagePrice: 40000, maxExtra: 20000 },
   "muju-skilife": { shopId: "muju-skilife", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 현재 공개 페이지의 주중/주말 장비·의류 및 풀세트 가격 기준.", equipment: 15000, clothing: 15000, packagePrice: 40000, maxExtra: 10000 },
-  "jisan-boong": {
-    shopId: "jisan-boong",
-    sourceType: "official_site",
-    confidence: "confirmed",
-    verifiedByHuman: true,
-    verificationNote: "업체 25/26 가격표의 장비·스탠다드 의류 단품 가격 기준.",
-    equipment: 10000,
-    clothing: 10000,
-    packagePrice: 20000,
-    maxExtra: 10000
-  },
   "vivaldi-thedream": {
     shopId: "vivaldi-thedream",
     sourceType: "travel_agency",
@@ -614,9 +604,15 @@ function rentalSeedForShop(shopId: string): RentalSeed {
   };
 }
 
+// 지난 시즌 요금표를 항목별로 직접 적은 업체. 아래의 대표값 규칙(없으면 추정 기본값)을 만들지 않는다.
+const itemizedPreviousSeasonShopIds = new Set(jisanShopRentalRules2627.filter(rule => rule.season === CURRENT_SEASON).map(rule => rule.rentalShopId));
+
 export const rentalPriceRules: RentalPriceRule[] = rentalShops.flatMap((shop) => {
+  if (itemizedPreviousSeasonShopIds.has(shop.id)) return [];
   const official = shop.id.endsWith("official-rental");
-  if (!official && shop.dataStatus && shop.dataStatus !== "verified_25_26") return [];
+  // 26/27 가격을 확인한 업체도 25/26 확인가가 있었다면 지난 시즌 규칙은 남긴다.
+  const hasPreviousPrices = shop.dataStatus === "verified_25_26" || (shop.dataStatus === "verified_26_27" && shop.id in rentalSeedOverrides);
+  if (!official && shop.dataStatus && !hasPreviousPrices) return [];
   const seed = rentalSeedForShop(shop.id);
   const providerType: RentalPriceRule["providerType"] = official ? "resort_official" : "external_shop";
   const common = {
@@ -907,7 +903,7 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
     lastCheckedAt: "2026-11-26",
-    verificationNote: "공식 요금 안내 페이지의 26/27 리프트권 정상가(주중·주말 2·4·6시간) 기준(2026-11-26 확인). 표에 없는 3시간·야간·종일권은 판매하지 않는 것으로 본다. 소인 가격은 표에 없다. 카드 할인가는 정상가의 75%(신한·하나·우리카드)이며 총액에는 반영하지 않고 할인 안내로 따로 보여 준다.",
+    verificationNote: "공식 요금 안내 페이지의 26/27 리프트권 정상가(주중·주말 2·4·6시간) 기준(2026-11-26 확인). 표에 없는 3시간·야간·종일권은 판매하지 않는 것으로 본다. 소인 가격은 표에 없다. 카드 할인가는 정상가의 75%(신한·하나카드, 2026-11-30 재확인)이며 총액에는 반영하지 않고 할인 안내로 따로 보여 준다.",
     slots: [
       { slot: "2h", dayType: "weekday", adult: 69000, replacementKey: "konjiam|lift_ticket|2h|all|곤지암리조트 2h 리프트권", memo: "공식 요금표 주중 2시간 정상가. 카드 할인·얼리버드(NOL 한정)는 정상가에 반영하지 않고 할인 안내로 따로 보여 준다." },
       { slot: "2h", dayType: "weekend", adult: 83000, replacementKey: "konjiam|lift_ticket|2h|all|곤지암리조트 2h 리프트권", memo: "공식 요금표 주말 2시간 정상가." },
@@ -1342,6 +1338,8 @@ rentalPriceRules.push(
   ...wellihilliUpcomingRentalRules,
   ...high1UpcomingRentalRules,
   ...konjiamUpcomingRentalRules,
+  ...konjiamShopRentalRules2627,
+  ...jisanShopRentalRules2627,
   ...upcomingOfficialRentalRules({
     resortId: "yongpyong",
     sourceName: "모나용평 26/27시즌 장비·의류 렌탈 요금",

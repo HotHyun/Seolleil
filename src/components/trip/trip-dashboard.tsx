@@ -3,6 +3,7 @@ import { BedDouble, BusFront, CheckCircle2, Clock3, ExternalLink, Shirt } from "
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getRentalShopsForResort } from "@/data/resorts";
 import { getSkiShuttleRoutes } from "@/data/ski-shuttles";
+import { getRentalOptionsForResort } from "@/lib/pricing";
 import { isTaskComplete } from "@/lib/checklist";
 import { getTripDashboardNextAction } from "@/lib/trip-workspace";
 import type { TripTaskRecord } from "@/lib/trip-store";
@@ -19,6 +20,8 @@ export function TripDashboard({ trip, basePath, canEdit = true }: { trip: Trip; 
   const rentalReady = trip.skiPlan.days.every(day => day.rentalShopId && rentalOptionIds(day).length > 0);
   const liftSummary = [...new Set(trip.skiPlan.days.map(day => timeSlotLabels[day.timeSlot]))].join(" · ");
   const discountedLiftDays = trip.skiPlan.days.filter(day => day.liftTicketOptionId).length;
+  const liftPackageIds = new Set(getRentalOptionsForResort(trip.resortId).flatMap(group => group.options.filter(option => option.itemType === "lift_equipment_package").map(option => option.id)));
+  const packagedLiftDays = trip.skiPlan.days.filter(day => day.packageOptionId && liftPackageIds.has(day.packageOptionId)).length;
   const shuttleRoutes = getSkiShuttleRoutes(trip.resortId);
   const transportSummary = trip.skiPlan.transportLegs.map(leg => {
     const route = shuttleRoutes.find(item => item.id === leg.shuttleRouteId);
@@ -42,7 +45,7 @@ export function TripDashboard({ trip, basePath, canEdit = true }: { trip: Trip; 
   return <div className="space-y-4">
     <Card className="overflow-hidden"><CardHeader className="border-b"><div className="flex flex-wrap items-end justify-between gap-3"><div><CardTitle>이번 여행, 지금 정해진 것</CardTitle></div><Link href={`${basePath}?view=${nextAction.view}`} className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{canEdit ? nextAction.label : "결정 내용 보기"}</Link></div></CardHeader><CardContent className="grid gap-3 p-4 sm:grid-cols-2 sm:p-6">
       <DashboardItem icon={<Shirt aria-hidden="true" />} label="렌탈" value={plannedShopNames.length ? `${trip.skiPlan.days.length}일 · ${plannedShopNames.join(", ")}` : "날짜별 렌탈을 정해 주세요"} detail={rentalReady ? "모든 스키 날짜의 장비·의류 선택됨" : plannedRentalDays.length ? `${plannedRentalDays.length}/${trip.skiPlan.days.length}일 선택됨` : undefined} href={`${basePath}?view=rental_lift#rental`} ready={rentalReady} canEdit={canEdit} />
-      <DashboardItem icon={<Clock3 aria-hidden="true" />} label="리프트권" value={`${trip.skiPlan.days.length}일 · ${liftSummary}`} detail={[discountedLiftDays ? `${discountedLiftDays}일 할인권` : "공식권 기준", taskState(trip.tasks, "lift_ticket")].filter(Boolean).join(" · ")} href={`${basePath}?view=rental_lift#lift`} ready canEdit={canEdit} />
+      <DashboardItem icon={<Clock3 aria-hidden="true" />} label="리프트권" value={`${trip.skiPlan.days.length}일 · ${liftSummary}`} detail={[discountedLiftDays ? `${discountedLiftDays}일 할인권` : packagedLiftDays ? undefined : "공식권 기준", packagedLiftDays ? `${packagedLiftDays}일 묶음상품 포함` : undefined, taskState(trip.tasks, "lift_ticket")].filter(Boolean).join(" · ")} href={`${basePath}?view=rental_lift#lift`} ready canEdit={canEdit} />
       <DashboardItem icon={<BusFront aria-hidden="true" />} label="교통" value={transportSummary} detail={taskState(trip.tasks, "transport")} href={`${basePath}?view=transport`} externalHref={firstShuttleRoute?.bookingUrl} ready={transportReady} canEdit={canEdit} />
       <DashboardItem icon={<BedDouble aria-hidden="true" />} label="숙소" value={trip.skiPlan.lodgingNights.length ? (lodgingNames.length ? `${trip.skiPlan.lodgingNights.length}박 · ${lodgingNames.join(", ")}` : `${trip.skiPlan.lodgingNights.length}박 숙소를 정해 주세요`) : "당일치기 · 숙박 없음"} detail={trip.skiPlan.lodgingNights.length ? `${trip.skiPlan.lodgingNights.filter(night => night.lodgingName).length}/${trip.skiPlan.lodgingNights.length}박 선택됨` : undefined} href={`${basePath}?view=lodging`} externalHref={trip.skiPlan.lodgingNights.find(night => night.lodgingUrl)?.lodgingUrl ?? undefined} ready={lodgingReady} canEdit={canEdit} />
     </CardContent></Card>

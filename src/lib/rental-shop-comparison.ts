@@ -1,4 +1,5 @@
 import { resolveLiftPrice } from "@/lib/pricing";
+import { isSeparateRentalSum } from "@/lib/rental-comparison";
 import { ruleForDate } from "@/lib/season-fallback";
 import { optionAppliesToDay, type SkiDayPlan } from "@/lib/trip-ski-plan";
 import type { PriceConfidence, RentalPriceRule, RentalShop, RideType } from "@/lib/types";
@@ -26,12 +27,22 @@ export type ShopDayPick = {
   // 렌탈샵 할인권을 쓸 때만 값이 있고, 공식권이 더 싸거나 같으면 null.
   liftTicketOptionId: string | null;
   lift: number | null;
-  liftSource: "shop" | "official" | null;
+  liftSource: "shop" | "official" | "package" | null;
   rental: number | null;
   // 렌탈 내역(1인). 쓰지 않은 항목은 0, 가격을 알 수 없으면 rental과 함께 null이다.
   equipment: number;
   clothing: number;
   bundle: number;
+  // 리프트권이 포함된 묶음상품 금액. 이때 lift는 0이다.
+  liftBundle: number;
+  // 고른 묶음상품에 의류가 들어 있는지.
+  liftBundleHasClothing: boolean;
+  // 같은 항목의 정상가. 정상가가 따로 없으면 대표 가격과 같다.
+  listLift: number;
+  listEquipment: number;
+  listClothing: number;
+  listBundle: number;
+  listLiftBundle: number;
   missing: MissingPart[];
   confidence: PriceConfidence;
   reference: boolean;
@@ -57,6 +68,13 @@ export type ShopComparison = {
   equipment: number;
   clothing: number;
   bundle: number;
+  liftBundle: number;
+  liftBundleHasClothing: boolean;
+  listLift: number;
+  listEquipment: number;
+  listClothing: number;
+  listBundle: number;
+  listLiftBundle: number;
   perPerson: number | null;
   total: number | null;
   savings: ShopSavings | null;
@@ -72,6 +90,7 @@ export function isOfficialRentalShop(shop: Pick<RentalShop, "id">) {
 }
 
 const priceOf = (option: RentalPriceRule) => option.representativePrice ?? option.priceMin ?? 0;
+const listPriceOf = (option: RentalPriceRule) => option.listPrice ?? priceOf(option);
 
 const confidenceRank: Record<PriceConfidence, number> = { confirmed: 0, phone_confirmed: 1, estimated: 2, unavailable: 3 };
 const worst = (values: PriceConfidence[]) => values.reduce<PriceConfidence>((current, value) => confidenceRank[value] > confidenceRank[current] ? value : current, "confirmed");
@@ -98,7 +117,7 @@ export function pickShopDay(group: ComparisonGroup, day: ComparisonDay, context:
     .filter(option => option.ageGroup !== "child" && optionAppliesToDay(option, day))
     .map(option => ruleForDate(option, day.date));
   const missing: MissingPart[] = [];
-  const confidences: PriceConfidence[] = [];
+  let confidences: PriceConfidence[] = [];
   let reference = false;
   const track = (option: RentalPriceRule) => { confidences.push(option.confidence); if (option.referenceSeason !== undefined) reference = true; };
 
@@ -113,48 +132,97 @@ export function pickShopDay(group: ComparisonGroup, day: ComparisonDay, context:
   let equipmentPrice = 0;
   let clothingPrice = 0;
   let bundlePrice = 0;
+  let listEquipment = 0;
+  let listClothing = 0;
+  let listBundle = 0;
   if (context.needsEquipment && context.needsClothing) {
     const separate = equipment && clothing ? priceOf(equipment) + priceOf(clothing) : null;
     const bundled = bundle ? priceOf(bundle) : null;
-    if (bundled !== null && (separate === null || bundled <= separate)) {
-      packageOptionId = bundle!.id; rental = bundled; bundlePrice = bundled; track(bundle!);
+    // 값이 같은 "따로 빌린 합계"는 패키지로 부르지 않고 장비·의류 두 항목으로 보여 준다.
+    if (bundled !== null && (separate === null || bundled < separate || (bundled === separate && !isSeparateRentalSum(bundle!)))) {
+      packageOptionId = bundle!.id; rental = bundled; bundlePrice = bundled; listBundle = listPriceOf(bundle!); track(bundle!);
     } else if (separate !== null) {
-      equipmentOptionId = equipment!.id; clothingOptionId = clothing!.id; rental = separate; equipmentPrice = priceOf(equipment!); clothingPrice = priceOf(clothing!); track(equipment!); track(clothing!);
+      equipmentOptionId = equipment!.id; clothingOptionId = clothing!.id; rental = separate; equipmentPrice = priceOf(equipment!); clothingPrice = priceOf(clothing!); listEquipment = listPriceOf(equipment!); listClothing = listPriceOf(clothing!); track(equipment!); track(clothing!);
     } else {
       rental = null;
       if (!equipment) missing.push("equipment");
       if (!clothing) missing.push("clothing");
     }
   } else if (context.needsEquipment) {
-    if (equipment) { equipmentOptionId = equipment.id; rental = priceOf(equipment); equipmentPrice = rental; track(equipment); } else { rental = null; missing.push("equipment"); }
+    if (equipment) { equipmentOptionId = equipment.id; rental = priceOf(equipment); equipmentPrice = rental; listEquipment = listPriceOf(equipment); track(equipment); } else { rental = null; missing.push("equipment"); }
   } else if (context.needsClothing) {
-    if (clothing) { clothingOptionId = clothing.id; rental = priceOf(clothing); clothingPrice = rental; track(clothing); } else { rental = null; missing.push("clothing"); }
+    if (clothing) { clothingOptionId = clothing.id; rental = priceOf(clothing); clothingPrice = rental; listClothing = listPriceOf(clothing); track(clothing); } else { rental = null; missing.push("clothing"); }
   }
 
-  const discount = cheapest(applicable.filter(option => option.itemType === "lift_ticket"));
+  const fullRental = context.needsEquipment && context.needsClothing;
+  const discount = cheapest(applicable.filter(option => option.itemType === "lift_ticket" && (!option.requiresFullRental || fullRental)));
   let lift: number | null = null;
   let liftSource: ShopDayPick["liftSource"] = null;
   let liftTicketOptionId: string | null = null;
+  let listLift = 0;
   if (discount && (!official || priceOf(discount) < official.price)) {
-    lift = priceOf(discount); liftSource = "shop"; liftTicketOptionId = discount.id; track(discount);
+    lift = priceOf(discount); liftSource = "shop"; liftTicketOptionId = discount.id; listLift = listPriceOf(discount); track(discount);
   } else if (official) {
-    lift = official.price; liftSource = "official"; confidences.push(official.confidence); if (official.reference) reference = true;
+    lift = official.price; listLift = official.price; liftSource = "official"; confidences.push(official.confidence); if (official.reference) reference = true;
   } else {
     missing.push("lift");
   }
 
-  return { date: day.date, equipmentOptionId, clothingOptionId, packageOptionId, liftTicketOptionId, lift, liftSource, rental, equipment: equipmentPrice, clothing: clothingPrice, bundle: bundlePrice, missing, confidence: confidences.length ? worst(confidences) : "unavailable", reference };
+  const separate: ShopDayPick = { date: day.date, equipmentOptionId, clothingOptionId, packageOptionId, liftTicketOptionId, lift, liftSource, rental, equipment: equipmentPrice, clothing: clothingPrice, bundle: bundlePrice, liftBundle: 0, liftBundleHasClothing: false, listLift, listEquipment, listClothing, listBundle, listLiftBundle: 0, missing, confidence: confidences.length ? worst(confidences) : "unavailable", reference };
+
+  // 리프트권+장비 묶음상품(의류가 없으면 따로 빌린 값을 더한다)이 따로 사는 것보다 쌀 때만 고른다.
+  if (!context.needsEquipment) return separate;
+  const liftPackage = applicable
+    .filter(option => option.itemType === "lift_equipment_package" && priceOf(option) > 0)
+    .map(option => {
+      const extra = context.needsClothing && !option.includesClothing ? clothing : undefined;
+      const usable = !context.needsClothing || option.includesClothing || Boolean(extra);
+      return { option, extra, total: usable ? priceOf(option) + (extra ? priceOf(extra) : 0) : Number.POSITIVE_INFINITY };
+    })
+    .filter(candidate => Number.isFinite(candidate.total))
+    .sort((left, right) => left.total - right.total)[0];
+  if (!liftPackage || (lift !== null && rental !== null && lift + rental <= liftPackage.total)) return separate;
+
+  confidences = [];
+  reference = false;
+  track(liftPackage.option);
+  if (liftPackage.extra) track(liftPackage.extra);
+  return {
+    date: day.date,
+    equipmentOptionId: null,
+    clothingOptionId: liftPackage.extra?.id ?? null,
+    packageOptionId: liftPackage.option.id,
+    liftTicketOptionId: null,
+    lift: 0,
+    liftSource: "package",
+    rental: liftPackage.total,
+    equipment: 0,
+    clothing: liftPackage.extra ? priceOf(liftPackage.extra) : 0,
+    bundle: 0,
+    liftBundle: priceOf(liftPackage.option),
+    liftBundleHasClothing: Boolean(liftPackage.option.includesClothing),
+    listLift: 0,
+    listEquipment: 0,
+    listClothing: liftPackage.extra ? listPriceOf(liftPackage.extra) : 0,
+    listBundle: 0,
+    listLiftBundle: listPriceOf(liftPackage.option),
+    missing: [],
+    confidence: worst(confidences),
+    reference
+  };
 }
 
 function sumOrNull(values: Array<number | null>) {
   return values.some(value => value === null) ? null : values.reduce<number>((sum, value) => sum + (value ?? 0), 0);
 }
 
-function savingsFor(result: Pick<ShopComparison, "lift" | "rental">, baseline: ComparisonBaseline, context: ComparisonContext, people: number): ShopSavings | null {
+function savingsFor(result: Pick<ShopComparison, "lift" | "rental" | "liftBundle">, baseline: ComparisonBaseline, context: ComparisonContext, people: number): ShopSavings | null {
   const rentalNeeded = context.needsEquipment || context.needsClothing;
   const liftComparable = result.lift !== null && baseline.lift !== null;
   const rentalComparable = rentalNeeded && result.rental !== null && baseline.rental !== null;
   if (!liftComparable && !rentalComparable) return null;
+  // 리프트권이 포함된 묶음상품은 공식 리프트권과 렌탈을 모두 알아야 비교할 수 있다.
+  if (result.liftBundle > 0 && !(liftComparable && rentalComparable)) return null;
   const saved = (liftComparable ? baseline.lift! - result.lift! : 0) + (rentalComparable ? baseline.rental! - result.rental! : 0);
   const base = (liftComparable ? baseline.lift! : 0) + (rentalComparable ? baseline.rental! : 0);
   return {
@@ -201,9 +269,17 @@ export function compareRentalShops(groups: ComparisonGroup[], days: ComparisonDa
       equipment: picks.reduce((sum, pick) => sum + pick.equipment, 0),
       clothing: picks.reduce((sum, pick) => sum + pick.clothing, 0),
       bundle: picks.reduce((sum, pick) => sum + pick.bundle, 0),
+      liftBundle: picks.reduce((sum, pick) => sum + pick.liftBundle, 0),
+      // 묶음상품을 쓰는 모든 날짜에 의류가 들어 있을 때만 참.
+      liftBundleHasClothing: picks.some(pick => pick.liftBundle > 0) && picks.every(pick => pick.liftBundle === 0 || pick.liftBundleHasClothing),
+      listLift: picks.reduce((sum, pick) => sum + pick.listLift, 0),
+      listEquipment: picks.reduce((sum, pick) => sum + pick.listEquipment, 0),
+      listClothing: picks.reduce((sum, pick) => sum + pick.listClothing, 0),
+      listBundle: picks.reduce((sum, pick) => sum + pick.listBundle, 0),
+      listLiftBundle: picks.reduce((sum, pick) => sum + pick.listLiftBundle, 0),
       perPerson,
       total: perPerson === null ? null : perPerson * people,
-      savings: complete ? savingsFor({ lift, rental }, baseline, ctx, people) : null,
+      savings: complete ? savingsFor({ lift, rental, liftBundle: picks.reduce((sum, pick) => sum + pick.liftBundle, 0) }, baseline, ctx, people) : null,
       usesShopLift: picks.some(pick => pick.liftSource === "shop"),
       confidence: worst(picks.map(pick => pick.confidence)),
       reference: picks.some(pick => pick.reference)

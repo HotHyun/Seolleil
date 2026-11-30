@@ -11,6 +11,7 @@ import { AnalyticsLink } from "@/components/analytics-link";
 import { timeSlotLabels } from "@/lib/constants";
 import { liftSlotOptions } from "@/lib/lift-slots";
 import { liftTicketSavings, resolveLiftPrice } from "@/lib/pricing";
+import { ruleForDate } from "@/lib/season-fallback";
 import { optionAppliesToDay, type SkiDayPlan } from "@/lib/trip-ski-plan";
 import type { RentalPriceRule, RentalShop, TimeSlot } from "@/lib/types";
 import { cn, formatCurrency } from "@/lib/utils";
@@ -31,12 +32,13 @@ export function LiftChoices({ resortId, day, groups, peopleCount, access, save, 
   onDone: () => void;
 }) {
   const [slot, setSlot] = useState<TimeSlot>(day.timeSlot);
-  const officialApplied = !day.liftTicketOptionId;
+  const includedInPackage = groups.some(group => group.options.some(option => option.id === day.packageOptionId && option.itemType === "lift_equipment_package"));
+  const officialApplied = !day.liftTicketOptionId && !includedInPackage;
   const official = resolveLiftPrice(resortId, slot, day.date);
   const officialPrice = official?.adultPrice ?? official?.priceMin;
   const deals = useMemo(() => groups.flatMap(({ shop, options }) => options
     .filter(option => option.itemType === "lift_ticket" && optionAppliesToDay(option, day))
-    .map(option => ({ shop, option, savings: liftTicketSavings(option, day.date) })))
+    .map(option => ({ shop, option: ruleForDate(option, day.date), savings: liftTicketSavings(option, day.date) })))
     .sort((left, right) => (right.savings?.savedPerPerson ?? 0) - (left.savings?.savedPerPerson ?? 0) || (left.option.representativePrice ?? Infinity) - (right.option.representativePrice ?? Infinity)), [day, groups]);
 
   async function submit(data: FormData) {
@@ -44,6 +46,7 @@ export function LiftChoices({ resortId, day, groups, peopleCount, access, save, 
   }
 
   return <>
+    {includedInPackage ? <p className="rounded-xl bg-muted/60 p-3 text-xs leading-5 text-muted-foreground">이 날짜는 렌탈 묶음상품에 리프트권이 포함돼 있어요. 여기서 리프트권을 고르면 묶음상품 선택이 해제돼요.</p> : null}
     <section className={cn("rounded-2xl border p-3.5", officialApplied ? "border-foreground/30 bg-muted/60" : "")} aria-label="공식 리조트 리프트권">
       <div className="flex items-start justify-between gap-3">
         <div><h3 className="font-semibold">공식 리조트권</h3><p className="mt-0.5 text-xs text-muted-foreground">리조트가 직접 판매하는 시간권</p></div>

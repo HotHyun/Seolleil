@@ -1,3 +1,5 @@
+import { jisanShopUpdates2627 } from "@/data/jisan-rental-shops-26-27";
+import { konjiamShopUpdates2627 } from "@/data/konjiam-rental-shops-26-27";
 import type { RentalShop, SkiResort } from "@/lib/types";
 import { rentalLocationRecords } from "@/data/rental-locations";
 import { verifiedRentalShops2526 } from "@/data/verified-rental-shops-25-26";
@@ -373,27 +375,6 @@ export const resorts: SkiResort[] = [
 export const rentalShops: RentalShop[] = [
   ...verifiedRentalShops2526,
   ...discoveredRentalShops,
-  {
-    id: "jisan-boong",
-    resortId: "jisan",
-    name: "붕어빵 렌탈샵",
-    url: "https://jisanboong.com/price",
-    mapLinks: {
-      naver: "https://map.naver.com/p/search/%EC%A7%80%EC%82%B0%20%EB%B6%95%EC%96%B4%EB%B9%B5%20%EB%A0%8C%ED%83%88%EC%83%B5"
-    },
-    equipmentRentalAvailable: true,
-    clothingRentalAvailable: true,
-    pickupAvailable: true,
-    deliveryAvailable: false,
-    liftTicketSalesAvailable: true,
-    distanceMinutes: 5,
-    address: "경기도 이천시 마장면 지산로 200",
-    dataStatus: "verified_25_26",
-    serviceNote: "25/26 장비·의류·보호구와 리프트 결합 가격 확인. 픽업 이용은 사전 문의 필요.",
-    recommendationTags: ["25/26확인", "리프트패키지", "픽업"],
-    sourceUrl: "https://jisanboong.com/price",
-    lastCheckedAt: checkedAt
-  },
   {
     id: "vivaldi-thedream",
     resortId: "vivaldi",
@@ -797,13 +778,13 @@ export const rentalShops: RentalShop[] = [
 ];
 
 const verifiedLegacyRentalShopIds = new Set([
-  "jisan-boong",
   "yongpyong-drsnow",
   "konjiam-goodgear",
   "edenvalley-modooski"
 ]);
 
 for (const shop of rentalShops) {
+  Object.assign(shop, konjiamShopUpdates2627[shop.id], jisanShopUpdates2627[shop.id]);
   const location = rentalLocationRecords[shop.id as keyof typeof rentalLocationRecords];
   if (location) {
     shop.latitude = location.latitude;

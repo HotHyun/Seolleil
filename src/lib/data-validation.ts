@@ -593,6 +593,12 @@ export function validateStaticData(): ValidationIssue[] {
         message: "priced rule must include representativePrice, priceMin, or priceMax"
       }
     );
+    pushIf(issues, rule.listPrice !== undefined && !(rule.listPrice >= (rule.representativePrice ?? rule.priceMin ?? Infinity)), {
+      scope: "rental_price_rule",
+      severity: "error",
+      id: rule.id,
+      message: "listPrice must not be lower than the representative price"
+    });
     pushIf(issues, rule.sourceType !== "phone" && !isUrl(rule.sourceUrl), {
       scope: "rental_price_rule",
       severity: "error",

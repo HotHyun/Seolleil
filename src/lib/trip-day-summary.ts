@@ -4,7 +4,7 @@ import { ruleForDate } from "@/lib/season-fallback";
 import { optionAppliesToDay, rentalOptionIds, tripDayTypeLabel, type SkiDayPlan, type TripSkiPlan } from "@/lib/trip-ski-plan";
 import type { PriceConfidence, RentalPriceRule, RentalShop } from "@/lib/types";
 
-export type DaySummaryLineKind = "lift" | "package" | "equipment" | "clothing" | "accessory";
+export type DaySummaryLineKind = "lift" | "package" | "lift_package" | "equipment" | "clothing" | "accessory";
 
 export type DaySummaryLine = {
   kind: DaySummaryLineKind;
@@ -53,7 +53,7 @@ export function buildDaySummaries(resortId: string, plan: TripSkiPlan, groups: R
         return;
       }
       const rule = ruleForDate(found.option, day.date);
-      lines.push({ kind, label: rule.label, perPerson: rule.representativePrice ?? null, source: found.shopName, reference: rule.referenceSeason !== undefined, confidence: rule.confidence });
+      lines.push({ kind: rule.itemType === "lift_equipment_package" ? "lift_package" : kind, label: rule.label, perPerson: rule.representativePrice ?? null, source: found.shopName, reference: rule.referenceSeason !== undefined, confidence: rule.confidence });
     };
     addOption(day.packageOptionId, "package");
     addOption(day.equipmentOptionId, "equipment");
@@ -83,6 +83,11 @@ export function buildDaySummaries(resortId: string, plan: TripSkiPlan, groups: R
 }
 
 function liftLine(resortId: string, day: SkiDayPlan, optionById: Map<string, { option: RentalPriceRule; shopName: string }>): DaySummaryLine {
+  const included = day.packageOptionId ? optionById.get(day.packageOptionId) : undefined;
+  if (included && included.option.itemType === "lift_equipment_package" && optionAppliesToDay(included.option, day)) {
+    const rule = ruleForDate(included.option, day.date);
+    return { kind: "lift", label: "리프트권 · 묶음상품에 포함", perPerson: 0, source: included.shopName, reference: rule.referenceSeason !== undefined, confidence: rule.confidence };
+  }
   const discounted = day.liftTicketOptionId ? optionById.get(day.liftTicketOptionId) : undefined;
   if (discounted && discounted.option.itemType === "lift_ticket" && optionAppliesToDay(discounted.option, day)) {
     const rule = ruleForDate(discounted.option, day.date);

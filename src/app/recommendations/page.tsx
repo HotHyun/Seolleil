@@ -350,6 +350,7 @@ function getRentalCostScenarios(resort: SkiResort, input: TripInput, itemType: R
     const liftOption = kind === "external"
       ? options
         .filter((option) => option.itemType === "lift_ticket" && optionAppliesToDay(option, matchingDay))
+        .filter((option) => !option.requiresFullRental || itemType === "equipment_clothing_package")
         .filter((option) => option.representativePrice !== undefined || option.priceMin !== undefined)
         .filter((option) => officialLiftPrice === undefined || (option.representativePrice ?? option.priceMin ?? Number.MAX_SAFE_INTEGER) < officialLiftPrice)
         .sort((left, right) => (left.representativePrice ?? left.priceMin ?? Number.MAX_SAFE_INTEGER) - (right.representativePrice ?? right.priceMin ?? Number.MAX_SAFE_INTEGER))[0]

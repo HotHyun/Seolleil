@@ -109,7 +109,7 @@ export function createLegacySkiPlan(input: LegacySkiPlanInput): TripSkiPlan {
   const option = input.rentalOptions?.find((item) => item.id === input.selectedRentalOptionId);
   if (option?.itemType === "equipment") day.equipmentOptionId = option.id;
   else if (option?.itemType === "clothing") day.clothingOptionId = option.id;
-  else if (option?.itemType === "equipment_clothing_package") day.packageOptionId = option.id;
+  else if (option?.itemType === "equipment_clothing_package" || option?.itemType === "lift_equipment_package") day.packageOptionId = option.id;
   else if (option && isAccessory(option.itemType)) day.accessoryOptionIds = [option.id];
   const startDate = toDateOnly(input.visitDate);
   const endDate = toDateOnly(input.endDate ?? input.visitDate);
@@ -257,6 +257,7 @@ export function rentalPriceAvailability(options: RentalPriceRule[], day: Pick<Sk
     option.itemType === "equipment"
     || option.itemType === "clothing"
     || option.itemType === "equipment_clothing_package"
+    || option.itemType === "lift_equipment_package"
   );
   if (!primaryRentalOptions.length) return "no_catalog" as const;
   if (!primaryRentalOptions.some(option => (option.validFrom <= day.date && option.validTo >= day.date) || referenceDateFor(option, day.date))) {
@@ -270,7 +271,7 @@ export function optionAppliesToDay(option: RentalPriceRule, day: Pick<SkiDayPlan
   const dayMatches = option.dayType === "all"
     || option.dayType === "peak"
     || option.dayType === dayType
-    || (dayType === "friday" && option.dayType === "weekday");
+    || (dayType === "friday" && option.dayType === "weekday" && !option.excludesFriday);
   const timeMatches = !option.timeSlot || option.timeSlot === "all" || option.timeSlot === day.timeSlot;
   const dateMatches = (option.validFrom <= day.date && option.validTo >= day.date) || referenceDateFor(option, day.date) !== undefined;
   return dayMatches && timeMatches && dateMatches;

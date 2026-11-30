@@ -56,6 +56,11 @@ describe("season openings", () => {
     }
   });
 
+  it("allows the O2 opening day from the official notice", () => {
+    expect(isBeforeOpening("o2", "2026-11-25")).toBe(true);
+    expect(isBeforeOpening("o2", "2026-11-26")).toBe(false);
+  });
+
   it("excludes resorts that have not opened from recommendations", () => {
     const early = getRecommendations({ ...baseInput, visitDate: "2026-11-20" }).map((item) => item.resort.id);
     expect(early).not.toContain("yongpyong");

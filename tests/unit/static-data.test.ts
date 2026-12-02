@@ -283,21 +283,21 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 34,
-      progressPercent: 6,
+      completedTargetCount: 43,
+      progressPercent: 8,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,
       priorityThreeResearchCount: 12,
-      preliminaryResearchCount: 5,
-      latestResearchAt: "2026-11-26"
+      preliminaryResearchCount: 2,
+      latestResearchAt: "2026-12-02"
     });
     expect(new Set(priorityOneIds)).toEqual(new Set(["high1", "vivaldi", "yongpyong", "phoenix"]));
     expect(new Set(priorityTwoIds)).toEqual(new Set(["konjiam", "jisan", "elysian", "wellihilli", "alpensia"]));
     expect(new Set(priorityThreeIds)).toEqual(new Set(["oakvalley", "o2", "muju", "edenvalley"]));
     const partiallyPublished = new Set(["vivaldi", "konjiam", "yongpyong", "alpensia", "high1", "wellihilli", "oakvalley"]);
-    // 엘리시안은 26/27 리프트 요금표만 게시됐고 렌탈은 아직 없다.
-    const liftOnlyPublished = new Set(["elysian"]);
+    // 엘리시안·휘닉스·무주·오투는 리프트 요금표만 게시됐고 렌탈은 아직 없다.
+    const liftOnlyPublished = new Set(["elysian", "phoenix", "muju", "o2"]);
     // 지산은 렌탈샵 요금만 확인했고 공식 리프트 요금은 아직 없다.
     const rentalOnlyPublished = new Set(["jisan"]);
     expect(report.seasonTransition.resorts.every(resort =>
@@ -314,6 +314,7 @@ describe("static data validation", () => {
 
   it("records official all-resort research without treating preliminary notices as trip prices", () => {
     const phoenixLift = seasonResearchRecords.find(record => record.resortId === "phoenix" && record.category === "lift");
+    const phoenixRental = seasonResearchRecords.find(record => record.resortId === "phoenix" && record.category === "rental");
     const alpensiaLift = seasonResearchRecords.find(record => record.resortId === "alpensia" && record.category === "lift");
     const report = getStaticDataReport(new Date("2026-08-11T00:00:00Z"));
     const phoenixTransition = report.seasonTransition.resorts.find(resort => resort.resortId === "phoenix");
@@ -322,18 +323,22 @@ describe("static data validation", () => {
     expect(seasonResearchRecords).toHaveLength(39);
     expect(phoenixLift).toMatchObject({
       targetSeason: "2026-2027",
-      status: "preliminary",
+      status: "published",
       announcedFacts: expect.arrayContaining([
         { label: "BASIC PASS", value: "1차 549,000원 · 2차 599,000원" },
         { label: "운영 기간", value: "개장일 ~ 2027-03-14 예정" }
       ])
     });
+    expect(phoenixRental).toMatchObject({ targetSeason: "2026-2027", status: "preliminary" });
     expect(phoenixTransition?.lift).toMatchObject({
+      status: "in_review",
+      completedTargetCount: 3,
+      research: { status: "published" }
+    });
+    expect(phoenixTransition?.rental).toMatchObject({
       status: "not_published",
-      completedTargetCount: 0,
       research: { status: "preliminary" }
     });
-    expect(phoenixTransition?.nextAction).toContain("일일 리프트권");
     expect(alpensiaLift).toMatchObject({
       targetSeason: "2026-2027",
       status: "published",

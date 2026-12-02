@@ -974,6 +974,57 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
       { slot: "6h", dayType: "weekday", adult: 85000, child: 69000, replacementKey: "elysian|lift_ticket|6h|all|엘리시안 강촌 6h 리프트권", memo: "공식 주중 6시간 대인 85,000원·소인 69,000원." },
       { slot: "6h", dayType: "weekend", adult: 101000, child: 81000, replacementKey: "elysian|lift_ticket|6h|all|엘리시안 강촌 6h 리프트권", memo: "공식 주말·공휴일 6시간 대인 101,000원·소인 81,000원." }
     ]
+  },
+  {
+    resortId: "phoenix",
+    resortName: "휘닉스 스노우파크",
+    sourceName: "휘닉스 평창 스노우파크 이용요금",
+    sourceUrl: "https://phoenixhnr.co.kr/static/pyeongchang/guide/price/snowpark",
+    validFrom: "2026-11-01",
+    validTo: "2027-03-31",
+    lastCheckedAt: "2026-12-02",
+    verificationNote: "공식 스노우파크 이용요금 페이지의 일반 리프트 요금(2026-12-02 확인). 표에 시즌 표기가 없어, 개장 후 게시 중인 현행 요금을 26/27 요금으로 본 판단이 포함된다. 주중·주말 구분과 소인 가격은 표시되지 않는다. 표에 없는 2·3시간·종일권은 판매하지 않는 것으로 본다. 야간 스마트 패스(18:00~23:40) 89,000원은 야간 슬롯이 하나뿐이라 넣지 않았다. 개장·액티비티 특가는 정상가가 아니어서 반영하지 않았다. 카드 할인(하나·BC·농협·우리·삼성 30%), 회원 35%, 투숙·강원 도민 20%는 정상가에 반영하지 않는다.",
+    slots: [
+      { slot: "4h", adult: 89000, memo: "공식 라이트 패스 4시간 정상가." },
+      { slot: "6h", adult: 99000, memo: "공식 스마트 패스 6시간 정상가." },
+      { slot: "night", adult: 79000, memo: "공식 야간 라이트 패스(18:00~22:00) 정상가." }
+    ]
+  },
+  {
+    resortId: "muju",
+    resortName: "무주 덕유산 리조트",
+    sourceName: "무주 덕유산리조트 스키 요금 안내",
+    sourceUrl: "https://www.mdysresort.com/ski/charge.asp",
+    validFrom: "2026-11-01",
+    validTo: "2027-03-31",
+    lastCheckedAt: "2026-12-02",
+    verificationNote: "공식 요금 안내 페이지의 리프트권(곤돌라 미포함) 대인·소인, 주중·주말 표(2026-12-02 확인). 표에 시즌 표기가 없고 11/19에는 26/27 준비 안내였던 페이지라, 현재 게시 요금을 26/27 요금으로 본 판단이 포함된다. 소인은 2014-01-01 이후 출생자 기준. 곤돌라 포함권(4시간 주중 85,000원·주말 99,000원 등)과 1회권(23,000원)은 시간권 슬롯에 맞지 않아 넣지 않았다. 표에 없는 2시간·야간·종일권은 판매하지 않는 것으로 본다.",
+    slots: [
+      { slot: "3h", dayType: "weekday", adult: 63000, child: 50000, replacementKey: "muju|lift_ticket|3h|all|무주 덕유산 리조트 3h 리프트권", memo: "공식 주중 3시간 리프트권(곤돌라 미포함) 대인 63,000원·소인 50,000원." },
+      { slot: "3h", dayType: "weekend", adult: 77000, child: 61000, replacementKey: "muju|lift_ticket|3h|all|무주 덕유산 리조트 3h 리프트권", memo: "공식 주말 3시간 리프트권(곤돌라 미포함) 대인 77,000원·소인 61,000원." },
+      { slot: "4h", dayType: "weekday", adult: 73000, child: 58000, replacementKey: "muju|lift_ticket|4h|all|무주 덕유산 리조트 4h 리프트권", memo: "공식 주중 4시간 리프트권(곤돌라 미포함) 대인 73,000원·소인 58,000원. 곤돌라 포함은 85,000원." },
+      { slot: "4h", dayType: "weekend", adult: 87000, child: 69000, replacementKey: "muju|lift_ticket|4h|all|무주 덕유산 리조트 4h 리프트권", memo: "공식 주말 4시간 리프트권(곤돌라 미포함) 대인 87,000원·소인 69,000원. 곤돌라 포함은 99,000원." },
+      { slot: "6h", dayType: "weekday", adult: 83000, child: 66000, replacementKey: "muju|lift_ticket|6h|all|무주 덕유산 리조트 6h 리프트권", memo: "공식 주중 6시간 리프트권(곤돌라 미포함) 대인 83,000원·소인 66,000원." },
+      { slot: "6h", dayType: "weekend", adult: 97000, child: 77000, replacementKey: "muju|lift_ticket|6h|all|무주 덕유산 리조트 6h 리프트권", memo: "공식 주말 6시간 리프트권(곤돌라 미포함) 대인 97,000원·소인 77,000원." }
+    ]
+  },
+  {
+    resortId: "o2",
+    resortName: "오투리조트",
+    sourceName: "오투리조트 스키 리프트 요금",
+    sourceUrl: "https://www.o2resort.com/GDE/totalPrice_skiLift.jsp",
+    validFrom: "2026-11-01",
+    validTo: "2027-03-31",
+    lastCheckedAt: "2026-12-02",
+    verificationNote: "공식 리프트 요금표의 반일권·주간권 대인·소인, 주중·주말 가격(2026-12-02 확인). 표에 시즌 표기가 없어 현재 게시 요금을 26/27 요금으로 본 판단이 포함된다. 소인은 2014년 이후 출생자 기준. 반일권은 09:00~13:00·12:30~16:30·18:00~21:30 세 시간대가 같은 가격이라 4시간·야간 슬롯에 함께 등록했다. 표에 없는 2·3·6시간권은 판매하지 않는 것으로 본다.",
+    slots: [
+      { slot: "4h", dayType: "weekday", adult: 55000, child: 37000, replacementKey: "o2|lift_ticket|4h|all|오투리조트 4h 리프트권", memo: "공식 주중 반일권(09:00~13:00 또는 12:30~16:30) 대인 55,000원·소인 37,000원." },
+      { slot: "4h", dayType: "weekend", adult: 65000, child: 47000, replacementKey: "o2|lift_ticket|4h|all|오투리조트 4h 리프트권", memo: "공식 주말 반일권(09:00~13:00 또는 12:30~16:30) 대인 65,000원·소인 47,000원." },
+      { slot: "night", dayType: "weekday", adult: 55000, child: 37000, replacementKey: "o2|lift_ticket|night|all|오투리조트 night 리프트권", memo: "공식 주중 반일권 야간 시간대(18:00~21:30) 대인 55,000원·소인 37,000원." },
+      { slot: "night", dayType: "weekend", adult: 65000, child: 47000, replacementKey: "o2|lift_ticket|night|all|오투리조트 night 리프트권", memo: "공식 주말 반일권 야간 시간대(18:00~21:30) 대인 65,000원·소인 47,000원." },
+      { slot: "full_day", dayType: "weekday", adult: 72000, child: 50000, replacementKey: "o2|lift_ticket|full_day|all|오투리조트 full_day 리프트권", memo: "공식 주중 주간권 대인 72,000원·소인 50,000원." },
+      { slot: "full_day", dayType: "weekend", adult: 82000, child: 60000, replacementKey: "o2|lift_ticket|full_day|all|오투리조트 full_day 리프트권", memo: "공식 주말 주간권 대인 82,000원·소인 60,000원." }
+    ]
   }
 ];
 

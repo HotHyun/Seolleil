@@ -123,22 +123,20 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "phoenix",
     targetSeason: UPCOMING_SEASON,
     category: "lift",
-    status: "preliminary",
+    status: "published",
     sources: [
+      { name: "휘닉스 스노우파크 이용요금", url: "https://phoenixhnr.co.kr/static/pyeongchang/guide/price/snowpark" },
       { name: "휘닉스 26/27 시즌패스 판매 안내", url: "https://phoenixhnr.co.kr/page/board/event/190000047134" },
-      { name: "휘닉스 26/27 스키학교 운영 공고", url: "https://phoenixhnr.co.kr/page/customer/notice/14488" },
       { name: "휘닉스 개장 기념 리프트·장비 대여 특가", url: "https://phoenixhnr.co.kr/page/pyeongchang/board/event/150000047550" }
     ],
-    lastCheckedAt: "2026-11-26",
+    lastCheckedAt: "2026-12-02",
     nextCheckAfter,
-    note: "26/27 시즌패스와 7시간권 2매 부가 혜택은 확인했지만 일반 고객용 정상 일일 리프트 가격표는 아직 없습니다. 개장 행사(11/22~27) 7시간 리프트 30,000원·장비 대여 15,000원은 기간 한정 프로모션으로 기록했습니다. 시즌패스 가격·혜택은 일일 정상가로 변환하지 않았습니다. 11/26 재확인: 이용 요금/할인 안내 페이지는 개장 행사 표뿐이고, 11/23~12/31 액티비티 특가(라이트 4H 63,300원·스마트 6H 70,300원)가 추가로 게시되어 기간 한정 프로모션으로 기록했습니다. 연령·카드별 상시 할인율 안내는 찾지 못했습니다.",
+    note: "(2026-12-02 확인) 공식 이용요금 페이지의 일반 리프트 요금 라이트 4시간 89,000원·스마트 6시간 99,000원·야간 라이트(18:00~22:00) 79,000원을 등록했습니다. 표에 시즌 표기가 없어 현행 요금을 26/27로 본 판단이 포함되며, 주중·주말 구분과 소인 가격은 없습니다. 야간 스마트(18:00~23:40) 89,000원은 슬롯에 맞지 않아 안내로만 기록했습니다. 개장 행사·액티비티 특가는 기간 한정 프로모션이라 정상가로 변환하지 않았습니다. 상시 할인은 제휴카드(하나·BC·농협·우리·삼성) 30%, 회원 35%, 투숙·강원 도민 20%입니다.",
     announcedFacts: [
       { label: "개장 특가(11/22~27)", value: "리프트 7시간 30,000원 · 장비 대여 7시간 15,000원" },
       { label: "액티비티 특가(11/23~12/31 판매)", value: "라이트 패스 4H 63,300원 · 스마트 패스 6H 70,300원 · 6H+장비 렌탈 83,300원" },
-      { label: "26/27 리프트 얼리버드(11/3~11/22 판매)", value: "스마트 패스 6H 64,400원 · 라이트 패스 4H 57,900원, 장비 렌탈 포함 시 77,400원 · 70,900원" },
+      { label: "야간 스마트 패스", value: "18:00~23:40 89,000원" },
       { label: "BASIC PASS", value: "1차 549,000원 · 2차 599,000원" },
-      { label: "판매 기간", value: "1차 2026-08-27 ~ 09-30 · 2차 2026-10-01 ~ 11-30" },
-      { label: "리프트 혜택", value: "7시간권 2매 포함" },
       { label: "운영 기간", value: "개장일 ~ 2027-03-14 예정" }
     ]
   },
@@ -418,14 +416,14 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "o2",
     targetSeason: UPCOMING_SEASON,
     category: "lift",
-    status: "preliminary",
+    status: "published",
     sources: [
       { name: "오투리조트 스키 리프트 요금", url: "https://www.o2resort.com/GDE/totalPrice_skiLift.jsp" },
       { name: "무주 덕유산리조트 26/27 시즌권 안내", url: "https://www.mdysresort.com/ski/buy_season_pass04.asp" }
     ],
-    lastCheckedAt: "2026-11-26",
+    lastCheckedAt: "2026-12-02",
     nextCheckAfter,
-    note: "(2026-11-26 확인) 26/27 가격은 아직 준비 중이며 게시되면 등록합니다. 오투 단독 리프트 요금표에는 시즌 표기가 없습니다. 무주·오투 통합 시즌권 판매는 확인했지만 26/27 일일권 가격으로 보지 않았습니다.",
+    note: "(2026-12-02 확인) 공식 리프트 요금표의 반일권(주중 55,000원·주말 65,000원)을 4시간·야간 슬롯에, 주간권(주중 72,000원·주말 82,000원)을 종일 슬롯에 등록했습니다. 소인은 주중 37,000/50,000원·주말 47,000/60,000원입니다. 표에 시즌 표기가 없어 현행 요금을 26/27로 본 판단이 포함됩니다. 무주·오투 통합 시즌권은 일일권 가격으로 보지 않았습니다.",
     announcedFacts: [
       { label: "26/27 시즌패스", value: "무주·오투 통합권 I·II 판매" },
       { label: "이용 기간", value: "2026년 개장일 ~ 2027년 폐장일" }
@@ -458,18 +456,18 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "muju",
     targetSeason: UPCOMING_SEASON,
     category: "lift",
-    status: "preliminary",
+    status: "published",
     sources: [
       { name: "무주 덕유산리조트 스키 요금안내", url: "https://www.mdysresort.com/ski/charge.asp" },
       { name: "무주 덕유산리조트 시즌권", url: "https://www.mdysresort.com/ski/buy_season_pass04.asp" }
     ],
-    lastCheckedAt: "2026-11-26",
+    lastCheckedAt: "2026-12-02",
     nextCheckAfter,
-    note: "(2026-11-26 확인) 26/27 가격은 아직 준비 중이며 게시되면 등록합니다. 26/27 무주 통합 시즌권과 무주·오투 통합 시즌권 판매 및 2차 할인 가격표를 확인했습니다. 일일 리프트 요금은 26/27로 갱신되지 않았습니다. 2026-11-19 Chrome 확인: 요금 안내 이미지는 '26/27 시즌, 더 좋은 모습으로 찾아뵙겠습니다' 준비 안내입니다.",
+    note: "(2026-12-02 확인) 공식 요금 안내의 리프트권(곤돌라 미포함) 3·4·6시간 주중·주말 대인·소인 가격을 등록했습니다(4시간 주중 73,000원·주말 87,000원). 11/19에는 26/27 준비 안내 이미지였고, 현재 표에는 시즌 표기가 없어 현행 요금을 26/27로 본 판단이 포함됩니다. 곤돌라 포함권(4시간 85,000/99,000원 등)과 1회권은 슬롯에 맞지 않아 안내로만 기록했습니다.",
     announcedFacts: [
       { label: "시즌패스", value: "무주 통합권 I·II 및 무주·오투 통합권 I·II" },
-      { label: "이용 기간", value: "2026년 개장일 ~ 2027년 폐장일" },
-      { label: "2차 할인", value: "공식 시즌권 가격표 게시" }
+      { label: "곤돌라 포함권", value: "3시간 73,000/87,000원 · 4시간 85,000/99,000원 · 6시간 98,000/112,000원(주중/주말)" },
+      { label: "이용 기간", value: "2026년 개장일 ~ 2027년 폐장일" }
     ]
   },
   {

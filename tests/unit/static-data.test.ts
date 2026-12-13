@@ -613,8 +613,8 @@ describe("static data validation", () => {
     // 곤지암·지산처럼 가격을 확인해 올린 업체만 예외다.
     expect(discovered.every((shop) => shop.latitude !== undefined && shop.mapLinks?.kakao === `https://place.map.kakao.com/${shop.kakaoPlaceId}`)).toBe(true);
     const unverified = new Set(discovered.filter((shop) => shop.dataStatus === "listed_25_26").map((shop) => shop.id));
-    // 지산·비발디·하이원·용평·알펜시아는 확인한 업체만 가격 확인 상태가 된다.
-    expect(discovered.filter((shop) => !["konjiam", "jisan", "vivaldi", "high1", "phoenix", "edenvalley", "yongpyong", "alpensia"].includes(shop.resortId)).every((shop) => shop.dataStatus === "listed_25_26")).toBe(true);
+    // 지산·비발디·하이원·용평·알펜시아·엘리시안은 확인한 업체만 가격 확인 상태가 된다.
+    expect(discovered.filter((shop) => !["konjiam", "jisan", "vivaldi", "high1", "phoenix", "edenvalley", "yongpyong", "alpensia", "elysian"].includes(shop.resortId)).every((shop) => shop.dataStatus === "listed_25_26")).toBe(true);
     expect(rentalPriceRules.some((rule) => unverified.has(rule.rentalShopId ?? ""))).toBe(false);
     expect(lodgings.every((lodging) => lodging.kakaoPlaceId && lodging.mapLinks?.kakao === `https://place.map.kakao.com/${lodging.kakaoPlaceId}`)).toBe(true);
   });

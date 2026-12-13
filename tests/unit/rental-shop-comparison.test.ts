@@ -182,7 +182,7 @@ describe("refreshed resorts price coverage", () => {
       for (const timeSlot of slots) {
         const { results } = compareRentalShops(getRentalOptionsForResort(resortId), [{ date, timeSlot }], 2, { rideType: "ski", needsEquipment: true, needsClothing: true });
         const incomplete = results.filter(result => !result.isOfficial && !result.complete).map(result => result.shopId).sort();
-        const expected = "withoutPriceBySlot" in testCase ? testCase.withoutPriceBySlot[timeSlot] ?? withoutPrice : withoutPrice;
+        const expected = "withoutPriceBySlot" in testCase ? (testCase.withoutPriceBySlot as Record<string, readonly string[] | undefined>)[timeSlot] ?? withoutPrice : withoutPrice;
         expect(incomplete, `${resortId} ${date} ${timeSlot}`).toEqual([...expected].sort());
       }
     }

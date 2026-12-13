@@ -272,7 +272,7 @@ const skiZoneLiftRows = [
   { timeSlot: "6h", adult: 60000, child: 53000 },
   { timeSlot: "full_day", adult: 67000, child: 60000 }
 ] as const;
-const skiZoneLiftRules = liftOnly("yongpyong-ski-zone", "용평스키존 26/27 전화 확인 리프트 요금표", skiZoneSource, skiZoneNote, {
+const skiZoneLiftRules = [liftOnly("yongpyong-ski-zone", "용평스키존 26/27 전화 확인 리프트 요금표", skiZoneSource, skiZoneNote, {
   period: { key: "highlighted-33", label: "표 강조 33% 할인", validFrom: seasonFrom, validTo: seasonTo },
   memo: "사용자 전달표에서 강조 표시된 33% 할인 열을 반영. 표 하단에 리프트권은 현금가로 안내됨. 정상요금은 용평 공식 비교가격이며 샵 정상가로 취급하지 않는다.",
   prices: skiZoneLiftRows.map(({ timeSlot, adult, child }) => ({
@@ -280,7 +280,7 @@ const skiZoneLiftRules = liftOnly("yongpyong-ski-zone", "용평스키존 26/27 �
     weekday: adult, weekend: adult,
     childWeekday: child, childWeekend: child
   }))
-}).map(rule => ({ ...rule, sourceType: "phone", confidence: "phone_confirmed" as const }));
+})].map(rule => ({ ...rule, sourceType: "phone", confidence: "phone_confirmed" as const }));
 
 const pointSource = "https://pointski.org/rental";
 const pointNote = "포인트스키 새 공식 홈페이지의 26/27 신상장비 안내와 렌탈 요금표를 2026-12-12 확인.";

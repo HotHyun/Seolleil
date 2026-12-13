@@ -96,11 +96,11 @@ const shopRates: ShopRates[] = [
   }
 ];
 
-const fullDayLabel = {
+const fullDayLabel: Record<string, string> = {
   "edenvalley-modooski": "7시간권",
   "edenvalley-kk-176524732": "2타임 (6시간 30분)",
   "edenvalley-ganzitag": "주간권 (7시간)"
-} satisfies Record<string, string>;
+};
 
 export const edenvalleyShopRentalRules2627: RentalPriceRule[] = buildShopRentalRules({
   resortId: "edenvalley",

@@ -510,7 +510,8 @@ describe("static data validation", () => {
     // 오투는 공식·외부 렌탈 일부를 반영했지만 기존 여행예약처 가격은 아직 대체하지 않았다.
     const liftOnlyPublished = new Set<string>();
     // 지산은 렌탈샵 요금만 확인했고 공식 리프트 요금은 아직 없다.
-    const rentalOnlyPublished = new Set(["jisan"]);
+    // 에덴밸리도 26/27 렌탈 요금은 있으나 공식 리프트 요금표는 아직 없다.
+    const rentalOnlyPublished = new Set(["jisan", "edenvalley"]);
     expect(report.seasonTransition.resorts.every(resort =>
       resort.shuttle.status === "not_published" &&
       (partiallyPublished.has(resort.resortId)
@@ -594,10 +595,11 @@ describe("static data validation", () => {
     const lodgings = nearbyLodgings.filter((lodging) => lodging.id.includes("-kk-"));
     expect(discovered.length).toBeGreaterThanOrEqual(30);
     expect(lodgings.length).toBeGreaterThanOrEqual(40);
-    expect(new Set(discovered.map((shop) => shop.kakaoPlaceId)).size).toBe(discovered.length);
+    // 뽀드득(2016256650)은 용평·알펜시아 두 리조트에서 같은 카카오 장소를 공유한다.
+    expect(new Set(discovered.map((shop) => `${shop.resortId}:${shop.kakaoPlaceId}`)).size).toBe(discovered.length);
     const existingPlaceIds = new Set(rentalShops.filter((shop) => !shop.id.includes("-kk-")).map((shop) => shop.kakaoPlaceId).filter(Boolean));
     expect(discovered.some((shop) => existingPlaceIds.has(shop.kakaoPlaceId))).toBe(false);
-    expect(new Set(discovered.map((shop) => shop.name)).size).toBe(discovered.length);
+    expect(new Set(discovered.map((shop) => `${shop.resortId}:${shop.name}`)).size).toBe(discovered.length);
     for (const resort of resorts) {
       expect(discovered.filter((shop) => shop.resortId === resort.id).length).toBeLessThanOrEqual(6);
       expect(lodgings.filter((lodging) => lodging.resortId === resort.id).length).toBeLessThanOrEqual(4);
@@ -606,8 +608,8 @@ describe("static data validation", () => {
     // 곤지암·지산처럼 가격을 확인해 올린 업체만 예외다.
     expect(discovered.every((shop) => shop.latitude !== undefined && shop.mapLinks?.kakao === `https://place.map.kakao.com/${shop.kakaoPlaceId}`)).toBe(true);
     const unverified = new Set(discovered.filter((shop) => shop.dataStatus === "listed_25_26").map((shop) => shop.id));
-    // 지산·비발디·하이원은 확인한 업체만 가격 확인 상태가 된다.
-    expect(discovered.filter((shop) => !["konjiam", "jisan", "vivaldi", "high1", "phoenix", "edenvalley"].includes(shop.resortId)).every((shop) => shop.dataStatus === "listed_25_26")).toBe(true);
+    // 지산·비발디·하이원·용평·알펜시아는 확인한 업체만 가격 확인 상태가 된다.
+    expect(discovered.filter((shop) => !["konjiam", "jisan", "vivaldi", "high1", "phoenix", "edenvalley", "yongpyong", "alpensia"].includes(shop.resortId)).every((shop) => shop.dataStatus === "listed_25_26")).toBe(true);
     expect(rentalPriceRules.some((rule) => unverified.has(rule.rentalShopId ?? ""))).toBe(false);
     expect(lodgings.every((lodging) => lodging.kakaoPlaceId && lodging.mapLinks?.kakao === `https://place.map.kakao.com/${lodging.kakaoPlaceId}`)).toBe(true);
   });

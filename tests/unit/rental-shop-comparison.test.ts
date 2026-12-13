@@ -170,7 +170,7 @@ describe("refreshed resorts price coverage", () => {
     // 가격을 확인하지 못한 업체(목록만 있거나 25/26 값만 있는 곳)는 의류를 포함하면 가격 미확인으로 남는다.
     { resortId: "high1", slots: ["3h", "4h", "7h", "full_day"], withoutPrice: ["high1-kk-22529916", "high1-kk-1221061846", "high1-kk-11584330", "high1-kk-1240262483", "high1-noonnara", "high1-donggang-explorer", "high1-winter-world", "high1-seolleim", "high1-wolnam", "high1-sereno"] },
     { resortId: "muju", slots: ["3h", "4h", "6h"], withoutPrice: ["muju-silkroad", "muju-noritur", "muju-kk-1814631623"] },
-    { resortId: "o2", slots: ["4h", "night", "full_day"], withoutPrice: ["o2-snow-world"] },
+    { resortId: "o2", slots: ["4h", "night", "full_day"], withoutPrice: ["o2-resort-package", "o2-snow-world"] },
     { resortId: "edenvalley", slots: ["2h", "3h", "4h", "6h", "night", "full_day"], withoutPrice: [] as string[] },
     { resortId: "alpensia", slots: ["4h", "night", "full_day", "7h"], withoutPrice: ["alpensia-discovery", "alpensia-tatata", "alpensia-waug-rental"] },
     { resortId: "oakvalley", slots: ["4h", "night", "full_day"], withoutPrice: ["oakvalley-advance", "oakvalley-ski1004", "oakvalley-mongski", "oakvalley-better-ski", "oakvalley-snb", "oakvalley-kang-pro", "oakvalley-maru", "oakvalley-cat-ski", "oakvalley-kk-2139504484", "oakvalley-kk-1594414369", "oakvalley-kk-1191110680", "oakvalley-kk-1899737316", "oakvalley-kk-12557804", "oakvalley-kk-921912297", "oakvalley-firstclub"] }
@@ -198,11 +198,13 @@ describe("refreshed resorts price coverage", () => {
       needsClothing: true
     });
 
+    // 패키지 60,000원(장비+의류)이 따로 빌린 합계와 같아 코드는 패키지를 고른다.
     expect(results[0]).toMatchObject({
       shopId: "yongpyong-drsnow",
       complete: true,
-      equipment: 35_000,
-      clothing: 25_000,
+      equipment: 0,
+      clothing: 0,
+      bundle: 60_000,
       reference: true,
       confidence: "estimated"
     });

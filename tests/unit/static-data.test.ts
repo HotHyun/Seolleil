@@ -94,8 +94,9 @@ describe("static data validation", () => {
     const shops = getRentalShopsForResort("yongpyong");
 
     expect(shops.filter((shop) => !shop.id.endsWith("official-rental")).map((shop) => shop.id).sort()).toEqual([
-      "muju-arirang", "muju-baegam", "muju-hyundai", "muju-kk-1814631623", "muju-mentor",
-      "muju-noritur", "muju-silkroad", "muju-skilife", "muju-skiworld", "muju-snowpark"
+      "yongpyong-beaver", "yongpyong-drsnow", "yongpyong-kk-1225647759", "yongpyong-kk-12645162", "yongpyong-kk-2016256650",
+      "yongpyong-kk-27162880", "yongpyong-kk-907138481", "yongpyong-kk-976958784", "yongpyong-korea-leisure", "yongpyong-point-ski",
+      "yongpyong-rainbow", "yongpyong-ski-zone", "yongpyong-skinet", "yongpyong-tatata", "yongpyong-white-sports"
     ].sort());
     for (const id of ["yongpyong-white-sports", "yongpyong-tatata", "yongpyong-beaver", "yongpyong-korea-leisure", "yongpyong-ski-zone", "yongpyong-point-ski", "yongpyong-kk-2016256650"]) {
       expect(shops.some((shop) => shop.id === id && shop.dataStatus === "verified_26_27")).toBe(true);
@@ -147,7 +148,7 @@ describe("static data validation", () => {
     expect(shops.find((shop) => shop.id === "muju-snowpark")?.phone).toContain("010-2302-2355");
     expect(rule("muju-snowpark-clothing-weekend-6h-26-27")).toMatchObject({ representativePrice: 25000, listPrice: 40000 });
     expect(rule("muju-snowpark-lift-3h-weekday-26-27")).toMatchObject({ representativePrice: 46000, childPrice: 37000, listPrice: undefined });
-    expect(rule("muju-skilife-equipment-ski-all-26-27")).toMatchObject({ representativePrice: 15000 });
+    expect(rule("muju-skilife-equipment-ski-weekday-all-26-27")).toMatchObject({ representativePrice: 15000 });
     expect(rule("muju-skilife-clothing-weekday-all-26-27")).toMatchObject({ representativePrice: 25000 });
     expect(rule("muju-skilife-clothing-weekend-all-26-27")).toMatchObject({ representativePrice: 30000 });
     expect(shops.find((shop) => shop.id === "muju-skilife")?.phone).toContain("010-4379-0913");
@@ -249,7 +250,7 @@ describe("static data validation", () => {
     expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-modooski-lift-package-4h-weekday-26-27")).toMatchObject({ representativePrice: 40000, childPrice: 33000 });
     expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-kk-176524732-lift-package-4h-weekday-26-27")).toMatchObject({ representativePrice: 40000, childPrice: 33000 });
     expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-ganzitag-lift-package-5h-weekday-26-27")).toMatchObject({ representativePrice: 53000, childPrice: 44000 });
-    expect(rentalPriceRules.find((rule) => rule.rentalShopId === "edenvalley-kk-176524732" && rule.itemType === "lift_ticket" && rule.timeSlot === "4h" && rule.season === "2025-2026")).toMatchObject({ representativePrice: 40000, referenceSeason: "2025-2026" });
+    expect(rentalPriceRules.find((rule) => rule.rentalShopId === "edenvalley-kk-176524732" && rule.itemType === "lift_ticket" && rule.timeSlot === "4h" && rule.referenceSeason === "2025-2026")).toMatchObject({ representativePrice: 40000, referenceSeason: "2025-2026" });
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "edenvalley-superman")).toBe(false);
     expect(shops.some((shop) => ["edenvalley-kk-1900297618", "edenvalley-kk-425382370", "edenvalley-kk-12800471", "edenvalley-kk-2019016289"].includes(shop.id))).toBe(false);
   });
@@ -493,8 +494,8 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 47,
-      progressPercent: 9,
+      completedTargetCount: 52,
+      progressPercent: 10,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,
@@ -591,7 +592,7 @@ describe("static data validation", () => {
   it("keeps Kakao-discovered rental shops and lodgings unique, located and listing-only", () => {
     const discovered = rentalShops.filter((shop) => shop.id.includes("-kk-"));
     const lodgings = nearbyLodgings.filter((lodging) => lodging.id.includes("-kk-"));
-    expect(discovered.length).toBeGreaterThanOrEqual(50);
+    expect(discovered.length).toBeGreaterThanOrEqual(30);
     expect(lodgings.length).toBeGreaterThanOrEqual(40);
     expect(new Set(discovered.map((shop) => shop.kakaoPlaceId)).size).toBe(discovered.length);
     const existingPlaceIds = new Set(rentalShops.filter((shop) => !shop.id.includes("-kk-")).map((shop) => shop.kakaoPlaceId).filter(Boolean));

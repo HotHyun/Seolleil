@@ -158,7 +158,7 @@ describe("refreshed resorts price coverage", () => {
       }
     },
     { resortId: "phoenix", slots: ["4h", "6h", "night"], withoutPrice: ["phoenix-snowland", "phoenix-kkookine", "phoenix-jetski"] },
-    { resortId: "wellihilli", slots: ["4h", "7h", "night"], withoutPrice: ["wellihilli-ski911"] },
+    { resortId: "wellihilli", slots: ["4h", "7h", "night"], withoutPrice: [], withoutPriceBySlot: { night: ["wellihilli-ski911"] } },
     {
       resortId: "elysian",
       slots: ["3h", "4h", "6h"],

@@ -354,7 +354,7 @@ describe("static data validation", () => {
     ]);
     expect(ski911?.address).toContain("고원로 162");
     expect(ski911?.pickupAvailable).toBe(true);
-    expect(ski911).toMatchObject({ dataStatus: "verified_26_27", liftTicketSalesAvailable: true, lastCheckedAt: "2026-12-12" });
+    expect(ski911).toMatchObject({ dataStatus: "verified_26_27", liftTicketSalesAvailable: true, lastCheckedAt: "2026-12-14" });
     expect(yongsung).toMatchObject({ liftTicketSalesAvailable: true, dataStatus: "verified_26_27", phone: "033-342-4235 / 010-8866-2006" });
     expect(shops.filter((shop) => !shop.id.endsWith("official-rental")).every((shop) => shop.dataStatus === "verified_26_27")).toBe(true);
 
@@ -367,8 +367,11 @@ describe("static data validation", () => {
     expect(rate("wellihilli-kk-15177973-equipment-ski-4h-26-27")).toMatchObject({ representativePrice: 20000 });
     expect(rate("wellihilli-kk-15177973-clothing-7h-26-27")).toMatchObject({ representativePrice: 30000 });
     expect(rate("wellihilli-kk-15177973-equipment-ski-night-26-27")).toMatchObject({ representativePrice: 20000 });
+    expect(rate("wellihilli-ski911-equipment-ski-4h-26-27")).toMatchObject({ representativePrice: 20000, timeSlot: "4h" });
+    expect(rate("wellihilli-ski911-equipment-ski-7h-26-27")).toMatchObject({ representativePrice: 30000, timeSlot: "7h" });
+    expect(rate("wellihilli-ski911-clothing-7h-26-27")).toMatchObject({ representativePrice: 20000 });
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "wellihilli-daegwallyeong-sports" && rule.season === "2025-2026")).toBe(false);
-    expect(rentalPriceRules.some((rule) => rule.rentalShopId === "wellihilli-ski911" && rule.season === "2026-2027")).toBe(false);
+    expect(rentalPriceRules.some((rule) => rule.rentalShopId === "wellihilli-ski911" && rule.season === "2026-2027")).toBe(true);
   });
 
   it("keeps the researched Jisan directory and confirmed 25/26 prices separated", () => {

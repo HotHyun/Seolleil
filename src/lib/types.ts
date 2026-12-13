@@ -248,6 +248,10 @@ export type RentalPriceRule = {
   referenceSeason?: string;
   upcomingFallback?: boolean;
   representativePrice?: number;
+  /** 소인 요금이 별도로 안내된 리프트 할인권의 소인 판매가. */
+  childPrice?: number;
+  /** 소인 정상가. */
+  childListPrice?: number;
   /** 정상가. 대표 가격(상시 예약가)이 정상가보다 낮을 때만 기록한다. */
   listPrice?: number;
   priceMin?: number;

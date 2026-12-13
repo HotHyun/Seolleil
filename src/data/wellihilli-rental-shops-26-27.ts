@@ -1,0 +1,116 @@
+import { buildShopRentalRules, verifiedShop, type ShopRates, type ShopUpdate } from "@/data/rental-shop-rates";
+
+const checkedAt = "2026-12-12";
+const verify = verifiedShop(checkedAt);
+
+export const wellihilliShopUpdates2627: Record<string, ShopUpdate> = {
+  "wellihilli-ski911": verify(
+    "공식 사이트에서 26/27 시즌 개장 공지와 장비·의류 렌탈 안내를 확인했다. 공개 고정 렌탈 요금은 없어 가격 규칙은 만들지 않았다.",
+    {
+      url: "https://www.ski-911.com/",
+      sourceUrl: "https://www.ski-911.com/",
+      phone: "033-344-9119 / 010-7157-0595",
+      liftTicketSalesAvailable: true,
+      recommendationTags: ["26/27시즌", "리프트할인", "가격문의"],
+      lastCheckedAt: checkedAt
+    }
+  ),
+  "wellihilli-rocky": verify(
+    "공식 사이트에서 26/27 시즌 장비·의류 안내를 확인했다. 시즌이 적히지 않은 요금표는 사용자 지침에 따라 26/27로 반영했으며, 사이트는 예약 전 시즌별 요금 변동을 확인하라고 안내한다.",
+    {
+      url: "https://rockyski.com/",
+      sourceUrl: "https://rockyski.com/rental-ski-snowboard/",
+      phone: "033-342-8768",
+      liftTicketSalesAvailable: true,
+      recommendationTags: ["26/27요금", "장비의류", "리프트할인"],
+      lastCheckedAt: checkedAt
+    }
+  ),
+  "wellihilli-daegwallyeong-sports": verify(
+    "Google 검색에서 연결된 대관령 사이트와 기존 대관령스포츠는 대표자·사업자등록번호·전화가 일치한다. 새 요금표 가격행에 시즌 표기가 없어 사용자 지침에 따라 26/27로 반영했으며, 같은 표의 비고에는 23/24 리뉴얼 문구가 있어 시즌 표기 근거를 함께 기록한다.",
+    {
+      url: "https://www.xn--sm2bt3aa575evwhklppsa38lhvm.com/",
+      sourceUrl: "https://www.xn--sm2bt3aa575evwhklppsa38lhvm.com/rentalshop",
+      phone: "033-344-2120 / 033-344-2121 / 010-2979-2716",
+      recommendationTags: ["26/27요금", "장비의류", "픽업배송"],
+      lastCheckedAt: checkedAt
+    }
+  ),
+  "wellihilli-kk-15177973": verify(
+    "용성레포츠 렌탈표는 시즌을 표시하지 않아 사용자 지침에 따라 26/27로 반영했다. 성인 장비·의류는 4시간 20,000원, 7시간 30,000원, 야간 20,000원이고 소인은 각각 18,000원, 27,000원, 18,000원이다. 부가세 포함 표기이며 리프트 할인은 날짜별 탄력 적용이라 고정 요금은 없다.",
+    {
+      url: "https://ysleports.co.kr/",
+      sourceUrl: "https://ysleports.co.kr/rental/rental.php",
+      phone: "033-342-4235 / 010-8866-2006",
+      equipmentRentalAvailable: true,
+      clothingRentalAvailable: true,
+      liftTicketSalesAvailable: true,
+      recommendationTags: ["26/27요금", "리프트판매", "부가세포함"],
+      lastCheckedAt: checkedAt
+    }
+  )
+};
+
+const shortAndNight = { short: ["4h", "night"], long: ["7h"] } as const;
+
+const wellihilliShopRates: ShopRates[] = [
+  {
+    shopId: "wellihilli-rocky",
+    sourceName: "록키스키 장비 렌탈",
+    sourceUrl: "https://rockyski.com/rental-ski-snowboard/",
+    verificationNote: "요금표에 시즌 표기가 없어 사용자 지침에 따라 26/27로 반영했다. 기본 장비인 카빙스키·일반 보드의 4시간·7시간 요금을 사용했다. 야간 3.5시간은 4시간 대여가 적용되는 것으로 매핑했다.",
+    equipment: { short: 20000, long: 25000 },
+    slots: shortAndNight,
+    hours: { short: "4시간", long: "7시간" },
+    memo: "고급스키는 4시간 30,000원·7시간 50,000원, 인라인·숏스키는 20,000원·30,000원. 보드는 일반 20,000원·25,000원, 고급·알파인·해머는 30,000원·40,000원. 요금표는 예약 전 시즌별 변동과 재고 확인을 권한다."
+  },
+  {
+    shopId: "wellihilli-rocky",
+    sourceName: "록키스키 의류 렌탈",
+    sourceUrl: "https://rockyski.com/rental-ski-wear/",
+    verificationNote: "고급의류 4시간·7시간 가격을 대표 의류가로 반영했다. 요금표는 기존 제공 자료 기준이며 2026~2027 적용 가격을 예약 전 확인하라고 명시한다. 사용자 지침에 따라 26/27 가격으로 간주한다.",
+    clothing: { short: 20000, long: 30000 },
+    slots: shortAndNight,
+    hours: { short: "4시간", long: "7시간" },
+    memo: "고급의류 기준. 단품은 4시간 10,000원·7시간 15,000원, 고급스키복은 4시간 30,000~40,000원·7시간 40,000~50,000원, 소인의류는 4시간 10,000~15,000원·7시간 15,000원. 야간은 4시간 요금으로 매핑했다."
+  },
+  {
+    shopId: "wellihilli-daegwallyeong-sports",
+    sourceName: "대관령 장비·의류 렌탈",
+    sourceUrl: "https://www.xn--sm2bt3aa575evwhklppsa38lhvm.com/rentalshop",
+    verificationNote: "가격표의 가격행은 시즌을 표시하지 않아 사용자 지침에 따라 26/27로 반영했다. 같은 표 비고에는 23/24 리뉴얼 문구가 있어 연식 관련 주의를 남긴다. 8시간 요금은 공식 7시간권 비교 슬롯에 대응시켰고 야간 3.5시간은 4시간 가격을 적용했다.",
+    equipment: { short: 20000, long: 30000 },
+    clothing: { short: 20000, long: 30000 },
+    slots: shortAndNight,
+    hours: { short: "4시간", long: "8시간" },
+    memo: "일반 장비·의류 가격. 프리미엄 장비·의류는 4시간 30,000원, 8시간 50,000원, 1일 70,000원. 일반 장비·의류 1일은 각 40,000원. 보호장비는 별도 요금이며 리프트 고정 판매가는 공개되지 않았다."
+  },
+  {
+    shopId: "wellihilli-kk-15177973",
+    sourceName: "용성레포츠 장비·의류 렌탈",
+    sourceUrl: "https://ysleports.co.kr/rental/rental.php",
+    verificationNote: "렌탈 요금표에 시즌 표기가 없어 사용자 지침에 따라 26/27로 반영했다. 표에 부가세 포함가로 표시되어 있어 가산하지 않았다. 장비·의류 모두 성인 4시간 20,000원·7시간 30,000원·야간 20,000원이며 소인은 각각 18,000원·27,000원·18,000원이다.",
+    equipment: { short: 20000, long: 30000 },
+    clothing: { short: 20000, long: 30000 },
+    slots: { short: ["4h"], long: ["7h"] },
+    hours: { short: "4시간", long: "7시간" },
+    memo: "성인 기준 대표가. 소인 가격은 성인보다 낮으며 세부 값은 verificationNote에 적었다. 사이트는 리프트 판매도 안내하지만 할인율은 날짜별 탄력 적용이라 고정가를 만들지 않았다."
+  },
+  {
+    shopId: "wellihilli-kk-15177973",
+    sourceName: "용성레포츠 야간 장비·의류 렌탈",
+    sourceUrl: "https://ysleports.co.kr/rental/rental.php",
+    verificationNote: "렌탈 요금표의 야간 권종은 3.5시간이며 성인 장비·의류 20,000원, 소인 18,000원이다. 시즌 미표기 가격은 사용자 지침에 따라 26/27로 반영했고 부가세 포함가라 가산하지 않았다.",
+    equipment: { short: 20000 },
+    clothing: { short: 20000 },
+    slots: { short: ["night"], long: [] },
+    hours: { short: "야간 3.5시간", long: "" }
+  }
+];
+
+export const wellihilliShopRentalRules2627 = buildShopRentalRules({
+  resortId: "wellihilli",
+  checkedAt,
+  slots: { short: ["4h"], long: ["7h"] },
+  shops: wellihilliShopRates
+});

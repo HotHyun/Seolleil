@@ -146,16 +146,67 @@ describe("refreshed resorts price coverage", () => {
     { resortId: "konjiam", slots: ["2h", "4h", "6h"], withoutPrice: [] as string[] },
     // YG레포츠와 산타마을은 리프트+장비 묶음만 있고 의류 가격이 없다.
     { resortId: "jisan", slots: ["2h", "3h", "4h", "6h"], withoutPrice: ["jisan-kk-391261606", "jisan-yg-leports"] },
-    { resortId: "vivaldi", slots: ["5h", "6h"], withoutPrice: [] as string[] }
+    { resortId: "vivaldi", slots: ["5h", "6h"], withoutPrice: [] as string[] },
+    {
+      resortId: "yongpyong",
+      slots: ["4h", "6h", "full_day"],
+      withoutPrice: [] as string[],
+      withoutPriceBySlot: {
+        "4h": ["yongpyong-skinet", "yongpyong-kk-27162880", "yongpyong-kk-1225647759", "yongpyong-kk-12645162", "yongpyong-kk-976958784", "yongpyong-kk-907138481"],
+        "6h": ["yongpyong-white-sports", "yongpyong-skinet", "yongpyong-kk-27162880", "yongpyong-kk-1225647759", "yongpyong-kk-12645162", "yongpyong-kk-976958784", "yongpyong-kk-907138481"],
+        full_day: ["yongpyong-white-sports", "yongpyong-skinet", "yongpyong-kk-27162880", "yongpyong-kk-1225647759", "yongpyong-kk-12645162", "yongpyong-kk-976958784", "yongpyong-kk-907138481"]
+      }
+    },
+    { resortId: "phoenix", slots: ["4h", "6h", "night"], withoutPrice: ["phoenix-snowland", "phoenix-kkookine", "phoenix-jetski"] },
+    { resortId: "wellihilli", slots: ["4h", "7h", "night"], withoutPrice: ["wellihilli-ski911"] },
+    {
+      resortId: "elysian",
+      slots: ["3h", "4h", "6h"],
+      withoutPrice: ["elysian-mobydic", "elysian-worldski"],
+      withoutPriceBySlot: {
+        "3h": ["elysian-canada", "elysian-mobydic", "elysian-worldski"]
+      }
+    },
+    // 가격을 확인하지 못한 업체(목록만 있거나 25/26 값만 있는 곳)는 의류를 포함하면 가격 미확인으로 남는다.
+    { resortId: "high1", slots: ["3h", "4h", "7h", "full_day"], withoutPrice: ["high1-kk-22529916", "high1-kk-1221061846", "high1-kk-11584330", "high1-kk-1240262483", "high1-noonnara", "high1-donggang-explorer", "high1-winter-world", "high1-seolleim", "high1-wolnam", "high1-sereno"] },
+    { resortId: "muju", slots: ["3h", "4h", "6h"], withoutPrice: ["muju-silkroad", "muju-noritur", "muju-kk-1814631623"] },
+    { resortId: "o2", slots: ["4h", "night", "full_day"], withoutPrice: ["o2-resort-package", "o2-snow-world"] },
+    { resortId: "edenvalley", slots: ["2h", "3h", "4h", "6h", "night", "full_day"], withoutPrice: [] as string[] },
+    { resortId: "alpensia", slots: ["4h", "night", "full_day", "7h"], withoutPrice: ["alpensia-discovery", "alpensia-tatata", "alpensia-waug-rental"] },
+    { resortId: "oakvalley", slots: ["4h", "night", "full_day"], withoutPrice: ["oakvalley-advance", "oakvalley-ski1004", "oakvalley-mongski", "oakvalley-better-ski", "oakvalley-snb", "oakvalley-kang-pro", "oakvalley-maru", "oakvalley-cat-ski", "oakvalley-kk-2139504484", "oakvalley-kk-1594414369", "oakvalley-kk-1191110680", "oakvalley-kk-1899737316", "oakvalley-kk-12557804", "oakvalley-kk-921912297", "oakvalley-firstclub"] }
   ] as const;
 
-  it.each(cases)("prices every external $resortId shop on its sellable lift slots", ({ resortId, slots, withoutPrice }) => {
+  it.each(cases)("prices every external $resortId shop on its sellable lift slots", testCase => {
+    const { resortId, slots, withoutPrice } = testCase;
     for (const date of ["2026-12-05", "2027-01-13", "2027-02-27"]) {
       for (const timeSlot of slots) {
         const { results } = compareRentalShops(getRentalOptionsForResort(resortId), [{ date, timeSlot }], 2, { rideType: "ski", needsEquipment: true, needsClothing: true });
         const incomplete = results.filter(result => !result.isOfficial && !result.complete).map(result => result.shopId).sort();
-        expect(incomplete, `${resortId} ${date} ${timeSlot}`).toEqual([...withoutPrice]);
+        const expected = "withoutPriceBySlot" in testCase ? (testCase.withoutPriceBySlot as Record<string, readonly string[] | undefined>)[timeSlot] ?? withoutPrice : withoutPrice;
+        expect(incomplete, `${resortId} ${date} ${timeSlot}`).toEqual([...expected].sort());
       }
     }
+  });
+
+  it("uses DrSnow's stored 25/26 rates as labeled references for 26/27 visits", () => {
+    const drsnow = getRentalOptionsForResort("yongpyong").find(group => group.shop.id === "yongpyong-drsnow");
+    expect(drsnow).toBeDefined();
+
+    const { results } = compareRentalShops([drsnow!], [{ date: "2027-01-13", timeSlot: "4h" }], 1, {
+      rideType: "ski",
+      needsEquipment: true,
+      needsClothing: true
+    });
+
+    // 패키지 60,000원(장비+의류)이 따로 빌린 합계와 같아 코드는 패키지를 고른다.
+    expect(results[0]).toMatchObject({
+      shopId: "yongpyong-drsnow",
+      complete: true,
+      equipment: 0,
+      clothing: 0,
+      bundle: 60_000,
+      reference: true,
+      confidence: "estimated"
+    });
   });
 });

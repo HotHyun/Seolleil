@@ -498,6 +498,12 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     sourceName: "하이원리조트 스키 이용요금",
     sourceUrl: "https://www.high1.com/ski/contents.do?key=750",
     lastCheckedAt: "2026-11-26",
+    // 할인율이 기간별로 달라지는 건 군인·경찰·소방·문화누리(비수기·준성수기 40% → 성수기 30%)뿐이다.
+    // 성수기 날짜(12/18~2/21)는 공식 할인 페이지에 날짜가 없어 렌탈샵 제휴가 시즌표(12/18~2/21)와 2026-12-10 할인 안내 확인을 근거로 적었다.
+    periods: [
+      { label: "비수기·준성수기", range: "개장~12/17, 2/22~폐장" },
+      { label: "성수기", range: "12/18~2/21" }
+    ],
     discounts: [
       {
         id: "card",
@@ -505,6 +511,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         title: "제휴카드",
         target: "신한·NH농협·하나·BC카드 · 4인",
         rates: { lift: 30, rental: 30 },
+        altRates: { lift: 30, rental: 30 },
         highlight: true,
         notes: ["신한·NH농협·하나카드는 자사가 발급한 카드만 해당돼요.", "하이원 직영 영업장에서만 적용돼요. 주중·주말 할인율이 같아요."]
       },
@@ -513,8 +520,8 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         group: "verified",
         title: "지역주민(7개 시군)",
         target: "정선·태백·영월·삼척·문경·보령·화순 주민 · 본인 · 리조트 카드 발급자",
-        rates: { lift: 50, rental: 50 },
-        notes: ["주중 기준이에요. 주말에는 리프트 35%, 렌탈 40%예요.", "6개월 이상 거주한 기간이 적힌 주민등록등본과 신분증이 필요하고, 소인은 등본과 보호자 신분증이 필요해요."]
+        rates: { lift: 50, rental: 50, weekend: { lift: 35, rental: 40 } },
+        notes: ["비수기·준성수기 주중 기준이에요. 주말에는 리프트 35%, 렌탈 40%예요. 성수기 할인율은 공식 페이지에서 확인되지 않았어요.", "6개월 이상 거주한 기간이 적힌 주민등록등본과 신분증이 필요하고, 소인은 등본과 보호자 신분증이 필요해요."]
       },
       {
         id: "honor",
@@ -530,7 +537,9 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         title: "군인·경찰·소방공무원·문화누리카드",
         target: "4인 · 공무원증 등 제시(군인은 직업군인)",
         rates: { lift: 40, rental: 40 },
-        notes: ["비수기·준성수기 기준이에요. 성수기에는 리프트·렌탈 모두 30%예요."]
+        // 2026-12-10 공식 할인 페이지 Chrome 확인, 2026-12-13 재확인: 성수기 30%.
+        altRates: { lift: 30, rental: 30 },
+        notes: ["비수기·준성수기 40% 기준이에요. 성수기(12/18~2/21)에는 리프트·렌탈 모두 30%예요."]
       }
     ],
     rental: {

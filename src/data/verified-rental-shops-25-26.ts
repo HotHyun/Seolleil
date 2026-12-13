@@ -154,23 +154,6 @@ export const verifiedRentalShops2526: RentalShop[] = [
     lastCheckedAt: checkedAt
   },
   {
-    id: "elysian-leisure-friend",
-    resortId: "elysian",
-    name: "레저친구",
-    url: "https://leisure-web.yanolja.com/leisure/10284551",
-    mapLinks: { naver: "https://map.naver.com/p/search/%EC%97%98%EB%A6%AC%EC%8B%9C%EC%95%88%EA%B0%95%EC%B4%8C%20%EB%A0%88%EC%A0%80%EC%B9%9C%EA%B5%AC" },
-    equipmentRentalAvailable: true,
-    clothingRentalAvailable: true,
-    pickupAvailable: false,
-    deliveryAvailable: false,
-    liftTicketSalesAvailable: false,
-    dataStatus: "listed_25_26",
-    serviceNote: "25/26 의류+장비+강습 결합 상품 확인. 렌탈 단독 최종가는 재확인 필요.",
-    recommendationTags: ["25/26판매목록", "강습패키지"],
-    sourceUrl: "https://leisure-web.yanolja.com/leisure/10284551",
-    lastCheckedAt: checkedAt
-  },
-  {
     id: "elysian-star", resortId: "elysian", name: "스타렌탈샵", url: "https://www.gcstar.kr/",
     mapLinks: { naver: "https://map.naver.com/p/search/%EA%B0%95%EC%9B%90%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EB%82%A8%EC%82%B0%EB%A9%B4%20%EA%B0%95%EC%B4%8C%EB%A1%9C%2072" },
     equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: true, deliveryAvailable: false, liftTicketSalesAvailable: true,
@@ -193,21 +176,6 @@ export const verifiedRentalShops2526: RentalShop[] = [
     address: "강원특별자치도 춘천시 남산면 강촌로 87 1층", phone: "010-9978-3333", dataStatus: "listed_25_26",
     serviceNote: "2026년 예약 문의 운영과 장비·의류·리프트·강습·펜션 패키지 경로 확인. 공개 최신 가격은 문의 필요.",
     recommendationTags: ["2026영업확인", "리프트권", "펜션패키지"], sourceUrl: "https://xn--910bp7bvxxzsldqc.com/", lastCheckedAt: checkedAt
-  },
-  {
-    id: "elysian-mc-snow", resortId: "elysian", name: "MC스노우", url: "https://www.klook.com/ko/activity/143915-gangwon-elysian-gangchon-mc-snow-rental-shop/",
-    mapLinks: { naver: "https://map.naver.com/p/search/%EA%B0%95%EC%9B%90%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EB%82%A8%EC%82%B0%EB%A9%B4%20%EC%84%9C%EB%B0%B1%EA%B8%B8%20200" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: false,
-    address: "강원특별자치도 춘천시 남산면 서백길 200", dataStatus: "listed_25_26",
-    serviceNote: "굴봉산역 2번 출구 앞 장비 렌탈·강습 상품 경로 확인. 현재 예약 불가 상태로 영업과 최종 가격은 사전 확인 필요.",
-    recommendationTags: ["굴봉산역", "강습", "재확인필요"], sourceUrl: "https://www.klook.com/ko/activity/143915-gangwon-elysian-gangchon-mc-snow-rental-shop/", lastCheckedAt: checkedAt
-  },
-  {
-    id: "elysian-winter-and-ski", resortId: "elysian", name: "겨울앤스키",
-    mapLinks: { naver: "https://map.naver.com/p/search/%EC%97%98%EB%A6%AC%EC%8B%9C%EC%95%88%20%EA%B0%95%EC%B4%8C%20%EA%B2%A8%EC%9A%B8%EC%95%A4%EC%8A%A4%ED%82%A4" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: false,
-    dataStatus: "listed_25_26", serviceNote: "25/26 시즌 인근 렌탈과 스키 강습 연계 운영을 확인. 공식 예약 URL·주소·최종 가격은 추가 확인 필요.",
-    recommendationTags: ["25/26영업확인", "강습연계", "문의필요"], sourceUrl: "https://www.ftimes.kr/news/articleView.html?idxno=35189", lastCheckedAt: checkedAt
   },
   {
     id: "elysian-mobydic", resortId: "elysian", name: "모비딕스키", url: "https://place.map.kakao.com/2071071494",
@@ -283,14 +251,6 @@ export const verifiedRentalShops2526: RentalShop[] = [
     recommendationTags: ["리조트인근", "의류", "시즌재확인"], sourceUrl: "https://bli-ss.tistory.com/497", lastCheckedAt: checkedAt
   },
   {
-    id: "wellihilli-w-ski", resortId: "wellihilli", name: "W스키",
-    mapLinks: { naver: "https://map.naver.com/p/search/강원특별자치도 횡성군 둔내면 고원로 265" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: false,
-    address: "강원특별자치도 횡성군 둔내면 고원로 265", phone: "010-5333-7792", dataStatus: "listed_25_26", distanceMinutes: 3,
-    serviceNote: "리조트 약 3분 거리의 장비·의류·강습 운영 업체와 주소·연락처 확인. 25/26 최종 가격과 리프트권 취급은 문의 필요.",
-    recommendationTags: ["리조트3분", "장비의류", "강습"], sourceUrl: "https://m.albamon.com/jobs/detail-company/00L-5VFfnwwDdmu3XqJVTQ%3D%3D", lastCheckedAt: checkedAt
-  },
-  {
     id: "wellihilli-ski911", resortId: "wellihilli", name: "스키911",
     mapLinks: { naver: "https://map.naver.com/p/search/강원특별자치도 횡성군 둔내면 고원로 162" },
     equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: true, deliveryAvailable: false, liftTicketSalesAvailable: false,
@@ -299,44 +259,12 @@ export const verifiedRentalShops2526: RentalShop[] = [
     recommendationTags: ["25/26이용확인", "픽업", "보호구"], sourceUrl: "https://www.tripinfo.co.kr/info.html?content_id=513482&content_type_id=28&navi=camp-gangwon", lastCheckedAt: checkedAt
   },
   {
-    id: "wellihilli-dreamworld", resortId: "wellihilli", name: "드림월드프로샵",
-    mapLinks: { naver: "https://map.naver.com/p/search/강원특별자치도 횡성군 둔내면 고원로 397" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: false,
-    address: "강원특별자치도 횡성군 둔내면 고원로 397", phone: "0507-1428-2054 / 010-7979-8310", dataStatus: "listed_25_26", distanceMinutes: 3,
-    serviceNote: "리조트 입구 장비·의류 렌탈, 장비 수리·왁싱과 강습·숙박 연결 확인. 25/26 단품 가격은 문의 필요.",
-    recommendationTags: ["리조트입구", "수리왁싱", "숙박연결"], sourceUrl: "https://data.visitkorea.or.kr/page/514175", lastCheckedAt: checkedAt
-  },
-  {
     id: "wellihilli-rocky", resortId: "wellihilli", name: "록키스키", url: "http://www.rockyski.com",
     mapLinks: { naver: "https://map.naver.com/p/search/강원특별자치도 횡성군 둔내면 고원로 389" },
     equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: true,
     address: "강원특별자치도 횡성군 둔내면 고원로 389", phone: "033-342-8768 / 070-8690-8768", dataStatus: "listed_25_26",
     serviceNote: "25/26 시즌 이용 기록으로 일반·상급·특수 장비, 의류·보호구와 리프트 할인 운영 확인. 공개 가격 범위는 시즌·등급 구분이 불명확해 문의 필요.",
     recommendationTags: ["25/26이용확인", "특수장비", "리프트할인"], sourceUrl: "https://www.tripinfo.co.kr/info.html?content_id=513977&content_type_id=28", lastCheckedAt: checkedAt
-  },
-  {
-    id: "wellihilli-worldski", resortId: "wellihilli", name: "월드스키",
-    mapLinks: { naver: "https://map.naver.com/p/search/강원특별자치도 횡성군 둔내면 고원로 112" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: true, deliveryAvailable: false, liftTicketSalesAvailable: false,
-    address: "강원특별자치도 횡성군 둔내면 고원로 112", phone: "0507-1472-4222", dataStatus: "listed_25_26", distanceMinutes: 5,
-    serviceNote: "25/26 시즌 이용 기록으로 장비·의류, 특수 장비, 강습·튜닝과 스키장 이동 지원 확인. 최신 단품 가격은 문의 필요.",
-    recommendationTags: ["25/26이용확인", "특수장비", "픽업"], sourceUrl: "https://www.tripinfo.co.kr/info.html?content_id=513359&content_type_id=28&navi=camp-gangwon", lastCheckedAt: checkedAt
-  },
-  {
-    id: "wellihilli-friends", resortId: "wellihilli", name: "친구사이 렌탈샵",
-    mapLinks: { naver: "https://map.naver.com/p/search/강원특별자치도 횡성군 둔내면 고원로 390" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: false,
-    address: "강원특별자치도 횡성군 둔내면 고원로 390", phone: "033-344-7942", dataStatus: "listed_25_26",
-    serviceNote: "현재 업체 위치·연락처와 장비·의류 렌탈 업종 확인. 25/26 영업 일정, 품목과 최종 가격은 방문 전 문의 필요.",
-    recommendationTags: ["위치확인", "장비의류", "시즌재확인"], sourceUrl: "https://www.placeview.co.kr/id/MTU0NTQ3MjAg", lastCheckedAt: checkedAt
-  },
-  {
-    id: "wellihilli-baekya", resortId: "wellihilli", name: "백야 웰리힐리파크점",
-    mapLinks: { naver: "https://map.naver.com/p/search/강원특별자치도 횡성군 둔내면 고원로412번길 1-8" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: false,
-    address: "강원특별자치도 횡성군 둔내면 고원로412번길 1-8", phone: "033-345-4407", dataStatus: "listed_25_26",
-    serviceNote: "현재 업체 위치·연락처와 과거 렌탈 판매 경로 확인. 판매 페이지는 종료 상태여서 25/26 영업·품목·가격은 사전 문의 필요.",
-    recommendationTags: ["위치확인", "판매종료", "시즌재확인"], sourceUrl: "https://www.11st.co.kr/products/3187028235", lastCheckedAt: checkedAt
   },
   {
     id: "vivaldi-jamesboard", resortId: "vivaldi", name: "제임스보드", url: "https://www.jamesboardski.co.kr/",
@@ -675,20 +603,4 @@ export const verifiedRentalShops2526: RentalShop[] = [
     dataStatus: "listed_25_26", serviceNote: "무주리조트 입구 장비·의류·리프트권 및 레저·숙박 연결 업체 경로 확인. 25/26 상세 가격은 재확인 필요.",
     recommendationTags: ["리조트입구", "리프트권", "숙박연결"], sourceUrl: "https://noritur.kr/", lastCheckedAt: checkedAt
   },
-  {
-    id: "edenvalley-jjeombbang", resortId: "edenvalley", name: "점빵스키", url: "https://map.naver.com/p/search/%EC%96%91%EC%82%B0%20%EC%A0%90%EB%B9%B5%EC%8A%A4%ED%82%A4",
-    mapLinks: { naver: "https://map.naver.com/p/search/%EA%B2%BD%EC%83%81%EB%82%A8%EB%8F%84%20%EC%96%91%EC%82%B0%EC%8B%9C%20%EC%96%B4%EC%8B%A4%EB%A1%9C%20608" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: true, deliveryAvailable: false, liftTicketSalesAvailable: false,
-    address: "경상남도 양산시 어실로 608", phone: "055-363-6694 / 055-363-6695", dataStatus: "listed_25_26",
-    serviceNote: "에덴밸리 진입로 장비·의류 렌탈과 대중교통 이용객 픽업 안내를 최근 이용 정보에서 확인. 25/26 최종 가격은 문의 필요.",
-    recommendationTags: ["진입로", "대중교통픽업", "장비의류"], sourceUrl: "https://irenestory.tistory.com/", lastCheckedAt: checkedAt
-  },
-  {
-    id: "edenvalley-superman", resortId: "edenvalley", name: "슈퍼맨 스키샵", url: "https://triptogo.world/product/%EA%B2%BD%EC%83%81%EB%8F%84-%EC%96%91%EC%82%B0%EC%8B%9C-%EC%97%90%EB%8D%B4%EB%B0%B8%EB%A6%AC-%EB%A6%AC%EC%A1%B0%ED%8A%B8-%EC%8A%88%ED%8D%BC%EB%A7%A8-%EC%8A%A4%ED%82%A4%EC%83%B5-%EB%A6%AC%ED%94%84%ED%8A%B8-%EC%9E%A5%EB%B9%84-%EB%A0%8C%ED%83%88%EA%B6%8C-wg116904/2068/",
-    mapLinks: { naver: "https://map.naver.com/p/search/%EA%B2%BD%EC%83%81%EB%82%A8%EB%8F%84%20%EC%96%91%EC%82%B0%EC%8B%9C%20%EC%96%B4%EC%8B%A4%EB%A1%9C%20434" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: true,
-    address: "경상남도 양산시 어실로 434", phone: "010-7182-5475", dataStatus: "listed_25_26",
-    serviceNote: "리프트·장비·의류 4·5·7시간 패키지와 강습 예약 경로 확인. 현재 상품이 품절 상태여서 영업과 최종 가격은 사전 문의 필요.",
-    recommendationTags: ["리프트패키지", "강습", "재확인필요"], sourceUrl: "https://triptogo.world/product/%EA%B2%BD%EC%83%81%EB%8F%84-%EC%96%91%EC%82%B0%EC%8B%9C-%EC%97%90%EB%8D%B4%EB%B0%B8%EB%A6%AC-%EB%A6%AC%EC%A1%B0%ED%8A%B8-%EC%8A%88%ED%8D%BC%EB%A7%A8-%EC%8A%A4%ED%82%A4%EC%83%B5-%EB%A6%AC%ED%94%84%ED%8A%B8-%EC%9E%A5%EB%B9%84-%EB%A0%8C%ED%83%88%EA%B6%8C-wg116904/2068/", lastCheckedAt: checkedAt
-  }
 ];

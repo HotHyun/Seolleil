@@ -418,12 +418,12 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     category: "lift",
     status: "published",
     sources: [
-      { name: "오투리조트 스키 리프트 요금", url: "https://www.o2resort.com/GDE/totalPrice_skiLift.jsp" },
+      { name: "오투리조트 스키 리프트 요금", url: "https://www.o2resort.com/new_m/totalPrice_skiLift.jsp" },
       { name: "무주 덕유산리조트 26/27 시즌권 안내", url: "https://www.mdysresort.com/ski/buy_season_pass04.asp" }
     ],
-    lastCheckedAt: "2026-12-02",
+    lastCheckedAt: "2026-12-12",
     nextCheckAfter,
-    note: "(2026-12-02 확인) 공식 리프트 요금표의 반일권(주중 55,000원·주말 65,000원)을 4시간·야간 슬롯에, 주간권(주중 72,000원·주말 82,000원)을 종일 슬롯에 등록했습니다. 소인은 주중 37,000/50,000원·주말 47,000/60,000원입니다. 표에 시즌 표기가 없어 현행 요금을 26/27로 본 판단이 포함됩니다. 무주·오투 통합 시즌권은 일일권 가격으로 보지 않았습니다.",
+    note: "(2026-12-12 재확인) 공식 리프트 요금표의 반일권(주중 55,000원·주말 65,000원)을 4시간·야간 슬롯에, 주간권(주중 72,000원·주말 82,000원)을 종일 슬롯에 등록했습니다. 소인은 주중 37,000/50,000원·주말 47,000/60,000원입니다. 표에 시즌 표기가 없어 사용자 기준에 따라 현행 요금을 26/27로 분류했습니다. 무주·오투 통합 시즌권은 일일권 가격으로 보지 않았습니다.",
     announcedFacts: [
       { label: "26/27 시즌패스", value: "무주·오투 통합권 I·II 판매" },
       { label: "이용 기간", value: "2026년 개장일 ~ 2027년 폐장일" }
@@ -433,14 +433,14 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "o2",
     targetSeason: UPCOMING_SEASON,
     category: "rental",
-    status: "checked_unpublished",
+    status: "published",
     sources: [
-      { name: "오투리조트 스키 렌탈 요금", url: "https://www.o2resort.com/GDE/totalPrice_skiRental.jsp" },
-      { name: "오투리조트 스키 공지", url: "https://www.o2resort.com/news/list.xhtml?division=0004&limit=10&page=3" }
+      { name: "오투리조트 스키 렌탈/리프트 요금", url: "https://www.o2resort.com/new_m/totalPrice_skiLift.jsp" },
+      { name: "오투리조트 스키 렌탈 요금", url: "https://www.o2resort.com/GDE/totalPrice_skiRental.jsp" }
     ],
-    lastCheckedAt: "2026-11-26",
+    lastCheckedAt: "2026-12-12",
     nextCheckAfter,
-    note: "(2026-11-26 확인) 26/27 가격은 아직 준비 중이며 게시되면 등록합니다. 공식 렌탈 표는 시즌 미표기 가격이며 26/27 장비 시승회 공지는 신제품 체험 행사로 일반 대여 가격이 아니어서 규칙을 생성하지 않았습니다."
+    note: "(2026-12-12 확인) 공식 렌탈/리프트 가격표는 시즌 표기가 없어 사용자가 정한 기준으로 26/27에 적용했습니다. 반일권 장비 대인 24,000원(주말 26,000원), 주간권 31,000원(주말 33,000원), 의류 반일 21,000원·주간 26,000원입니다. 별도 의류 요금표는 7시간 27,000원으로 달라, 리프트 표와 직접 연결된 현재 요금표의 26,000원을 반영했습니다."
   },
   {
     resortId: "o2",

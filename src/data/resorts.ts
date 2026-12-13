@@ -1,6 +1,15 @@
+import { high1ShopUpdates2627 } from "@/data/high1-rental-shops-26-27";
+import { yongpyongShopUpdates2627 } from "@/data/yongpyong-rental-shops-26-27";
+import { phoenixAddedRentalShops, phoenixShopUpdates2627 } from "@/data/phoenix-rental-shops-26-27";
+import { wellihilliShopUpdates2627 } from "@/data/wellihilli-rental-shops-26-27";
 import { jisanShopUpdates2627 } from "@/data/jisan-rental-shops-26-27";
 import { vivaldiAddedRentalShops, vivaldiShopUpdates2627 } from "@/data/vivaldi-rental-shops-26-27";
 import { konjiamShopUpdates2627 } from "@/data/konjiam-rental-shops-26-27";
+import { elysianShopUpdates2627 } from "@/data/elysian-rental-shops-26-27";
+import { mujuShopUpdates2627 } from "@/data/muju-rental-shops-26-27";
+import { o2AddedRentalShops, o2ShopUpdates2627 } from "@/data/o2-rental-shops-26-27";
+import { edenvalleyAddedRentalShops, edenvalleyShopUpdates2627 } from "@/data/edenvalley-rental-shops-26-27";
+import { alpensiaAddedRentalShops, alpensiaShopUpdates2627 } from "@/data/alpensia-rental-shops-26-27";
 import type { RentalShop, SkiResort } from "@/lib/types";
 import { rentalLocationRecords } from "@/data/rental-locations";
 import { verifiedRentalShops2526 } from "@/data/verified-rental-shops-25-26";
@@ -376,7 +385,11 @@ export const resorts: SkiResort[] = [
 export const rentalShops: RentalShop[] = [
   ...verifiedRentalShops2526,
   ...discoveredRentalShops,
+  ...phoenixAddedRentalShops,
   ...vivaldiAddedRentalShops,
+  ...o2AddedRentalShops,
+  ...edenvalleyAddedRentalShops,
+  ...alpensiaAddedRentalShops,
   {
     id: "yongpyong-drsnow",
     resortId: "yongpyong",
@@ -531,6 +544,43 @@ export const rentalShops: RentalShop[] = [
     recommendationTags: ["관광정보확인", "가격재확인", "고한"],
     sourceUrl: "https://www.ktriptips.com/kor/leisure/512074",
     lastCheckedAt: "2026-07-15"
+  },
+  {
+    id: "high1-snowman",
+    resortId: "high1",
+    name: "눈사람스키",
+    url: "https://snowmanski.co.kr/",
+    mapLinks: { naver: "https://map.naver.com/p/search/%EB%88%88%EC%82%AC%EB%9E%8C%EC%8A%A4%ED%82%A4" },
+    equipmentRentalAvailable: true,
+    clothingRentalAvailable: true,
+    pickupAvailable: false,
+    deliveryAvailable: false,
+    liftTicketSalesAvailable: true,
+    phone: "010-2114-4090",
+    dataStatus: "historical_needs_recheck",
+    serviceNote: "2026-12-13 라이브 확인으로 26/27 요금을 high1-rental-shops-26-27.ts에 반영했다. 요금안내 페이지에 연도 표기가 없어 시즌 표기는 재확인 필요.",
+    recommendationTags: ["26/27확인", "가격표확인"],
+    sourceUrl: "https://snowmanski.co.kr/theme/darm_theme_light02/page_html/price_info.html",
+    lastCheckedAt: "2026-12-13"
+  },
+  {
+    id: "high1-gamja",
+    resortId: "high1",
+    name: "감자스키",
+    url: "https://high1top.com/",
+    mapLinks: { naver: "https://map.naver.com/p/search/%EA%B0%90%EC%9E%90%EC%8A%A4%ED%82%A4" },
+    equipmentRentalAvailable: true,
+    clothingRentalAvailable: true,
+    pickupAvailable: false,
+    deliveryAvailable: false,
+    liftTicketSalesAvailable: true,
+    address: "강원특별자치도 정선군 고한읍 고한로 36",
+    phone: "010-4047-2176 / 033-591-1588",
+    dataStatus: "historical_needs_recheck",
+    serviceNote: "2026-12-13 라이브 확인으로 26/27 요금을 high1-rental-shops-26-27.ts에 반영했다. 홈 팝업과 리프트 탭의 50% 할인 기간이 달라 시작일은 재확인 필요.",
+    recommendationTags: ["26/27확인", "가격표확인"],
+    sourceUrl: "https://high1top.com/15",
+    lastCheckedAt: "2026-12-13"
   },
   ...[
     ["high1-high-and-high", "하이앤하이", "https://place.map.kakao.com/11824386", "12,000원~"],
@@ -769,7 +819,7 @@ const verifiedLegacyRentalShopIds = new Set([
 ]);
 
 for (const shop of rentalShops) {
-  Object.assign(shop, konjiamShopUpdates2627[shop.id], jisanShopUpdates2627[shop.id], vivaldiShopUpdates2627[shop.id]);
+  Object.assign(shop, konjiamShopUpdates2627[shop.id], jisanShopUpdates2627[shop.id], vivaldiShopUpdates2627[shop.id], high1ShopUpdates2627[shop.id], yongpyongShopUpdates2627[shop.id], wellihilliShopUpdates2627[shop.id], phoenixShopUpdates2627[shop.id], elysianShopUpdates2627[shop.id], mujuShopUpdates2627[shop.id], o2ShopUpdates2627[shop.id], edenvalleyShopUpdates2627[shop.id], alpensiaShopUpdates2627[shop.id]);
   const location = rentalLocationRecords[shop.id as keyof typeof rentalLocationRecords];
   if (location) {
     shop.latitude = location.latitude;

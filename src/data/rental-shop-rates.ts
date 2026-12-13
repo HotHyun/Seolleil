@@ -56,7 +56,7 @@ export type ShopLift = {
   requiresFullRental?: boolean;
   period?: { key: string; label: string; validFrom: string; validTo: string };
   memo: string;
-  prices: Array<{ timeSlot: TimeSlot; weekday: Price; weekend: Price }>;
+  prices: Array<{ timeSlot: TimeSlot; weekday: Price; weekend: Price; childWeekday?: Price; childWeekend?: Price }>;
 };
 
 export type LiftPackage = {
@@ -65,7 +65,7 @@ export type LiftPackage = {
   includesClothing: boolean;
   memo: string;
   period?: { label: string; validFrom: string; validTo: string };
-  prices: Array<{ timeSlot: TimeSlot; weekday?: Price; weekend?: Price }>;
+  prices: Array<{ timeSlot: TimeSlot; weekday?: Price; weekend?: Price; childWeekday?: Price; childWeekend?: Price }>;
 };
 
 export const flat = (price: Price): Tier => ({ short: price, long: price });
@@ -183,35 +183,49 @@ function rulesForShop(shop: ShopRates, config: Config): RentalPriceRule[] {
   });
 
   const lifts = shop.lift === undefined ? [] : Array.isArray(shop.lift) ? shop.lift : [shop.lift];
-  const liftRules = lifts.flatMap(lift => lift.prices.flatMap(({ timeSlot, ...prices }) => (["weekday", "weekend"] as const).map((dayType): RentalPriceRule => ({
-    ...common,
-    ...priceFields(prices[dayType]),
-    id: `${shop.shopId}-lift-${timeSlot}-${dayType}${lift.period ? `-${lift.period.key}` : ""}${lift.requiresFullRental ? "-full" : ""}-${seasonKey}`,
-    requiresFullRental: lift.requiresFullRental,
-    itemType: "lift_ticket",
-    rideType: "all",
-    ageGroup: "all",
-    timeSlot,
-    dayType,
-    validFrom: lift.period?.validFrom ?? common.validFrom,
-    validTo: lift.period?.validTo ?? common.validTo,
-    label: `리프트권 ${timeSlot.replace("h", "시간")} ${dayType === "weekday" ? "주중" : "주말"}${lift.period ? ` ${lift.period.label}` : ""}${lift.condition ? ` (${lift.condition})` : ""}${lift.reference ? " · 25/26 참고가" : ""}`,
-    sourceUrl: lift.sourceUrl ?? shop.sourceUrl,
-    bookingUrl: lift.sourceUrl ?? shop.sourceUrl,
-    confidence: lift.reference ? "estimated" : common.confidence,
-    verifiedByHuman: lift.reference ? false : common.verifiedByHuman,
-    referenceSeason: lift.reference ? CURRENT_SEASON : undefined,
-    memo: lift.memo
-  }))));
+  const liftRules = lifts.flatMap(lift => lift.prices.flatMap(({ timeSlot, ...prices }) => (["weekday", "weekend"] as const).map((dayType): RentalPriceRule => {
+    const childPrice = dayType === "weekday" ? prices.childWeekday : prices.childWeekend;
+    const childFields = childPrice === undefined ? {} : {
+      childPrice: priceFields(childPrice).representativePrice,
+      childListPrice: priceFields(childPrice).listPrice
+    };
+    return {
+      ...common,
+      ...priceFields(prices[dayType]),
+      ...childFields,
+      id: `${shop.shopId}-lift-${timeSlot}-${dayType}${lift.period ? `-${lift.period.key}` : ""}${lift.requiresFullRental ? "-full" : ""}-${seasonKey}`,
+      requiresFullRental: lift.requiresFullRental,
+      itemType: "lift_ticket",
+      rideType: "all",
+      ageGroup: "all",
+      timeSlot,
+      dayType,
+      validFrom: lift.period?.validFrom ?? common.validFrom,
+      validTo: lift.period?.validTo ?? common.validTo,
+      label: `리프트권 ${timeSlot.replace("h", "시간")} ${dayType === "weekday" ? "주중" : "주말"}${lift.period ? ` ${lift.period.label}` : ""}${lift.condition ? ` (${lift.condition})` : ""}${lift.reference ? " · 25/26 참고가" : ""}`,
+      sourceUrl: lift.sourceUrl ?? shop.sourceUrl,
+      bookingUrl: lift.sourceUrl ?? shop.sourceUrl,
+      confidence: lift.reference ? "estimated" : common.confidence,
+      verifiedByHuman: lift.reference ? false : common.verifiedByHuman,
+      referenceSeason: lift.reference ? CURRENT_SEASON : undefined,
+      memo: lift.memo
+    };
+  })));
 
   const packs = shop.liftPackage === undefined ? [] : Array.isArray(shop.liftPackage) ? shop.liftPackage : [shop.liftPackage];
   const packageRules = packs.flatMap(pack => pack.prices.flatMap(({ timeSlot, ...prices }) => (["weekday", "weekend"] as const).flatMap((dayType): RentalPriceRule[] => {
     const price = prices[dayType];
     if (price === undefined) return [];
+    const childPrice = dayType === "weekday" ? prices.childWeekday : prices.childWeekend;
+    const childFields = childPrice === undefined ? {} : {
+      childPrice: priceFields(childPrice).representativePrice,
+      childListPrice: priceFields(childPrice).listPrice
+    };
     const parts = pack.includesClothing ? "리프트권+장비+의류" : "리프트권+장비";
     return [{
       ...common,
       ...priceFields(price),
+      ...childFields,
       id: `${shop.shopId}-lift-package-${timeSlot}-${dayType}${pack.key ? `-${pack.key}` : ""}-${seasonKey}`,
       itemType: "lift_equipment_package",
       includesClothing: pack.includesClothing,

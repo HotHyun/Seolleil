@@ -597,8 +597,13 @@ describe("static data validation", () => {
     expect(lodgings.length).toBeGreaterThanOrEqual(40);
     // 뽀드득(2016256650)은 용평·알펜시아 두 리조트에서 같은 카카오 장소를 공유한다.
     expect(new Set(discovered.map((shop) => `${shop.resortId}:${shop.kakaoPlaceId}`)).size).toBe(discovered.length);
-    const existingPlaceIds = new Set(rentalShops.filter((shop) => !shop.id.includes("-kk-")).map((shop) => shop.kakaoPlaceId).filter(Boolean));
-    expect(discovered.some((shop) => existingPlaceIds.has(shop.kakaoPlaceId))).toBe(false);
+    // 우리하이원(고한·오투)과 화이트스포츠(용평·알펜시아)는 두 리조트에서 같은 카카오 장소를 공유한다.
+    const existingPlaceKeys = new Set(
+      rentalShops
+        .filter((shop) => !shop.id.includes("-kk-") && shop.kakaoPlaceId)
+        .map((shop) => `${shop.resortId}:${shop.kakaoPlaceId}`)
+    );
+    expect(discovered.some((shop) => existingPlaceKeys.has(`${shop.resortId}:${shop.kakaoPlaceId}`))).toBe(false);
     expect(new Set(discovered.map((shop) => `${shop.resortId}:${shop.name}`)).size).toBe(discovered.length);
     for (const resort of resorts) {
       expect(discovered.filter((shop) => shop.resortId === resort.id).length).toBeLessThanOrEqual(6);

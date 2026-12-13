@@ -884,8 +884,8 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://www.wellihillipark.com/home/guide/pay/snowpark",
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-11-26",
-    verificationNote: "공식 이용요금 페이지의 리프트·장비 표(2026-11-26 확인). 표에 시즌 표기가 없고 같은 페이지에 '26/27 겨울시즌 준비중' 문구가 있어, 개장 전 게시 요금을 26/27 요금으로 본 판단이 포함된다. 할인안내 페이지도 개장일 미확정·3/1 종료 일정으로 새 시즌 기준이다. 대인·소인 같은 요금이며 표에 없는 2·3·6시간·종일권은 판매하지 않는 것으로 본다. 야간심야권(5.5시간) 66,000원과 1회권 20,000원은 시간권 슬롯에 맞지 않아 넣지 않았다.",
+    lastCheckedAt: "2026-12-14",
+    verificationNote: "공식 이용요금 페이지의 리프트·장비 표(2026-12-14 재확인). 표에 시즌 표기가 없어 26/27로 본 판단이 포함된다(공지 939번이 26/27 WINTER SEASON을 안내). 12/13 개장, D1(델타) 1개면만 운영 중이며 주간 09:00~16:30이다. 대인·소인 같은 요금이며 표에 없는 2·3·6시간·종일권은 판매하지 않는 것으로 본다. 야간심야권(5.5시간) 66,000원과 1회권 20,000원은 시간권 슬롯에 맞지 않아 넣지 않았다. 공지 939번(2026.12.12) '3면 오픈 전까지' 이벤트 특가(4시간권 일반 20,000원·회원 15,000원, 7시간권 일반 30,000원·회원 25,000원, 장비렌탈 10,000원)는 정상가가 아니어서 슬롯 가격에는 반영하지 않았다. 할인안내는 lift-discounts.ts 기준(2026-11-26 확인)이다.",
     slots: [
       { slot: "4h", adult: 76000, child: 76000, memo: "공식 4시간권(대·소인 동일). 리프트권 보증금 1,000원 별도.", replacementKey: "wellihilli|lift_ticket|4h|all|웰리힐리파크 4h 리프트권" },
       { slot: "7h", adult: 91000, child: 91000, memo: "공식 7시간권(대·소인 동일)." },
@@ -1248,9 +1248,9 @@ const wellihilliUpcomingRentalCommon = {
   sourceUrl: "https://www.wellihillipark.com/home/guide/pay/snowpark",
   bookingUrl: "https://www.wellihillipark.com/home/guide/pay/snowpark",
   confidence: "confirmed" as const,
-  lastCheckedAt: "2026-11-26",
+  lastCheckedAt: "2026-12-14",
   verifiedByHuman: true,
-  verificationNote: "공식 이용요금 페이지의 장비 풀세트·의류 세트(일반) 표 기준(2026-11-26 확인). 표에 시즌 표기가 없고 '26/27 겨울시즌 준비중' 문구가 있어 개장 전 게시 요금을 26/27로 본 판단이 포함된다. 부분 렌탈·용품(헬멧 등)은 별도 요금이며 할인 대상이 아니다."
+  verificationNote: "공식 이용요금 페이지의 장비 풀세트·의류 세트(일반) 표 기준(2026-12-14 재확인). 표에 시즌 표기가 없어 26/27로 본 판단이 포함된다(공지 939번이 26/27 WINTER SEASON을 안내). 부분 렌탈·용품은 별도 요금이며 할인 대상이 아니다. 헬멧은 일반 반일 7,000원·주간 10,000원, 프리미엄 반일 10,000원·주간 13,000원이다."
 };
 const wellihilliRentalSlots = [
   { timeSlot: "4h" as const, equipment: 35000, clothing: 25000, hours: "4시간" },

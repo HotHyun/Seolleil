@@ -1,11 +1,11 @@
 import { buildShopRentalRules, verifiedShop, type ShopRates, type ShopUpdate } from "@/data/rental-shop-rates";
 
-const checkedAt = "2026-12-12";
+const checkedAt = "2026-12-14";
 const verify = verifiedShop(checkedAt);
 
 export const wellihilliShopUpdates2627: Record<string, ShopUpdate> = {
   "wellihilli-ski911": verify(
-    "공식 사이트에서 26/27 시즌 개장 공지와 장비·의류 렌탈 안내를 확인했다. 공개 고정 렌탈 요금은 없어 가격 규칙은 만들지 않았다.",
+    "2026-12-14 라이브 확인: 장비·의류 렌탈 가격표(이미지 형태)를 확인했다. 시즌 표기는 없으나 홈페이지 팝업이 '26/27 WINTER SEASON OPEN 2026.12.4'를 안내해 26/27 가격으로 반영했고 가격 규칙을 만들었다. 리프트 요금표는 '24/25 시즌'으로 구시즌이라 고정 리프트가는 만들지 않았다.",
     {
       url: "https://www.ski-911.com/",
       sourceUrl: "https://www.ski-911.com/",
@@ -105,6 +105,16 @@ const wellihilliShopRates: ShopRates[] = [
     clothing: { short: 20000 },
     slots: { short: ["night"], long: [] },
     hours: { short: "야간 3.5시간", long: "" }
+  },
+  {
+    shopId: "wellihilli-ski911",
+    sourceName: "스키911 장비·의류 렌탈",
+    sourceUrl: "https://www.ski-911.com/",
+    verificationNote: "2026-12-14 라이브 확인: 렌탈 가격표는 이미지 형태이며 시즌 표기는 없으나 홈페이지 팝업이 '26/27 WINTER SEASON OPEN 2026.12.4'를 안내해 26/27 가격으로 반영했다. 장비 세트 대인 4시간 20,000원·7시간 30,000원, 소인 17,000원·25,000원(5~12세)이다. 의류 세트 대인 4시간 20,000원·7시간 20,000원, 소인 17,000원·17,000원이다. 리프트 요금표는 '24/25 시즌'으로 구시즌(4시간 73,000원·62,000원)이라 고정 리프트가는 만들지 않았다.",
+    equipment: { short: 20000, long: 30000 },
+    clothing: { short: 20000, long: 20000 },
+    hours: { short: "4시간", long: "7시간" },
+    memo: "장비·의류 세트 기준. 단품은 대인 4시간 12,000원·7시간 18,000원. 2일·3일·4일 세트(장비 40,000·50,000·60,000원, 의류 동일)는 시간권 슬롯에 맞지 않아 넣지 않았다. 프리미엄 표도 있으나 4일 플레이트 40,000원이 3일 90,000원과 맞지 않아(오타로 보임) 반영하지 않았다. 리프트 할인 40~60% 문구만 있고 확정 금액은 없다."
   }
 ];
 

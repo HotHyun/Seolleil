@@ -506,7 +506,9 @@ describe("static data validation", () => {
     expect(new Set(priorityOneIds)).toEqual(new Set(["high1", "vivaldi", "yongpyong", "phoenix"]));
     expect(new Set(priorityTwoIds)).toEqual(new Set(["konjiam", "jisan", "elysian", "wellihilli", "alpensia"]));
     expect(new Set(priorityThreeIds)).toEqual(new Set(["oakvalley", "o2", "muju", "edenvalley"]));
-    const partiallyPublished = new Set(["vivaldi", "konjiam", "yongpyong", "alpensia", "high1", "wellihilli", "oakvalley", "phoenix", "elysian", "muju", "o2"]);
+    const partiallyPublished = new Set(["vivaldi", "konjiam", "yongpyong", "alpensia", "high1", "wellihilli", "oakvalley", "phoenix", "elysian", "muju"]);
+    // 오투는 공식 렌탈 26/27 요금이 25/26 참고가를 전부 대체해 렌탈은 확정(confirmed) 상태다. 리프트는 아직 검토 중이다.
+    const confirmedRentalPublished = new Set(["o2"]);
     // 오투는 공식·외부 렌탈 일부를 반영했지만 기존 여행예약처 가격은 아직 대체하지 않았다.
     const liftOnlyPublished = new Set<string>();
     // 지산은 렌탈샵 요금만 확인했고 공식 리프트 요금은 아직 없다.
@@ -516,7 +518,9 @@ describe("static data validation", () => {
       resort.shuttle.status === "not_published" &&
       (partiallyPublished.has(resort.resortId)
         ? resort.lift.status === "in_review" && resort.rental.status === "in_review"
-        : liftOnlyPublished.has(resort.resortId)
+        : confirmedRentalPublished.has(resort.resortId)
+          ? resort.lift.status === "in_review" && resort.rental.status === "confirmed"
+          : liftOnlyPublished.has(resort.resortId)
           ? resort.lift.status === "in_review" && resort.rental.status === "not_published"
           : rentalOnlyPublished.has(resort.resortId)
             ? resort.lift.status === "not_published" && resort.rental.status === "in_review"
@@ -613,8 +617,8 @@ describe("static data validation", () => {
     // 곤지암·지산처럼 가격을 확인해 올린 업체만 예외다.
     expect(discovered.every((shop) => shop.latitude !== undefined && shop.mapLinks?.kakao === `https://place.map.kakao.com/${shop.kakaoPlaceId}`)).toBe(true);
     const unverified = new Set(discovered.filter((shop) => shop.dataStatus === "listed_25_26").map((shop) => shop.id));
-    // 지산·비발디·하이원·용평·알펜시아·엘리시안은 확인한 업체만 가격 확인 상태가 된다.
-    expect(discovered.filter((shop) => !["konjiam", "jisan", "vivaldi", "high1", "phoenix", "edenvalley", "yongpyong", "alpensia", "elysian"].includes(shop.resortId)).every((shop) => shop.dataStatus === "listed_25_26")).toBe(true);
+    // 지산·비발디·하이원·용평·알펜시아·엘리시안·웰리힐리는 확인한 업체만 가격 확인 상태가 된다.
+    expect(discovered.filter((shop) => !["konjiam", "jisan", "vivaldi", "high1", "phoenix", "edenvalley", "yongpyong", "alpensia", "elysian", "wellihilli"].includes(shop.resortId)).every((shop) => shop.dataStatus === "listed_25_26")).toBe(true);
     expect(rentalPriceRules.some((rule) => unverified.has(rule.rentalShopId ?? ""))).toBe(false);
     expect(lodgings.every((lodging) => lodging.kakaoPlaceId && lodging.mapLinks?.kakao === `https://place.map.kakao.com/${lodging.kakaoPlaceId}`)).toBe(true);
   });

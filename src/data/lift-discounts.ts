@@ -279,6 +279,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
       seasonNote: "요금표 자체에 시즌 표기가 없어 현재 게시된 공식 요금을 26/27 요금으로 보여 줘요.",
       discountNote: "부분 렌탈(플레이트·부츠·폴·헬멧 단품)은 우대 할인을 받을 수 없어요.",
       example: { liftSlot: "4h", equipmentId: "equip-4h", description: "4시간권과 장비 풀세트(라이트 패스 4시간)를 빌리는 경우예요. 의류 렌탈은 공식 사이트에 없어요." },
+      equipmentBasis: "라이트 패스 4시간 · 스마트 패스 6시간 기준",
       equipment: [
         { id: "equip-4h", label: "4시간 · 라이트 패스", detail: "풀세트", prices: [{ label: "요금", price: 38_000 }], discountable: true },
         { id: "equip-6h", label: "6시간 · 스마트 패스", detail: "풀세트", prices: [{ label: "요금", price: 45_000 }], discountable: true }

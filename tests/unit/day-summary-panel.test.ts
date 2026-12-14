@@ -35,6 +35,10 @@ describe("day summary panel", () => {
   });
 
   it("flags 25/26 reference prices on 26/27 dates", () => {
-    expect(render("2027-01-16", undefined, "jisan")).toContain("25/26 참고가");
+    const groups = getRentalOptionsForResort("alpensia");
+    const group = groups.find(item => item.shop.id === "alpensia-beaver")!;
+    const equipment = group.options.find(option => option.itemType === "equipment" && option.timeSlot === "4h")!;
+    const html = render("2027-01-16", plan => { plan.days[0] = { ...plan.days[0], rentalShopId: group.shop.id, equipmentOptionId: equipment.id }; }, "alpensia");
+    expect(html).toContain("25/26 참고가");
   });
 });

@@ -72,7 +72,8 @@ describe("pricing", () => {
       liftOption.id
     );
 
-    expect(resolveLiftPrice("jisan", "4h", "2027-01-16")).toMatchObject({ referenceSeason: "2025-2026", confidence: "estimated", adultPrice: 92000 });
+    expect(resolveLiftPrice("jisan", "4h", "2027-01-16")).toMatchObject({ season: "2026-2027", confidence: "confirmed", adultPrice: 94000 });
+    expect(resolveLiftPrice("jisan", "4h", "2027-01-16")).not.toHaveProperty("referenceSeason");
     expect(resolveLiftPrice("konjiam", "4h", "2027-01-16")).toMatchObject({ season: "2026-2027", confidence: "confirmed", adultPrice: 96000 });
     expect(resolveLiftPrice("konjiam", "4h", "2027-01-16")).not.toHaveProperty("referenceSeason");
     expect(resolveLiftPrice("konjiam", "4h", "2027-01-14")).toMatchObject({ adultPrice: 81000 });
@@ -140,7 +141,7 @@ describe("pricing", () => {
     });
     expect(weekend.items.find(item => item.key === "rental")).toMatchObject({ representative: 27800 });
     const official = estimateTripCost(konjiam, tripInput({ visitDate: "2026-12-26", liftTicketTimeSlot: "4h", peopleCount: 1 }), "konjiam-official-rental-separate-sum-4h-weekend-26-27");
-    expect(official.items.find(item => item.key === "rental")).toMatchObject({ representative: 66000, note: expect.stringContaining("공식 묶음상품이 아니다") });
+    expect(official.items.find(item => item.key === "rental")).toMatchObject({ representative: 67000, note: expect.stringContaining("공식 묶음상품이 아니다") });
   });
 
   it("charges V스키 weekend equipment prices from Friday", () => {
@@ -190,9 +191,9 @@ describe("pricing", () => {
   it("stops using reference prices for a resort once its 26/27 prices are published", () => {
     expect(priceRules.filter(rule => rule.season === "2025-2026" && rule.resortId === "yongpyong").every(rule => rule.upcomingFallback === false)).toBe(true);
     expect(priceRules.filter(rule => rule.season === "2025-2026" && rule.resortId === "high1").every(rule => rule.upcomingFallback === false)).toBe(true);
-    expect(priceRules.filter(rule => rule.season === "2025-2026" && rule.resortId === "jisan").every(rule => rule.upcomingFallback === true)).toBe(true);
+    expect(priceRules.filter(rule => rule.season === "2025-2026" && rule.resortId === "jisan").every(rule => rule.upcomingFallback === false)).toBe(true);
     expect(resolveLiftPrice("yongpyong", "6h", "2026-12-20")).not.toHaveProperty("referenceSeason");
-    expect(resolveLiftPrice("jisan", "4h", "2026-12-20")).toMatchObject({ referenceSeason: "2025-2026" });
+    expect(resolveLiftPrice("jisan", "4h", "2026-12-20")).not.toHaveProperty("referenceSeason");
   });
 
   it("uses the published 26/27 High1 lift table and drops slots that are not in it", () => {
@@ -379,11 +380,15 @@ describe("lift and equipment packages", () => {
 });
 
 describe("Jisan weekend lift prices", () => {
-  it("uses the weekend price on weekends and the weekday price otherwise, including 26/27 reference dates", () => {
-    expect(resolveLiftPrice("jisan", "4h", "2027-01-16")).toMatchObject({ adultPrice: 92000, referenceSeason: "2025-2026" });
-    expect(resolveLiftPrice("jisan", "2h", "2027-01-17")).toMatchObject({ adultPrice: 82000 });
-    expect(resolveLiftPrice("jisan", "6h", "2027-01-16")).toMatchObject({ adultPrice: 97000 });
-    expect(resolveLiftPrice("jisan", "4h", "2027-01-13")).toMatchObject({ adultPrice: 75000 });
-    expect(resolveLiftPrice("jisan", "4h", "2027-01-15")).toMatchObject({ adultPrice: 75000 });
+  it("uses the weekend price on weekends and the weekday price otherwise", () => {
+    expect(resolveLiftPrice("jisan", "4h", "2027-01-16")).toMatchObject({ season: "2026-2027", adultPrice: 94000, confidence: "confirmed" });
+    expect(resolveLiftPrice("jisan", "4h", "2027-01-16")).not.toHaveProperty("referenceSeason");
+    expect(resolveLiftPrice("jisan", "2h", "2027-01-17")).toMatchObject({ adultPrice: 84000 });
+    expect(resolveLiftPrice("jisan", "6h", "2027-01-16")).toMatchObject({ adultPrice: 99000 });
+    expect(resolveLiftPrice("jisan", "4h", "2027-01-13")).toMatchObject({ adultPrice: 77000 });
+    expect(resolveLiftPrice("jisan", "4h", "2027-01-15")).toMatchObject({ adultPrice: 77000 });
+    // 야간권·종일권은 26/27 가격을 확인하지 못해 26/27 규칙에 넣지 않았다. 공식 요금 페이지가 열리면 재확인한다.
+    expect(resolveLiftPrice("jisan", "night", "2027-01-16")).toBeUndefined();
+    expect(resolveLiftPrice("jisan", "full_day", "2027-01-16")).toBeUndefined();
   });
 });

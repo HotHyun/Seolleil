@@ -41,8 +41,8 @@ describe("lift price board", () => {
     expect(cards.card[0].prices.map((entry) => entry.price)).toEqual([27_000, 29_250]);
     expect(cards.lesson[0].prices.map((entry) => entry.price)).toEqual([18_000, 19_500]);
     const examples = buildTripExamples(board, guide);
-    expect(examples[0].weekday).toMatchObject({ lift: 81_000, equipment: 36_000, clothing: 27_000, total: 144_000 });
-    expect(examples.find((example) => example.title === "제휴카드")?.weekday?.total).toBe(60_750 + 27_000 + 27_000);
+    expect(examples[0].weekday).toMatchObject({ lift: 81_000, equipment: 36_000, clothing: 28_000, total: 145_000 });
+    expect(examples.find((example) => example.title === "제휴카드")?.weekday?.total).toBe(60_750 + 27_000 + 28_000);
   });
 
   it("prices Vivaldi from the 26/27 table with 5/6/7 hour tickets and 10 won rounding", () => {

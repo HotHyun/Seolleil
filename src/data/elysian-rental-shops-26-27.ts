@@ -1,13 +1,13 @@
 import { buildShopRentalRules, flat, verifiedShop, type ShopRates, type ShopUpdate } from "@/data/rental-shop-rates";
 
-const checkedAt = "2026-12-12";
+const checkedAt = "2026-12-14";
 
 const shopRates: ShopRates[] = [
   {
     shopId: "elysian-vision",
     sourceName: "비젼 스키샵 2026/2027 시즌 요금표",
     sourceUrl: "https://gcvision.co.kr/pricing",
-    verificationNote: "가격표의 '2026 / 2027 SEASON PRICE LIST'와 하단 '2026 / 2027 WINTER SEASON'을 확인(2026-12-12). 기본 장비 세트와 일반 의류는 각각 3~4시간 10,000원, 6시간 15,000원.",
+    verificationNote: "가격표의 '2026 / 2027 SEASON PRICE LIST'와 하단 '2026 / 2027 WINTER SEASON'을 확인(2026-12-14). 기본 장비 세트와 일반 의류는 각각 3~4시간 10,000원, 6시간 15,000원.",
     hours: { short: "3~4시간", long: "6시간" },
     slots: { short: ["3h", "4h"], long: ["6h"] },
     equipment: { short: 10000, long: 15000 },
@@ -20,7 +20,7 @@ const shopRates: ShopRates[] = [
     shopId: "elysian-star",
     sourceName: "스타렌탈샵 종일 장비·의류 요금표",
     sourceUrl: "https://www.gcstar.kr/%EB%8B%A8%ED%92%88%EB%A0%8C%ED%83%88%EC%9A%94%EA%B8%88",
-    verificationNote: "업체 사이트의 종일 요금표에서 스키·보드 장비 각 10,000원, 의류 10,000원, 고글·보호대·헬멧 각 5,000원을 확인(2026-12-12). 표에 시즌 미표기라 사용자 기준에 따라 26/27로 처리.",
+    verificationNote: "업체 사이트의 종일 요금표에서 스키·보드 장비 각 10,000원, 의류 10,000원, 고글·보호대·헬멧 각 5,000원을 확인(2026-12-14). 표에 시즌 미표기라 사용자 기준에 따라 26/27로 처리.",
     anyTime: true,
     equipment: { short: 10000 },
     clothing: { short: 10000 },
@@ -33,7 +33,7 @@ const shopRates: ShopRates[] = [
     shopId: "elysian-canada",
     sourceName: "캐나다스키 2026 시즌 렌탈 요금표",
     sourceUrl: "https://xn--910bp7bvxxzsldqc.com/rental",
-    verificationNote: "업체 렌탈 안내의 '2026 SEASON' 표와 고급 장비·의류 4시간 10,000원, 6시간 15,000원을 확인(2026-12-12). 사이트에 26/27 표기가 없어 사용자 기준에 따라 26/27로 처리.",
+    verificationNote: "업체 렌탈 안내의 '2026 SEASON' 표와 고급 장비·의류 4시간 10,000원, 6시간 15,000원을 확인(2026-12-14). 사이트에 26/27 표기가 없어 사용자 기준에 따라 26/27로 처리.",
     hours: { short: "4시간", long: "6시간" },
     slots: { short: ["4h"], long: ["6h"] },
     equipment: { short: 10000, long: 15000 },
@@ -47,7 +47,7 @@ const shopRates: ShopRates[] = [
     shopId: "elysian-kk-1381558584",
     sourceName: "엘리시안강촌 렌탈샵 K2 단품렌탈 요금",
     sourceUrl: "https://xn--k2-9t1ih90bn3b14rlkdzpg7mb885brvj.com/default/product/product_3.php",
-    verificationNote: "업체 첫 화면의 '26/27 신상 장비·의류'와 단품 표를 확인(2026-12-12). 단품 표는 시즌 미표기라 사용자 기준에 따라 26/27로 처리. 일반 스키·보드 장비 2~4시간 20,000원·5~7시간 25,000원, BASIC 의류 15,000원·20,000원.",
+    verificationNote: "업체 첫 화면의 '26/27 신상 장비·의류'와 단품 표를 확인(2026-12-14). 단품 표는 시즌 미표기라 사용자 기준에 따라 26/27로 처리. 일반 스키·보드 장비 2~4시간 20,000원·5~7시간 25,000원, BASIC 의류 15,000원·20,000원.",
     hours: { short: "2~4시간", long: "5~7시간" },
     slots: { short: ["3h", "4h"], long: ["6h"] },
     equipment: { short: 20000, long: 25000 },
@@ -55,13 +55,13 @@ const shopRates: ShopRates[] = [
     helmet: flat(5000),
     goggles: flat(5000),
     protective: flat(5000),
-    memo: "일반 헬멧·고글·보호대는 시간 구분 없이 각 5,000원. 신상/프리미엄 의류와 바이저헬멧은 별도 고가 요금. 업체 페이지의 리프트+장비 상품은 25/26으로 표기되어 있어 과거 요금으로만 문서에 기록하고 현재 대표가에는 넣지 않았다."
+    memo: "일반 헬멧·고글·보호대는 2~4시간·5~7시간 각 5,000원, 24시간은 10,000원이다. 신상/프리미엄 의류와 바이저헬멧은 별도 고가 요금. 업체 페이지의 리프트+장비 상품은 25/26으로 표기되어 있어 과거 요금으로만 문서에 기록하고 현재 대표가에는 넣지 않았다."
   },
   {
     shopId: "elysian-worldski",
     sourceName: "월드스키 리프트권+장비 패키지 계산기",
     sourceUrl: "https://www.gwski.co.kr/package",
-    verificationNote: "업체 계산기에서 성인 1명 기준 평일 2026-12-15·2027-01-05, 주말 2026-12-12·2027-01-09 날짜별 요금을 확인(2026-12-12). 시즌 표기 없이 비수기·성수기로 구분되어 사용자 기준에 따라 26/27로 처리. 상시 예약 할인 2,000원은 반영하고 비수기 오픈 기념 3,000원 할인은 제외했다.",
+    verificationNote: "업체 계산기에서 성인 1명 기준 평일 2026-12-15·2027-01-05, 주말 2026-12-12·2027-01-09 날짜별 요금을 확인(2026-12-14 재확인). 시즌 표기 없이 비수기·성수기로 구분되어 사용자 기준에 따라 26/27로 처리. 상시 예약 할인 2,000원은 반영하고 비수기 오픈 기념 3,000원 할인은 제외했다. 2026-12-14 재확인에서 계산기에 비수기 오픈 기념 −3,000원 할인이 추가로 적용되고 있으나 한시 특가라 대표가에서 제외한다.",
     liftPackage: [
       {
         key: "offseason",
@@ -126,14 +126,5 @@ export const elysianShopUpdates2627: Record<string, ShopUpdate> = {
     sourceUrl: "https://www.gwski.co.kr/package",
     phone: "033-263-0075 / 010-2611-8360",
     recommendationTags: ["26/27확인", "리프트패키지", "픽업"]
-  }),
-  "elysian-mobydic": {
-    url: "https://mobydickski.com/",
-    sourceUrl: "https://mobydickski.com/equipment",
-    phone: "010-4126-6776",
-    dataStatus: "listed_25_26",
-    lastCheckedAt: checkedAt,
-    serviceNote: "업체 사이트는 확인했으나 공개 렌탈 가격은 찾지 못했습니다. 사이트 메뉴에 25/26 시즌 룩북이 명시되어 있어 25/26 표기로 유지합니다.",
-    recommendationTags: ["25/26표기", "가격미확인", "업체사이트"]
-  }
+  })
 };

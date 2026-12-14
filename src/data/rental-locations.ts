@@ -178,15 +178,6 @@ export const rentalLocationRecords = {
     "locationSource": "place_search",
     "locationCheckedAt": "2026-07-16"
   },
-  "elysian-mobydic": {
-    "latitude": 37.84307076207251,
-    "longitude": 127.54808112497338,
-    "kakaoPlaceId": "2071071494",
-    "kakaoMapUrl": "https://place.map.kakao.com/2071071494",
-    "address": "강원특별자치도 춘천시 남산면 서백길 37",
-    "locationSource": "place_search",
-    "locationCheckedAt": "2026-11-19"
-  },
   "oakvalley-advance": {
     "latitude": 37.4063893757685,
     "longitude": 127.801820913004,

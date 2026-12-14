@@ -37,15 +37,28 @@ describe("trip day summary", () => {
     expect(summary.total).toBe(expectedPerPerson * 3);
   });
 
-  it("marks a saved shop without items as a candidate and flags 25/26 reference prices on 26/27 dates", () => {
-    const groups = getRentalOptionsForResort("jisan");
+  it("marks a saved shop without items as a candidate", () => {
+    const groups = getRentalOptionsForResort("alpensia");
     const plan = planFor("2027-01-16");
     plan.days[0] = { ...plan.days[0], rentalShopId: groups[0].shop.id };
-    const [summary] = buildDaySummaries("jisan", plan, groups, 2);
+    const [summary] = buildDaySummaries("alpensia", plan, groups, 2);
 
     expect(summary.rentalState).toBe("shop_only");
+    expect(summary.lines).toHaveLength(1);
+    expect(summary.lines[0]).toMatchObject({ kind: "lift", perPerson: 59000, reference: false });
+  });
+
+  it("flags 25/26 reference prices on 26/27 dates when a reference shop item is selected", () => {
+    const groups = getRentalOptionsForResort("alpensia");
+    const group = groups.find(item => item.shop.id === "alpensia-beaver")!;
+    const equipment = group.options.find(option => option.itemType === "equipment" && option.timeSlot === "4h")!;
+    const plan = planFor("2027-01-16");
+    plan.days[0] = { ...plan.days[0], rentalShopId: group.shop.id, equipmentOptionId: equipment.id };
+    const [summary] = buildDaySummaries("alpensia", plan, groups, 2);
+
+    expect(summary.rentalState).toBe("items");
     expect(summary.hasReference).toBe(true);
-    expect(summary.lines[0]).toMatchObject({ kind: "lift", reference: true });
+    expect(summary.lines[0]).toMatchObject({ kind: "equipment", reference: true });
   });
 
   it("reports an unknown price instead of zero when the lift price is not published", () => {

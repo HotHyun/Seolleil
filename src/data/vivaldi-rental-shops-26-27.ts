@@ -1,10 +1,10 @@
 import { buildShopRentalRules, flat, verifiedShop, type Price, type ShopRates, type ShopUpdate } from "@/data/rental-shop-rates";
 import type { RentalPriceRule, RentalShop, TimeSlot } from "@/lib/types";
 
-// 비발디파크 외부 렌탈샵 26/27 요금(2026-11-30 확인). 조사 기록: docs/product/vivaldi-26-27-rental-survey.md
+// 비발디파크 외부 렌탈샵 26/27 요금(2026-12-14 재확인; 비전·리더스스키는 2026-11-30 값 유지). 조사 기록: docs/product/vivaldi-26-27-rental-survey.md
 // referenceOnly 업체는 지난 시즌(25/26) 요금이라 26/27 방문일에 참고가로 보여 준다.
 
-const checkedAt = "2026-11-30";
+const checkedAt = "2026-12-14";
 
 type Rows = Array<[TimeSlot, Price, Price]>;
 const rows = (values: Rows) => values.map(([timeSlot, weekday, weekend]) => ({ timeSlot, weekday, weekend }));
@@ -26,7 +26,8 @@ const shopRates: ShopRates[] = [
     shopId: "vivaldi-vision",
     sourceName: "비전렌탈샵 리프트 패키지 요금",
     sourceUrl: "https://vivaldivision.co.kr/lift01/lift02/",
-    verificationNote: `업체 요금표의 고급 장비·의류와 패키지 가격. 요금표에 시즌 표기는 없다. ${operatorNote}`,
+    checkedAt: "2026-11-30",
+    verificationNote: `업체 요금표의 고급 장비·의류와 패키지 가격. 요금표에 시즌 표기는 없다. ${operatorNote} 2026-12-14 라이브 재확인 시도했으나 사이트 인증서 오류로 접속 불가라 11/30 값을 유지한다.`,
     hours: { short: "4시간 이하", long: "5~8시간" },
     equipment: { short: 15000, long: 20000 },
     clothing: { short: 15000, long: 20000 },
@@ -54,23 +55,24 @@ const shopRates: ShopRates[] = [
   {
     shopId: "vivaldi-jamesboard",
     sourceName: "제임스보드 요금 안내",
-    sourceUrl: "https://www.jamesboardski.co.kr/",
-    verificationNote: `업체 홈페이지의 렌탈·리프트·패키지 요금. 의류 단품 가격은 없다. ${operatorNote}`,
-    slots: { short: ["2h", "3h", "4h"], long: ["5h", "6h"] },
+    sourceUrl: "https://jamesboard.co.kr/",
+    verificationNote: "업체 홈페이지의 렌탈·리프트·패키지 요금. 의류 단품 가격은 없다. 2026-12-14 재확인: 구 주소 jamesboardski.co.kr은 DNS 실패, 현 주소는 jamesboard.co.kr ('2026/27 제임스보드 요금표'). 리프트 정상가는 11/30 운영자 확인 값 유지(라이브 표는 단독권 한 열만 표시). 오전·오후·야간권 주중 40,000·주말 50,000원도 있음.",
+    slots: { short: ["2h", "3h", "4h"], long: ["5h", "6h", "7h"] },
     equipment: { short: 15000, long: 20000 },
     helmet: { short: 10000, long: 15000 },
     lift: {
       memo: "리프트권 단독 할인가.",
       prices: rows([
-        ["4h", [42000, 71000], [52000, 87000]],
-        ["5h", [45000, 75000], [54000, 91000]],
-        ["6h", [47000, 79000], [57000, 95000]]
+        ["4h", [43000, 71000], [53000, 87000]],
+        ["5h", [45000, 75000], [55000, 91000]],
+        ["6h", [47000, 79000], [57000, 95000]],
+        ["7h", 49000, 59000]
       ])
     },
     liftPackage: packages(
       "카카오톡 문의 예약. 바이저 헬멧까지 넣은 올킬 패키지는 10,000원 추가.",
-      [["4h", 54000, 62000], ["5h", 61000, 70000], ["6h", 63000, 72000]],
-      [["4h", 69000, 77000], ["5h", 81000, 90000], ["6h", 83000, 92000]]
+      [["4h", 58000, 68000], ["5h", 65000, 75000], ["6h", 67000, 77000], ["7h", 69000, 79000]],
+      [["4h", 73000, 83000], ["5h", 85000, 95000], ["6h", 87000, 97000], ["7h", 89000, 99000]]
     ),
     memo: "프리미엄 장비. 헬멧은 바이저 헬멧 가격이다."
   },
@@ -78,10 +80,10 @@ const shopRates: ShopRates[] = [
     shopId: "vivaldi-boardyoon",
     sourceName: "보드윤 렌탈·패키지 요금",
     sourceUrl: "https://boardyoon.com/theme/home/sub/package_01.php",
-    verificationNote: `업체 요금 페이지. 요금표에 시즌 표기는 없다. ${operatorNote}`,
+    verificationNote: "업체 요금 페이지. 요금표에 시즌 표기는 없다. 2026-12-14 재확인: 프리미엄 장비 4시간 35,000·5시간 이상 45,000원, 프리미엄 의류 4시간 20,000·5시간 이상 30,000원, 리프트 VAT 별도 4시간 38,000·5시간 40,000·6시간 42,000·7시간 44,000원(주중), 주말 48,000·50,000·52,000·54,000원. 헬멧·고글·보호대 가격은 라이브에서 찾지 못해 11/30 값을 유지한다. 리프트 포함 묶음상품은 라이브 페이지에서 찾지 못해 11/30 운영자 확인 값을 유지한다. 종일권 VAT 별도 주중 55,000·주말 65,000원도 있음.",
     hours: { short: "3~4시간", long: "5~8시간" },
-    equipment: { short: 15000, long: 20000 },
-    clothing: { short: 15000, long: 20000 },
+    equipment: { short: 35000, long: 45000 },
+    clothing: { short: 20000, long: 30000 },
     helmet: flat(5000),
     goggles: flat(5000),
     protective: flat(5000),
@@ -91,11 +93,11 @@ const shopRates: ShopRates[] = [
       condition: "부가세 포함",
       memo: "리프트권 단독 구매가(부가세 별도 요금표에 10% 가산). 3시간은 오전·오후·야간 지정권.",
       prices: rows([
-        ["3h", [44000, 66000], [53900, 82000]],
-        ["4h", 47300, 57200],
-        ["5h", [49500, 75000], [60500, 91000]],
-        ["6h", 51700, 62700],
-        ["7h", [55000, 83000], [64900, 99000]]
+        ["3h", 35200, 46200],
+        ["4h", 41800, 52800],
+        ["5h", 44000, 55000],
+        ["6h", 46200, 57200],
+        ["7h", 48400, 59400]
       ])
     },
     liftPackage: packages(
@@ -109,7 +111,7 @@ const shopRates: ShopRates[] = [
     shopId: "vivaldi-jjijjippong",
     sourceName: "찌찌뽕 2026–27 렌탈 요금표",
     sourceUrl: "https://zzbbong.kr/#price",
-    verificationNote: "업체의 2026–27 렌탈 요금표 기준(2026-11-30 확인). 4시간·6시간 두 가지다.",
+    verificationNote: "업체의 2026–27 렌탈 요금표 기준(2026-12-14 재확인). 4시간·6시간 두 가지다.",
     slots: { short: ["2h", "3h", "4h"], long: ["5h", "6h"] },
     equipment: { short: 20000, long: 30000 },
     clothing: { short: 20000, long: 30000 },
@@ -123,12 +125,13 @@ const shopRates: ShopRates[] = [
         ["6h", 47000, 57000]
       ])
     },
-    memo: "프리미엄 장비·의류. 헬멧은 바이저 일체형. 상급자 장비·카브 팀복은 4시간 30,000원(6시간 40,000원). 2026-12-10까지 예약하는 얼리버드 장비+의류 30,000원(6시간 40,000원)."
+    memo: "프리미엄 장비·의류. 헬멧은 바이저 일체형. 상급자 장비·카브 팀복은 4시간 30,000원(6시간 40,000원). 2026-12-24까지 예약하는 얼리버드(크리스마스 이브까지 연장) 장비+의류 30,000원(6시간 40,000원)."
   },
   {
     shopId: "vivaldi-kk-15185675",
     sourceName: "리더스스키 25/26 요금 안내",
     sourceUrl: "https://place.map.kakao.com/15185675",
+    checkedAt: "2026-11-30",
     verificationNote: `업체가 25/26 시즌으로 안내한 요금 이미지. 해상도가 낮은 이미지에서 옮겼고 5·6시간 값은 운영자가 바로잡았다. ${operatorNote}`,
     referenceOnly: true,
     lift: {
@@ -151,7 +154,7 @@ const shopRates: ShopRates[] = [
     shopId: "vivaldi-boss",
     sourceName: "비발디파크 렌탈샵 보스 요금",
     sourceUrl: "https://vivaldiboss.com/price.html",
-    verificationNote: "업체의 26/27 요금 페이지 기준(2026-11-30 확인).",
+    verificationNote: "업체의 26/27 요금 페이지 기준(2026-12-14 재확인).",
     hours: { short: "2~4시간", long: "5~7시간" },
     equipment: { short: 20000, long: 30000 },
     clothing: { short: 20000, long: 30000 },
@@ -161,68 +164,79 @@ const shopRates: ShopRates[] = [
     lift: {
       memo: "타임패스 4·6시간. 5·7시간은 전날 16시까지 예약 문의.",
       prices: rows([
-        ["4h", 42000, 52000],
-        ["6h", 47000, 57000]
+        ["4h", 45000, 45000],
+        ["6h", 49000, 59000]
       ])
     },
-    liftPackage: packages(
-      "심야 4시간 패키지는 넣지 않았다.",
-      [["4h", 57000, 64000], ["5h", 65000, 75000], ["6h", 71000, 79000], ["7h", 80000, 90000]],
-      [["4h", 75000, 80000], ["5h", 85000, 95000], ["6h", 93000, 99000], ["7h", 105000, 115000]]
-    ),
-    memo: "프리미엄 장비·의류. 상급자 장비·점프슈트는 30,000원(5시간 이상 40,000원), 바이저 헬멧 15,000원."
+    memo: "프리미엄 장비·의류. 상급자 장비·점프슈트는 30,000원(5시간 이상 40,000원), 바이저 헬멧 15,000원. 리프트 포함 상품은 5종세트(의류+장비+헬멧+리프트 4시간+고글) 55,000원, 6종세트(+장갑) 60,000원, 주니어 5종 50,000원·6종 55,000원. 기존 리프트+장비·의류 패키지 모델에 맞지 않아 코드 패키지 규칙은 제외했다."
   },
   {
     shopId: "vivaldi-snowview",
     sourceName: "스노우뷰 렌탈·패키지 요금",
     sourceUrl: "https://snowview.kr/price",
-    verificationNote: "업체의 26/27 요금 페이지 기준(2026-11-30 확인). 렌탈샵협의회 결정에 따라 바뀔 수 있다고 안내한다.",
-    hours: { short: "3~4시간", long: "5~7시간" },
+    verificationNote: "업체의 26/27 요금 페이지 기준(2026-12-14 재확인). 렌탈샵협의회 결정에 따라 바뀔 수 있다고 안내한다.",
+    slots: { short: ["2h", "3h", "4h"], long: ["6h", "7h"] },
+    hours: { short: "3~4시간", long: "6~7시간" },
     equipment: { short: 20000, long: 30000 },
     clothing: { short: 20000, long: 30000 },
-    helmet: flat(5000),
-    goggles: flat(10000),
+    helmet: flat(10000),
+    goggles: flat(5000),
     protective: flat(5000),
     lift: {
       memo: "렌탈과 함께 예약할 때의 리프트권 할인가.",
       prices: rows([
         ["4h", 45000, 50000],
-        ["5h", 50000, 53000],
-        ["6h", 55000, 57000],
-        ["7h", 58000, 60000]
+        ["5h", 47000, 53000],
+        ["6h", 50000, 55000],
+        ["7h", 55000, 60000]
       ])
     },
     liftPackage: packages(
       "리프트권을 뺀 이용 금액이 50,000원 이상이면 무료 픽업.",
-      [["4h", 65000, 70000], ["5h", 70000, 80000], ["6h", 75000, 85000], ["7h", 85000, 85000]],
-      [["4h", 80000, 85000], ["5h", 90000, 95000], ["6h", 100000, 105000], ["7h", 105000, 115000]]
+      [["4h", 65000, 70000], ["5h", 70000, 75000], ["6h", 75000, 85000], ["7h", 80000, 85000]],
+      [["4h", 85000, 90000], ["5h", 90000, 95000], ["6h", 105000, 110000], ["7h", 110000, 115000]]
     ),
+    memo: "바이저 헬멧 15,000원. 반납은 이용 시간 후 2시간까지 여유."
+  },
+  // 스노우뷰는 5시간 장비·의류 값이 따로 있다.
+  {
+    shopId: "vivaldi-snowview",
+    sourceName: "스노우뷰 렌탈·패키지 요금",
+    sourceUrl: "https://snowview.kr/price",
+    verificationNote: "업체의 26/27 요금 페이지 기준(2026-12-14 재확인).",
+    slots: { short: ["5h"], long: [] },
+    hours: { short: "5시간", long: "" },
+    equipment: { short: 25000 },
+    clothing: { short: 25000 },
+    helmet: flat(10000),
+    goggles: flat(5000),
+    protective: flat(5000),
     memo: "바이저 헬멧 15,000원. 반납은 이용 시간 후 2시간까지 여유."
   },
   {
     shopId: "vivaldi-teamkorea",
     sourceName: "비발디파크 렌탈샵 국가대표 요금",
     sourceUrl: "https://gbteamkorea.com/price_info",
-    verificationNote: "업체의 26/27 요금 페이지 기준(2026-11-30 확인).",
+    verificationNote: "업체의 26/27 요금 페이지 기준(2026-12-14 재확인).",
     slots: { short: ["3h", "4h"], long: ["6h", "7h"] },
     equipment: { short: 20000, long: 30000 },
     clothing: { short: 20000, long: 30000 },
-    helmet: flat(5000),
+    helmet: flat(10000),
     goggles: flat(10000),
     protective: flat(5000),
     lift: {
       memo: "업체 리프트권 요금.",
       prices: rows([
-        ["4h", 43000, 50000],
-        ["5h", 45000, 53000],
+        ["4h", 45000, 50000],
+        ["5h", 47000, 53000],
         ["6h", 50000, 55000],
         ["7h", 55000, 60000]
       ])
     },
     liftPackage: packages(
       "해머데크는 패키지에서 제외.",
-      [["4h", 60000, 70000], ["5h", 70000, 75000], ["6h", 75000, 80000], ["7h", 80000, 85000]],
-      [["4h", 80000, 85000], ["5h", 95000, 100000], ["6h", 100000, 110000], ["7h", 105000, 115000]]
+      [["4h", 63000, 70000], ["5h", 70000, 75000], ["6h", 75000, 80000], ["7h", 80000, 85000]],
+      [["4h", 80000, 85000], ["5h", 90000, 100000], ["6h", 100000, 110000], ["7h", 105000, 115000]]
     ),
     memo: "바이저 헬멧 15,000원, 스텝온 보드 25,000원부터."
   },
@@ -231,12 +245,12 @@ const shopRates: ShopRates[] = [
     shopId: "vivaldi-teamkorea",
     sourceName: "비발디파크 렌탈샵 국가대표 요금",
     sourceUrl: "https://gbteamkorea.com/price_info",
-    verificationNote: "업체의 26/27 요금 페이지 기준(2026-11-30 확인).",
+    verificationNote: "업체의 26/27 요금 페이지 기준(2026-12-14 재확인).",
     slots: { short: ["5h"], long: [] },
     hours: { short: "5시간", long: "" },
     equipment: { short: 25000 },
     clothing: { short: 25000 },
-    helmet: flat(5000),
+    helmet: flat(10000),
     goggles: flat(10000),
     protective: flat(5000),
     memo: "바이저 헬멧 15,000원, 스텝온 보드 30,000원."
@@ -266,13 +280,14 @@ const shopRates: ShopRates[] = [
     shopId: "vivaldi-smile",
     sourceName: "비발디파크 렌탈샵 스마일 요금 안내",
     sourceUrl: "https://www.smileski.kr/price",
-    verificationNote: "업체 장비·패키지 요금 페이지 기준(2026-11-30 확인). 요금표에 시즌 표기는 없고, 같은 사이트가 '26/27 시즌 오픈 준비 완료'를 안내한다.",
-    hours: { short: "4시간 이하", long: "5시간 이상" },
+    verificationNote: "업체 장비·패키지 요금 페이지 기준(2026-12-14 재확인). 요금표에 시즌 표기는 없고, 같은 사이트가 '비발디파크 스키장 12-15(화) 정상 오픈'을 안내한다. 5시간 리프트권·패키지는 미운영 중이라 제외했다.",
+    slots: { short: ["2h", "3h", "4h"], long: ["5h"] },
+    hours: { short: "4시간 이하", long: "5시간" },
     equipment: { short: 15000, long: 20000 },
-    clothing: { short: 20000, long: 30000 },
-    helmet: { short: 5000, long: 8000 },
-    goggles: { short: 5000, long: 8000 },
-    protective: { short: 5000, long: 8000 },
+    clothing: { short: 20000, long: 20000 },
+    helmet: flat(5000),
+    goggles: flat(10000),
+    protective: flat(10000),
     lift: {
       sourceUrl: "https://www.smileski.kr/PackageInformation",
       condition: "부가세 포함",
@@ -280,7 +295,6 @@ const shopRates: ShopRates[] = [
       prices: withVat([
         ["3h", 35000, 43000],
         ["4h", 43000, 51000],
-        ["5h", 45000, 53000],
         ["6h", 47000, 55000],
         ["7h", 50000, 58000]
       ])
@@ -292,7 +306,6 @@ const shopRates: ShopRates[] = [
         prices: withVat([
           ["3h", 50000, 58000],
           ["4h", 54000, 62000],
-          ["5h", 60000, 68000],
           ["6h", 62000, 70000],
           ["7h", 66000, 74000]
         ])
@@ -304,13 +317,27 @@ const shopRates: ShopRates[] = [
         prices: withVat([
           ["3h", 70000, 78000],
           ["4h", 74000, 82000],
-          ["5h", 90000, 98000],
           ["6h", 92000, 100000],
           ["7h", 96000, 104000]
         ])
       }
     ],
-    memo: "고급 장비·신상 고급 의류 기준. 월드컵 모델 장비 30,000원부터, 바이저 헬멧 15,000원부터."
+    memo: "고급 장비·신상 고급 의류 기준. 월드컵 모델 장비 30,000원부터, 바이저 헬멧 20,000원부터."
+  },
+  // 스마일은 6·7시간 장비 값이 따로 있다.
+  {
+    shopId: "vivaldi-smile",
+    sourceName: "비발디파크 렌탈샵 스마일 요금 안내",
+    sourceUrl: "https://www.smileski.kr/price",
+    verificationNote: "업체 장비·패키지 요금 페이지 기준(2026-12-14 재확인).",
+    slots: { short: ["6h", "7h"], long: [] },
+    hours: { short: "6~7시간", long: "" },
+    equipment: { short: 25000 },
+    clothing: { short: 30000 },
+    helmet: flat(5000),
+    goggles: flat(10000),
+    protective: flat(10000),
+    memo: "고급 장비·신상 고급 의류 기준. 월드컵 모델 장비 30,000원부터, 바이저 헬멧 20,000원부터."
   }
 ];
 
@@ -347,11 +374,11 @@ export const vivaldiAddedRentalShops: RentalShop[] = [
 ];
 
 export const vivaldiShopUpdates2627: Record<string, ShopUpdate> = {
-  "vivaldi-vision": verified("장비·의류·보호구와 리프트권·묶음상품 가격 확인.", { url: "https://vivaldivision.co.kr/", sourceUrl: "https://vivaldivision.co.kr/lift01/lift02/", phone: "033-434-1948", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트패키지"] }),
+  "vivaldi-vision": verified("장비·의류·보호구와 리프트권·묶음상품 가격 확인.", { url: "https://vivaldivision.co.kr/", sourceUrl: "https://vivaldivision.co.kr/lift01/lift02/", phone: "033-434-1948", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트패키지"], lastCheckedAt: "2026-11-30" }),
   "vivaldi-jamesboard": verified("장비·리프트권·묶음상품 가격 확인. 의류는 묶음상품으로만 가격이 있습니다.", { liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "리프트패키지"] }),
   "vivaldi-boardyoon": verified("장비·의류·보호구와 리프트권·묶음상품 가격 확인. 리프트권 단독 구매가는 부가세를 더한 금액입니다.", { url: "https://boardyoon.com/", sourceUrl: "https://boardyoon.com/theme/home/sub/package_01.php", phone: "010-4644-6443", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트패키지"] }),
   "vivaldi-jjijjippong": verified("26/27 장비·의류·보호구와 리프트권 가격 확인.", { url: "https://zzbbong.kr/", sourceUrl: "https://zzbbong.kr/#price", phone: "010-4158-6415", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"] }),
-  "vivaldi-kk-15185675": { dataStatus: "verified_25_26", serviceNote: "25/26 리프트권·묶음상품 가격 확인.", lastCheckedAt: checkedAt, liftTicketSalesAvailable: true, clothingRentalAvailable: true, pickupAvailable: true, recommendationTags: ["25/26확인", "리프트패키지", "픽업"] },
+  "vivaldi-kk-15185675": { dataStatus: "verified_25_26", serviceNote: "25/26 리프트권·묶음상품 가격 확인.", lastCheckedAt: "2026-11-30", liftTicketSalesAvailable: true, clothingRentalAvailable: true, pickupAvailable: true, recommendationTags: ["25/26확인", "리프트패키지", "픽업"] },
   "vivaldi-boss": verified("26/27 장비·의류·보호구와 리프트권·묶음상품 가격 확인.", { recommendationTags: ["26/27확인", "픽업", "리프트패키지"] }),
   "vivaldi-snowview": verified("26/27 장비·의류·보호구와 리프트권·묶음상품 가격 확인.", { recommendationTags: ["26/27확인", "픽업", "리프트패키지"] }),
   "vivaldi-teamkorea": verified("26/27 장비·의류·보호구와 리프트권·묶음상품 가격 확인.", { recommendationTags: ["26/27확인", "픽업", "리프트패키지"] }),

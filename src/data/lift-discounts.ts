@@ -752,6 +752,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     season: "2026-2027",
     sourceName: "오투리조트 스키 종합이용요금",
     sourceUrl: "https://www.o2resort.com/new_m/totalPrice_skiLift.jsp",
+    lastCheckedAt: "2026-12-14",
     discounts: [
       {
         id: "guest",

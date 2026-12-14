@@ -510,8 +510,8 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 60,
-      progressPercent: 10,
+      completedTargetCount: 71,
+      progressPercent: 12,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,
@@ -530,8 +530,14 @@ describe("static data validation", () => {
     // 지산은 2026-12-14에 공식 리프트 26/27 요금(2·3·4·6시간)도 확인돼 부분 반영 상태가 됐다.
     // 에덴밸리는 2026-12-14에 공식 26/27 회권(1회권·2회권) 요금과 공식 렌탈이 확인돼 부분 반영 상태가 됐다. 1회권은 4시간, 2회권은 종일 슬롯에 대응시켰다.
     const rentalOnlyPublished = new Set<string>();
+    // 하이원은 2026-12-15에 26/27 셔틀(퍼플버스 9개 + 오전차 4개 + 가람 3개)이 확인돼
+    // 셔틀은 부분 반영 상태가 됐다. 25/26 노선 21개 중 11개(퍼플버스 8개 + 가람 3개)가
+    // 26/27 확정 노선으로 대체됐고, 나머지 10개(제거된 4개 + 신규 6개 분)는 미대체 상태다.
+    const shuttleInReview = new Set(["high1"]);
     expect(report.seasonTransition.resorts.every(resort =>
-      resort.shuttle.status === "not_published" &&
+      (shuttleInReview.has(resort.resortId)
+        ? resort.shuttle.status === "in_review"
+        : resort.shuttle.status === "not_published") &&
       (partiallyPublished.has(resort.resortId)
         ? resort.lift.status === "in_review" && resort.rental.status === "in_review"
         : confirmedRentalPublished.has(resort.resortId)

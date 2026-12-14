@@ -77,10 +77,12 @@ describe("static data validation", () => {
     expect(new Set(rentalPriceRules.map((item) => item.id)).size).toBe(rentalPriceRules.length);
   });
 
-  it("labels Konjiam shop lift tickets without a 26/27 price list as 25/26 references", () => {
+  it("labels Konjiam shop lift tickets without a 26/27 price list as 25/26 references, and treats the boss 26/27 table as confirmed", () => {
     const rule = (id: string) => rentalPriceRules.find((item) => item.id === id);
 
-    expect(rule("konjiam-kk-21962511-lift-4h-weekend-26-27")).toMatchObject({ itemType: "lift_ticket", representativePrice: 72000, listPrice: 96000, referenceSeason: "2025-2026", confidence: "estimated", verifiedByHuman: false });
+    expect(rule("konjiam-kk-21962511-lift-4h-weekend-26-27")).toMatchObject({ itemType: "lift_ticket", representativePrice: 72000, listPrice: 96000, confidence: "confirmed" });
+    expect(rule("konjiam-kk-21962511-lift-4h-weekend-26-27")?.referenceSeason).toBeUndefined();
+    expect(rule("konjiam-kk-21962511-lift-2h-weekday-26-27")).toMatchObject({ representativePrice: 51000, listPrice: 69000, confidence: "confirmed" });
     expect(rule("konjiam-vski-lift-2h-weekday-26-27")).toMatchObject({ representativePrice: 54000, referenceSeason: "2025-2026" });
     expect(rule("konjiam-skibucks-lift-2h-weekday-26-27")).toMatchObject({ representativePrice: 52000, confidence: "confirmed" });
     expect(rule("konjiam-skibucks-lift-2h-weekday-26-27")?.referenceSeason).toBeUndefined();

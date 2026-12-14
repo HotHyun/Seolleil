@@ -106,17 +106,17 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     season: "2026-2027",
     sourceName: "곤지암리조트 공식 요금 안내",
     sourceUrl: "https://m.konjiamresort.co.kr/ski/skiInfo.dev",
-    lastCheckedAt: "2026-11-26",
+    lastCheckedAt: "2026-12-14",
     discounts: [
       {
         id: "night",
         group: "anyone",
         title: "심야",
-        target: "온라인 회원 · 1일 1회",
+        target: "1일 1회",
         rates: { lift: 35 },
         weekdayOnly: true,
         highlight: true,
-        notes: ["월~목(공휴일 제외) 19시·20시 이용 시작 예매에 한해 적용돼요.", "금요일·주말·공휴일은 제외예요."]
+        notes: ["월~목 19시·20시 이용 시작에 한해 적용돼요. 공휴일 전일·당일은 제외예요.", "금요일·주말·공휴일은 제외예요.", "공식 페이지에 온라인 회원 전용 조건은 없어요."]
       },
       {
         id: "card",
@@ -126,18 +126,27 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         rates: { lift: 25, rental: 25, lesson: 10 },
         lessonNote: "5:1 한정",
         highlight: true,
-        // 2026-11-30 공식 요금 페이지의 카드 안내 재확인: 신한·하나만 표기(우리카드 없음).
-        notes: ["26/27 시즌 카드 할인은 신한·하나카드에만 적용돼요.","카드 종류와 상관없이 할인되지만 일부 클린(법인) 카드는 결제가 제한돼요."]
+        // 2026-12-14 공식 요금 페이지의 카드 안내 재확인: 신한·하나만 표기(우리카드 없음).
+        notes: ["26/27 시즌 카드 할인은 신한·하나카드에만 적용돼요.","카드 종류와 상관없이 할인되지만 일부 클린(법인) 카드는 결제가 제한돼요.", "카드 1매당 동반 인원수는 공식 페이지에 표기되어 있지 않아요."]
       },
       {
         id: "guest",
         group: "anyone",
-        title: "투숙객",
+        title: "일반 투숙객",
         target: "실 투숙자 본인 · 객실 정원 내",
-        rates: { lift: 30, rental: 30, lesson: 10 },
+        rates: { lift: 30, rental: 30, lesson: 10, sled: 20 },
         lessonNote: "5:1 한정",
         highlight: true,
         notes: ["실 투숙 등록자만 온라인에서 적용할 수 있어요.", "현장에서 살 때는 객실 예약번호를 보여 주세요."]
+      },
+      {
+        id: "member-guest",
+        group: "anyone",
+        title: "연회원 투숙객",
+        target: "연회원 투숙객 · 객실 정원 내",
+        rates: { lift: 50, rental: 50, lesson: 30, sled: 50 },
+        lessonNote: "5:1 한정",
+        notes: ["객실 정원 내에서만 적용돼요."]
       },
       {
         id: "lesson",
@@ -145,7 +154,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         title: "강습 이용 고객",
         target: "본인 · 1일 1회",
         rates: { lift: 50, rental: 50 },
-        notes: ["강습을 듣는 본인에게만 적용돼요."]
+        notes: ["강습을 듣는 본인에게만 적용돼요.", "강습 시간 내에는 리프트권이 무료예요."]
       },
       {
         id: "gwangju",
@@ -173,6 +182,15 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         rates: { lift: 50, rental: 50, lesson: 50, sled: 50 },
         lessonNote: "5:1 한정",
         notes: ["현장 구매만 가능해요."]
+      },
+      {
+        id: "military",
+        group: "verified",
+        title: "군인·경찰·소방관",
+        target: "본인 · 1일 1회",
+        rates: { lift: 40, rental: 40, lesson: 10, sled: 20 },
+        lessonNote: "5:1 한정",
+        notes: ["증빙 서류는 실물로 지참해야 해요."]
       }
     ],
     rental: {
@@ -188,8 +206,8 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         { id: "equip-boots", label: "스키 부츠 · 보드 부츠", detail: "단품(부분 렌탈)", prices: [{ label: "주중", price: 19_000 }, { label: "주말", price: 23_000 }], discountable: false }
       ],
       clothing: [
-        { id: "cloth-full", label: "풀세트", detail: "상의 + 하의", prices: [{ label: "4시간 이하", price: 27_000 }, { label: "4시간 초과", price: 35_000 }], discountable: false },
-        { id: "cloth-part", label: "부분(상의 또는 하의)", prices: [{ label: "4시간 이하", price: 21_000 }, { label: "4시간 초과", price: 26_000 }], discountable: false }
+        { id: "cloth-full", label: "풀세트", detail: "상의 + 하의", prices: [{ label: "4시간 이하", price: 28_000 }, { label: "4시간 초과", price: 36_000 }], discountable: false },
+        { id: "cloth-part", label: "부분(상의 또는 하의)", prices: [{ label: "4시간 이하", price: 22_000 }, { label: "4시간 초과", price: 27_000 }], discountable: false }
       ],
       protective: [
         { id: "helmet", label: "헬멧", prices: [{ label: "4시간 이하", price: 9_000 }, { label: "4시간 초과", price: 12_000 }], discountable: false },

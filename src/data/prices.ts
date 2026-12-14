@@ -912,11 +912,11 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     resortName: "곤지암리조트",
     sourceName: "곤지암리조트 공식 요금 안내(리프트권 요금)",
     sourceUrl: "https://m.konjiamresort.co.kr/ski/skiInfo.dev",
-    // 개장은 '12월 중'으로만 공지됐다. 개장일이 확정되기 전 날짜도 가격이 비지 않도록 시즌 초부터 둔다.
+    // 개장일은 미정이다(2026-12-09 공지: 가뭄·고온으로 개장 연기). 개장일이 확정되기 전 날짜도 가격이 비지 않도록 시즌 초부터 둔다.
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-11-26",
-    verificationNote: "공식 요금 안내 페이지의 26/27 리프트권 정상가(주중·주말 2·4·6시간) 기준(2026-11-26 확인). 표에 없는 3시간·야간·종일권은 판매하지 않는 것으로 본다. 소인 가격은 표에 없다. 카드 할인가는 정상가의 75%(신한·하나카드, 2026-11-30 재확인)이며 총액에는 반영하지 않고 할인 안내로 따로 보여 준다.",
+    lastCheckedAt: "2026-12-14",
+    verificationNote: "공식 요금 안내 페이지의 26/27 리프트권 정상가(주중·주말 2·4·6시간) 기준(2026-12-14 확인). 표에 없는 3시간·야간·종일권은 판매하지 않는 것으로 본다. 소인 가격은 표에 없다. 카드 할인가는 정상가의 75%(신한·하나카드, 2026-12-14 재확인)이며 총액에는 반영하지 않고 할인 안내로 따로 보여 준다. 2026-12-14 기준 미개장이다(12/9 공지: 가뭄·고온으로 개장 연기, 개장일 미정).",
     slots: [
       { slot: "2h", dayType: "weekday", adult: 69000, replacementKey: "konjiam|lift_ticket|2h|all|곤지암리조트 2h 리프트권", memo: "공식 요금표 주중 2시간 정상가. 카드 할인·얼리버드(NOL 한정)는 정상가에 반영하지 않고 할인 안내로 따로 보여 준다." },
       { slot: "2h", dayType: "weekend", adult: 83000, replacementKey: "konjiam|lift_ticket|2h|all|곤지암리조트 2h 리프트권", memo: "공식 요금표 주말 2시간 정상가." },
@@ -1101,9 +1101,9 @@ const konjiamUpcomingRentalCommon = {
   sourceUrl: "https://m.konjiamresort.co.kr/ski/skiInfo.dev",
   bookingUrl: "https://m.konjiamresort.co.kr/ski/skiInfo.dev",
   confidence: "confirmed" as const,
-  lastCheckedAt: "2026-11-26",
+  lastCheckedAt: "2026-12-14",
   verifiedByHuman: true,
-  verificationNote: "공식 최신 요금 안내 페이지 기준(2026-11-26 재확인). 리프트 표에는 26/27 카드 할인 안내가 있지만 렌탈 표 자체에는 시즌명이 없어 26/27 현재 요금으로 반영했다. 부분 장비 렌탈은 풀세트 가격과 구분했다."
+  verificationNote: "공식 최신 요금 안내 페이지 기준(2026-12-14 재확인). 리프트 표에는 26/27 카드 할인 안내가 있지만 렌탈 표 자체에는 시즌명이 없어 26/27 현재 요금으로 반영했다. 부분 장비 렌탈은 풀세트 가격과 구분했다. 의류는 풀세트 4시간 이하 28,000원·4시간 초과 36,000원, 부분 22,000원·27,000원이다."
 };
 const konjiamUpcomingRentalRates = [
   { dayType: "weekday" as const, price: 36000 },
@@ -1125,9 +1125,9 @@ const konjiamUpcomingRentalRules: RentalPriceRule[] = [
     memo: `6시간 풀세트 대여 대인 요금. 주중 36,000원·주말 39,000원. 부분 렌탈은 플레이트/데크 주중 21,000원·주말 26,000원, 부츠 주중 19,000원·주말 23,000원으로 별도 판매.`
   }))),
   ...([
-    { timeSlot: "2h", price: 27000, hoursLabel: "4시간 이하" },
-    { timeSlot: "4h", price: 27000, hoursLabel: "4시간 이하" },
-    { timeSlot: "6h", price: 35000, hoursLabel: "4시간 초과" }
+    { timeSlot: "2h", price: 28000, hoursLabel: "4시간 이하" },
+    { timeSlot: "4h", price: 28000, hoursLabel: "4시간 이하" },
+    { timeSlot: "6h", price: 36000, hoursLabel: "4시간 초과" }
   ] as const).map(({ timeSlot, price, hoursLabel }) => ({
     ...konjiamUpcomingRentalCommon,
     id: `konjiam-official-rental-clothing-${timeSlot}-26-27`,
@@ -1143,9 +1143,9 @@ const konjiamUpcomingRentalRules: RentalPriceRule[] = [
     memo: `공식 의류 풀세트 대인 요금 ${price.toLocaleString()}원. 현장 접수만 가능.`
   })),
   ...konjiamUpcomingRentalRates.flatMap(rate => ([
-    { timeSlot: "2h", clothingPrice: 27000 },
-    { timeSlot: "4h", clothingPrice: 27000 },
-    { timeSlot: "6h", clothingPrice: 35000 }
+    { timeSlot: "2h", clothingPrice: 28000 },
+    { timeSlot: "4h", clothingPrice: 28000 },
+    { timeSlot: "6h", clothingPrice: 36000 }
   ] as const).map(({ timeSlot, clothingPrice }) => {
     const price = rate.price + clothingPrice;
     return {

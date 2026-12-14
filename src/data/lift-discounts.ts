@@ -754,7 +754,9 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     sourceUrl: "https://www.o2resort.com/new_m/totalPrice_skiLift.jsp",
     discounts: [
       {
+        id: "guest",
         group: "anyone",
+        title: "투숙객",
         target: "투숙객",
         rates: { lift: 40, rental: 30, sled: 20 },
         notes: [
@@ -763,7 +765,9 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         ]
       },
       {
+        id: "local",
         group: "verified",
+        title: "지역주민",
         target: "지역주민",
         highlight: true,
         rates: { lift: 40, rental: 30, sled: 20 },
@@ -773,7 +777,9 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         ]
       },
       {
+        id: "group",
         group: "anyone",
+        title: "단체",
         target: "단체",
         rates: { lift: 40, rental: 30, sled: 20 },
         notes: [
@@ -781,7 +787,9 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         ]
       },
       {
+        id: "military",
         group: "verified",
+        title: "군인·경찰·소방관",
         target: "군인·경찰·소방관",
         rates: { lift: 40, rental: 30, sled: 20 },
         notes: [
@@ -790,7 +798,9 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         ]
       },
       {
+        id: "veteran",
         group: "verified",
+        title: "보훈대상자·국가유공자·병역명문가",
         target: "보훈대상자·국가유공자·병역명문가",
         rates: { lift: 40, rental: 30, sled: 20 },
         notes: [

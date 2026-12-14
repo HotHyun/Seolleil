@@ -1,8 +1,8 @@
 import { buildShopRentalRules, flat, verifiedShop, type ShopRates, type ShopUpdate } from "@/data/rental-shop-rates";
 import type { RentalPriceRule } from "@/lib/types";
 
-// 무주 외부 렌탈샵 26/27 요금(2026-12-12 확인).
-const checkedAt = "2026-12-12";
+// 무주 외부 렌탈샵 26/27 요금(2026-12-14 확인).
+const checkedAt = "2026-12-14";
 const mujuSlots = { short: ["3h", "4h"], long: ["6h"] } as const;
 
 const shopRates: ShopRates[] = [
@@ -10,16 +10,16 @@ const shopRates: ShopRates[] = [
     shopId: "muju-snowpark",
     sourceName: "무주 스노우파크 렌탈·리프트 요금",
     sourceUrl: "https://mujusp.com/%EB%A0%8C%ED%83%88%EC%9A%94%EA%B8%88",
-    verificationNote: "업체 홈페이지의 2026–2027 WINTER 안내와 26/27 리프트 할인표, 예약 렌탈 요금표 기준(2026-12-12 확인). 렌탈 가격표는 주중·주말 요금만 구분하고 시간별 가격 차이는 표시하지 않아 공식 3·4·6시간권에 같은 가격을 적용했다.",
+    verificationNote: "업체 홈페이지의 2026–2027 WINTER 안내와 26/27 리프트 할인표, 예약 렌탈 요금표 기준(2026-12-14 확인). 렌탈 가격표는 주중·주말 요금만 구분하고 시간별 가격 차이는 표시하지 않아 공식 3·4·6시간권에 같은 가격을 적용했다. 정상가는 예약가와 같은 20,000원대로 내려왔다.",
     slots: mujuSlots,
     hours: { short: "3·4시간", long: "6시간" },
-    equipment: { short: [20000, 30000], long: [20000, 30000] },
-    weekendEquipment: { short: [20000, 30000], long: [20000, 30000] },
-    clothing: { short: [20000, 30000], long: [20000, 30000] },
-    weekendClothing: { short: [25000, 40000], long: [25000, 40000] },
-    helmet: flat([10000, 15000]),
-    goggles: flat([10000, 15000]),
-    protective: flat([5000, 10000]),
+    equipment: { short: [20000, 20000], long: [20000, 20000] },
+    weekendEquipment: { short: [20000, 20000], long: [20000, 20000] },
+    clothing: { short: [20000, 20000], long: [20000, 20000] },
+    weekendClothing: { short: [25000, 25000], long: [25000, 25000] },
+    helmet: flat(10000),
+    goggles: flat(10000),
+    protective: flat(5000),
     lift: {
       sourceUrl: "https://mujusp.com/%EB%A6%AC%ED%94%84%ED%8A%B8%ED%95%A0%EC%9D%B8",
       condition: "렌탈 또는 강습 예약 시",
@@ -36,7 +36,7 @@ const shopRates: ShopRates[] = [
     shopId: "muju-skilife",
     sourceName: "무주 스키라이프 렌탈 요금",
     sourceUrl: "https://skilife.co.kr/48",
-    verificationNote: "2026-11-24 작성된 현행 요금표에서 시즌 표기 없는 장비·특수장비·보호구 금액은 사용자 지침에 따라 26/27로 간주했다. 일반 스키·보드복은 '전시즌' 표기라 25/26 참고가로 분리했고, ELNATH 신상의류는 표에 26/27이 명시되어 있다(2026-12-12 확인).",
+    verificationNote: "2026-11-24 작성된 현행 요금표에서 시즌 표기 없는 장비·특수장비·보호구 금액은 사용자 지침에 따라 26/27로 간주했다. 일반 스키·보드복은 '전시즌' 표기라 25/26 참고가로 분리했고, ELNATH 신상의류는 표에 26/27이 명시되어 있다(2026-12-14 확인).",
     anyTime: true,
     equipment: flat(15000),
     clothing: flat(25000),
@@ -49,7 +49,7 @@ const shopRates: ShopRates[] = [
     shopId: "muju-skilife",
     sourceName: "무주 스키라이프 전시즌 렌탈 요금",
     sourceUrl: "https://skilife.co.kr/48",
-    verificationNote: "현행 요금표의 일반 스키·보드복 행에 '(전시즌)'이라고 표시되어 있어 25/26 참고가로 구분했다(2026-12-12 확인).",
+    verificationNote: "현행 요금표의 일반 스키·보드복 행에 '(전시즌)'이라고 표시되어 있어 25/26 참고가로 구분했다(2026-12-14 확인).",
     anyTime: true,
     clothing: flat(20000),
     weekendClothing: flat(25000),
@@ -60,7 +60,7 @@ const shopRates: ShopRates[] = [
     shopId: "muju-mentor",
     sourceName: "무주 멘토스키샵 렌탈·리프트 요금",
     sourceUrl: "https://mentorski.com/%EB%A0%8C%ED%83%88%EC%9A%94%EA%B8%88",
-    verificationNote: "업체 렌탈 요금 페이지에 '표시된 렌탈요금은 26/27 시즌 기준'이라고 명시. 리프트 페이지의 3·4·6시간 구간에도 26/27 시즌 표기가 있으며 요금표를 2026-12-12 재확인했다. 렌탈 표에는 시간별 차등이 없어 같은 요금을 공식 판매 시간권에 적용했다.",
+    verificationNote: "업체 렌탈 요금 페이지에 '표시된 렌탈요금은 26/27 시즌 기준'이라고 명시. 리프트 페이지의 3·4·6시간 구간에도 26/27 시즌 표기가 있으며 요금표를 2026-12-14 재확인했다. 렌탈 표에는 시간별 차등이 없어 같은 요금을 공식 판매 시간권에 적용했다.",
     anyTime: true,
     equipment: flat([15000, 50000]),
     clothing: flat([15000, 30000]),
@@ -83,7 +83,7 @@ const shopRates: ShopRates[] = [
     shopId: "muju-skiworld",
     sourceName: "무주스키월드 렌탈 요금",
     sourceUrl: "https://muju-skiworld.imweb.me/",
-    verificationNote: "업체 사이트의 장비·의류 요금표에는 시즌 표기가 없다. 사용자가 정한 기준에 따라 현행 가격표를 26/27로 간주했다(2026-12-12 확인).",
+    verificationNote: "업체 사이트의 장비·의류 요금표에는 시즌 표기가 없다. 사용자가 정한 기준에 따라 현행 가격표를 26/27로 간주했다(2026-12-14 확인).",
     anyTime: true,
     equipment: flat(15000),
     clothing: flat(10000),

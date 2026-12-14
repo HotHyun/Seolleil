@@ -996,8 +996,8 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://www.mdysresort.com/ski/charge.asp",
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-12-02",
-    verificationNote: "공식 요금 안내 페이지의 리프트권(곤돌라 미포함) 대인·소인, 주중·주말 표(2026-12-02 확인). 표에 시즌 표기가 없고 11/19에는 26/27 준비 안내였던 페이지라, 현재 게시 요금을 26/27 요금으로 본 판단이 포함된다. 소인은 2014-01-01 이후 출생자 기준. 곤돌라 포함권(4시간 주중 85,000원·주말 99,000원 등)과 1회권(23,000원)은 시간권 슬롯에 맞지 않아 넣지 않았다. 표에 없는 2시간·야간·종일권은 판매하지 않는 것으로 본다.",
+    lastCheckedAt: "2026-12-14",
+    verificationNote: "공식 요금 안내 페이지의 리프트권(곤돌라 미포함) 대인·소인, 주중·주말 표(2026-12-14 재확인). 표에 시즌 표기가 없고 11/19에는 26/27 준비 안내였던 페이지라, 현재 게시 요금을 26/27 요금으로 본 판단이 포함된다. 다만 공지 '26/27 동계시즌 개장안내'(2026-11-25)로 시즌은 확인된다. 소인은 2014-01-01 이후 출생자 기준. 곤돌라 포함권은 3시간 주중 73,000원·주말 87,000원, 4시간 주중 85,000원·주말 99,000원, 6시간 주중 98,000원·주말 112,000원(소인 각 58,000/69,000, 68,000/79,000, 78,000/89,000원). 1회권은 리프트 ONLY 대인 23,000원·소인 19,000원, 곤돌라 포함 28,000원·23,000원. 표에 없는 2시간·야간·종일권은 판매하지 않는 것으로 본다. 2026-12-14 기준 임시휴장 중(12/6~ 별도공지시까지, 기상 악화), 12/26 재개 예정. 개장 특가(리프트 35,000원·렌탈 15,000원, 슬로프 2면 운영시까지)는 휴장 중이라 적용 불가.",
     slots: [
       { slot: "3h", dayType: "weekday", adult: 63000, child: 50000, replacementKey: "muju|lift_ticket|3h|all|무주 덕유산 리조트 3h 리프트권", memo: "공식 주중 3시간 리프트권(곤돌라 미포함) 대인 63,000원·소인 50,000원." },
       { slot: "3h", dayType: "weekend", adult: 77000, child: 61000, replacementKey: "muju|lift_ticket|3h|all|무주 덕유산 리조트 3h 리프트권", memo: "공식 주말 3시간 리프트권(곤돌라 미포함) 대인 77,000원·소인 61,000원." },
@@ -1342,6 +1342,101 @@ const elysianUpcomingRentalRules: RentalPriceRule[] = [
   }))
 ];
 
+const mujuUpcomingRentalCommon = {
+  rentalShopId: "muju-official-rental",
+  resortId: "muju",
+  providerType: "resort_official" as const,
+  season: UPCOMING_SEASON,
+  validFrom: "2026-11-01",
+  validTo: "2027-03-31",
+  sourceType: "official_site" as const,
+  sourceName: "무주 덕유산리조트 스키 요금 안내",
+  sourceUrl: "https://www.mdysresort.com/ski/charge.asp",
+  bookingUrl: "https://www.mdysresort.com/ski/charge.asp",
+  confidence: "confirmed" as const,
+  lastCheckedAt: "2026-12-14",
+  verifiedByHuman: true,
+  verificationNote: "공식 요금 안내 페이지의 렌탈요금 표 기준(2026-12-14 재확인). 풀세트·단품·의류는 4시간·6시간·2일·3일 네 구간이고, 3시간권·4시간권에는 4시간 요금, 6시간권에는 6시간 요금을 묶는다. 2일·3일 요금은 메모에만 둔다. 헬멧은 1일 1회 7,000원. 고글 가격은 렌탈 표에서 확인되지 않는다. 회원 렌탈 할인 50%는 할인 안내에 둔다."
+};
+// 공식 렌탈은 4시간·6시간·2일·3일 네 구간이다. 3시간권·4시간권에는 4시간 요금, 6시간권에는 6시간 요금을 묶는다.
+const mujuUpcomingRentalRules: RentalPriceRule[] = [
+  ...([
+    { timeSlot: "3h", price: 33000, childPrice: 29000, hoursLabel: "4시간" },
+    { timeSlot: "4h", price: 33000, childPrice: 29000, hoursLabel: "4시간" },
+    { timeSlot: "6h", price: 37000, childPrice: 33000, hoursLabel: "6시간" }
+  ] as const).flatMap(({ timeSlot, price, childPrice, hoursLabel }) => (["ski", "snowboard"] as const).map(rideType => ({
+    ...mujuUpcomingRentalCommon,
+    id: `muju-official-rental-equipment-${rideType}-${timeSlot}-26-27`,
+    itemType: "equipment" as const,
+    rideType,
+    ageGroup: "adult" as const,
+    timeSlot,
+    dayType: "all" as const,
+    label: `${rideType === "ski" ? "스키" : "보드"} 장비 풀세트 렌탈 (${hoursLabel})`,
+    representativePrice: price,
+    priceMin: price,
+    priceMax: price,
+    memo: `공식 장비 풀세트 대인 요금 ${price.toLocaleString()}원, 소인 ${childPrice.toLocaleString()}원. 2일권 대인 55,000원·소인 49,000원, 3일권 대인 70,000원·소인 63,000원. 단품은 스키 ${timeSlot === "6h" ? "25,000" : "21,000"}원, 보드 ${timeSlot === "6h" ? "28,000" : "24,000"}원, 부츠 ${timeSlot === "6h" ? "14,000" : "12,000"}원, 폴 ${timeSlot === "6h" ? "10,000" : "8,000"}원, 카빙플레이트 보드 데크 ${timeSlot === "6h" ? "25,000" : "22,000"}원으로 별도 판매.`
+  }))),
+  ...([
+    { timeSlot: "3h", price: 21000, hoursLabel: "4시간" },
+    { timeSlot: "4h", price: 21000, hoursLabel: "4시간" },
+    { timeSlot: "6h", price: 24000, hoursLabel: "6시간" }
+  ] as const).map(({ timeSlot, price, hoursLabel }) => ({
+    ...mujuUpcomingRentalCommon,
+    id: `muju-official-rental-clothing-${timeSlot}-26-27`,
+    itemType: "clothing" as const,
+    rideType: "all" as const,
+    ageGroup: "adult" as const,
+    timeSlot,
+    dayType: "all" as const,
+    label: `의류 풀세트 렌탈 (${hoursLabel})`,
+    representativePrice: price,
+    priceMin: price,
+    priceMax: price,
+    memo: `공식 의류 상·하의 세트 요금 ${price.toLocaleString()}원(대·소인 구분 없음). 2일권 35,000원, 3일권 45,000원. 상의 또는 하의 단품은 ${timeSlot === "6h" ? "15,000" : "10,000"}원으로 별도 판매.`
+  })),
+  ...([
+    { timeSlot: "3h", equipmentPrice: 33000, clothingPrice: 21000 },
+    { timeSlot: "4h", equipmentPrice: 33000, clothingPrice: 21000 },
+    { timeSlot: "6h", equipmentPrice: 37000, clothingPrice: 24000 }
+  ] as const).map(({ timeSlot, equipmentPrice, clothingPrice }) => {
+    const price = equipmentPrice + clothingPrice;
+    return {
+      ...mujuUpcomingRentalCommon,
+      id: `muju-official-rental-separate-sum-${timeSlot}-26-27`,
+      itemType: "equipment_clothing_package" as const,
+      rideType: "all" as const,
+      ageGroup: "adult" as const,
+      timeSlot,
+      dayType: "all" as const,
+      label: `장비·의류 별도 대여 합산 (${timeSlot})`,
+      representativePrice: price,
+      priceMin: price,
+      priceMax: price,
+      memo: `공식 묶음상품이 아니다. 장비 풀세트 ${equipmentPrice.toLocaleString()}원과 의류 세트 ${clothingPrice.toLocaleString()}원을 각각 대여할 때의 합계 ${price.toLocaleString()}원.`
+    };
+  }),
+  ...([
+    { timeSlot: "3h", price: 7000 },
+    { timeSlot: "4h", price: 7000 },
+    { timeSlot: "6h", price: 7000 }
+  ] as const).map(({ timeSlot, price }) => ({
+    ...mujuUpcomingRentalCommon,
+    id: `muju-official-rental-helmet-${timeSlot}-26-27`,
+    itemType: "helmet" as const,
+    rideType: "all" as const,
+    ageGroup: "all" as const,
+    timeSlot,
+    dayType: "all" as const,
+    label: "헬멧 렌탈 (1일 1회)",
+    representativePrice: price,
+    priceMin: price,
+    priceMax: price,
+    memo: "공식 헬멧 1일 1회 7,000원(대·소인 구분 없음). 고글 가격은 렌탈 표에서 확인되지 않는다."
+  }))
+];
+
 const high1UpcomingRentalCommon = {
   rentalShopId: "high1-official-rental",
   resortId: "high1",
@@ -1635,6 +1730,7 @@ rentalPriceRules.push(
   ...konjiamUpcomingRentalRules,
   ...phoenixUpcomingRentalRules,
   ...elysianUpcomingRentalRules,
+  ...mujuUpcomingRentalRules,
   ...konjiamShopRentalRules2627,
   ...jisanShopRentalRules2627,
   ...vivaldiShopRentalRules2627,

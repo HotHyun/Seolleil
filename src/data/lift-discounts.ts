@@ -631,6 +631,123 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     ]
   },
   {
+    resortId: "muju",
+    season: "2026-2027",
+    sourceName: "무주 덕유산리조트 스키 요금 안내",
+    sourceUrl: "https://www.mdysresort.com/ski/charge.asp",
+    lastCheckedAt: "2026-12-14",
+    // 공식 요금 페이지와 할인안내 페이지에 할인율이 있어 블록을 새로 만든다. 2026-12-14 확인.
+    discounts: [
+      {
+        id: "member",
+        group: "verified",
+        title: "정회원",
+        target: "본인 · 회원 증빙",
+        rates: { lift: 30, rental: 50 },
+        highlight: true,
+        notes: ["리프트 30%, 렌탈·의류 50%예요.", "콘도회원카드와 신용카드 중복할인은 안 돼요."]
+      },
+      {
+        id: "founder",
+        group: "verified",
+        title: "창립회원",
+        target: "본인 · 회원 증빙",
+        rates: { lift: 50, rental: 50 },
+        notes: ["리프트·렌탈 50%예요."]
+      },
+      {
+        id: "card",
+        group: "anyone",
+        title: "제휴카드",
+        target: "신한·농협·하나·우리 · 카드당 4인 이내",
+        rates: { lift: 25, rental: 50, lesson: 10, sled: 10, weekend: { lift: 20 } },
+        highlight: true,
+        notes: ["리프트 주중 25%·주말 20%, 장비렌탈 50%, 의류렌탈 10%예요.", "카드당 4인 이내, 다른 할인과 중복이 안 돼요."]
+      },
+      {
+        id: "military",
+        group: "verified",
+        title: "군인·경찰·소방",
+        target: "본인 + 가족 4인 · 가족관계증명서",
+        rates: { lift: 28, rental: 50 },
+        notes: ["본인 + 가족관계증명서 범위 내 4인까지예요.", "의류렌탈 30%, 관광곤도라·사우나·눈썰매·시즌권 20%도 있어요."]
+      },
+      {
+        id: "veteran",
+        group: "verified",
+        title: "병역명문가·보훈대상자",
+        target: "본인 · 증빙 제시",
+        rates: { lift: 25, rental: 50, weekend: { lift: 20 } },
+        notes: ["본인에게 적용돼요.", "의류렌탈 30%, 관광곤도라·사우나·눈썰매·시즌권 20%도 있어요."]
+      }
+    ],
+    rental: {
+      label: "장비·의류 렌탈",
+      seasonNote: "공식 요금 페이지에 '26/27' 시즌 표기는 없어요. 공지 '26/27 동계시즌 개장안내'(2026-11-25)로 26/27 요금으로 반영했어요.",
+      discountNote: "헬멧 대여는 할인 대상에 없어요.",
+      discountCardItemIds: ["eq-set-4h", "eq-set-6h"],
+      example: {
+        liftSlot: "4h",
+        equipmentId: "eq-set-4h",
+        clothingId: "cloth-set-4h",
+        equipmentPriceLabels: { all: "대인" },
+        clothingPriceLabel: "대인·소인",
+        description: "4시간권 + 공식 장비 풀세트(4시간, 대인) + 공식 의류 세트(4시간)를 한 번에 빌리는 경우예요."
+      },
+      equipmentBasis: "4시간 · 6시간 기준",
+      equipment: [
+        { id: "eq-set-4h", label: "장비 풀세트 4시간", detail: "스키·보드 풀세트", prices: [{ label: "대인", price: 33_000 }, { label: "소인", price: 29_000 }], discountable: true },
+        { id: "eq-set-6h", label: "장비 풀세트 6시간", detail: "스키·보드 풀세트", prices: [{ label: "대인", price: 37_000 }, { label: "소인", price: 33_000 }], discountable: true },
+        { id: "ski-single-4h", label: "스키 단품 4시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 21_000 }, { label: "소인", price: 18_000 }], discountable: true },
+        { id: "ski-single-6h", label: "스키 단품 6시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 25_000 }, { label: "소인", price: 22_000 }], discountable: true },
+        { id: "board-single-4h", label: "보드 단품 4시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 24_000 }, { label: "소인", price: 21_000 }], discountable: true },
+        { id: "board-single-6h", label: "보드 단품 6시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 28_000 }, { label: "소인", price: 25_000 }], discountable: true },
+        { id: "boots-4h", label: "부츠 4시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 12_000 }, { label: "소인", price: 10_000 }], discountable: true },
+        { id: "boots-6h", label: "부츠 6시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 14_000 }, { label: "소인", price: 12_000 }], discountable: true },
+        { id: "pole-4h", label: "폴 4시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 8_000 }, { label: "소인", price: 6_000 }], discountable: true },
+        { id: "pole-6h", label: "폴 6시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 10_000 }, { label: "소인", price: 8_000 }], discountable: true },
+        { id: "deck-4h", label: "카빙플레이트 보드 데크 4시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 22_000 }, { label: "소인", price: 18_000 }], discountable: true },
+        { id: "deck-6h", label: "카빙플레이트 보드 데크 6시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 25_000 }, { label: "소인", price: 20_000 }], discountable: true }
+      ],
+      clothing: [
+        { id: "cloth-set-4h", label: "의류 세트 4시간", detail: "상·하의 세트", prices: [{ label: "대인·소인", price: 21_000 }], discountable: true },
+        { id: "cloth-set-6h", label: "의류 세트 6시간", detail: "상·하의 세트", prices: [{ label: "대인·소인", price: 24_000 }], discountable: true },
+        { id: "cloth-part-4h", label: "의류 단품 4시간", detail: "상의 또는 하의", prices: [{ label: "대인·소인", price: 10_000 }], discountable: true },
+        { id: "cloth-part-6h", label: "의류 단품 6시간", detail: "상의 또는 하의", prices: [{ label: "대인·소인", price: 15_000 }], discountable: true }
+      ],
+      protective: [
+        { id: "helmet", label: "헬멧 1일 1회", prices: [{ label: "대인·소인", price: 7_000 }], discountable: false, discountLabel: "할인 적용 제외" }
+      ],
+      howTo: [],
+      location: [],
+      notices: [
+        "장비·의류 렌탈은 4시간·6시간·2일·3일 네 구간이에요. 2일권은 장비 풀세트 대인 55,000원·소인 49,000원, 의류 세트 35,000원이고 3일권은 장비 대인 70,000원·소인 63,000원, 의류 세트 45,000원이에요.",
+        "고글 가격은 공식 렌탈 표에서 확인되지 않았어요.",
+        "헬멧 대여는 할인 대상에 없어요."
+      ]
+    },
+    extras: [
+      {
+        label: "곤돌라 포함 리프트권",
+        value: "3시간 주중 73,000원·주말 87,000원, 4시간 85,000원·99,000원, 6시간 98,000원·112,000원",
+        note: "소인은 각 58,000/69,000원, 68,000/79,000원, 78,000/89,000원이에요. 시간권 슬롯에는 넣지 않았어요."
+      },
+      {
+        label: "1회권",
+        value: "리프트 ONLY 대인 23,000원·소인 19,000원, 곤돌라 포함 28,000원·23,000원",
+        note: "회원가는 없어요."
+      }
+    ],
+    notices: [
+      "표의 가격은 할인 적용 전 정상가예요. 보증금 1,000원이 별도로 추가되고 환급돼요.",
+      "소인은 2014년 1월 1일 이후 출생자, 대인은 2013년 12월 31일 이전 출생자예요.",
+      "2026-12-14 기준 임시휴장 중이에요(12/6~ 별도공지시까지, 기상 악화). 12/26 재개 예정이에요.",
+      "장애인·경로는 리프트·렌탈 할인이 없고 관광곤도라·사우나 회원요금만 적용돼요.",
+      "무주군민 할인은 할인안내 페이지에서 확인되지 않았어요.",
+      "시간권은 게이트 통과 시점부터 계산하고 정설시간(16:00~18:00)은 포함되지 않아요. 당일만 사용해요."
+    ]
+  },
+  {
     resortId: "yongpyong",
     season: "2026-2027",
     sourceName: "모나용평 리프트&렌탈요금",

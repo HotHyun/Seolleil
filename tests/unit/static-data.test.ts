@@ -146,9 +146,9 @@ describe("static data validation", () => {
     expect(["muju-kk-1786207473", "muju-kk-11651162", "muju-kk-25818042", "muju-kk-43361738", "muju-kk-11579297"].some((id) => shops.some((shop) => shop.id === id))).toBe(false);
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "muju-snowpark")).toBe(true);
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "muju-skiworld")).toBe(true);
-    expect(rule("muju-snowpark-equipment-ski-weekday-3h-26-27")).toMatchObject({ representativePrice: 20000, listPrice: 30000 });
+    expect(rule("muju-snowpark-equipment-ski-weekday-3h-26-27")).toMatchObject({ representativePrice: 20000, listPrice: 20000 });
     expect(shops.find((shop) => shop.id === "muju-snowpark")?.phone).toContain("010-2302-2355");
-    expect(rule("muju-snowpark-clothing-weekend-6h-26-27")).toMatchObject({ representativePrice: 25000, listPrice: 40000 });
+    expect(rule("muju-snowpark-clothing-weekend-6h-26-27")).toMatchObject({ representativePrice: 25000, listPrice: 25000 });
     expect(rule("muju-snowpark-lift-3h-weekday-26-27")).toMatchObject({ representativePrice: 46000, childPrice: 37000, listPrice: undefined });
     expect(rule("muju-skilife-equipment-ski-weekday-all-26-27")).toMatchObject({ representativePrice: 15000 });
     expect(rule("muju-skilife-clothing-weekday-all-26-27")).toMatchObject({ representativePrice: 25000 });

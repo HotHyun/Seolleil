@@ -510,8 +510,8 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 87,
-      progressPercent: 14,
+      completedTargetCount: 99,
+      progressPercent: 16,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,
@@ -538,7 +538,13 @@ describe("static data validation", () => {
     // 오후 1개 + 야간 1개)가 26/27 확정 노선으로 대체됐고, 나머지 2개(청량리선,
     // 수원·영통선)는 미대체 상태다. 안양선은 페이지 표기 "안양선"으로 이름을 바꾸고
     // replacementKey로 25/26 산본·안양선과 연결했다.
-    const shuttleInReview = new Set(["high1", "yongpyong"]);
+    // 휘닉스는 2026-12-15에 26/27 셔틀(퍼플버스 수도권 18개 + 귀가편 10개)이 확인돼
+    // 셔틀은 부분 반영 상태가 됐다. 25/26 출발 노선 14개 중 12개(새벽 10개 + 오후 1개 +
+    // 야간 1개)가 26/27 확정 노선으로 대체됐고, 나머지 2개(청량리선, 수원·영통선)는
+    // 미대체 상태다. 안양선은 용평과 같이 페이지 표기 "안양선"으로 이름을 바꾸고
+    // replacementKey로 25/26 산본·안양선과 연결했다. 오전차 4개는 25/26 휘닉스
+    // 기준에 없어 신규 노선이다.
+    const shuttleInReview = new Set(["high1", "yongpyong", "phoenix"]);
     expect(report.seasonTransition.resorts.every(resort =>
       (shuttleInReview.has(resort.resortId)
         ? resort.shuttle.status === "in_review"

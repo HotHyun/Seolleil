@@ -521,9 +521,275 @@ const yongpyongReturnRoutes2627: SkiShuttleRoute[] = [
   ], ypAirportFare)
 ];
 
+// 26/27 Phoenix Park shuttle routes — confirmed 2026-12-15 (live operator checks).
+// Confirmed-only scope (HotHyun's choice): 대원관광 Purple Bus 수도권 routes with an
+// explicit 26/27 label. Page URL is /Pp/ (not /Px/ — that 404s).
+// Left out: 17시 홍대입구 귀가행 (appears in daily timetables but not the season
+// table — days unknown), 21:30 잠실선 (mentioned in cancellation policy only, not
+// in the season table or daily timetables), 오후차 12-26 미표시 (season table says
+// 월~토 but the 2026-12-26 daily lookup shows no 14:30 bus — check item).
+// Removed 25/26 routes (성신여대·청량리선, 수원·영통선) stay in the 25/26 catalog
+// as reference data only; they are not 26/27 routes.
+// Return trips are separate routes (same as the 25/26 Phoenix model).
+
+const ppUrl = "https://skibus.purplebus.co.kr/Pp/";
+const ppPeriod = "2026-12-05 ~ 2027-03-01 · 성수기 2026-12-26 ~ 2027-02-14 · 구정연휴 2027-02-05 ~ 02-09 단축운행";
+const ppFare: NonNullable<SkiShuttleRoute["fare"]> = {
+  type: "season_pass",
+  seasonPassAdult: 290000,
+  oneWayAdult: 19000,
+  roundTripAdult: 34000,
+  note: "단건 대인 편도 19,000원·왕복 34,000원·현장 편도 20,000원 · 소인 편도 19,000원·왕복 26,000원·현장 20,000원 · 왕복은 5일 이내만 · KD통합 교통시즌권 370,000원 · 버스+리프트 PKG 별도 (왕복+스마트 6h 97,300원)"
+};
+
+function ppRoute(
+  id: string,
+  region: string,
+  name: string,
+  operationNote: string,
+  days: string,
+  stops: StopInput[],
+  opts: { replacementKey?: string } = {}
+): SkiShuttleRoute {
+  return {
+    ...(opts.replacementKey ? { replacementKey: opts.replacementKey } : {}),
+    id,
+    resortId: "phoenix",
+    season: "26/27",
+    operator: "대원관광",
+    operatorPhone: "02-2201-7710",
+    region,
+    name,
+    operationNote,
+    arrivalName: "스키하우스 앞 대형버스 주차장",
+    directions: ["outbound"],
+    priceLabel: "편도 19,000원 · 교통시즌권 290,000원",
+    fare: ppFare,
+    service: { period: ppPeriod, days, bookingRequirement: "대원관광 홈페이지 사전 예약 · 전화 예약 불가 · 예약 3주 전부터 가능" },
+    bookingUrl: ppUrl,
+    sourceUrl: ppUrl,
+    stops: toStops(id, stops),
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  };
+}
+
+function ppReturnRoute(
+  id: string,
+  region: string,
+  name: string,
+  operationNote: string,
+  days: string,
+  departureTime: string,
+  stops: ReturnStopInput[]
+): SkiShuttleRoute {
+  const stopObjects = stops.map(([city, name], index) => ({ id: `${id}-${index + 1}`, city, name }));
+  return {
+    id,
+    resortId: "phoenix",
+    season: "26/27",
+    operator: "대원관광",
+    operatorPhone: "02-2201-7710",
+    region,
+    name,
+    operationNote,
+    arrivalName: "스키하우스 앞 대형버스 주차장",
+    directions: ["return"],
+    returnTime: departureTime,
+    returnService: {
+      departureName: "리조트 버스주차장",
+      departureTime,
+      stopOrder: "listed",
+      stops: stopObjects,
+      note: `${days} · 구정연휴 2027-02-05 ~ 02-09 단축운행`
+    },
+    priceLabel: "편도 19,000원 · 교통시즌권 290,000원",
+    fare: ppFare,
+    service: { period: ppPeriod, days, bookingRequirement: "대원관광 홈페이지 사전 예약 · 전화 예약 불가 · 예약 3주 전부터 가능" },
+    bookingUrl: ppUrl,
+    sourceUrl: ppUrl,
+    stops: stopObjects,
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  };
+}
+
+const phoenixKdRoutes2627: SkiShuttleRoute[] = [
+  ppRoute("phoenix-kd-sadang-26-27", "서울", "사당·강남선", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 매일", [
+    ["서울", "사당역", "05:55"],
+    ["서울", "양재역", "06:10"],
+    ["서울", "도곡역", "06:12"],
+    ["서울", "대치역", "06:15"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  ppRoute("phoenix-kd-myeongdong-26-27", "서울", "명동·강남선", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 운행 없음", [
+    ["서울", "명동역", "05:45"],
+    ["서울", "동대문", "05:55"],
+    ["서울", "강남역", "06:07"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  ppRoute("phoenix-kd-sinchon-26-27", "서울", "홍대·신촌선", "성수기 매일 · 비수기 매일 · 3/2부터 토·일", "성수기·비수기 매일 · 3/2부터 토·일", [
+    ["서울", "홍대입구", "05:40"],
+    ["서울", "신촌역", "05:45"],
+    ["서울", "광흥창역", "05:50"],
+    ["서울", "마포역", "05:55"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  ppRoute("phoenix-kd-nowon-26-27", "서울", "노원·광나루선", "성수기 평일 중단 · 성수기 토·일 · 비수기 토·일", "성수기 토·일 · 비수기 토·일", [
+    ["서울", "노원역", "05:35"],
+    ["서울", "석계역", "05:45"],
+    ["서울", "군자역", "06:00"],
+    ["서울", "광나루역", "06:05"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  ppRoute("phoenix-kd-mokdong-26-27", "서울", "강서·목동선", "성수기 매일 · 비수기 토·일", "성수기 매일 · 비수기 토·일", [
+    ["서울", "강서", "05:35"],
+    ["서울", "목동역", "05:45"],
+    ["서울", "여의도", "06:00"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  ppRoute("phoenix-kd-sillim-26-27", "서울", "구디·신림선", "성수기 토·일 · 종합운동장 합류", "성수기 토·일", [
+    ["서울", "구로디지털단지역", "05:45"],
+    ["서울", "신림역", "05:55"],
+    ["서울", "서울대입구역", "06:00"],
+    ["서울", "이수역", "06:10"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  ppRoute("phoenix-kd-bundang-26-27", "경기", "수지·분당선", "성수기 매일 · 비수기 토·일 · 서현 합류", "성수기 매일 · 비수기 토·일", [
+    ["용인", "수지", "06:05"],
+    ["용인", "죽전", "06:10"],
+    ["성남", "미금역", "06:15"],
+    ["성남", "정자역", "06:20"],
+    ["성남", "서현역", "06:40"]
+  ]),
+  ppRoute("phoenix-kd-anyang-26-27", "경기", "안양선", "산본역 삭제 · 판교 추가 · 성수기 매일 · 비수기 토·일 · 서현 합류", "성수기 매일 · 비수기 토·일", [
+    ["안양", "범계역", "05:40"],
+    ["안양", "평촌역", "05:50"],
+    ["안양", "인덕원역", "06:00"],
+    ["성남", "판교", "06:10"],
+    ["성남", "서현역", "06:40"]
+  ], { replacementKey: "phoenix|대원관광|산본·안양선" }),
+  ppRoute("phoenix-kd-ilsan-26-27", "경기", "일산선", "성수기 매일 · 비수기 토·일 · 송내 합류", "성수기 매일 · 비수기 토·일", [
+    ["고양", "대화역", "05:15"],
+    ["고양", "주엽역", "05:20"],
+    ["고양", "정발산역", "05:25"],
+    ["고양", "백석역", "05:30"],
+    ["부천", "송내역", "06:10"]
+  ]),
+  ppRoute("phoenix-kd-incheon-26-27", "인천", "인천·부평선", "성수기 매일 · 비수기 토·일 · 송내 합류", "성수기 매일 · 비수기 토·일", [
+    ["인천", "인천터미널", "05:15"],
+    ["인천", "간석오거리", "05:25"],
+    ["인천", "부평역", "05:40"],
+    ["부천", "송내역", "06:10"]
+  ]),
+  ppRoute("phoenix-kd-wirye-26-27", "경기", "위례선", "신규 노선 · 성수기 토·일만 · 종합운동장 합류", "성수기 토·일 · 비수기 없음", [
+    ["하남", "감일", "06:00"],
+    ["성남", "위례", "06:10"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  ppRoute("phoenix-kd-dongtan-26-27", "경기", "동탄선", "신규 노선 · 수원·영통선 대체 · 성수기·비수기 토·일", "성수기·비수기 토·일", [
+    ["화성", "동탄역", "06:00"],
+    ["화성", "동탄라마다", "06:10"],
+    ["수원", "영통역", "06:40"]
+  ]),
+  ppRoute("phoenix-kd-sadang-am-26-27", "서울", "오전 사당·강남선", "오전차 · 26/27에 새로 확인됨", "성수기·비수기 매일 · 3/2부터 매일", [
+    ["서울", "사당역", "09:00"],
+    ["서울", "양재역", "09:20"],
+    ["서울", "도곡역", "09:25"],
+    ["서울", "대치역", "09:30"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  ppRoute("phoenix-kd-sinchon-am-26-27", "서울", "오전 홍대·신촌선", "오전차 · 26/27에 새로 확인됨", "성수기·비수기 매일", [
+    ["서울", "홍대입구", "08:50"],
+    ["서울", "신촌역", "08:55"],
+    ["서울", "광흥창역", "09:00"],
+    ["서울", "마포역", "09:10"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  ppRoute("phoenix-kd-myeongdong-am-26-27", "서울", "오전 명동·강남선", "오전차 · 26/27에 새로 확인됨", "성수기·비수기 매일", [
+    ["서울", "명동역", "08:45"],
+    ["서울", "동대문", "08:55"],
+    ["서울", "강남역", "09:25"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  ppRoute("phoenix-kd-nowon-am-26-27", "서울", "오전 노원·광나루선", "오전차 · 26/27에 새로 확인됨 · 성수기 토·일만", "성수기 토·일", [
+    ["서울", "노원역", "08:55"],
+    ["서울", "석계역", "09:05"],
+    ["서울", "군자역", "09:25"],
+    ["서울", "광나루역", "09:30"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  ppRoute("phoenix-kd-afternoon-26-27", "서울", "오후 종합운동장선", "성수기 월~토 · 비수기 없음", "성수기 월~토 · 비수기 없음", [
+    ["서울", "종합운동장", "14:30"]
+  ]),
+  ppRoute("phoenix-kd-night-26-27", "서울", "야간 종합운동장선", "성수기 금요일 · 비수기 없음", "성수기 금요일 · 비수기 없음", [
+    ["서울", "종합운동장", "20:00"]
+  ])
+];
+
+const phoenixReturnRoutes2627: SkiShuttleRoute[] = [
+  ppReturnRoute("phoenix-return-1000-jamsil-26-27", "서울", "10시 잠실선", "성수기 매일 · 비수기 없음 · 귀가편", "성수기 매일 · 비수기 없음", "10:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"]
+  ]),
+  ppReturnRoute("phoenix-return-1300-central-26-27", "서울", "13시 도심선", "성수기·비수기 매일 · 3/2 이후도 매일 · 귀가편", "성수기·비수기 매일 · 3/2 이후도 매일", "13:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "강남역"],
+    ["서울", "명동역"],
+    ["서울", "신촌역"]
+  ]),
+  ppReturnRoute("phoenix-return-1300-sadang-26-27", "서울", "13시 사당선", "성수기 일요일 · 귀가편", "성수기 일요일", "13:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "사당역"]
+  ]),
+  ppReturnRoute("phoenix-return-1500-jamsil-26-27", "서울", "15시 잠실선", "성수기 토·일 · 귀가편", "성수기 토·일", "15:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"]
+  ]),
+  ppReturnRoute("phoenix-return-1700-central-26-27", "서울", "17시 도심선", "성수기·비수기 매일 · 귀가편", "성수기·비수기 매일", "17:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "강남역"],
+    ["서울", "신촌역"]
+  ]),
+  ppReturnRoute("phoenix-return-1700-nowon-26-27", "서울", "17시 노원선", "성수기 매일 · 비수기 토·일 · 귀가편", "성수기 매일 · 비수기 토·일", "17:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "석계역"],
+    ["서울", "노원역"]
+  ]),
+  ppReturnRoute("phoenix-return-1700-mokdong-26-27", "서울", "17시 사당·목동선", "성수기 매일 · 비수기 토·일 · 귀가편", "성수기 매일 · 비수기 토·일", "17:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "사당역"],
+    ["서울", "목동역"]
+  ]),
+  ppReturnRoute("phoenix-return-1700-guro-26-27", "서울", "17시 신림·구디선", "성수기 토·일 · 비수기 중단 · 귀가편", "성수기 토·일", "17:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "신림역"],
+    ["서울", "구로디지털단지역"]
+  ]),
+  ppReturnRoute("phoenix-return-1700-west-gyeonggi-26-27", "경기", "17시 서현·범계·송내선", "범계 추가 · 성수기 매일 · 비수기 토·일 · 백석 경유 · 귀가편", "성수기 매일 · 비수기 토·일", "17:00", [
+    ["성남", "서현역"],
+    ["안양", "범계역"],
+    ["부천", "송내역"],
+    ["고양", "백석역"]
+  ]),
+  ppReturnRoute("phoenix-return-1700-dongtan-26-27", "경기", "17시 영통·동탄선", "범계는 서현선으로 이동 · 동탄 추가 · 성수기·비수기 토·일 · 귀가편", "성수기·비수기 토·일", "17:00", [
+    ["수원", "영통"],
+    ["화성", "동탄라마다"],
+    ["화성", "동탄역"]
+  ])
+];
+
 export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...high1KdRoutes2627,
   ...high1GaramRoutes2627,
   ...yongpyongKdRoutes2627,
-  ...yongpyongReturnRoutes2627
+  ...yongpyongReturnRoutes2627,
+  ...phoenixKdRoutes2627,
+  ...phoenixReturnRoutes2627
 ];

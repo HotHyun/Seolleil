@@ -227,66 +227,122 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     season: "2026-2027",
     sourceName: "비발디파크 스키&보드 요금&할인",
     sourceUrl: "https://www.sonohotelsresorts.com/skiboard/discount",
-    lastCheckedAt: "2026-11-26",
+    lastCheckedAt: "2026-12-14",
     roundTo: 10,
     discounts: [
       {
         id: "card",
         group: "anyone",
         title: "제휴카드",
-        target: "신한·KB국민·NH농협·하나·우리·BC · 본인 및 동반 3인",
-        rates: { lift: 30, rental: 30 },
+        target: "KB국민·롯데·삼성·신한·하나·NH농협·우리 · 본인 및 동반 3인",
+        rates: { lift: 30 },
         highlight: true,
-        notes: ["결제 카드가 제휴카드일 때 적용돼요.", "카드 본인과 동반 3인까지 할인돼요."]
+        notes: ["리프트권에만 적용돼요. 리프트+렌탈 동시 구매 시에는 적용되지 않아요.", "카드 본인과 동반 3인까지, 1일 1회 할인돼요."]
+      },
+      {
+        id: "card-bc",
+        group: "anyone",
+        title: "BC카드",
+        target: "BC카드 · 본인 및 동반 3인",
+        rates: { lift: 20 },
+        notes: ["리프트권에만 적용돼요. 리프트+렌탈 동시 구매 시에는 적용되지 않아요.", "카드 본인과 동반 3인까지, 1일 1회 할인돼요."]
+      },
+      {
+        id: "card-hyundai",
+        group: "anyone",
+        title: "현대카드",
+        target: "현대카드 · 본인 및 동반 3인",
+        rates: { lift: 20 },
+        notes: ["리프트권에만 적용돼요. 리프트+렌탈 동시 구매 시에는 적용되지 않아요.", "카드 본인과 동반 3인까지, 1일 1회 할인돼요."]
+      },
+      {
+        id: "telecom",
+        group: "anyone",
+        title: "통신사 멤버십",
+        target: "SKT·KT·LG U+ · 본인 및 동반 3인",
+        rates: { lift: 20 },
+        notes: ["리프트권에만 적용돼요.", "통신사 멤버십 앱을 보여 주세요. 1일 1회 할인돼요."]
+      },
+      {
+        id: "pay",
+        group: "anyone",
+        title: "간편결제",
+        target: "카카오페이·네이버페이·토스페이 · 본인 및 동반 3인",
+        rates: { lift: 20 },
+        notes: ["리프트권에만 적용돼요. 해당 간편결제로 결제할 때 적용돼요.", "1일 1회 할인돼요."]
       },
       {
         id: "guest",
         group: "anyone",
         title: "비발디파크 객실 투숙객",
-        target: "동반 4인 · 객실 예약 문자와 객실 키 확인",
-        rates: { lift: 20, rental: 20 },
+        target: "동반 3인 · 객실 예약 문자와 객실 키 확인",
+        rates: { lift: 30 },
         highlight: true,
-        notes: ["객실 예약 문자와 객실 키를 보여 주세요.", "투숙객 본인과 동반 4인까지 적용돼요."]
+        notes: ["리프트권에만 적용돼요.", "객실 예약 문자와 객실 키를 보여 주세요.", "투숙객 본인과 동반 3인까지 적용돼요.", "소노벨·소노캄·소노펠리체·비발디파크 콘도 회원도 리프트 30% (본인+동반 3인)예요."]
       },
       {
-        id: "member-companion",
+        id: "member",
         group: "verified",
-        title: "회원 동반(기명·무기명)",
-        target: "회원 카드 소지자 동반 시 최대 3인",
-        rates: { lift: 30, rental: 30 },
-        notes: ["회원 카드를 가진 사람과 함께 갈 때 적용돼요."]
+        title: "소노멤버십",
+        target: "본인 · 소노멤버십 앱 제시",
+        rates: { lift: 30 },
+        notes: ["리프트권에만 적용돼요.", "소노멤버십 앱을 보여 주세요."]
       },
       {
         id: "local",
         group: "verified",
         title: "지역주민",
         target: "본인 · 신분증 소지",
-        rates: { lift: 30, rental: 30 },
-        notes: ["대상 지역: 홍천, 춘천, 양평, 횡성, 가평, 인제, 제천, 단양, 원주, 하남, 구리, 남양주, 여주, 이천, 의정부"]
+        rates: { lift: 30 },
+        notes: ["대상 지역: 홍천, 춘천, 원주, 양평, 가평, 서울 (주민등록상 주소지 기준)"]
       },
       {
         id: "senior",
         group: "verified",
-        title: "국가유공자·경로·장애인",
-        target: "본인 · 관련 신분증 소지 · 경로는 만 65세 이상",
-        rates: { lift: 40, rental: 40 },
-        notes: ["관련 신분증이 필요해요."]
+        title: "국가유공자·장애인·경로·수험생",
+        target: "본인 · 관련 증빙 소지",
+        rates: { lift: 30 },
+        notes: ["리프트권에만 적용돼요. 리프트+렌탈 동시 구매 시에는 적용되지 않아요.", "관련 증빙이 필요해요."]
       },
       {
-        id: "owner-named",
+        id: "owner-5yr",
         group: "verified",
-        title: "리조트 분양회원(기명)",
-        target: "본인 · 회원카드 소지",
-        rates: { lift: 50, rental: 50 },
-        notes: ["회원권에 따라 혜택이 달라질 수 있어요."]
+        title: "리조트 분양회원(5년)",
+        target: "본인 및 동반 4인 · 회원카드 소지",
+        rates: { lift: 50, rental: 40 },
+        notes: ["시즌권·리프트권 10매도 50% 할인돼요.", "회원권 종류에 따라 혜택이 달라질 수 있어요."]
       },
       {
-        id: "owner-unnamed",
+        id: "owner-lifetime",
         group: "verified",
-        title: "리조트 분양회원(무기명)",
-        target: "회원카드 또는 무기명 할인쿠폰 소지자",
-        rates: { lift: 40, rental: 40 },
-        notes: ["회원권에 따라 혜택이 달라질 수 있어요."]
+        title: "리조트 분양회원(평생)",
+        target: "본인 및 동반 7인 · 회원카드 소지",
+        rates: { lift: 50, rental: 40 },
+        notes: ["시즌권·리프트권 10매도 50% 할인돼요.", "회원권 종류에 따라 혜택이 달라질 수 있어요."]
+      },
+      {
+        id: "lesson",
+        group: "verified",
+        title: "스키강습 수강생",
+        target: "본인 · 스키학교 수강생",
+        rates: { lift: 30 },
+        notes: ["리프트권에만 적용돼요."]
+      },
+      {
+        id: "employee",
+        group: "verified",
+        title: "소노호텔앤리조트 임직원",
+        target: "본인 및 동반 3인 · 사원증 제시",
+        rates: { lift: 30 },
+        notes: ["리프트권에만 적용돼요.", "사원증을 보여 주세요."]
+      },
+      {
+        id: "group",
+        group: "verified",
+        title: "단체(30인 이상)",
+        target: "30인 이상 단체 · 사전 예약 필수",
+        rates: { lift: 30 },
+        notes: ["리프트권에만 적용돼요. 리프트+렌탈 동시 구매 시에는 적용되지 않아요.", "사전 예약이 필요해요. 문의 소노예약센터 1588-4888."]
       }
     ],
     rental: {
@@ -314,7 +370,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
       location: [],
       notices: [
         "의류 렌탈 가격은 공식 요금표에 없어요.",
-        "렌탈 할인도 리프트권 할인과 같은 조건이에요. 현장 결제만 해당하고, 중복되지 않고 가장 높은 할인율 하나가 적용돼요. 결제금액은 10원 단위로 반올림해요.",
+        "장비 렌탈 할인은 분양회원 40% 등 리프트권 할인과 같은 조건이에요. 제휴카드 할인은 리프트권에만 적용돼요. 현장 결제만 해당하고, 중복되지 않고 가장 높은 할인율 하나가 적용돼요. 결제금액은 10원 단위로 반올림해요.",
         "렌탈 시간을 넘기면 30분당 5,000원의 반납 지연료가 붙고, 하루 최대 100,000원까지 부과돼요.",
         "장비를 반납하지 않거나 잃어버리면 배상해야 해요. 스키 플레이트(바인딩 포함) 200,000원, 스키 부츠 88,000원, 스키폴 8,000원, 보드 데크(바인딩 포함) 250,000원, 보드 부츠 79,000원, 안전헬멧 21,000원, 보관함·홀더 키 10,000원이에요."
       ]

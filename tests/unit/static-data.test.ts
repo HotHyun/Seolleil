@@ -198,12 +198,14 @@ describe("static data validation", () => {
     expect(vivaldiRule("vivaldi-tomato-equipment-ski-7h-26-27")).toBeUndefined();
     expect(vivaldiRule("vivaldi-tomato-lift-6h-weekend-26-27")).toMatchObject({ representativePrice: 57000 });
     expect(vivaldiRule("vivaldi-smile-clothing-7h-26-27")).toMatchObject({ representativePrice: 30000 });
-    expect(vivaldiRule("vivaldi-smile-lift-5h-weekday-26-27")).toMatchObject({ representativePrice: 49500 });
-    expect(vivaldiRule("vivaldi-smile-lift-package-5h-weekday-26-27")).toMatchObject({ representativePrice: 66000, includesClothing: false });
+    expect(vivaldiRule("vivaldi-smile-equipment-ski-6h-26-27")).toMatchObject({ representativePrice: 25000 });
+    expect(vivaldiRule("vivaldi-smile-lift-5h-weekday-26-27")).toBeUndefined();
+    expect(vivaldiRule("vivaldi-smile-lift-package-5h-weekday-26-27")).toBeUndefined();
     expect(vivaldiRule("vivaldi-smile-lift-package-6h-weekend-clothing-26-27")).toMatchObject({ representativePrice: 110000, includesClothing: true });
     expect(vivaldiRule("vivaldi-vision-lift-5h-weekend-26-27")).toMatchObject({ representativePrice: 51000 });
     expect(vivaldiRule("vivaldi-vision-lift-package-6h-weekend-clothing-26-27")).toMatchObject({ representativePrice: 88000 });
-    expect(vivaldiRule("vivaldi-boardyoon-lift-5h-weekday-26-27")).toMatchObject({ representativePrice: 49500, listPrice: 75000 });
+    expect(vivaldiRule("vivaldi-boardyoon-lift-5h-weekday-26-27")).toMatchObject({ representativePrice: 44000 });
+    expect(vivaldiRule("vivaldi-boardyoon-equipment-ski-4h-26-27")).toMatchObject({ representativePrice: 35000 });
     expect(vivaldiRule("vivaldi-teamkorea-equipment-ski-5h-26-27")).toMatchObject({ representativePrice: 25000 });
     expect(vivaldiRule("vivaldi-teamkorea-equipment-ski-6h-26-27")).toMatchObject({ representativePrice: 30000 });
     expect(vivaldiRule("vivaldi-kk-15185675-lift-package-5h-weekday-25-26")).toMatchObject({ representativePrice: 58000, upcomingFallback: true });
@@ -593,7 +595,7 @@ describe("static data validation", () => {
   it("keeps verified rental coordinates and exact Kakao place links together", () => {
     const located = rentalShops.filter((shop) => shop.latitude !== undefined && shop.longitude !== undefined);
     expect(located.length).toBeGreaterThanOrEqual(80);
-    expect(located.every((shop) => shop.kakaoPlaceId && ["2026-07-16", "2026-11-19", "2026-11-30", "2026-12-12"].includes(shop.locationCheckedAt ?? ""))).toBe(true);
+    expect(located.every((shop) => shop.kakaoPlaceId && ["2026-07-16", "2026-11-19", "2026-11-30", "2026-12-12", "2026-12-14"].includes(shop.locationCheckedAt ?? ""))).toBe(true);
     expect(located.every((shop) => shop.mapLinks?.kakao === `https://place.map.kakao.com/${shop.kakaoPlaceId}`)).toBe(true);
   });
 

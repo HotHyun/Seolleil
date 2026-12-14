@@ -258,8 +258,8 @@ describe("static data validation", () => {
     expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-official-rental-equipment-ski-26-27")).toMatchObject({ representativePrice: 22000, priceMax: 31000, season: "2026-2027" });
     expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-official-rental-clothing-26-27")).toMatchObject({ representativePrice: 17000, priceMax: 24000 });
     expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-official-rental-package-26-27")).toMatchObject({ representativePrice: 39000, priceMax: 55000 });
-    expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-modooski-equipment-ski-all-weekday-26-27")).toMatchObject({ season: "2026-2027", representativePrice: 10000 });
-    expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-modooski-equipment-ski-all-weekend-26-27")).toMatchObject({ season: "2026-2027", representativePrice: 15000 });
+    expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-modooski-equipment-ski-weekday-all-26-27")).toMatchObject({ season: "2026-2027", representativePrice: 10000 });
+    expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-modooski-equipment-ski-weekend-all-26-27")).toMatchObject({ season: "2026-2027", representativePrice: 15000 });
     expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-modooski-lift-package-4h-weekday-26-27")).toMatchObject({ representativePrice: 46000, childPrice: 39000 });
     expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-kk-176524732-lift-package-4h-weekday-26-27")).toMatchObject({ representativePrice: 40000, childPrice: 33000 });
     expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-ganzitag-lift-package-5h-weekday-26-27")).toMatchObject({ representativePrice: 53000, childPrice: 44000 });
@@ -511,7 +511,7 @@ describe("static data validation", () => {
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
       completedTargetCount: 60,
-      progressPercent: 9,
+      progressPercent: 10,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,

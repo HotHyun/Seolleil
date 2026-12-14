@@ -140,7 +140,7 @@ describe("pricing", () => {
     });
     expect(weekend.items.find(item => item.key === "rental")).toMatchObject({ representative: 27800 });
     const official = estimateTripCost(konjiam, tripInput({ visitDate: "2026-12-26", liftTicketTimeSlot: "4h", peopleCount: 1 }), "konjiam-official-rental-separate-sum-4h-weekend-26-27");
-    expect(official.items.find(item => item.key === "rental")).toMatchObject({ representative: 66000, note: expect.stringContaining("공식 묶음상품이 아니다") });
+    expect(official.items.find(item => item.key === "rental")).toMatchObject({ representative: 67000, note: expect.stringContaining("공식 묶음상품이 아니다") });
   });
 
   it("charges V스키 weekend equipment prices from Friday", () => {

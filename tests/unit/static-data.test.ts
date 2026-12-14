@@ -513,14 +513,14 @@ describe("static data validation", () => {
     expect(new Set(priorityOneIds)).toEqual(new Set(["high1", "vivaldi", "yongpyong", "phoenix"]));
     expect(new Set(priorityTwoIds)).toEqual(new Set(["konjiam", "jisan", "elysian", "wellihilli", "alpensia"]));
     expect(new Set(priorityThreeIds)).toEqual(new Set(["oakvalley", "o2", "muju", "edenvalley"]));
-    const partiallyPublished = new Set(["vivaldi", "konjiam", "yongpyong", "alpensia", "high1", "wellihilli", "oakvalley", "phoenix", "elysian", "muju"]);
+    const partiallyPublished = new Set(["vivaldi", "konjiam", "yongpyong", "alpensia", "high1", "wellihilli", "oakvalley", "phoenix", "elysian", "muju", "jisan"]);
     // 오투는 공식 렌탈 26/27 요금이 25/26 참고가를 전부 대체해 렌탈은 확정(confirmed) 상태다. 리프트는 아직 검토 중이다.
     const confirmedRentalPublished = new Set(["o2"]);
     // 오투는 공식·외부 렌탈 일부를 반영했지만 기존 여행예약처 가격은 아직 대체하지 않았다.
     const liftOnlyPublished = new Set<string>();
-    // 지산은 렌탈샵 요금만 확인했고 공식 리프트 요금은 아직 없다.
-    // 에덴밸리도 26/27 렌탈 요금은 있으나 공식 리프트 요금표는 아직 없다.
-    const rentalOnlyPublished = new Set(["jisan", "edenvalley"]);
+    // 지산은 2026-12-14에 공식 리프트 26/27 요금(2·3·4·6시간)도 확인돼 부분 반영 상태가 됐다.
+    // 에덴밸리는 26/27 렌탈 요금은 있으나 공식 리프트 요금표는 아직 없다.
+    const rentalOnlyPublished = new Set(["edenvalley"]);
     expect(report.seasonTransition.resorts.every(resort =>
       resort.shuttle.status === "not_published" &&
       (partiallyPublished.has(resort.resortId)

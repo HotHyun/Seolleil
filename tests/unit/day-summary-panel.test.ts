@@ -35,6 +35,6 @@ describe("day summary panel", () => {
   });
 
   it("flags 25/26 reference prices on 26/27 dates", () => {
-    expect(render("2027-01-16", undefined, "jisan")).toContain("25/26 참고가");
+    expect(render("2027-01-16", undefined, "edenvalley")).toContain("25/26 참고가");
   });
 });

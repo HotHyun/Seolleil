@@ -1,10 +1,11 @@
 import { buildShopRentalRules, flat, verifiedShop, type Price, type ShopRates, type ShopUpdate } from "@/data/rental-shop-rates";
 import type { RentalPriceRule, TimeSlot } from "@/lib/types";
 
-// 지산 외부 렌탈샵 26/27 요금(2026-11-30 확인). 조사 기록: docs/product/jisan-26-27-rental-survey.md
+// 지산 외부 렌탈샵 26/27 요금(2026-12-14 재확인, 25/26 참고가 업체와 눈사람 일일 요금은 2026-11-30 확인 유지). 조사 기록: docs/product/jisan-26-27-rental-survey.md
 // referenceOnly 업체는 지난 시즌(25/26) 요금이라 26/27 방문일에 참고가로 보여 준다.
 
-const checkedAt = "2026-11-30";
+const checkedAt = "2026-12-14";
+const recheckedAt = "2026-11-30";
 
 type LiftPrices = Array<[TimeSlot, Price, Price]>;
 const liftPrices = (rows: LiftPrices) => rows.map(([timeSlot, weekday, weekend]) => ({ timeSlot, weekday, weekend }));
@@ -114,16 +115,16 @@ const shopRates: ShopRates[] = [
     helmet: flat([5000, 10000]),
     protective: flat([5000, 10000]),
     lift: {
-      sourceUrl: "https://easyleports.creatorlink.net/%EB%A6%AC%ED%94%84%ED%8A%B8", reference: true,
-      memo: "25/26 요금표의 온라인 25% 할인가. 강습 고객은 40% 할인.",
+      sourceUrl: "https://easyleports.creatorlink.net/%EB%A6%AC%ED%94%84%ED%8A%B8",
+      memo: "26/27 리프트권 할인가(2026-12-14 확인). 정상가는 이 페이지에 표시되지 않아 공식 공지 연결 롯데온 상품·보스·샵알의 26/27 정가(2시간 67,000/84,000원 등)로 추론했다.",
       prices: liftPrices([
-        ["2h", [48800, 65000], [61500, 82000]],
-        ["3h", [51800, 69000], [65300, 87000]],
-        ["4h", [56300, 75000], [69000, 92000]],
-        ["6h", [59300, 79000], [72800, 97000]]
+        ["2h", [39000, 67000], [48890, 84000]],
+        ["3h", [41330, 71000], [51800, 89000]],
+        ["4h", [44820, 77000], [54710, 94000]],
+        ["6h", [47150, 81000], [57620, 99000]]
       ])
     },
-    memo: "프리미엄 의류 15,000원(6시간 20,000원), 바이저 헬멧 10,000원."
+    memo: "프리미엄 의류 15,000원(6시간 20,000원), 바이저 헬멧 10,000원. 해머보드 20,000원(6시간 25,000원)은 코드 상한을 초과해 메모에만 기록한다."
   },
   {
     shopId: "jisan-youthski",
@@ -151,19 +152,20 @@ const shopRates: ShopRates[] = [
     shopId: "jisan-snowland",
     sourceName: "스노우랜드 렌탈비용안내",
     sourceUrl: "https://snowland.co.kr/bbs/_b.price.php",
-    verificationNote: `업체 요금표의 일반 등급 예약가. 이용 시간 구분이 없다. ${operatorNote}`,
+    verificationNote: `업체 요금표의 일반 등급 예약가. 기본 가격(예약시 아님)은 일반 15,000원·고급 20,000원·프리미엄 25,000원. 이용 시간 구분이 없다. ${operatorNote}`,
     anyTime: true,
     equipment: { short: [10000, 15000] },
     clothing: { short: [10000, 15000] },
     helmet: flat(5000),
     protective: flat(5000),
-    memo: "예약가(선예약이 없으면 정상가). 고급 장비·의류 각 15,000원. 리프트권은 묶음상품으로만 판다."
+    memo: "예약가(선예약이 없으면 정상가). 고급 장비·의류 각 15,000원(예약시). 리프트권은 묶음상품으로만 판다."
   },
   {
     shopId: "jisan-snowman",
     sourceName: "눈사람 렌탈샵 요금안내",
     sourceUrl: "https://www.instagram.com/snowman_jisan_/",
     verificationNote: `운영자가 제공한 업체 요금표. ${operatorNote} 1타임은 2~4시간, 2타임은 6시간에 적용했다.`,
+    checkedAt: recheckedAt,
     hours: { short: "1타임", long: "2타임" },
     equipment: { short: 10000, long: 15000 },
     clothing: flat(10000),
@@ -176,7 +178,7 @@ const shopRates: ShopRates[] = [
         ["6h", 72000, 82000]
       ])
     },
-    memo: "고급 의류 20,000원, 프리미엄 의류 30,000원."
+    memo: "고급 의류 20,000원, 프리미엄 의류 30,000원. 26/27 시즌렌탈(새 데크+바인딩+부츠) 250,000원(작년과 동일, 한정수량), 엣징/왁싱 각 20,000원·엣징+왁싱 30,000원(인스타그램 2026-12-10·11-18 확인). 일일 요금은 운영자 제공 요금표(2026-11-30) 기준이라 인스타그램에서는 재확인하지 못했다."
   },
   {
     shopId: "jisan-yg-leports",
@@ -184,6 +186,7 @@ const shopRates: ShopRates[] = [
     sourceUrl: "https://ygleports.co.kr/",
     verificationNote: `25/26 리프트+장비 패키지 요금. 단품은 팔지 않는다. ${operatorNote}`,
     referenceOnly: true,
+    checkedAt: recheckedAt,
     liftPackage: {
       includesClothing: false,
       memo: "주중 야간 2·3·4·6시간 46,000·48,000·52,000·59,200원. 의류 포함 여부와 가격은 업체 확인.",
@@ -201,6 +204,7 @@ const shopRates: ShopRates[] = [
     sourceUrl: "https://www.tmleports.com/bbs/content.php?co_id=fee_rental",
     verificationNote: "업체 렌탈 요금 페이지(시즌 표기 없음)와 25/26 특가패키지 공지. 지난 시즌 요금으로 기재한다.",
     referenceOnly: true,
+    checkedAt: recheckedAt,
     equipment: { short: 10000, long: 15000 },
     clothing: flat(10000),
     liftPackage: {
@@ -220,6 +224,7 @@ const shopRates: ShopRates[] = [
     sourceUrl: "https://www.boardbox.co.kr/shop/item.php?it_id=1512569150",
     verificationNote: "업체 예약 상품(25/26 베스트 패키지, 미친 패키지)의 판매가. 지난 시즌 요금으로 기재한다.",
     referenceOnly: true,
+    checkedAt: recheckedAt,
     bundle: { label: "장비·의류·보호대·장갑 패키지", memo: "4시간 기준 모든 렌탈 패키지.", tiers: ["short"], weekday: [40000, 80000], weekend: [40000, 80000] },
     liftPackage: {
       includesClothing: true,
@@ -230,14 +235,15 @@ const shopRates: ShopRates[] = [
       ])
     }
   },
-  { shopId: "jisan-kk-10542380", sourceName: "스키뱅크 25/26 요금표", sourceUrl: "https://place.map.kakao.com/10542380", verificationNote: `25/26 요금표. ${operatorNote}`, ...sharedRates(10000) },
-  { shopId: "jisan-kk-26787561", sourceName: "이스키 25/26 요금표", sourceUrl: "https://place.map.kakao.com/26787561", verificationNote: `25/26 요금표. ${operatorNote}`, ...sharedRates(5000) },
+  { shopId: "jisan-kk-10542380", sourceName: "스키뱅크 25/26 요금표", sourceUrl: "https://place.map.kakao.com/10542380", verificationNote: `25/26 요금표. ${operatorNote}`, checkedAt: recheckedAt, ...sharedRates(10000) },
+  { shopId: "jisan-kk-26787561", sourceName: "이스키 25/26 요금표", sourceUrl: "https://place.map.kakao.com/26787561", verificationNote: `25/26 요금표. ${operatorNote}`, checkedAt: recheckedAt, ...sharedRates(5000) },
   {
     shopId: "jisan-kk-391261606",
     sourceName: "산타마을 2월 예약 특가",
     sourceUrl: "https://place.map.kakao.com/391261606",
     verificationNote: `업체의 2월 예약 특가 이미지. 시즌 표기가 없고 정상가가 25/26 값이라 25/26 참고가로 둔다. ${operatorNote}`,
     referenceOnly: true,
+    checkedAt: recheckedAt,
     liftPackage: {
       includesClothing: false,
       period: { label: "2월 특가", validFrom: "2026-02-01", validTo: "2026-02-28" },
@@ -269,16 +275,16 @@ const referenced = (serviceNote: string, update: ShopUpdate = {}): ShopUpdate =>
 });
 
 export const jisanShopUpdates2627: Record<string, ShopUpdate> = {
-  "jisan-kk-15988543": verified("26/27 장비·의류·보호구 가격 확인. 리프트권 할인가는 25/26 참고가입니다.", { url: "https://easyleports.creatorlink.net/", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"] }),
+  "jisan-kk-15988543": verified("26/27 장비·의류·보호구 가격과 리프트권 할인가 확인. 리프트 정상가는 페이지에 없어 롯데온·보스·샵알의 26/27 정가로 추론했다.", { url: "https://easyleports.creatorlink.net/", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"] }),
   "jisan-youthski": verified("26/27 장비·의류·보호구 가격 확인. 리프트권 할인가는 25/26 참고가입니다.", { sourceUrl: "https://youthski.co.kr/pages/information02", address: "경기도 이천시 마장면 지산로 142", phone: "010-8189-1034", recommendationTags: ["26/27확인", "의류", "리프트할인"] }),
   "jisan-snowland": verified("26/27 장비·의류·보호구 예약가 확인. 리프트권은 묶음상품으로만 팝니다.", { sourceUrl: "https://snowland.co.kr/bbs/_b.price.php", recommendationTags: ["26/27확인", "예약할인"] }),
-  "jisan-snowman": verified("26/27 장비·의류와 리프트권 가격 확인.", { liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "무료픽업", "리프트할인"] }),
-  "jisan-yg-leports": referenced("리프트+장비 묶음상품만 판매합니다. 25/26 가격입니다.", { recommendationTags: ["25/26확인", "리프트패키지", "자체사이트"] }),
-  "jisan-kk-21692268": referenced("지난 시즌 장비·의류 가격과 25/26 리프트+장비+의류 패키지 확인.", { url: "https://www.tmleports.com/", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["25/26확인", "리프트패키지"] }),
-  "jisan-boardbox": referenced("25/26 장비·의류 패키지와 리프트 포함 패키지 확인."),
-  "jisan-kk-10542380": referenced("25/26 장비·의류·보호구와 리프트권 할인가 확인.", { clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["25/26확인", "의류", "리프트할인"] }),
-  "jisan-kk-26787561": referenced("25/26 장비·의류·보호구와 리프트권 할인가 확인.", { clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["25/26확인", "의류", "리프트할인"] }),
-  "jisan-kk-391261606": referenced("25/26 2월 주중 리프트+장비 예약 특가만 확인.", { liftTicketSalesAvailable: true, recommendationTags: ["25/26확인", "리프트패키지"] }),
+  "jisan-snowman": verified("일일 요금은 운영자 제공 요금표(2026-11-30) 기준. 26/27 시즌렌탈 250,000원과 엣징/왁싱 가격은 인스타그램에서 확인.", { liftTicketSalesAvailable: true, lastCheckedAt: recheckedAt, recommendationTags: ["26/27확인", "무료픽업", "리프트할인"] }),
+  "jisan-yg-leports": referenced("리프트+장비 묶음상품만 판매합니다. 25/26 가격입니다.", { lastCheckedAt: recheckedAt, recommendationTags: ["25/26확인", "리프트패키지", "자체사이트"] }),
+  "jisan-kk-21692268": referenced("지난 시즌 장비·의류 가격과 25/26 리프트+장비+의류 패키지 확인.", { url: "https://www.tmleports.com/", clothingRentalAvailable: true, liftTicketSalesAvailable: true, lastCheckedAt: recheckedAt, recommendationTags: ["25/26확인", "리프트패키지"] }),
+  "jisan-boardbox": referenced("25/26 장비·의류 패키지와 리프트 포함 패키지 확인.", { lastCheckedAt: recheckedAt }),
+  "jisan-kk-10542380": referenced("25/26 장비·의류·보호구와 리프트권 할인가 확인.", { clothingRentalAvailable: true, liftTicketSalesAvailable: true, lastCheckedAt: recheckedAt, recommendationTags: ["25/26확인", "의류", "리프트할인"] }),
+  "jisan-kk-26787561": referenced("25/26 장비·의류·보호구와 리프트권 할인가 확인.", { clothingRentalAvailable: true, liftTicketSalesAvailable: true, lastCheckedAt: recheckedAt, recommendationTags: ["25/26확인", "의류", "리프트할인"] }),
+  "jisan-kk-391261606": referenced("25/26 2월 주중 리프트+장비 예약 특가만 확인.", { liftTicketSalesAvailable: true, lastCheckedAt: recheckedAt, recommendationTags: ["25/26확인", "리프트패키지"] }),
   "jisan-boss": verified("26/27 장비·의류·보호장구 예약가와 리프트권 할인가 확인. 리프트권은 렌탈·강습 예약자만 살 수 있습니다.", {
     url: "https://bossrental.shop/", sourceUrl: "https://bossrental.shop/%EB%A0%8C%ED%83%88%EC%9A%94%EA%B8%88", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"]
   }),

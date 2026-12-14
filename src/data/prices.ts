@@ -1024,6 +1024,27 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
       { slot: "full_day", dayType: "weekday", adult: 72000, child: 50000, replacementKey: "o2|lift_ticket|full_day|all|오투리조트 full_day 리프트권", memo: "공식 주중 주간권 대인 72,000원·소인 50,000원." },
       { slot: "full_day", dayType: "weekend", adult: 82000, child: 60000, replacementKey: "o2|lift_ticket|full_day|all|오투리조트 full_day 리프트권", memo: "공식 주말 주간권 대인 82,000원·소인 60,000원." }
     ]
+  },
+  {
+    resortId: "jisan",
+    resortName: "지산 포레스트 리조트",
+    sourceName: "지산리조트 26/27 리프트권 정가 (롯데온 얼리버드 상품·렌탈샵 대조)",
+    sourceUrl: "https://www.lotteon.com/p/product/LO2803020756",
+    // 개장일은 미정이다(2026-12-14 기준 미개장). 롯데온 얼리버드 상품 유효기간이 2026.12.18부터라 개장이 그쯤일 것으로 보이나 확정하지 않았다.
+    validFrom: "2026-11-01",
+    validTo: "2027-03-31",
+    lastCheckedAt: "2026-12-14",
+    verificationNote: "공식 종합요금안내 페이지가 2026-12-14 확인 시 열리지 않아(직전 페이지로 되돌아감) 공식 페이지 값은 직접 대조하지 못했다. 대신 공식 공지(seq=564)에서 연결된 롯데온 26/27 얼리버드 상품의 정가와 보스·샵알 렌탈샵의 리프트 정가가 4개 시간권 모두 일치해 26/27 정상가로 등록했다(25/26 대비 각 +2,000원). 대·소인 통합, 주중/주말 구분. 야간권·종일권은 26/27 가격을 확인하지 못해 26/27 규칙에 포함하지 않았다(앱에서는 판매하지 않는 것으로 표시됨). 공식 요금 페이지가 열리면 재확인 필요. 2026-12-14 기준 미개장(슬로프 8면·리프트 6기 전부 닫힘). 26/27 시즌권 700,000원·회원 280,000원, 얼리버드는 정가 대비 40% 할인(롯데온, 유효 2026.12.18~2027.02.28).",
+    slots: [
+      { slot: "2h", dayType: "weekday", adult: 67000, replacementKey: "jisan|lift_ticket|2h|all|지산 포레스트 리조트 2h 리프트권", memo: "26/27 주중 2시간 정상가(25/26 65,000원에서 +2,000원)." },
+      { slot: "2h", dayType: "weekend", adult: 84000, replacementKey: "jisan|lift_ticket|2h|all|지산 포레스트 리조트 2h 리프트권", memo: "26/27 주말 2시간 정상가(25/26 82,000원에서 +2,000원)." },
+      { slot: "3h", dayType: "weekday", adult: 71000, replacementKey: "jisan|lift_ticket|3h|all|지산 포레스트 리조트 3h 리프트권", memo: "26/27 주중 3시간 정상가(25/26 69,000원에서 +2,000원)." },
+      { slot: "3h", dayType: "weekend", adult: 89000, replacementKey: "jisan|lift_ticket|3h|all|지산 포레스트 리조트 3h 리프트권", memo: "26/27 주말 3시간 정상가(25/26 87,000원에서 +2,000원)." },
+      { slot: "4h", dayType: "weekday", adult: 77000, replacementKey: "jisan|lift_ticket|4h|all|지산 포레스트 리조트 4h 리프트권", memo: "26/27 주중 4시간 정상가(25/26 75,000원에서 +2,000원)." },
+      { slot: "4h", dayType: "weekend", adult: 94000, replacementKey: "jisan|lift_ticket|4h|all|지산 포레스트 리조트 4h 리프트권", memo: "26/27 주말 4시간 정상가(25/26 92,000원에서 +2,000원)." },
+      { slot: "6h", dayType: "weekday", adult: 81000, replacementKey: "jisan|lift_ticket|6h|all|지산 포레스트 리조트 6h 리프트권", memo: "26/27 주중 6시간 정상가(25/26 79,000원에서 +2,000원)." },
+      { slot: "6h", dayType: "weekend", adult: 99000, replacementKey: "jisan|lift_ticket|6h|all|지산 포레스트 리조트 6h 리프트권", memo: "26/27 주말 6시간 정상가(25/26 97,000원에서 +2,000원)." }
+    ]
   }
 ];
 

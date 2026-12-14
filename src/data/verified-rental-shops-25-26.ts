@@ -178,13 +178,6 @@ export const verifiedRentalShops2526: RentalShop[] = [
     recommendationTags: ["2026영업확인", "리프트권", "펜션패키지"], sourceUrl: "https://xn--910bp7bvxxzsldqc.com/", lastCheckedAt: checkedAt
   },
   {
-    id: "elysian-mobydic", resortId: "elysian", name: "모비딕스키", url: "https://place.map.kakao.com/2071071494",
-    mapLinks: { naver: "https://map.naver.com/p/search/%EC%97%98%EB%A6%AC%EC%8B%9C%EC%95%88%20%EA%B0%95%EC%B4%8C%20%EB%AA%A8%EB%B9%84%EB%94%95%EC%8A%A4%ED%82%A4" },
-    equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: true,
-    dataStatus: "listed_25_26", serviceNote: "25/26 장비·의류·리프트·강습 패키지 판매 경로 확인. 옵션별 최종 단품 가격과 주소는 예약 단계에서 확인 필요.",
-    recommendationTags: ["25/26상품", "리프트패키지", "강습"], sourceUrl: "https://place.map.kakao.com/2071071494", lastCheckedAt: checkedAt
-  },
-  {
     id: "oakvalley-advance", resortId: "oakvalley", name: "전진스키",
     mapLinks: { naver: "https://map.naver.com/p/search/%EC%98%A4%ED%81%AC%EB%B0%B8%EB%A6%AC%20%EC%A0%84%EC%A7%84%EC%8A%A4%ED%82%A4" },
     equipmentRentalAvailable: true, clothingRentalAvailable: false, pickupAvailable: false, deliveryAvailable: false, liftTicketSalesAvailable: false,

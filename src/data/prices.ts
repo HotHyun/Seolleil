@@ -981,8 +981,8 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://phoenixhnr.co.kr/static/pyeongchang/guide/price/snowpark",
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-12-02",
-    verificationNote: "공식 스노우파크 이용요금 페이지의 일반 리프트 요금(2026-12-02 확인). 표에 시즌 표기가 없어, 개장 후 게시 중인 현행 요금을 26/27 요금으로 본 판단이 포함된다. 주중·주말 구분과 소인 가격은 표시되지 않는다. 표에 없는 2·3시간·종일권은 판매하지 않는 것으로 본다. 야간 스마트 패스(18:00~23:40) 89,000원은 야간 슬롯이 하나뿐이라 넣지 않았다. 개장·액티비티 특가는 정상가가 아니어서 반영하지 않았다. 카드 할인(하나·BC·농협·우리·삼성 30%), 회원 35%, 투숙·강원 도민 20%는 정상가에 반영하지 않는다.",
+    lastCheckedAt: "2026-12-14",
+    verificationNote: "공식 스노우파크 이용요금 페이지의 일반 리프트 요금(2026-12-14 재확인). 표에 시즌 표기가 없어, 개장 후 게시 중인 현행 요금을 26/27 요금으로 본 판단이 포함된다. 주중·주말 구분과 소인 가격은 표시되지 않는다. 표에 없는 2·3시간·종일권은 판매하지 않는 것으로 본다(준스키 FAQ도 종일권 판매 중단을 확인). 야간 스마트 패스(18:00~23:40, 심야 운영 시) 89,000원은 야간권이 두 종류라 슬롯에는 넣지 않고 할인 안내 extras에 기록했다. 12/1 개장, 12/14 기준 슬로프 4/18면 개방. 오픈 특가(2026-11-23~12-31, 주간 라이트 69,000원·야간 라이트 59,000원·야간 스마트 69,000원)는 이벤트 특가라 정상가에 반영하지 않았다. 카드 할인(하나·BC·농협·우리·삼성 30%), 회원 35%, 투숙·강원 도민 20%는 lift-discounts.ts 기준이다.",
     slots: [
       { slot: "4h", adult: 89000, memo: "공식 라이트 패스 4시간 정상가." },
       { slot: "6h", adult: 99000, memo: "공식 스마트 패스 6시간 정상가." },
@@ -1194,6 +1194,56 @@ const konjiamUpcomingRentalRules: RentalPriceRule[] = [
     priceMin: 10000,
     priceMax: 10000,
     memo: "공식 보호장구 요금표 기준."
+  }
+];
+
+const phoenixUpcomingRentalCommon = {
+  rentalShopId: "phoenix-official-rental",
+  resortId: "phoenix",
+  providerType: "resort_official" as const,
+  season: UPCOMING_SEASON,
+  validFrom: "2026-11-01",
+  validTo: "2027-03-31",
+  sourceType: "official_site" as const,
+  sourceName: "휘닉스 스노우파크 이용 요금/할인 안내",
+  sourceUrl: "https://phoenixhnr.co.kr/static/pyeongchang/guide/price/snowpark",
+  bookingUrl: "https://phoenixhnr.co.kr/static/pyeongchang/guide/price/snowpark",
+  confidence: "confirmed" as const,
+  lastCheckedAt: "2026-12-14",
+  verifiedByHuman: true,
+  verificationNote: "공식 이용 요금/할인 안내 페이지 기준(2026-12-14 재확인). 요금표에 시즌 표기가 없어 현재 게시된 공식 요금을 26/27 요금으로 반영했다. 장비 렌탈은 라이트 패스 4시간 38,000원·스마트 패스 6시간 45,000원이다. 의류 렌탈은 공식 사이트에 없다."
+};
+const phoenixUpcomingRentalRules: RentalPriceRule[] = [
+  ...([
+    { timeSlot: "4h", price: 38000, hoursLabel: "라이트 패스 4시간" },
+    { timeSlot: "6h", price: 45000, hoursLabel: "스마트 패스 6시간" }
+  ] as const).flatMap(({ timeSlot, price, hoursLabel }) => (["ski", "snowboard"] as const).map(rideType => ({
+    ...phoenixUpcomingRentalCommon,
+    id: `phoenix-official-rental-equipment-${rideType}-${timeSlot}-26-27`,
+    itemType: "equipment" as const,
+    rideType,
+    ageGroup: "adult" as const,
+    timeSlot,
+    dayType: "all" as const,
+    label: `${rideType === "ski" ? "스키" : "보드"} 장비 풀세트 렌탈 (${hoursLabel})`,
+    representativePrice: price,
+    priceMin: price,
+    priceMax: price,
+    memo: `공식 장비 풀세트 대인 요금 ${price.toLocaleString()}원. 시간 추가 1시간 10,000원, 1일권(당일 종료) 50,000원, 2일권 60,000원, 3일권 70,000원. 부분 렌탈은 플레이트 20,000원·부츠 20,000원·스키 풀 10,000원·숏 스키 50,000원으로 별도 판매.`
+  }))),
+  {
+    ...phoenixUpcomingRentalCommon,
+    id: "phoenix-official-rental-helmet-26-27",
+    itemType: "helmet" as const,
+    rideType: "all" as const,
+    ageGroup: "all" as const,
+    timeSlot: "all" as const,
+    dayType: "all" as const,
+    label: "헬멧 렌탈",
+    representativePrice: 10000,
+    priceMin: 10000,
+    priceMax: 10000,
+    memo: "공식 보호장구 요금표 기준. 일반 헬멧 10,000원, 고급 헬멧 15,000원, 소인 헬멧 3,000원."
   }
 ];
 
@@ -1488,6 +1538,7 @@ rentalPriceRules.push(
   ...wellihilliUpcomingRentalRules,
   ...high1UpcomingRentalRules,
   ...konjiamUpcomingRentalRules,
+  ...phoenixUpcomingRentalRules,
   ...konjiamShopRentalRules2627,
   ...jisanShopRentalRules2627,
   ...vivaldiShopRentalRules2627,

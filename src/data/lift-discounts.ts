@@ -241,6 +241,71 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     ]
   },
   {
+    resortId: "phoenix",
+    season: "2026-2027",
+    sourceName: "휘닉스 스노우파크 이용 요금/할인 안내",
+    sourceUrl: "https://phoenixhnr.co.kr/static/pyeongchang/guide/price/snowpark",
+    lastCheckedAt: "2026-12-14",
+    discounts: [
+      {
+        id: "member",
+        group: "verified",
+        title: "회원",
+        target: "회원 (개인·법인)",
+        rates: { lift: 35, rental: 35 },
+        highlight: true,
+        notes: ["리프트권과 장비 렌탈(부분품 제외)에 적용돼요.", "부분 장비 렌탈은 할인되지 않아요.", "중복 할인은 안 돼요."]
+      },
+      {
+        id: "card",
+        group: "anyone",
+        title: "제휴카드",
+        target: "하나·BC·농협·우리·삼성",
+        rates: { lift: 30, rental: 30 },
+        highlight: true,
+        notes: ["리프트권과 장비 렌탈(부분품 제외)에 적용돼요.", "카드 1매당 동반 인원수는 공식 페이지에 표기되어 있지 않아요.", "부분 장비 렌탈은 할인되지 않아요.", "중복 할인은 안 돼요."]
+      },
+      {
+        id: "guest",
+        group: "anyone",
+        title: "투숙객·강원도민",
+        target: "투숙객 · 강원도민",
+        rates: { lift: 20, rental: 20 },
+        notes: ["리프트권과 장비 렌탈(부분품 제외)에 적용돼요.", "부분 장비 렌탈은 할인되지 않아요.", "중복 할인은 안 돼요."]
+      }
+    ],
+    rental: {
+      label: "장비·헬멧 렌탈",
+      seasonNote: "요금표 자체에 시즌 표기가 없어 현재 게시된 공식 요금을 26/27 요금으로 보여 줘요.",
+      discountNote: "부분 렌탈(플레이트·부츠·폴·헬멧 단품)은 우대 할인을 받을 수 없어요.",
+      example: { liftSlot: "4h", equipmentId: "equip-4h", description: "4시간권과 장비 풀세트(라이트 패스 4시간)를 빌리는 경우예요. 의류 렌탈은 공식 사이트에 없어요." },
+      equipment: [
+        { id: "equip-4h", label: "4시간 · 라이트 패스", detail: "풀세트", prices: [{ label: "요금", price: 38_000 }], discountable: true },
+        { id: "equip-6h", label: "6시간 · 스마트 패스", detail: "풀세트", prices: [{ label: "요금", price: 45_000 }], discountable: true }
+      ],
+      clothing: [],
+      protective: [
+        { id: "helmet", label: "헬멧", detail: "일반 10,000원 · 고급 15,000원 · 소인 3,000원", prices: [{ label: "일반", price: 10_000 }, { label: "고급", price: 15_000 }, { label: "소인", price: 3_000 }], discountable: false }
+      ],
+      howTo: [],
+      location: [],
+      notices: [
+        "의류 렌탈 가격은 공식 요금표에 없어요.",
+        "부분 렌탈(플레이트·부츠·폴·헬멧 단품)은 우대 할인을 받을 수 없어요.",
+        "1일권(당일 종료) 50,000원 · 2일권 60,000원 · 3일권 70,000원, 시간 추가 1시간 10,000원이에요."
+      ]
+    },
+    extras: [
+      { label: "야간 스마트 패스", value: "18:00~23:40, 89,000원", note: "심야 운영 시에만 판매해요. 야간 라이트 패스(18:00~22:00)는 79,000원이에요." },
+      { label: "시간 초과", value: "1시간 20,000원", note: "퇴장 시 시간 초과에 따른 페널티 요금이에요." }
+    ],
+    notices: [
+      "할인은 중복되지 않아요.",
+      "부분 장비 렌탈은 할인되지 않아요.",
+      "할인표 제목이 '리프트/장비 렌탈 할인 안내'라 세 할인율 모두 리프트권과 장비 렌탈에 적용되는 것으로 봤어요. 행마다 적용 대상을 나눠 적지는 않았어요."
+    ]
+  },
+  {
     resortId: "vivaldi",
     season: "2026-2027",
     sourceName: "비발디파크 스키&보드 요금&할인",

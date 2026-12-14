@@ -2,8 +2,8 @@ import { buildShopRentalRules, flat, verifiedShop, type Price, type ShopRates, t
 import type { RentalPriceRule, RentalShop } from "@/lib/types";
 
 // Google 검색 결과 및 업체 웹사이트를 기준으로 확인한 휘닉스 외부 렌탈샵 요금.
-const checkedAt = "2026-12-12";
-const checkedAtSnowlab = "2026-12-10";
+const checkedAt = "2026-12-14";
+const checkedAtSnowlab = "2026-12-14";
 
 const onsitePrice = (reservationPrice: number): Price => [reservationPrice, reservationPrice + 1000];
 const phoenixSlots = { short: ["4h", "night"], long: ["6h"] } as const;
@@ -13,7 +13,7 @@ const shopRates: ShopRates[] = [
     shopId: "phoenix-snowlab",
     sourceName: "스노우랩 렌탈·리프트 요금",
     sourceUrl: "https://snowlab.kr/price",
-    verificationNote: "업체 공식 요금 페이지의 26/27 렌탈·리프트 가격표 기준(2026-12-10 확인, 운영자 별도 확인 없음). 렌탈 예약가는 이용 전날 22시까지 적용하며 현장 결제는 품목당 1,000원 추가. 공식 판매권종 중 야간도 4시간권이므로 시간대 구분이 없는 4시간 렌탈가를 매핑했다. 리프트 고객가는 렌탈·강습 이용자가 매장에서 함께 결제하는 조건이며, 페이지의 휘닉스 현장 판매가는 리조트 비교가격이라 정상가로 사용하지 않았다.",
+    verificationNote: "업체 공식 요금 페이지의 26/27 렌탈·리프트 가격표 기준(2026-12-14 확인, 운영자 별도 확인 없음). 렌탈 예약가는 이용 전날 22시까지 적용하며 현장 결제는 품목당 1,000원 추가. 공식 판매권종 중 야간도 4시간권이므로 시간대 구분이 없는 4시간 렌탈가를 매핑했다. 리프트 고객가는 렌탈·강습 이용자가 매장에서 함께 결제하는 조건이며, 페이지의 휘닉스 현장 판매가는 리조트 비교가격이라 정상가로 사용하지 않았다.",
     checkedAt: checkedAtSnowlab,
     slots: phoenixSlots,
     hours: { short: "4시간", long: "6시간" },
@@ -37,8 +37,8 @@ const shopRates: ShopRates[] = [
     shopId: "phoenix-feelgood",
     sourceName: "필굿 렌탈샵 요금 안내",
     sourceUrl: "https://feelgoodshop.co.kr/22",
-    checkedAt: "2026-12-10",
-    verificationNote: "업체 공식 요금 페이지의 장비·의류 단품표 기준(2026-12-10 확인, 운영자 별도 확인 없음). 요금표에 시즌 표기가 없어 요청 기준으로 26/27에 분류했다. 2~4시간 요금은 공식 4시간·야간권, 5~8시간 요금은 공식 6시간권에 대응했다.",
+    checkedAt: "2026-12-14",
+    verificationNote: "업체 공식 요금 페이지의 장비·의류 단품표 기준(2026-12-14 확인, 운영자 별도 확인 없음). 요금표에 시즌 표기가 없어 요청 기준으로 26/27에 분류했다. 2~4시간 요금은 공식 4시간·야간권, 5~8시간 요금은 공식 6시간권에 대응했다.",
     slots: phoenixSlots,
     hours: { short: "2~4시간", long: "5~8시간" },
     equipment: { short: 20000, long: 25000 },
@@ -49,7 +49,7 @@ const shopRates: ShopRates[] = [
     shopId: "phoenix-junski",
     sourceName: "준스키보드 공식 렌탈 요금",
     sourceUrl: "https://www.junski-snow.co.kr/#price",
-    verificationNote: "업체 공식 사이트가 26/27 시즌 오픈·26/27 신의류를 명시하고 요금표에 4시간·6시간 가격을 게시함(2026-12-12 확인, 운영자 별도 확인 없음). 공식 야간권은 4시간이므로 같은 렌탈가를 적용했다. 리프트는 '최대 35% 할인' 안내만 있고 최종 금액이 없어 가격 규칙에서 제외했다.",
+    verificationNote: "업체 공식 사이트가 26/27 시즌 오픈·26/27 신의류를 명시하고 요금표에 4시간·6시간 가격을 게시함(2026-12-14 확인, 운영자 별도 확인 없음). 공식 야간권은 4시간이므로 같은 렌탈가를 적용했다. 리프트는 '최대 35% 할인' 안내만 있고 최종 금액이 없어 가격 규칙에서 제외했다.",
     checkedAt,
     slots: { short: ["4h", "night"], long: [] },
     hours: { short: "4시간", long: "6시간" },
@@ -68,7 +68,7 @@ const shopRates: ShopRates[] = [
     shopId: "phoenix-junski",
     sourceName: "준스키보드 공식 렌탈 요금",
     sourceUrl: "https://www.junski-snow.co.kr/#price",
-    verificationNote: "업체 공식 사이트의 26/27 요금표 기준(2026-12-12 확인, 운영자 별도 확인 없음). 6시간 세트 가격은 40,000원. 리프트는 최대 할인율만 공개되어 대표 리프트가로 사용하지 않았다.",
+    verificationNote: "업체 공식 사이트의 26/27 요금표 기준(2026-12-14 확인, 운영자 별도 확인 없음). 6시간 세트 가격은 40,000원. 리프트는 최대 할인율만 공개되어 대표 리프트가로 사용하지 않았다.",
     checkedAt,
     slots: { short: [], long: ["6h"] },
     hours: { short: "4시간", long: "6시간" },
@@ -86,7 +86,7 @@ const shopRates: ShopRates[] = [
     shopId: "phoenix-baekya",
     sourceName: "백야 렌탈샵 요금 안내",
     sourceUrl: "https://backyashop.com/17",
-    verificationNote: "업체 공식 요금표의 일반 장비·고급 의류 단품 가격 기준(2026-12-12 확인, 운영자 별도 확인 없음). 요금표에 시즌 표기가 없어 요청 기준으로 26/27에 분류했다. 2~4시간은 공식 4시간·야간권, 5~8시간은 공식 6시간권에 대응했다. 홈의 '27/27 시즌 신상' 표기는 오기로 보이나 확인하지 못했다.",
+    verificationNote: "업체 공식 요금표의 일반 장비·고급 의류 단품 가격 기준(2026-12-14 확인, 운영자 별도 확인 없음). 요금표에 시즌 표기가 없어 요청 기준으로 26/27에 분류했다. 2~4시간은 공식 4시간·야간권, 5~8시간은 공식 6시간권에 대응했다. 홈의 '27/27 시즌 신상' 표기는 오기로 보이나 확인하지 못했다.",
     checkedAt,
     slots: phoenixSlots,
     hours: { short: "2~4시간", long: "5~8시간" },
@@ -98,14 +98,14 @@ const shopRates: ShopRates[] = [
     shopId: "phoenix-kk-12601566",
     sourceName: "알파인 렌탈 요금",
     sourceUrl: "https://phoenixalpine.com/렌탈요금",
-    verificationNote: "업체 공식 요금 페이지에 26/27 렌탈 가격을 명시(2026-12-12 확인, 운영자 별도 확인 없음). 장비·의류 단품은 '1인/1회'로만 표기되어 시간 구분 없는 가격으로 등록했다. 리프트는 장비·의류 중 하나 이상 또는 강습 예약 시에만 판매한다. 휘닉스 정상가 비교 금액은 업체 정상가가 아니어서 listPrice에 넣지 않았다.",
+    verificationNote: "업체 공식 요금 페이지에 26/27 렌탈 가격을 명시(2026-12-14 확인, 운영자 별도 확인 없음). 장비·의류 단품은 '1인/1회'로만 표기되어 시간 구분 없는 가격으로 등록했다. 리프트는 장비·의류 중 하나 이상 또는 강습 예약 시에만 판매한다. 휘닉스 정상가 비교 금액은 업체 정상가가 아니어서 listPrice에 넣지 않았다.",
     checkedAt,
     anyTime: true,
     equipment: flat(15000),
     clothing: flat(20000),
     lift: {
       condition: "장비·의류 중 하나 이상 렌탈 또는 강습 예약 시",
-      memo: "피크 시즌 기준 4시간 58,000원·6시간 65,000원. 공식 페이지는 실제 방문일과 성수기에 따라 최종 금액이 달라질 수 있다고 안내한다. 주중·주말 표의 값은 동일하다.",
+      memo: "피크 시즌 기준 4시간 58,000원·6시간 65,000원. 공식 페이지는 실제 방문일과 성수기에 따라 최종 금액이 달라질 수 있다고 안내한다. 주중·주말 표의 값은 동일하다. 리프트 페이지에 조건 설명 없는 4시간 45,000원(정상가 79,000원) 카드가 추가로 표시된다. 야간권일 가능성이 있으나 조건 미확인.",
       prices: [
         { timeSlot: "4h", weekday: 58000, weekend: 58000 },
         { timeSlot: "6h", weekday: 65000, weekend: 65000 }
@@ -117,7 +117,7 @@ const shopRates: ShopRates[] = [
     shopId: "phoenix-kk-14874961",
     sourceName: "스노우밸리 26/27 요금표",
     sourceUrl: "https://skirental.site/price",
-    verificationNote: "업체 공식 홈페이지의 26/27 리프트 안내와 요금표 기준(2026-12-12 확인, 운영자 별도 확인 없음). 4시간·6시간 렌탈가를 공식 4시간·6시간권에 대응했고, 야간은 공식 4시간권에 맞춰 렌탈가만 적용했다. 리프트 할인표에는 주중·주말 구분이 없다.",
+    verificationNote: "업체 공식 홈페이지의 26/27 리프트 안내와 요금표 기준(2026-12-14 확인, 운영자 별도 확인 없음). 4시간·6시간 렌탈가를 공식 4시간·6시간권에 대응했고, 야간은 공식 4시간권에 맞춰 렌탈가만 적용했다. 리프트 할인표에는 주중·주말 구분이 없다.",
     checkedAt,
     slots: phoenixSlots,
     hours: { short: "4시간", long: "6시간" },
@@ -140,7 +140,7 @@ const shopRates: ShopRates[] = [
     sourceName: "휘닉스파크 렌탈샵 #ACE 요금표",
     sourceUrl: "https://xn--bj1bv3hs1ihwb9x6a2paz0kzqk.com/",
     confidence: "estimated",
-    verificationNote: "업체 사이트 요금표를 2026-12-12 확인했으며 시즌 표기가 없어 요청 기준으로 26/27에 분류했다. 사이트에 2021 저작권 표기가 있고 요금 갱신일은 확인되지 않아 가격 신뢰도는 추정으로 둔다. 반일권을 공식 4시간·야간권, 복합권을 6시간권에 대응했으나 업체가 정확한 시간 길이를 밝히지 않아 이 매핑도 추정이다. 운영자 별도 확인 없음.",
+    verificationNote: "업체 사이트 요금표를 2026-12-14 확인했으며 시즌 표기가 없어 요청 기준으로 26/27에 분류했다. 사이트에 2021 저작권 표기가 있고 요금 갱신일은 확인되지 않아 가격 신뢰도는 추정으로 둔다. 반일권을 공식 4시간·야간권, 복합권을 6시간권에 대응했으나 업체가 정확한 시간 길이를 밝히지 않아 이 매핑도 추정이다. 운영자 별도 확인 없음.",
     checkedAt,
     slots: phoenixSlots,
     hours: { short: "반일권", long: "복합권" },
@@ -194,7 +194,7 @@ export const phoenixShopUpdates2627: Record<string, ShopUpdate> = {
     liftTicketSalesAvailable: true,
     recommendationTags: ["26/27확인", "예약가", "리프트할인"]
   }),
-  "phoenix-feelgood": verifiedShop("2026-12-10")("공식 사이트의 단품 가격을 확인했습니다. 시즌 표기가 없어 요청 기준으로 26/27에 분류했습니다.", {
+  "phoenix-feelgood": verifiedShop(checkedAt)("공식 사이트의 단품 가격을 확인했습니다. 시즌 표기가 없어 요청 기준으로 26/27에 분류했습니다.", {
     url: "https://feelgoodshop.co.kr/22",
     sourceUrl: "https://feelgoodshop.co.kr/22",
     liftTicketSalesAvailable: true,

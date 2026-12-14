@@ -480,23 +480,154 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     season: "2026-2027",
     sourceName: "엘리시안 강촌 스키 이용요금",
     sourceUrl: "https://www.elysian.co.kr/about-gangchon/ski",
-    lastCheckedAt: "2026-11-26",
-    // 공식 페이지는 리프트 정상가 표만 게시한다. '기간별 우대율 안내'를 가리키지만 해당 표가 페이지에 없고 렌탈 요금도 없어 할인율·렌탈 가격은 등록하지 않는다.
-    discounts: [],
+    lastCheckedAt: "2026-12-14",
+    // 공식 페이지에 '기간별 우대율 안내' 표가 있어 할인율을 등록한다. 2026-11-26 확인 때는 표가 없어 할인율·렌탈 가격을 등록하지 않았었다.
+    periods: [
+      { label: "준성수기", range: "개장일~12/18, 3/1~폐장일" },
+      { label: "성수기", range: "12/19~2/28" }
+    ],
+    discounts: [
+      {
+        id: "member",
+        group: "verified",
+        title: "분양회원",
+        target: "본인 포함 4인 · 현장·App",
+        rates: { lift: 50, rental: 50, lesson: 40, sled: 30 },
+        altRates: { lift: 40, rental: 50, lesson: 30, sled: 30 },
+        highlight: true,
+        notes: ["현장·앱 모두 적용돼요.", "본인 포함 4인까지 적용돼요."]
+      },
+      {
+        id: "card-app",
+        group: "anyone",
+        title: "제휴카드 홈페이지",
+        target: "본인 포함 4인 · 홈페이지·App 구매 전용",
+        rates: { lift: 40, rental: 50, lesson: 30, sled: 30 },
+        altRates: { lift: 30, rental: 40, lesson: 20, sled: 30 },
+        highlight: true,
+        notes: ["홈페이지·앱 구매 전용이에요. 현장 구매는 아래 행을 확인하세요.", "본인 포함 4인까지 적용돼요.", "대상 카드사는 표에 따로 적혀 있지 않아요."]
+      },
+      {
+        id: "card-onsite",
+        group: "anyone",
+        title: "제휴카드 현장구매",
+        target: "본인 포함 4인 · 현장 구매",
+        rates: { lift: 35, rental: 40, lesson: 20, sled: 30 },
+        altRates: { lift: 25, rental: 30, lesson: 10, sled: 30 },
+        notes: ["현장 구매 전용이에요.", "본인 포함 4인까지 적용돼요.", "대상 카드사는 표에 따로 적혀 있지 않아요."]
+      },
+      {
+        id: "senior",
+        group: "verified",
+        title: "경로·국가유공자·장애인",
+        target: "본인 · 증빙 제시",
+        rates: { lift: 50, rental: 50 },
+        altRates: { lift: 40, rental: 50 },
+        notes: ["만 65세 이상 경로·국가유공자·장애인 본인에게 적용돼요.", "강습·눈썰매 할인은 없어요."]
+      },
+      {
+        id: "student",
+        group: "verified",
+        title: "대입수험생",
+        target: "본인 · 수험표 제시",
+        rates: { lift: 50, rental: 50, sled: 50 },
+        altRates: { lift: 50, rental: 50, sled: 50 },
+        notes: ["26년 12월 말까지 한정 적용돼요. 수험표를 제시해야 해요.", "강습 할인은 없어요."]
+      },
+      {
+        id: "itx",
+        group: "verified",
+        title: "ITX-청춘 이용고객",
+        target: "본인 · ITX-청춘 이용",
+        rates: { lift: 40, rental: 50, sled: 30 },
+        altRates: { lift: 40, rental: 50, sled: 30 },
+        notes: ["ITX-청춘 이용고객 본인에게 적용돼요.", "강습 할인은 없어요."]
+      },
+      {
+        id: "instructor",
+        group: "verified",
+        title: "스키지도자·패트롤",
+        target: "본인 · 자격 증빙",
+        rates: { lift: 50 },
+        altRates: { lift: 50, rental: 50 },
+        notes: ["준성수기에는 리프트만, 성수기에는 리프트·렌탈이 할인돼요.", "강습·눈썰매 할인은 없어요."]
+      }
+    ],
+    rental: {
+      label: "장비·의류 렌탈",
+      seasonNote: "공식 페이지에 '26/27' 시즌 표기는 없어요. 운영 기간(2026-11-28~2027-03 폐장일)으로 26/27 요금으로 반영했어요.",
+      discountNote: "부분 렌탈과 헬멧 대여는 할인에서 빠져요.",
+      discountCardItemIds: ["eq-set-4h", "eq-set-6h"],
+      example: {
+        liftSlot: "4h",
+        equipmentId: "eq-set-4h",
+        clothingId: "cloth-set-4h",
+        equipmentPriceLabels: { all: "대인" },
+        clothingPriceLabel: "대인·소인",
+        description: "4시간권 + 일반 장비 풀세트(4시간 이하, 대인) + 일반 의류 세트(4시간 이하)를 한 번에 빌리는 경우예요."
+      },
+      equipmentBasis: "4시간 이하 · 4시간 초과 기준",
+      equipment: [
+        { id: "eq-set-4h", label: "일반 장비 풀세트 4시간 이하", detail: "플레이트·부츠·폴 포함", prices: [{ label: "대인", price: 33_000 }, { label: "소인", price: 30_000 }], discountable: true },
+        { id: "eq-set-6h", label: "일반 장비 풀세트 4시간 초과", detail: "플레이트·부츠·폴 포함", prices: [{ label: "대인", price: 38_000 }, { label: "소인", price: 35_000 }], discountable: true },
+        { id: "eq-premium-4h", label: "프리미엄 장비 풀세트 4시간 이하", detail: "플레이트·부츠·폴 포함", prices: [{ label: "대인", price: 43_000 }, { label: "소인", price: 35_000 }], discountable: true },
+        { id: "eq-premium-6h", label: "프리미엄 장비 풀세트 4시간 초과", detail: "플레이트·부츠·폴 포함", prices: [{ label: "대인", price: 48_000 }, { label: "소인", price: 45_000 }], discountable: true },
+        { id: "part-plate-4h", label: "플레이트·데크 부분 렌탈 4시간 이하", detail: "부분 렌탈", prices: [{ label: "대인·소인", price: 20_000 }], discountable: false, discountLabel: "할인 적용 제외" },
+        { id: "part-plate-6h", label: "플레이트·데크 부분 렌탈 4시간 초과", detail: "부분 렌탈", prices: [{ label: "대인·소인", price: 25_000 }], discountable: false, discountLabel: "할인 적용 제외" },
+        { id: "part-boots-4h", label: "부츠 부분 렌탈 4시간 이하", detail: "부분 렌탈", prices: [{ label: "대인·소인", price: 15_000 }], discountable: false, discountLabel: "할인 적용 제외" },
+        { id: "part-boots-6h", label: "부츠 부분 렌탈 4시간 초과", detail: "부분 렌탈", prices: [{ label: "대인·소인", price: 20_000 }], discountable: false, discountLabel: "할인 적용 제외" }
+      ],
+      clothing: [
+        { id: "cloth-set-4h", label: "일반 의류 세트 4시간 이하", detail: "상·하의 세트", prices: [{ label: "대인·소인", price: 25_000 }], discountable: true },
+        { id: "cloth-set-6h", label: "일반 의류 세트 4시간 초과", detail: "상·하의 세트", prices: [{ label: "대인·소인", price: 30_000 }], discountable: true },
+        { id: "cloth-premium-4h", label: "프리미엄 의류 세트 4시간 이하", detail: "상·하의 세트", prices: [{ label: "대인·소인", price: 35_000 }], discountable: true },
+        { id: "cloth-premium-6h", label: "프리미엄 의류 세트 4시간 초과", detail: "상·하의 세트", prices: [{ label: "대인·소인", price: 40_000 }], discountable: true },
+        { id: "cloth-part-4h", label: "의류 부분 렌탈 4시간 이하", detail: "부분 렌탈", prices: [{ label: "대인·소인", price: 20_000 }], discountable: false, discountLabel: "할인 적용 제외" },
+        { id: "cloth-part-6h", label: "의류 부분 렌탈 4시간 초과", detail: "부분 렌탈", prices: [{ label: "대인·소인", price: 25_000 }], discountable: false, discountLabel: "할인 적용 제외" }
+      ],
+      protective: [
+        { id: "helmet-4h", label: "헬멧 4시간 이하", prices: [{ label: "대인", price: 5_000 }, { label: "소인", price: 3_000 }], discountable: false, discountLabel: "할인 적용 제외" },
+        { id: "helmet-6h", label: "헬멧 4시간 초과", prices: [{ label: "대인", price: 8_000 }, { label: "소인", price: 5_000 }], discountable: false, discountLabel: "할인 적용 제외" }
+      ],
+      howTo: [],
+      location: [{ label: "대여실", value: "스키·보드·스키복 대여실 (문의 033-260-2000)" }],
+      notices: [
+        "부분 렌탈과 헬멧 대여는 할인에서 빠져요. 리프트 1회권도 할인되지 않아요.",
+        "의류·부분 렌탈 요금은 대·소인 구분 없이 한 가지 가격이에요.",
+        "고글은 대여되지 않아요.",
+        "장비 대여 시간은 4시간 이하와 4시간 초과 두 구간이에요. 3시간권·4시간권에는 4시간 이하 요금, 6시간권에는 4시간 초과 요금이 적용돼요."
+      ]
+    },
     extras: [
       {
         label: "공식 판매대행 홈티켓 카드 전용 패키지",
         value: "리프트 + 장비 + 의류 70,000원 → 42,000원~(12/5~12/18), 49,000원~(12/19~2/28)",
         note: "NH채움카드(BC 제외)·신한카드·우리카드 전용이에요. 상품 구성(시간권)과 시즌은 판매처 상품 안내에서 확인하세요."
+      },
+      {
+        label: "신한카드 추가 혜택",
+        value: "리프트 할인 + 리프트 6H 발권 시 우동쿠폰 1매",
+        note: "1인 1매, 소진 시 종료예요."
+      },
+      {
+        label: "우리카드 추가 혜택",
+        value: "매주 금·토 야간 6시간 리프트권 구매 시 1+1",
+        note: "정상가 구매 시 당일 야간 6시간권 1매를 추가로 증정해요."
+      },
+      {
+        label: "NH농협카드 추가 혜택",
+        value: "월~금 야간 리프트·렌탈 4시간권 각 50% 할인",
+        note: "야간에만 적용돼요."
       }
     ],
     notices: [
-      "표의 가격은 할인 적용 전 정상가예요. 공식 페이지는 '기간별 우대율 안내'를 가리키지만 현재 할인율 표가 게시돼 있지 않아 할인가는 싣지 못했어요.",
+      "표의 가격은 할인 적용 전 정상가예요. '기간별 우대율 안내' 표가 있어 할인율도 함께 실었어요.",
       "주중은 월~금, 주말은 토·일·공휴일이에요. 소인은 2014년 이후 출생한 초등학생 이하(2027년 초등학교 졸업예정자 포함)이고 나이를 증명하는 서류가 필요해요. 36개월 미만은 리프트를 탈 수 없어요.",
       "시간권은 게이트를 처음 통과한 시점부터 계산하고 정설시간(17:00~18:30)은 포함되지 않아요. 당일 운영시간 안에서는 자유롭게 드나들 수 있지만 다음 날로 넘길 수 없어요.",
       "발권 후 취소·교환·재발급은 장당 2,000원의 수수료가 있고, 게이트를 통과한 뒤에는 환불·교환이 안 돼요.",
       "시간권은 스키·보드를 착용하고 올라가는(상행) 용도예요. 장비 없이 상행·하행을 하려면 1회권을 따로 사야 해요.",
-      "운영 기간은 2026년 11월 28일부터 3월 폐장일까지예요. 장비·의류 렌탈 요금은 공식 페이지에 없어요(스키·보드·스키복 대여실, 플레이트·부츠·폴 부분 대여 가능 · 문의 033-260-2000)."
+      "운영 기간은 2026년 11월 28일부터 3월 폐장일까지예요. 2026-12-14 기준 슬로프는 래빗 1면만 열려 있어요. 1면 특가는 따로 없어요.",
+      "장비·의류 렌탈은 스키·보드·스키복 대여실에서 해요. 부분 대여도 가능해요(문의 033-260-2000)."
     ]
   },
   {

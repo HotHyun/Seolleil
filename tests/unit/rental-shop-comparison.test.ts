@@ -162,9 +162,9 @@ describe("refreshed resorts price coverage", () => {
     {
       resortId: "elysian",
       slots: ["3h", "4h", "6h"],
-      withoutPrice: ["elysian-mobydic", "elysian-worldski"],
+      withoutPrice: ["elysian-worldski"],
       withoutPriceBySlot: {
-        "3h": ["elysian-canada", "elysian-mobydic", "elysian-worldski"]
+        "3h": ["elysian-canada", "elysian-worldski"]
       }
     },
     // 가격을 확인하지 못한 업체(목록만 있거나 25/26 값만 있는 곳)는 의류를 포함하면 가격 미확인으로 남는다.

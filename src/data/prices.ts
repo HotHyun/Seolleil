@@ -963,8 +963,8 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://www.elysian.co.kr/about-gangchon/ski",
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-11-26",
-    verificationNote: "공식 스키 이용요금 페이지의 리프트 정상가 표(대인·소인, 주중·주말) 기준(2026-11-26 확인). 소인 기준에 2027년 초등학교 졸업예정자가 명시되어 26/27 시즌 표다. 표에 없는 2시간·야간·종일권은 판매하지 않는 것으로 본다. 개장은 11월 25일 공지에 따라 12월 초로 안내된다.",
+    lastCheckedAt: "2026-12-14",
+    verificationNote: "공식 스키 이용요금 페이지의 리프트 정상가 표(대인·소인, 주중·주말) 기준(2026-12-14 재확인). 페이지에 '26/27' 문자 표기는 없지만 운영 기간 2026-11-28~2027-03 폐장일로 26/27 시즌 표다. 표에 없는 2시간·야간·종일권은 판매하지 않는 것으로 본다. 2026-11-28 개장, 2026-12-14 기준 슬로프 1/10면(래빗만) 오픈, 1면 특가는 없다.",
     slots: [
       { slot: "3h", dayType: "weekday", adult: 70000, child: 57000, replacementKey: "elysian|lift_ticket|3h|all|엘리시안 강촌 3h 리프트권", memo: "공식 주중(월~금) 3시간 대인 70,000원·소인 57,000원. 정상가이며 할인 전 가격이다." },
       { slot: "3h", dayType: "weekend", adult: 86000, child: 69000, replacementKey: "elysian|lift_ticket|3h|all|엘리시안 강촌 3h 리프트권", memo: "공식 주말·공휴일 3시간 대인 86,000원·소인 69,000원." },
@@ -1245,6 +1245,101 @@ const phoenixUpcomingRentalRules: RentalPriceRule[] = [
     priceMax: 10000,
     memo: "공식 보호장구 요금표 기준. 일반 헬멧 10,000원, 고급 헬멧 15,000원, 소인 헬멧 3,000원."
   }
+];
+
+const elysianUpcomingRentalCommon = {
+  rentalShopId: "elysian-official-rental",
+  resortId: "elysian",
+  providerType: "resort_official" as const,
+  season: UPCOMING_SEASON,
+  validFrom: "2026-11-01",
+  validTo: "2027-03-31",
+  sourceType: "official_site" as const,
+  sourceName: "엘리시안 강촌 스키 이용요금",
+  sourceUrl: "https://www.elysian.co.kr/about-gangchon/ski",
+  bookingUrl: "https://www.elysian.co.kr/about-gangchon/ski",
+  confidence: "confirmed" as const,
+  lastCheckedAt: "2026-12-14",
+  verifiedByHuman: true,
+  verificationNote: "공식 스키 이용요금 페이지의 렌탈(장비 및 의류)·렌탈(헬멧) 표 기준(2026-12-14 재확인). 페이지에 '26/27' 문자 표기는 없지만 운영 기간 2026-11-28~2027-03 폐장일로 26/27 시즌 표다. 장비·의류 요금은 4시간 이하와 4시간 초과 두 구간으로 나뉜다. 부분 렌탈과 헬멧 대여는 할인에서 제외된다. 고글은 대여되지 않는다."
+};
+// 공식 렌탈은 4시간 이하·4시간 초과 두 구간이다. 3시간권·4시간권에는 4시간 이하 요금, 6시간권에는 4시간 초과 요금을 묶는다.
+const elysianUpcomingRentalRules: RentalPriceRule[] = [
+  ...([
+    { timeSlot: "3h", price: 33000, premiumPrice: 43000, hoursLabel: "4시간 이하" },
+    { timeSlot: "4h", price: 33000, premiumPrice: 43000, hoursLabel: "4시간 이하" },
+    { timeSlot: "6h", price: 38000, premiumPrice: 48000, hoursLabel: "4시간 초과" }
+  ] as const).flatMap(({ timeSlot, price, premiumPrice, hoursLabel }) => (["ski", "snowboard"] as const).map(rideType => ({
+    ...elysianUpcomingRentalCommon,
+    id: `elysian-official-rental-equipment-${rideType}-${timeSlot}-26-27`,
+    itemType: "equipment" as const,
+    rideType,
+    ageGroup: "adult" as const,
+    timeSlot,
+    dayType: "all" as const,
+    label: `${rideType === "ski" ? "스키" : "보드"} 장비 풀세트 렌탈 (${hoursLabel})`,
+    representativePrice: price,
+    priceMin: price,
+    priceMax: price,
+    memo: `공식 장비 풀세트(플레이트·부츠·폴 포함) 일반 대인 요금 ${price.toLocaleString()}원. 소인 ${timeSlot === "6h" ? "35,000" : "30,000"}원. 프리미엄은 대인 ${premiumPrice.toLocaleString()}원·소인 ${timeSlot === "6h" ? "45,000" : "35,000"}원. 부분 렌탈은 플레이트&데크 ${timeSlot === "6h" ? "25,000" : "20,000"}원·부츠 ${timeSlot === "6h" ? "20,000" : "15,000"}원으로 별도 판매(프리미엄 부분 렌탈 없음).`
+  }))),
+  ...([
+    { timeSlot: "3h", price: 25000, premiumPrice: 35000, hoursLabel: "4시간 이하" },
+    { timeSlot: "4h", price: 25000, premiumPrice: 35000, hoursLabel: "4시간 이하" },
+    { timeSlot: "6h", price: 30000, premiumPrice: 40000, hoursLabel: "4시간 초과" }
+  ] as const).map(({ timeSlot, price, premiumPrice, hoursLabel }) => ({
+    ...elysianUpcomingRentalCommon,
+    id: `elysian-official-rental-clothing-${timeSlot}-26-27`,
+    itemType: "clothing" as const,
+    rideType: "all" as const,
+    ageGroup: "adult" as const,
+    timeSlot,
+    dayType: "all" as const,
+    label: `의류 풀세트 렌탈 (${hoursLabel})`,
+    representativePrice: price,
+    priceMin: price,
+    priceMax: price,
+    memo: `공식 의류 상·하의 세트 일반 요금 ${price.toLocaleString()}원(대·소인 구분 없음). 프리미엄은 ${premiumPrice.toLocaleString()}원. 부분 의류 렌탈은 일반 ${timeSlot === "6h" ? "25,000" : "20,000"}원으로 별도 판매(프리미엄 부분 렌탈 없음).`
+  })),
+  ...([
+    { timeSlot: "3h", equipmentPrice: 33000, clothingPrice: 25000 },
+    { timeSlot: "4h", equipmentPrice: 33000, clothingPrice: 25000 },
+    { timeSlot: "6h", equipmentPrice: 38000, clothingPrice: 30000 }
+  ] as const).map(({ timeSlot, equipmentPrice, clothingPrice }) => {
+    const price = equipmentPrice + clothingPrice;
+    return {
+      ...elysianUpcomingRentalCommon,
+      id: `elysian-official-rental-separate-sum-${timeSlot}-26-27`,
+      itemType: "equipment_clothing_package" as const,
+      rideType: "all" as const,
+      ageGroup: "adult" as const,
+      timeSlot,
+      dayType: "all" as const,
+      label: `장비·의류 별도 대여 합산 (${timeSlot})`,
+      representativePrice: price,
+      priceMin: price,
+      priceMax: price,
+      memo: `공식 묶음상품이 아니다. 일반 장비 풀세트 ${equipmentPrice.toLocaleString()}원과 일반 의류 세트 ${clothingPrice.toLocaleString()}원을 각각 대여할 때의 합계 ${price.toLocaleString()}원.`
+    };
+  }),
+  ...([
+    { timeSlot: "3h", price: 5000, childPrice: 3000, hoursLabel: "4시간 이하" },
+    { timeSlot: "4h", price: 5000, childPrice: 3000, hoursLabel: "4시간 이하" },
+    { timeSlot: "6h", price: 8000, childPrice: 5000, hoursLabel: "4시간 초과" }
+  ] as const).map(({ timeSlot, price, childPrice, hoursLabel }) => ({
+    ...elysianUpcomingRentalCommon,
+    id: `elysian-official-rental-helmet-${timeSlot}-26-27`,
+    itemType: "helmet" as const,
+    rideType: "all" as const,
+    ageGroup: "all" as const,
+    timeSlot,
+    dayType: "all" as const,
+    label: `헬멧 렌탈 (${hoursLabel})`,
+    representativePrice: price,
+    priceMin: price,
+    priceMax: price,
+    memo: `공식 헬멧 대인 요금 ${price.toLocaleString()}원, 소인 ${childPrice.toLocaleString()}원. 고글은 대여되지 않는다. 헬멧 대여는 할인에서 제외된다.`
+  }))
 ];
 
 const high1UpcomingRentalCommon = {
@@ -1539,6 +1634,7 @@ rentalPriceRules.push(
   ...high1UpcomingRentalRules,
   ...konjiamUpcomingRentalRules,
   ...phoenixUpcomingRentalRules,
+  ...elysianUpcomingRentalRules,
   ...konjiamShopRentalRules2627,
   ...jisanShopRentalRules2627,
   ...vivaldiShopRentalRules2627,

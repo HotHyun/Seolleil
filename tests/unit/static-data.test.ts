@@ -273,14 +273,15 @@ describe("static data validation", () => {
     const k2Rules = rentalPriceRules.filter((rule) => rule.rentalShopId === "elysian-kk-1381558584");
     const worldSkiRules = rentalPriceRules.filter((rule) => rule.rentalShopId === "elysian-worldski");
 
-    expect(shops.filter((shop) => !shop.id.endsWith("official-rental"))).toHaveLength(6);
+    expect(shops.filter((shop) => !shop.id.endsWith("official-rental"))).toHaveLength(5);
     expect(worldSki?.address).toContain("춘천시");
     expect(worldSki?.address).not.toContain("양산시");
     expect(vision).toMatchObject({ dataStatus: "verified_26_27", liftTicketSalesAvailable: true });
     expect(star).toMatchObject({ dataStatus: "verified_26_27", liftTicketSalesAvailable: true, pickupAvailable: true });
     expect(canada).toMatchObject({ dataStatus: "verified_26_27", liftTicketSalesAvailable: true });
     expect(k2).toMatchObject({ dataStatus: "verified_26_27", liftTicketSalesAvailable: true, url: expect.stringContaining("xn--k2-") });
-    expect(mobydic).toMatchObject({ dataStatus: "listed_25_26", phone: "010-4126-6776", url: "https://mobydickski.com/" });
+    // 모비딕은 2026-12-14에 데이터에서 아예 제외했다. 자사 사이트에 공개 렌탈 가격이 없고, 예약 연결처(네이버 스마트스토어) 가격만 있어 대표 가격으로 쓰지 않기로 했다.
+    expect(mobydic).toBeUndefined();
     expect(shops.some((shop) => ["elysian-leisure-friend", "elysian-mc-snow", "elysian-winter-and-ski", "elysian-kk-1430850658", "elysian-kk-1252930473", "elysian-kk-19880870", "elysian-kk-455593549", "elysian-kk-15418841"].includes(shop.id))).toBe(false);
     expect(new Set(visionRules.map((rule) => rule.season))).toEqual(new Set(["2026-2027"]));
     expect(visionRules.find((rule) => rule.id === "elysian-vision-equipment-ski-3h-26-27")).toMatchObject({ representativePrice: 10000, listPrice: undefined, timeSlot: "3h" });
@@ -297,7 +298,6 @@ describe("static data validation", () => {
     expect(k2Rules.find((rule) => rule.id === "elysian-kk-1381558584-equipment-ski-6h-26-27")).toMatchObject({ representativePrice: 25000, timeSlot: "6h" });
     expect(worldSkiRules.find((rule) => rule.id === "elysian-worldski-lift-package-3h-weekday-offseason-26-27")).toMatchObject({ representativePrice: 47800, listPrice: 49800, validTo: "2026-12-18" });
     expect(worldSkiRules.find((rule) => rule.id === "elysian-worldski-lift-package-6h-weekend-peak-26-27")).toMatchObject({ representativePrice: 70000, listPrice: 72000, validFrom: "2026-12-19" });
-    expect(rentalPriceRules.some((rule) => rule.rentalShopId === "elysian-mobydic")).toBe(false);
   });
 
   it("keeps the researched Oak Valley rental directory and verified prices separated", () => {

@@ -173,7 +173,7 @@ describe("refreshed resorts price coverage", () => {
     { resortId: "o2", slots: ["4h", "night", "full_day"], withoutPrice: ["o2-resort-package", "o2-snow-world"] },
     { resortId: "edenvalley", slots: ["2h", "3h", "4h", "6h", "night", "full_day"], withoutPrice: [] as string[] },
     { resortId: "alpensia", slots: ["4h", "night", "full_day", "7h"], withoutPrice: ["alpensia-discovery", "alpensia-tatata", "alpensia-waug-rental"] },
-    { resortId: "oakvalley", slots: ["4h", "night", "full_day"], withoutPrice: ["oakvalley-advance", "oakvalley-ski1004", "oakvalley-mongski", "oakvalley-better-ski", "oakvalley-snb", "oakvalley-kang-pro", "oakvalley-maru", "oakvalley-cat-ski", "oakvalley-kk-2139504484", "oakvalley-kk-1594414369", "oakvalley-kk-1191110680", "oakvalley-kk-1899737316", "oakvalley-kk-12557804", "oakvalley-kk-921912297", "oakvalley-firstclub"] }
+    { resortId: "oakvalley", slots: ["4h", "night", "full_day"], withoutPrice: ["oakvalley-ski1004", "oakvalley-mongski", "oakvalley-better-ski", "oakvalley-snb", "oakvalley-maru", "oakvalley-cat-ski", "oakvalley-kk-2139504484", "oakvalley-kk-1594414369", "oakvalley-kk-1191110680", "oakvalley-kk-1899737316", "oakvalley-kk-12557804", "oakvalley-kk-921912297", "oakvalley-firstclub"], withoutPriceBySlot: { full_day: ["oakvalley-advance", "oakvalley-ski1004", "oakvalley-mongski", "oakvalley-better-ski", "oakvalley-snb", "oakvalley-maru", "oakvalley-cat-ski", "oakvalley-kk-2139504484", "oakvalley-kk-1594414369", "oakvalley-kk-1191110680", "oakvalley-kk-1899737316", "oakvalley-kk-12557804", "oakvalley-kk-921912297", "oakvalley-firstclub"] } }
   ] as const;
 
   it.each(cases)("prices every external $resortId shop on its sellable lift slots", testCase => {

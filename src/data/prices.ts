@@ -13,6 +13,7 @@ import { wellihilliShopRentalRules2627 } from "@/data/wellihilli-rental-shops-26
 import { o2ShopRentalRules2627 } from "@/data/o2-rental-shops-26-27";
 import { edenvalleyShopRentalRules2627 } from "@/data/edenvalley-rental-shops-26-27";
 import { alpensiaShopRentalRules2627 } from "@/data/alpensia-rental-shops-26-27";
+import { oakvalleyShopRentalRules2627 } from "@/data/oakvalley-rental-shops-26-27";
 
 const seasonStart = "2025-12-01";
 const seasonEnd = "2026-03-31";
@@ -618,7 +619,7 @@ function rentalSeedForShop(shopId: string): RentalSeed {
 }
 
 // 지난 시즌 요금표를 항목별로 직접 적은 업체. 아래의 대표값 규칙(없으면 추정 기본값)을 만들지 않는다.
-const itemizedPreviousSeasonShopIds = new Set([...jisanShopRentalRules2627, ...vivaldiShopRentalRules2627, ...yongpyongShopRentalRules2627, ...phoenixShopRentalRules2627, ...elysianShopRentalRules2627, ...mujuShopRentalRules2627, ...edenvalleyShopRentalRules2627, ...alpensiaShopRentalRules2627].filter(rule => rule.season === CURRENT_SEASON).map(rule => rule.rentalShopId));
+const itemizedPreviousSeasonShopIds = new Set([...jisanShopRentalRules2627, ...vivaldiShopRentalRules2627, ...yongpyongShopRentalRules2627, ...phoenixShopRentalRules2627, ...elysianShopRentalRules2627, ...mujuShopRentalRules2627, ...edenvalleyShopRentalRules2627, ...alpensiaShopRentalRules2627, ...oakvalleyShopRentalRules2627].filter(rule => rule.season === CURRENT_SEASON).map(rule => rule.rentalShopId));
 
 export const rentalPriceRules: RentalPriceRule[] = rentalShops.flatMap((shop) => {
   if (itemizedPreviousSeasonShopIds.has(shop.id)) return [];
@@ -899,11 +900,11 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://oakvalley.co.kr/ski/introduction/charge-info",
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-11-26",
-    verificationNote: "공식 요금안내 페이지의 '26/27시즌' 리프트 정상요금 표(2026-11-26 확인). 개장일이 '오픈일'로만 표기되어 가격 규칙은 시즌 초부터 둔다. 소인 가격은 표에 없다. 표에 없는 2·3·6시간권은 판매하지 않는 것으로 본다. 단일(오전·오후·야간) 66,000원, 복합(주간 8시간·오야) 80,000원이며 오야 복합권(13:00~22:00 주중/23:00 주말)은 시간권 슬롯에 맞지 않아 넣지 않았다.",
+    lastCheckedAt: "2026-12-14",
+    verificationNote: "공식 요금안내 페이지의 '26/27시즌' 리프트 정상요금 표(2026-12-14 재확인). 개장일이 '오픈일'로만 표기되어 가격 규칙은 시즌 초부터 둔다. 소인 가격은 표에 없다. 표에 없는 2·3·6시간권은 판매하지 않는 것으로 본다. 단일(오전·오후·야간) 66,000원, 복합(주간 8시간·오야) 80,000원이며 오야 복합권(13:00~22:00 주중/23:00 주말)은 시간권 슬롯에 맞지 않아 넣지 않았다. 2026-12-14 기준 미개장(슬로프 5면 전부 CLOSE), 오픈 목표일 2026-12-24(목, I·G·F 3면부터), 폐장일 2027.2.20. 야간 운영은 당일 공지 기준 12/25부터(요금 페이지에는 12/24로 표기).",
     slots: [
       { slot: "4h", adult: 66000, replacementKey: "oakvalley|lift_ticket|4h|all|오크밸리 4h 리프트권", memo: "공식 단일 오전권(09:00~13:00)·오후권(13:00~17:00) 4시간, 가격 동일." },
-      { slot: "night", adult: 66000, replacementKey: "oakvalley|lift_ticket|night|all|오크밸리 night 리프트권", memo: "공식 단일 야간권(주중 18:30~22:00 3.5시간, 주말 18:30~23:00 5시간). 야간 운영은 2026-12-11~폐장일(2/15~2/18, 2/21 제외)." },
+      { slot: "night", adult: 66000, replacementKey: "oakvalley|lift_ticket|night|all|오크밸리 night 리프트권", memo: "공식 단일 야간권(주중 18:30~22:00 3.5시간, 주말 18:30~23:00 4.5시간). 야간 운영은 2026-12-25~폐장일(2/15~2/18, 2/21 제외)." },
       { slot: "full_day", adult: 80000, replacementKey: "oakvalley|lift_ticket|full_day|all|오크밸리 full_day 리프트권", memo: "공식 복합 주간권(09:00~17:00, 8시간)." }
     ]
   },
@@ -1648,7 +1649,7 @@ const oakvalleyUpcomingRentalRules = slotRentalRules({
     ski: "oakvalley|oakvalley-official-rental|equipment|all|all|ski|adult|스키 장비 렌탈",
     snowboard: "oakvalley|oakvalley-official-rental|equipment|all|all|snowboard|adult|보드 장비 렌탈"
   },
-  verificationNote: "공식 요금안내 페이지의 '26/27시즌' 장비렌탈 정상요금 표(2026-11-26 확인). 의류 렌탈 가격은 페이지에 없다. 오야 복합(13:00~22:00 주중/23:00 주말) 35,000원은 시간권 슬롯에 맞지 않아 넣지 않았다.",
+  verificationNote: "공식 요금안내 페이지의 '26/27시즌' 장비렌탈 정상요금 표(2026-12-14 재확인). 의류 렌탈 가격은 페이지에 없다. 오야 복합(13:00~22:00 주중/23:00 주말) 35,000원은 시간권 슬롯에 맞지 않아 넣지 않았다. 렌탈 오후는 13:30 시작(리프트 오후 13:00 시작과 다름).",
   slots: [
     { timeSlot: "4h", label: "단일 오전·오후(4시간)", equipment: 28000 },
     { timeSlot: "night", label: "단일 야간", equipment: 28000 },
@@ -1765,6 +1766,7 @@ rentalPriceRules.push(
   ...edenvalleyShopRentalRules2627,
   ...o2OfficialRentalRules2627,
   ...alpensiaShopRentalRules2627,
+  ...oakvalleyShopRentalRules2627,
   ...upcomingOfficialRentalRules({
     resortId: "yongpyong",
     sourceName: "모나용평 26/27시즌 장비·의류 렌탈 요금",

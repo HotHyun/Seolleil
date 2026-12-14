@@ -1363,22 +1363,20 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     season: "2026-2027",
     sourceName: "오크밸리 스키 요금안내",
     sourceUrl: "https://oakvalley.co.kr/ski/introduction/charge-info",
-    lastCheckedAt: "2026-11-26",
+    lastCheckedAt: "2026-12-14",
     slotLabels: { "4h": "오전·오후권(4시간)", night: "야간권", full_day: "주간권(8시간)" },
     periods: [
-      { label: "일반 기간", range: "특별할인 기간 외" },
-      { label: "특별할인", range: "12/11~12/18, 2/15~2/21" }
+      { label: "할인 적용 기간", range: "2026.12.24~폐장일" }
     ],
     discounts: [
       {
         id: "card",
         group: "anyone",
-        title: "제휴카드(NH농협·신한)",
-        target: "NH농협카드 · 신한카드 · 리프트·렌탈 공통",
+        title: "제휴카드(신한·NH농협·우리)",
+        target: "신한카드 · NH농협카드 · 우리카드 · 리프트·렌탈 공통",
         rates: { lift: 40, rental: 40, weekend: { lift: 30, rental: 30 } },
-        altRates: { lift: 60, rental: 60, weekend: { lift: 40, rental: 40 } },
         highlight: true,
-        notes: ["신한카드로 월요일에 방문하면 리프트가 45%예요(주중만).", "특별할인 기간에는 NH농협·신한카드가 주중 60%, 주말·공휴일 40%예요."]
+        notes: ["신한카드로 월요일에 방문하면 리프트가 45%예요(주중만).", "특별할인 기간(12/11~12/18, 2/15~2/21) 60%/40% 문구는 2026-12-14 페이지에서 사라졌어요."]
       },
       {
         id: "toss",
@@ -1393,9 +1391,9 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         group: "anyone",
         title: "오크밸리 객실 투숙객",
         target: "예약 확인증 지참 · 객실 1실당 1일 4매",
-        rates: { lift: 50, rental: 50, weekend: { lift: 40, rental: 40 } },
+        rates: { lift: 50, weekend: { lift: 40 } },
         highlight: true,
-        notes: ["예약 확인증을 가져가세요. 객실 1실당 하루 4매까지 발급돼요."]
+        notes: ["예약 확인증을 가져가세요. 객실 1실당 하루 4매까지 발급돼요.", "렌탈 할인은 없어요(공식 페이지에 '-' 표기)."]
       },
       {
         id: "local",
@@ -1443,7 +1441,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
       equipmentBasis: "대인 요금(소인 요금은 표에 없음)",
       equipment: [
         { id: "eq-4h", label: "단일 오전·오후 4시간", detail: "오전 09:00~13:00 · 오후 13:30~17:00", prices: [{ label: "요금", price: 28_000 }], discountable: true },
-        { id: "eq-night", label: "단일 야간", detail: "주중 18:30~22:00(3.5시간) · 주말 18:30~23:00(5시간)", prices: [{ label: "요금", price: 28_000 }], discountable: true },
+        { id: "eq-night", label: "단일 야간", detail: "주중 18:30~22:00(3.5시간) · 주말 18:30~23:00(4.5시간)", prices: [{ label: "요금", price: 28_000 }], discountable: true },
         { id: "eq-day", label: "복합 주간 8시간", detail: "09:00~17:00", prices: [{ label: "요금", price: 35_000 }], discountable: true },
         { id: "eq-late", label: "복합 오야", detail: "주중 13:00~22:00(7.5시간) · 주말 13:00~23:00(9시간)", prices: [{ label: "요금", price: 35_000 }], discountable: true }
       ],
@@ -1457,12 +1455,13 @@ export const resortLiftGuides: ResortLiftGuide[] = [
       ]
     },
     extras: [
-      { label: "오야 복합 리프트(13:00~22:00 주중 / 23:00 주말)", value: "80,000원", note: "주중 7.5시간, 주말 9시간이에요. 장비는 35,000원이에요." }
+      { label: "오야 복합 리프트(13:00~22:00 주중 / 23:00 주말)", value: "80,000원", note: "주중 7.5시간, 주말 9시간이에요. 장비는 35,000원이에요." },
+      { label: "26/27시즌권(전일)", value: "230,000원", note: "주중 시즌권 110,000원, 전일 통합+눈놀이동산 270,000원, 장비렌탈 시즌권 180,000원, 발급비 30,000원. 판매 2026.10.31~개장 전일." }
     ],
     notices: [
       "표의 리프트 요금은 단일 오전·오후·야간 66,000원, 복합 주간·오야 80,000원이고 소인 요금은 표에 없어요.",
-      "모든 할인의 적용 기간은 2026년 12월 11일부터 폐장일까지예요.",
-      "야간 운영은 2026년 12월 11일부터 폐장일까지예요(2/15~2/18, 2/21 제외). 안전상 리프트권을 가진 사람만 게이트에 들어갈 수 있어요.",
+      "모든 할인의 적용 기간은 2026년 12월 24일부터 폐장일까지예요.",
+      "야간 운영은 2026년 12월 25일부터 폐장일까지예요(2/15~2/18, 2/21 제외). 당일 공지 기준이며 요금 페이지에는 12월 24일로 표기돼 있어요. 안전상 리프트권을 가진 사람만 게이트에 들어갈 수 있어요.",
       "주중은 월~금, 주말은 토·일·공휴일이에요. 할인가는 공식 할인율로 계산한 참고값이에요."
     ]
   },

@@ -304,7 +304,7 @@ describe("static data validation", () => {
     const shops = getRentalShopsForResort("oakvalley");
 
     expect(shops.filter((shop) => !shop.id.endsWith("official-rental")).length).toBeGreaterThanOrEqual(9);
-    expect(shops.some((shop) => shop.id === "oakvalley-advance" && shop.dataStatus === "verified_25_26")).toBe(true);
+    expect(shops.some((shop) => shop.id === "oakvalley-advance" && shop.dataStatus === "verified_26_27")).toBe(true);
     expect(shops.some((shop) => shop.id === "oakvalley-mongski" && shop.address?.includes("구재로 282"))).toBe(true);
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "oakvalley-advance" && rule.representativePrice === 14250)).toBe(true);
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "oakvalley-snb")).toBe(false);

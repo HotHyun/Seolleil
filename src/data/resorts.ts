@@ -10,6 +10,7 @@ import { mujuShopUpdates2627 } from "@/data/muju-rental-shops-26-27";
 import { o2AddedRentalShops, o2ShopUpdates2627 } from "@/data/o2-rental-shops-26-27";
 import { edenvalleyAddedRentalShops, edenvalleyShopUpdates2627 } from "@/data/edenvalley-rental-shops-26-27";
 import { alpensiaAddedRentalShops, alpensiaShopUpdates2627 } from "@/data/alpensia-rental-shops-26-27";
+import { oakvalleyShopUpdates2627 } from "@/data/oakvalley-rental-shops-26-27";
 import type { RentalShop, SkiResort } from "@/lib/types";
 import { rentalLocationRecords } from "@/data/rental-locations";
 import { verifiedRentalShops2526 } from "@/data/verified-rental-shops-25-26";
@@ -819,7 +820,7 @@ const verifiedLegacyRentalShopIds = new Set([
 ]);
 
 for (const shop of rentalShops) {
-  Object.assign(shop, konjiamShopUpdates2627[shop.id], jisanShopUpdates2627[shop.id], vivaldiShopUpdates2627[shop.id], high1ShopUpdates2627[shop.id], yongpyongShopUpdates2627[shop.id], wellihilliShopUpdates2627[shop.id], phoenixShopUpdates2627[shop.id], elysianShopUpdates2627[shop.id], mujuShopUpdates2627[shop.id], o2ShopUpdates2627[shop.id], edenvalleyShopUpdates2627[shop.id], alpensiaShopUpdates2627[shop.id]);
+  Object.assign(shop, konjiamShopUpdates2627[shop.id], jisanShopUpdates2627[shop.id], vivaldiShopUpdates2627[shop.id], high1ShopUpdates2627[shop.id], yongpyongShopUpdates2627[shop.id], wellihilliShopUpdates2627[shop.id], phoenixShopUpdates2627[shop.id], elysianShopUpdates2627[shop.id], mujuShopUpdates2627[shop.id], o2ShopUpdates2627[shop.id], edenvalleyShopUpdates2627[shop.id], alpensiaShopUpdates2627[shop.id], oakvalleyShopUpdates2627[shop.id]);
   const location = rentalLocationRecords[shop.id as keyof typeof rentalLocationRecords];
   if (location) {
     shop.latitude = location.latitude;

@@ -949,7 +949,8 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://www.alpensia.com/ski/use-cost-lift.do",
     validFrom: "2026-12-01",
     validTo: "2027-03-07",
-    verificationNote: "공식 페이지의 '26/27 시즌' 리프트 요금 표(대인·소인) 기준. 개장일은 '오픈일'로만 표기되어 시작일은 12월 1일로 두었다.",
+    lastCheckedAt: "2026-12-14",
+    verificationNote: "공식 페이지의 '26/27 시즌' 리프트 요금 표(대인·소인) 기준(2026-12-14 라이브 재확인). 스키장은 11월 28일 개장 후 12월 8~11일 임시 휴장, 12월 12일 재개장. 2026년 12월 14일 기준 알파 1면만 운영 중. 개장일은 '오픈일'로만 표기되어 시작일은 12월 1일로 두었다.",
     slots: [
       { slot: "4h", adult: 59000, child: 48000, memo: "오전권(09:00~13:00)·오후권(13:00~17:00) 4시간, 가격 동일." },
       { slot: "night", adult: 46000, child: 35000, memo: "야간권 18:30~21:30(3시간). 야간 운영은 2026-12-19~2027-02-13." },
@@ -1630,7 +1631,7 @@ const alpensiaUpcomingRentalRules = slotRentalRules({
     clothing: "alpensia|alpensia-official-rental|clothing|all|all|all|adult|의류 세트 렌탈",
     package: "alpensia|alpensia-official-rental|equipment_clothing_package|all|all|all|adult|장비 + 의류 패키지"
   },
-  verificationNote: "공식 렌탈 표(2026-11-26 확인)에 시즌 표기는 없지만 같은 페이지의 운영 일정이 26/27(2027-03-07 폐장)이다. 당일권(11시간) 장비 50,000원·의류 35,000원은 리프트 시간권 슬롯에 맞지 않아 넣지 않았다.",
+  verificationNote: "공식 렌탈 표(2026-12-14 재확인)에 시즌 표기는 없지만 같은 페이지의 운영 일정이 26/27(2027-03-07 폐장)이다. 당일권(11시간) 장비 50,000원·의류 35,000원은 리프트 시간권 슬롯에 맞지 않아 넣지 않았다.",
   slots: [
     { timeSlot: "4h", label: "오전·오후권(4시간)", equipment: 32000, childEquipment: 26000, clothing: 20000 },
     { timeSlot: "night", label: "야간권(3시간)", equipment: 32000, childEquipment: 26000, clothing: 20000 },

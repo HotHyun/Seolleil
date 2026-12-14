@@ -1467,7 +1467,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     season: "2026-2027",
     sourceName: "알펜시아 스키700 리프트 요금",
     sourceUrl: "https://www.alpensia.com/ski/use-cost-lift.do",
-    lastCheckedAt: "2026-11-26",
+    lastCheckedAt: "2026-12-14",
     slotLabels: { "4h": "오전·오후권(4시간)", "7h": "후야권(7시간)", night: "야간권(3시간)", full_day: "주간권(8시간)" },
     periods: [
       { label: "비수기", range: "기간은 공식 안내에 없어요" },
@@ -1565,7 +1565,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         { id: "eq-half", label: "오전·오후·야간권", detail: "오전 09:00~13:00 · 오후 13:00~17:00 · 야간 18:30~21:30", prices: [{ label: "대인", price: 32_000 }, { label: "소인", price: 26_000 }], discountable: true },
         { id: "eq-day", label: "주간권·후야권", detail: "주간 09:00~17:00(8시간) · 후야 13:00~17:00, 18:30~21:30(7시간)", prices: [{ label: "대인", price: 40_000 }, { label: "소인", price: 31_000 }], discountable: true },
         { id: "eq-full", label: "당일권", detail: "09:00~17:00, 18:30~21:30(11시간)", prices: [{ label: "대인", price: 50_000 }, { label: "소인", price: 40_000 }], discountable: true },
-        { id: "part-half", label: "장비 부분품 반일권", detail: "대·소인 같은 요금", prices: [{ label: "요금", price: 10_000 }], discountable: false },
+        { id: "part-half", label: "장비 부분품 반일권", detail: "대·소인 같은 요금", prices: [{ label: "요금", price: 12_000 }], discountable: false },
         { id: "part-day", label: "장비 부분품 주간권·후야권", prices: [{ label: "요금", price: 15_000 }], discountable: false },
         { id: "part-full", label: "장비 부분품 당일권", prices: [{ label: "요금", price: 22_000 }], discountable: false }
       ],
@@ -1590,6 +1590,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
       "공식 리프트 요금표는 '26/27 시즌'으로 게시돼 있고 대인·소인 가격이 있어요. 1회권은 판매하지 않아요.",
       "신한·우리카드와 지역주민 할인의 비수기·성수기 날짜는 공식 안내에 없어요. 방문 전 확인하세요.",
       "주간 운영은 오픈일~12월 18일, 2월 14일~3월 7일이고 야간 운영은 12월 19일~2월 13일이에요. 슬로프 정설시간은 17:00~18:30이에요.",
+      "스키장은 2026년 11월 28일 개장 후 12월 8~11일 임시 휴장했다가 12월 12일 재개장했어요. 2026년 12월 14일 기준 알파 1면만 운영 중이에요.",
       "표의 할인가는 공식 할인율로 계산한 참고값이에요."
     ]
   }

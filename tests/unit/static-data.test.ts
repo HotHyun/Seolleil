@@ -169,17 +169,18 @@ describe("static data validation", () => {
 
     expect(shops.filter((shop) => !shop.id.endsWith("official-rental")).length).toBeGreaterThanOrEqual(9);
     expect(shops.some((shop) => shop.id === "alpensia-ski911" && shop.dataStatus === "verified_25_26" && shop.pickupAvailable)).toBe(true);
-    expect(shops.some((shop) => shop.id === "alpensia-kind-ski" && shop.dataStatus === "verified_26_27")).toBe(true);
-    expect(shops.some((shop) => shop.id === "alpensia-beaver" && shop.dataStatus === "verified_26_27" && shop.liftTicketSalesAvailable)).toBe(true);
-    expect(["alpensia-kk-2016256650", "alpensia-white-sports"].every((id) => shops.some((shop) => shop.id === id && shop.dataStatus === "verified_26_27" && shop.latitude !== undefined && shop.longitude !== undefined))).toBe(true);
+    expect(shops.some((shop) => shop.id === "alpensia-kind-ski" && shop.dataStatus === "verified_25_26")).toBe(true);
+    expect(shops.some((shop) => shop.id === "alpensia-beaver" && shop.dataStatus === "verified_25_26" && shop.liftTicketSalesAvailable)).toBe(true);
+    expect(shops.some((shop) => shop.id === "alpensia-kk-2016256650" && shop.dataStatus === "verified_26_27" && shop.latitude !== undefined && shop.longitude !== undefined)).toBe(true);
+    expect(shops.some((shop) => shop.id === "alpensia-white-sports" && shop.dataStatus === "verified_25_26" && shop.latitude !== undefined && shop.longitude !== undefined)).toBe(true);
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "alpensia-ski911")).toBe(true);
-    expect(rule("alpensia-beaver-equipment-ski-4h-26-27")).toMatchObject({ representativePrice: 20000, season: "2026-2027" });
-    expect(rule("alpensia-beaver-lift-package-4h-weekday-26-27")).toMatchObject({ representativePrice: 55500, includesClothing: false });
-    expect(rule("alpensia-beaver-lift-package-7h-weekend-clothing-26-27")).toMatchObject({ representativePrice: 96000, includesClothing: true });
+    expect(rule("alpensia-beaver-equipment-ski-4h-25-26")).toMatchObject({ representativePrice: 20000, season: "2025-2026" });
+    expect(rule("alpensia-beaver-lift-package-4h-weekday-25-26")).toMatchObject({ representativePrice: 55500, includesClothing: false });
+    expect(rule("alpensia-beaver-lift-package-7h-weekend-clothing-25-26")).toMatchObject({ representativePrice: 96000, includesClothing: true });
     expect(rule("alpensia-kk-2016256650-equipment-ski-4h-26-27")).toMatchObject({ representativePrice: 20000, listPrice: 25000 });
     expect(rule("alpensia-kk-2016256650-clothing-7h-26-27")).toMatchObject({ representativePrice: 30000, listPrice: 40000 });
     expect(rule("alpensia-kk-2016256650-lift-4h-weekday-26-27")).toMatchObject({ representativePrice: 35500 });
-    expect(rule("alpensia-white-sports-equipment-ski-7h-26-27")).toMatchObject({ representativePrice: 25000 });
+    expect(rule("alpensia-white-sports-equipment-ski-7h-25-26")).toMatchObject({ representativePrice: 25000 });
     expect(getSellableLiftSlots("alpensia", "2026-12-12")).toEqual(["4h", "7h", "night", "full_day"]);
     expect(getSellableLiftSlots("alpensia", "2027-01-13")).toEqual(["4h", "7h", "night", "full_day"]);
     expect(getSellableLiftSlots("alpensia", "2027-02-27")).toEqual(["4h", "7h", "night", "full_day"]);

@@ -360,8 +360,8 @@ export const resorts: SkiResort[] = [
     address: "경상남도 양산시 원동면 어실로 1206",
     officialUrl: "https://www.edenvalley.co.kr/",
     slopeStatusUrl: "https://www.edenvalley.co.kr/ski/View.asp?location=01",
-    liftTicketUrl: "https://www.edenvalley.co.kr/",
-    rentalUrl: "https://www.edenvalley.co.kr/",
+    liftTicketUrl: "https://golf.edenvalley.co.kr/Club/view.asp?location=06",
+    rentalUrl: "https://golf.edenvalley.co.kr/Club/view.asp?location=06",
     shuttleUrl: "https://edenvalley.co.kr/CS/View.asp?location=06",
     lodgingUrl: "https://www.edenvalley.co.kr/Reservation/Reser_Reservation.asp",
     mapLinks: {

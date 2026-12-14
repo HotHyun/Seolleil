@@ -1,6 +1,6 @@
 import { getShopStartingPrice } from "@/lib/guides";
 import { describe, expect, it } from "vitest";
-import { rentalPriceRules } from "@/data/prices";
+import { priceRules, rentalPriceRules } from "@/data/prices";
 import { seasonResearchRecords } from "@/data/season-research";
 import { getNearbyLodgingsForResort, nearbyLodgings } from "@/data/resort-map";
 import { getResortStory } from "@/data/resort-content";
@@ -251,8 +251,16 @@ describe("static data validation", () => {
 
     expect(new Set(externalShops.map((shop) => shop.id))).toEqual(new Set(["edenvalley-modooski", "edenvalley-kk-176524732", "edenvalley-ganzitag"]));
     expect(externalShops.every((shop) => shop.dataStatus === "verified_26_27" && shop.url)).toBe(true);
-    expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-modooski-equipment-ski-all-26-27")).toMatchObject({ season: "2026-2027", representativePrice: 10000 });
-    expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-modooski-lift-package-4h-weekday-26-27")).toMatchObject({ representativePrice: 40000, childPrice: 33000 });
+    expect(priceRules.find((rule) => rule.id === "edenvalley-lift-4h-26-27")).toMatchObject({ season: "2026-2027", adultPrice: 55000, childPrice: 44000 });
+    expect(priceRules.find((rule) => rule.id === "edenvalley-lift-full_day-26-27")).toMatchObject({ season: "2026-2027", adultPrice: 77000, childPrice: 62000 });
+    expect(getSellableLiftSlots("edenvalley", "2027-01-16")).toEqual(["4h", "full_day"]);
+    expect(shops.find((shop) => shop.id === "edenvalley-official-rental")).toMatchObject({ dataStatus: "verified_26_27", liftTicketSalesAvailable: true });
+    expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-official-rental-equipment-ski-26-27")).toMatchObject({ representativePrice: 22000, priceMax: 31000, season: "2026-2027" });
+    expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-official-rental-clothing-26-27")).toMatchObject({ representativePrice: 17000, priceMax: 24000 });
+    expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-official-rental-package-26-27")).toMatchObject({ representativePrice: 39000, priceMax: 55000 });
+    expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-modooski-equipment-ski-all-weekday-26-27")).toMatchObject({ season: "2026-2027", representativePrice: 10000 });
+    expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-modooski-equipment-ski-all-weekend-26-27")).toMatchObject({ season: "2026-2027", representativePrice: 15000 });
+    expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-modooski-lift-package-4h-weekday-26-27")).toMatchObject({ representativePrice: 46000, childPrice: 39000 });
     expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-kk-176524732-lift-package-4h-weekday-26-27")).toMatchObject({ representativePrice: 40000, childPrice: 33000 });
     expect(rentalPriceRules.find((rule) => rule.id === "edenvalley-ganzitag-lift-package-5h-weekday-26-27")).toMatchObject({ representativePrice: 53000, childPrice: 44000 });
     expect(rentalPriceRules.find((rule) => rule.rentalShopId === "edenvalley-kk-176524732" && rule.itemType === "lift_ticket" && rule.timeSlot === "4h" && rule.referenceSeason === "2025-2026")).toMatchObject({ representativePrice: 40000, referenceSeason: "2025-2026" });
@@ -502,7 +510,7 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 56,
+      completedTargetCount: 60,
       progressPercent: 9,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
@@ -514,14 +522,14 @@ describe("static data validation", () => {
     expect(new Set(priorityOneIds)).toEqual(new Set(["high1", "vivaldi", "yongpyong", "phoenix"]));
     expect(new Set(priorityTwoIds)).toEqual(new Set(["konjiam", "jisan", "elysian", "wellihilli", "alpensia"]));
     expect(new Set(priorityThreeIds)).toEqual(new Set(["oakvalley", "o2", "muju", "edenvalley"]));
-    const partiallyPublished = new Set(["vivaldi", "konjiam", "yongpyong", "alpensia", "high1", "wellihilli", "oakvalley", "phoenix", "elysian", "muju", "jisan"]);
+    const partiallyPublished = new Set(["vivaldi", "konjiam", "yongpyong", "alpensia", "high1", "wellihilli", "oakvalley", "phoenix", "elysian", "muju", "jisan", "edenvalley"]);
     // 오투는 공식 렌탈 26/27 요금이 25/26 참고가를 전부 대체해 렌탈은 확정(confirmed) 상태다. 리프트는 아직 검토 중이다.
     const confirmedRentalPublished = new Set(["o2"]);
     // 오투는 공식·외부 렌탈 일부를 반영했지만 기존 여행예약처 가격은 아직 대체하지 않았다.
     const liftOnlyPublished = new Set<string>();
     // 지산은 2026-12-14에 공식 리프트 26/27 요금(2·3·4·6시간)도 확인돼 부분 반영 상태가 됐다.
-    // 에덴밸리는 26/27 렌탈 요금은 있으나 공식 리프트 요금표는 아직 없다.
-    const rentalOnlyPublished = new Set(["edenvalley"]);
+    // 에덴밸리는 2026-12-14에 공식 26/27 회권(1회권·2회권) 요금과 공식 렌탈이 확인돼 부분 반영 상태가 됐다. 1회권은 4시간, 2회권은 종일 슬롯에 대응시켰다.
+    const rentalOnlyPublished = new Set<string>();
     expect(report.seasonTransition.resorts.every(resort =>
       resort.shuttle.status === "not_published" &&
       (partiallyPublished.has(resort.resortId)

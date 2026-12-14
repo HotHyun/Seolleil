@@ -1593,6 +1593,124 @@ export const resortLiftGuides: ResortLiftGuide[] = [
       "스키장은 2026년 11월 28일 개장 후 12월 8~11일 임시 휴장했다가 12월 12일 재개장했어요. 2026년 12월 14일 기준 알파 1면만 운영 중이에요.",
       "표의 할인가는 공식 할인율로 계산한 참고값이에요."
     ]
+  },
+  {
+    resortId: "edenvalley",
+    season: "2026-2027",
+    sourceName: "에덴밸리 26/27시즌 권종 및 이용시간·할인 안내",
+    sourceUrl: "https://golf.edenvalley.co.kr/Club/view.asp?location=06",
+    lastCheckedAt: "2026-12-14",
+    // 정상가 표의 1회권은 4시간 슬롯, 2회권은 종일 슬롯에 등록돼 있다.
+    slotLabels: { "4h": "1회권", full_day: "2회권" },
+    discounts: [
+      {
+        id: "card",
+        group: "anyone",
+        title: "NH농협카드",
+        target: "NH농협카드 · 본인 + 동반 1인(총 2인)",
+        rates: { lift: 25, rental: 40, weekend: { lift: 15, rental: 30 } },
+        notes: [
+          "NH농협카드로 결제해야 해요. 본인 + 동반 1인, 총 2인이에요.",
+          "패키지는 주중 30%·주말 20% 할인돼요.",
+          "할인은 1일 1회권에만 적용돼요. 패키지에도 적용돼요."
+        ]
+      },
+      {
+        id: "guest",
+        group: "anyone",
+        title: "투숙객",
+        target: "투숙객 · 본인 + 동반 3인(총 4인)",
+        rates: { lift: 25, rental: 40, weekend: { lift: 15, rental: 30 } },
+        notes: [
+          "투숙객 본인 + 동반 3인, 총 4인이에요. 예약 문자나 객실 키를 보여줘야 해요.",
+          "패키지는 주중 30%·주말 20% 할인돼요.",
+          "할인은 1일 1회권에만 적용돼요. 패키지에도 적용돼요."
+        ]
+      },
+      {
+        id: "season-pass",
+        group: "verified",
+        title: "시즌권자",
+        target: "시즌권자 · 본인 + 동반 3인(총 4인)",
+        rates: { lift: 25, rental: 50, weekend: { lift: 15, rental: 40 } },
+        notes: [
+          "시즌권자 본인 + 동반 3인, 총 4인이에요. 시즌권을 확인해요.",
+          "패키지는 주중 35%·주말 25% 할인돼요.",
+          "할인은 1일 1회권에만 적용돼요. 패키지에도 적용돼요."
+        ]
+      }
+    ],
+    rental: {
+      label: "장비·의류 렌탈",
+      equipmentBasis: "1회권 · 2회권 기준",
+      equipment: [
+        {
+          id: "eq-1",
+          label: "장비 렌탈 1회권",
+          prices: [
+            { label: "대인", price: 22000 },
+            { label: "소인", price: 18000 }
+          ],
+          discountable: true
+        },
+        {
+          id: "eq-2",
+          label: "장비 렌탈 2회권",
+          prices: [
+            { label: "대인", price: 31000 },
+            { label: "소인", price: 25000 }
+          ],
+          discountable: true
+        }
+      ],
+      clothing: [
+        {
+          id: "cloth-1",
+          label: "의류 세트 1회권",
+          prices: [
+            { label: "대인", price: 17000 },
+            { label: "소인", price: 14000 }
+          ],
+          discountable: true
+        },
+        {
+          id: "cloth-2",
+          label: "의류 세트 2회권",
+          prices: [
+            { label: "대인", price: 24000 },
+            { label: "소인", price: 19000 }
+          ],
+          discountable: true
+        }
+      ],
+      protective: [
+        { id: "helmet", label: "헬멧", prices: [{ label: "요금", price: 3000 }], discountable: true }
+      ],
+      howTo: [],
+      location: [],
+      notices: [
+        "렌탈 이용 시간은 오전·오후·야간 회권과 같은 시간이에요.",
+        "장비 훼손·분실·미반납 시 100% 보상 책임이 있어요. 헬멧을 쓰지 않으면 사고 책임은 이용자 부담이에요.",
+        "고글·보호대 등 부분 품목 렌탈 가격은 공식 페이지에 없어요."
+      ]
+    },
+    extras: [
+      {
+        label: "시즌권 2차 특가",
+        value: "종일권 대인 450,000→383,000원·청소년 338,000→287,000원, 패밀리 3인 990,000→842,000원·4인 1,261,000→1,072,000원·5인 1,531,000→1,302,000원",
+        note: "15% OFF, 판매 2026.12.07~12.17이에요."
+      },
+      { label: "리프트 1회권", value: "2시간 이내 1회 25,000원" },
+      { label: "슬로프 입장권", value: "2시간 18,000원" },
+      { label: "보증금", value: "리프트·패키지 1,000원 별도", note: "시즌 종료 전 반납하면 파손이 없을 때 환불해요." }
+    ],
+    notices: [
+      "26/27시즌은 시간권이 아니라 회권 체계예요. 1회권은 4시간 창(오전·오후1·오후2·야간), 2회권은 주간 6.5시간·오후·야간 8시간이에요.",
+      "2026-12-14 기준 아직 개장하지 않았어요. 오픈일 미정(추후 공지 예정), 12월 중순 오픈 예정이에요. 오픈 슬로프는 베이직·우라누스·주피터예요.",
+      "소인은 초등학생 이하예요.",
+      "스키장 운영시간은 10:00~22:00, 슬로프 정비 16:30~18:00에는 이용할 수 없어요.",
+      "주중은 월~금, 주말은 토·일·공휴일이에요. 성수기·비수기 날짜 구분은 공식 안내에 없어요."
+    ]
   }
 ];
 

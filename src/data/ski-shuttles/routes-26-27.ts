@@ -248,7 +248,282 @@ const high1GaramRoutes2627: SkiShuttleRoute[] = [
   ])
 ];
 
+// 26/27 Yongpyong shuttle routes — confirmed 2026-12-15 (live operator checks).
+// Confirmed-only scope (HotHyun's choice): 대원관광 Purple Bus 수도권 routes with an
+// explicit 26/27 label, plus the Incheon Airport route on the same 26/27 page.
+// Left out: 강릉 셔틀 (dated 26/27 periods but no explicit 26/27 label, no per-stop
+// times, fare not published), 횡계 셔틀 (no timetable on the official page — phone
+// check needed, 모나용평 033-335-5757 / 발왕산관광 033-330-8378).
+// Removed 25/26 routes (성신여대·청량리선, 수원·영통선, 17시 신림선) stay in the
+// 25/26 catalog as reference data only; they are not 26/27 routes.
+// Return trips are separate routes (same as the 25/26 Yongpyong model), because
+// they have their own schedules and destination stop lists.
+
+const ypUrl = "https://skibus.purplebus.co.kr/Yp/";
+const ypPeriod = "2026-12-05 ~ 2027-03-01 · 성수기 2026-12-26 ~ 2027-02-14 · 구정연휴 2027-02-05 ~ 02-09 단축운행";
+const ypFare: NonNullable<SkiShuttleRoute["fare"]> = {
+  type: "season_pass",
+  seasonPassAdult: 305000,
+  oneWayAdult: 20000,
+  roundTripAdult: 36000,
+  note: "단건 대인 편도 20,000원·왕복 36,000원·현장 편도 22,000원 · 소인 편도 16,000원·왕복 28,000원·현장 18,000원 · 할인쿠폰 회원 대인 편도 18,000원·왕복 32,000원 · 왕복은 5일 이내만 · 현장결제는 당일 좌석 있을 때만 · KD통합 교통시즌권 370,000원"
+};
+const ypAirportFare: NonNullable<SkiShuttleRoute["fare"]> = {
+  type: "unknown",
+  note: "시즌권 무료탑승 불가 · 단건 요금 미표기"
+};
+
+function ypRoute(
+  id: string,
+  region: string,
+  name: string,
+  operationNote: string,
+  days: string,
+  stops: StopInput[],
+  opts: { replacementKey?: string; fare?: NonNullable<SkiShuttleRoute["fare"]> } = {}
+): SkiShuttleRoute {
+  return {
+    ...(opts.replacementKey ? { replacementKey: opts.replacementKey } : {}),
+    id,
+    resortId: "yongpyong",
+    season: "26/27",
+    operator: "대원관광",
+    operatorPhone: "02-2201-7710",
+    region,
+    name,
+    operationNote,
+    arrivalName: "용평 블리스힐스테이 1층 버스전용주차장",
+    directions: ["outbound"],
+    priceLabel: "편도 20,000원 · 교통시즌권 305,000원",
+    fare: opts.fare ?? ypFare,
+    service: { period: ypPeriod, days, bookingRequirement: "대원관광 홈페이지 사전 예약 · 전화 예약 불가 · 일반 예약 4주 전부터 가능" },
+    bookingUrl: ypUrl,
+    sourceUrl: ypUrl,
+    stops: toStops(id, stops),
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  };
+}
+
+type ReturnStopInput = [city: string, name: string];
+
+function ypReturnRoute(
+  id: string,
+  region: string,
+  name: string,
+  operationNote: string,
+  days: string,
+  departureTime: string,
+  stops: ReturnStopInput[],
+  fare: NonNullable<SkiShuttleRoute["fare"]> = ypFare
+): SkiShuttleRoute {
+  const stopObjects = stops.map(([city, name], index) => ({ id: `${id}-${index + 1}`, city, name }));
+  return {
+    id,
+    resortId: "yongpyong",
+    season: "26/27",
+    operator: "대원관광",
+    operatorPhone: "02-2201-7710",
+    region,
+    name,
+    operationNote,
+    arrivalName: "용평 블리스힐스테이 1층 버스전용주차장",
+    directions: ["return"],
+    returnTime: departureTime,
+    returnService: {
+      departureName: "용평 블리스힐스테이 1층 버스전용주차장",
+      departureTime,
+      stopOrder: "listed",
+      stops: stopObjects,
+      note: `${days} · 구정연휴 2027-02-05 ~ 02-09 단축운행`
+    },
+    priceLabel: "편도 20,000원 · 교통시즌권 305,000원",
+    fare,
+    service: { period: ypPeriod, days, bookingRequirement: "대원관광 홈페이지 사전 예약 · 전화 예약 불가 · 일반 예약 4주 전부터 가능" },
+    bookingUrl: ypUrl,
+    sourceUrl: ypUrl,
+    stops: stopObjects,
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  };
+}
+
+const yongpyongKdRoutes2627: SkiShuttleRoute[] = [
+  ypRoute("yongpyong-kd-sadang-26-27", "서울", "사당·강남선", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 없음", [
+    ["서울", "사당역", "05:35"],
+    ["서울", "양재역", "05:50"],
+    ["서울", "도곡역", "05:52"],
+    ["서울", "대치역", "05:55"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  ypRoute("yongpyong-kd-myeongdong-26-27", "서울", "명동·강남선", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2 이후도 매일", [
+    ["서울", "명동역", "05:25"],
+    ["서울", "동대문", "05:35"],
+    ["서울", "강남역", "05:47"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  ypRoute("yongpyong-kd-sinchon-26-27", "서울", "홍대·신촌선", "성수기 매일 · 비수기 매일 · 3/2부터 토·일", "성수기·비수기 매일 · 3/2부터 토·일", [
+    ["서울", "홍대입구", "05:25"],
+    ["서울", "신촌역", "05:30"],
+    ["서울", "광흥창역", "05:35"],
+    ["서울", "마포역", "05:40"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  ypRoute("yongpyong-kd-nowon-26-27", "서울", "노원·광나루선", "성수기·비수기 토·일", "성수기·비수기 토·일", [
+    ["서울", "노원역", "05:15"],
+    ["서울", "석계역", "05:25"],
+    ["서울", "군자역", "05:40"],
+    ["서울", "광나루역", "05:45"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  ypRoute("yongpyong-kd-mokdong-26-27", "서울", "강서·목동선", "성수기 매일 · 비수기 토·일", "성수기 매일 · 비수기 토·일", [
+    ["서울", "강서", "05:15"],
+    ["서울", "목동역", "05:25"],
+    ["서울", "여의도", "05:40"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  ypRoute("yongpyong-kd-sillim-26-27", "서울", "구디·신림선", "성수기·비수기 토·일 · 종합운동장 합류", "성수기·비수기 토·일", [
+    ["서울", "구로디지털단지역", "05:25"],
+    ["서울", "신림역", "05:35"],
+    ["서울", "서울대입구역", "05:40"],
+    ["서울", "이수역", "05:50"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  ypRoute("yongpyong-kd-bundang-26-27", "경기", "수지·분당선", "성수기 매일 · 비수기 토·일 · 서현 합류", "성수기 매일 · 비수기 토·일", [
+    ["용인", "수지", "06:05"],
+    ["용인", "죽전", "06:10"],
+    ["성남", "미금역", "06:15"],
+    ["성남", "정자역", "06:20"],
+    ["성남", "서현역", "06:40"]
+  ]),
+  ypRoute("yongpyong-kd-anyang-26-27", "경기", "안양선", "산본역 삭제 · 판교 추가 · 성수기 매일 · 비수기 토·일 · 서현 합류", "성수기 매일 · 비수기 토·일", [
+    ["안양", "범계역", "05:40"],
+    ["안양", "평촌역", "05:50"],
+    ["안양", "인덕원역", "06:00"],
+    ["성남", "판교", "06:10"],
+    ["성남", "서현역", "06:40"]
+  ], { replacementKey: "yongpyong|대원관광|산본·안양선" }),
+  ypRoute("yongpyong-kd-ilsan-26-27", "경기", "일산선", "첫 4개 정류장 5분 앞당김 · 성수기 매일 · 비수기 토·일 · 송내 합류", "성수기 매일 · 비수기 토·일", [
+    ["고양", "대화역", "05:15"],
+    ["고양", "주엽역", "05:20"],
+    ["고양", "정발산역", "05:25"],
+    ["고양", "백석역", "05:30"],
+    ["부천", "송내역", "06:10"]
+  ]),
+  ypRoute("yongpyong-kd-incheon-26-27", "인천", "인천·부평선", "성수기 매일 · 비수기 토·일 · 송내 합류", "성수기 매일 · 비수기 토·일", [
+    ["인천", "인천터미널", "05:15"],
+    ["인천", "간석오거리", "05:25"],
+    ["인천", "부평역", "05:40"],
+    ["부천", "송내역", "06:10"]
+  ]),
+  ypRoute("yongpyong-kd-wirye-26-27", "경기", "위례선", "신규 노선 · 성수기 토·일만 · 종합운동장 합류", "성수기 토·일 · 비수기 없음", [
+    ["하남", "감일", "05:40"],
+    ["성남", "위례", "05:50"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  ypRoute("yongpyong-kd-dongtan-26-27", "경기", "동탄선", "신규 노선 · 수원·영통선 대체 · 성수기·비수기 토·일", "성수기·비수기 토·일", [
+    ["화성", "동탄역", "06:00"],
+    ["화성", "동탄라마다", "06:10"],
+    ["수원", "영통역", "06:40"]
+  ]),
+  ypRoute("yongpyong-kd-sadang-am-26-27", "서울", "사당·강남선(오전)", "오전차 · 일자별 시간표 기준 운행", "성수기·비수기 매일 · 3/2부터 없음", [
+    ["서울", "사당역", "09:00"],
+    ["서울", "양재역", "09:20"],
+    ["서울", "도곡역", "09:25"],
+    ["서울", "대치역", "09:30"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  ypRoute("yongpyong-kd-sinchon-am-26-27", "서울", "홍대·신촌선(오전)", "오전차 · 일자별 시간표 기준 운행", "성수기·비수기 매일 · 3/2부터 없음", [
+    ["서울", "홍대입구", "08:50"],
+    ["서울", "신촌역", "08:55"],
+    ["서울", "광흥창역", "09:00"],
+    ["서울", "마포역", "09:10"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  ypRoute("yongpyong-kd-myeongdong-am-26-27", "서울", "명동·강남선(오전)", "오전차 · 일자별 시간표 기준 운행", "성수기·비수기 매일 · 3/2 이후도 매일", [
+    ["서울", "명동역", "08:45"],
+    ["서울", "동대문", "08:55"],
+    ["서울", "강남역", "09:25"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  ypRoute("yongpyong-kd-nowon-am-26-27", "서울", "노원·광나루선(오전)", "오전차 · 성수기 토·일 · 비수기 없음", "성수기 토·일 · 비수기 없음", [
+    ["서울", "노원역", "08:55"],
+    ["서울", "석계역", "09:05"],
+    ["서울", "군자역", "09:25"],
+    ["서울", "광나루역", "09:30"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  ypRoute("yongpyong-kd-afternoon-26-27", "서울", "오후 종합운동장선", "성수기 월~토 · 휘닉스 경유", "성수기 월~토 · 휘닉스 경유", [
+    ["서울", "종합운동장", "14:30"]
+  ]),
+  ypRoute("yongpyong-kd-night-26-27", "서울", "야간 종합운동장선", "성수기 금요일 · 웰리힐리 또는 휘닉스 경유", "성수기 금요일 · 웰리힐리 또는 휘닉스 경유", [
+    ["서울", "종합운동장", "20:00"]
+  ]),
+  ypRoute("yongpyong-airport-26-27", "인천", "인천공항선", "신규 노선 · 시즌 전체 일정표에는 없고 당일 시간표·인천공항 탭에만 있음 · 시즌권 무료탑승 불가", "시간표 기준 운행", [
+    ["인천", "인천공항 1청사", "09:00"],
+    ["인천", "인천공항 2청사", "09:30"]
+  ], { fare: ypAirportFare })
+];
+
+const yongpyongReturnRoutes2627: SkiShuttleRoute[] = [
+  ypReturnRoute("yongpyong-return-1000-jamsil-26-27", "서울", "10시 잠실선", "성수기 매일 · 비수기 없음 · 웰리힐리 또는 휘닉스 경유 · 귀가편", "성수기 매일 · 비수기 없음 · 웰리힐리 또는 휘닉스 경유", "10:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"]
+  ]),
+  ypReturnRoute("yongpyong-return-1300-central-26-27", "서울", "13시 도심선", "성수기·비수기 매일 · 3/2 이후도 매일 · 귀가편", "성수기·비수기 매일 · 3/2 이후도 매일", "13:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "명동역"],
+    ["서울", "신촌역"],
+    ["서울", "홍대"]
+  ]),
+  ypReturnRoute("yongpyong-return-1300-sadang-26-27", "서울", "13시 사당선", "성수기·비수기 토·일 · 귀가편", "성수기·비수기 토·일", "13:00", [
+    ["서울", "잠실역"],
+    ["서울", "사당역"]
+  ]),
+  ypReturnRoute("yongpyong-return-1420-jamsil-26-27", "서울", "14시 20분 잠실선", "성수기 토·일 · 웰리힐리 또는 휘닉스 경유 · 귀가편", "성수기 토·일 · 웰리힐리 또는 휘닉스 경유", "14:20", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"]
+  ]),
+  ypReturnRoute("yongpyong-return-1700-central-26-27", "서울", "17시 도심선", "성수기·비수기 매일 · 3/2 이후도 매일 · 귀가편", "성수기·비수기 매일 · 3/2 이후도 매일", "17:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "명동역"],
+    ["서울", "신촌역"],
+    ["서울", "홍대"]
+  ]),
+  ypReturnRoute("yongpyong-return-1700-nowon-26-27", "서울", "17시 노원선", "성수기·비수기 토·일 · 귀가편", "성수기·비수기 토·일", "17:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "노원역"]
+  ]),
+  ypReturnRoute("yongpyong-return-1700-mokdong-26-27", "서울", "17시 사당·목동선", "성수기 매일 · 비수기 토·일 · 신림 경유 · 귀가편", "성수기 매일 · 비수기 토·일", "17:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "사당역"],
+    ["서울", "신림역"],
+    ["서울", "목동역"]
+  ]),
+  ypReturnRoute("yongpyong-return-1700-west-gyeonggi-26-27", "경기", "17시 서현·범계·송내선", "성수기 매일 · 비수기 토·일 · 백석 경유 · 귀가편", "성수기 매일 · 비수기 토·일", "17:00", [
+    ["성남", "서현역"],
+    ["안양", "범계역"],
+    ["부천", "송내역"],
+    ["고양", "백석역"]
+  ]),
+  ypReturnRoute("yongpyong-return-1700-dongtan-26-27", "경기", "17시 영통·동탄선", "성수기·비수기 토·일 · 귀가편", "성수기·비수기 토·일", "17:00", [
+    ["수원", "영통"],
+    ["화성", "동탄라마다"],
+    ["화성", "동탄역"]
+  ]),
+  ypReturnRoute("yongpyong-airport-return-26-27", "인천", "인천공항선(귀가)", "귀가편 10:00 블리스힐스테이 출발 · 시즌권 무료탑승 불가", "시간표 기준 운행", "10:00", [
+    ["인천", "인천공항 2청사"],
+    ["인천", "인천공항 1청사"]
+  ], ypAirportFare)
+];
+
 export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...high1KdRoutes2627,
-  ...high1GaramRoutes2627
+  ...high1GaramRoutes2627,
+  ...yongpyongKdRoutes2627,
+  ...yongpyongReturnRoutes2627
 ];

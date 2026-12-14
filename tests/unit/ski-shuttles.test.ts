@@ -36,6 +36,27 @@ describe("ski shuttle data", () => {
     expect(routes.find(route => route.id === "garam-ulsan-3-26-27")).toMatchObject({ returnService: { departureName: "하이원 하늘주차장", departureTime: "16:30", stopOrder: "listed" } });
   });
 
+  it("covers the confirmed 26/27 Yongpyong shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("yongpyong", "26/27");
+    expect(routes).toHaveLength(29);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["대원관광"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(19);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(10);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.arrivalName === "용평 블리스힐스테이 1층 버스전용주차장")).toBe(true);
+    expect(routes.find(route => route.id === "yongpyong-kd-sadang-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["05:35", "05:50", "05:52", "05:55", "06:20"]);
+    expect(routes.find(route => route.id === "yongpyong-kd-sadang-26-27")).toMatchObject({ fare: { type: "season_pass", seasonPassAdult: 305000, oneWayAdult: 20000, roundTripAdult: 36000 } });
+    expect(routes.find(route => route.id === "yongpyong-kd-anyang-26-27")).toMatchObject({ replacementKey: "yongpyong|대원관광|산본·안양선" });
+    expect(routes.find(route => route.id === "yongpyong-kd-anyang-26-27")?.stops.map(stop => stop.name)).toEqual(["범계역", "평촌역", "인덕원역", "판교", "서현역"]);
+    expect(routes.find(route => route.id === "yongpyong-kd-ilsan-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["05:15", "05:20", "05:25", "05:30", "06:10"]);
+    expect(routes.find(route => route.id === "yongpyong-kd-wirye-26-27")?.stops.map(stop => stop.name)).toEqual(["감일", "위례", "종합운동장"]);
+    expect(routes.find(route => route.id === "yongpyong-kd-dongtan-26-27")?.stops.map(stop => stop.name)).toEqual(["동탄역", "동탄라마다", "영통역"]);
+    expect(routes.find(route => route.id === "yongpyong-airport-26-27")).toMatchObject({ fare: { type: "unknown" } });
+    expect(routes.find(route => route.id === "yongpyong-return-1700-dongtan-26-27")?.stops.map(stop => stop.name)).toEqual(["영통", "동탄라마다", "동탄역"]);
+    expect(routes.some(route => ["yongpyong-kd-cheongnyangni-26-27", "yongpyong-kd-suwon-26-27", "yongpyong-return-1700-sillim-26-27"].includes(route.id))).toBe(false);
+  });
+
   it("models High1 return trips separately from outbound pickup times", () => {
     const osung = getSkiShuttleRoutes("high1").find(route => route.id === "osung-daegu-3");
     expect(osung).toMatchObject({ returnService: { departureName: "하이원 밸리 스키하우스 주차장", departureTime: "16:30", stopOrder: "reverse" } });

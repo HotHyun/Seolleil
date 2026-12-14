@@ -510,8 +510,8 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 71,
-      progressPercent: 11,
+      completedTargetCount: 87,
+      progressPercent: 14,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,
@@ -533,7 +533,12 @@ describe("static data validation", () => {
     // 하이원은 2026-12-15에 26/27 셔틀(퍼플버스 9개 + 오전차 4개 + 가람 3개)이 확인돼
     // 셔틀은 부분 반영 상태가 됐다. 25/26 노선 21개 중 11개(퍼플버스 8개 + 가람 3개)가
     // 26/27 확정 노선으로 대체됐고, 나머지 10개(제거된 4개 + 신규 6개 분)는 미대체 상태다.
-    const shuttleInReview = new Set(["high1"]);
+    // 용평은 2026-12-15에 26/27 셔틀(퍼플버스 수도권 19개 + 귀가편 10개)이 확인돼
+    // 셔틀은 부분 반영 상태가 됐다. 25/26 출발 노선 18개 중 16개(새벽 10개 + 오전 4개 +
+    // 오후 1개 + 야간 1개)가 26/27 확정 노선으로 대체됐고, 나머지 2개(청량리선,
+    // 수원·영통선)는 미대체 상태다. 안양선은 페이지 표기 "안양선"으로 이름을 바꾸고
+    // replacementKey로 25/26 산본·안양선과 연결했다.
+    const shuttleInReview = new Set(["high1", "yongpyong"]);
     expect(report.seasonTransition.resorts.every(resort =>
       (shuttleInReview.has(resort.resortId)
         ? resort.shuttle.status === "in_review"

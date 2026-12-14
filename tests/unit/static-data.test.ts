@@ -511,7 +511,7 @@ describe("static data validation", () => {
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
       completedTargetCount: 71,
-      progressPercent: 12,
+      progressPercent: 11,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,

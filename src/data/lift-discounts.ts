@@ -1365,9 +1365,6 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     sourceUrl: "https://oakvalley.co.kr/ski/introduction/charge-info",
     lastCheckedAt: "2026-12-14",
     slotLabels: { "4h": "오전·오후권(4시간)", night: "야간권", full_day: "주간권(8시간)" },
-    periods: [
-      { label: "할인 적용 기간", range: "2026.12.24~폐장일" }
-    ],
     discounts: [
       {
         id: "card",

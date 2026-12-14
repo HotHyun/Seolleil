@@ -933,7 +933,7 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://www.yongpyong.co.kr/kor/skiNboard/utilizationFee/rentCharge.do",
     validFrom: "2026-11-22",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-11-21",
+    lastCheckedAt: "2026-12-14",
     verificationNote: "공식 페이지의 '26/27시즌 리프트 요금' 표(대인·소인) 기준. 8시간권은 종일(full_day)로 매핑.",
     slots: [
       { slot: "4h", adult: 79000, child: 69000, memo: "공식 4시간권. 개장 특가(11/22 하루 10,000원)와 슬로프 1면 운영 시 특가(4시간 30,000원)는 정상가가 아니어서 반영하지 않았다." },

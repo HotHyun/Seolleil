@@ -1,9 +1,9 @@
 import { buildShopRentalRules, verifiedShop, type Price, type ShopRates, type ShopUpdate } from "@/data/rental-shop-rates";
 import type { RentalPriceRule, TimeSlot } from "@/lib/types";
 
-// 사용자 제공 요금표와 업체 사이트를 바탕으로 정리(2026-12-12).
+// 사용자 제공 요금표와 업체 사이트를 바탕으로 정리(2026-12-12), 2026-12-14 라이브 재확인.
 // 사용자 제공 값은 26/27 용평 조사 자료로 확인한 것으로 취급했다. 표에 시즌명이 없는 항목은 그 사실을 verificationNote에 남긴다.
-const checkedAt = "2026-12-12";
+const checkedAt = "2026-12-14";
 const seasonFrom = "2026-11-22";
 const seasonTo = "2027-03-31";
 
@@ -164,7 +164,7 @@ const whiteSportsRates: ShopRates[] = [
   {
     ...liftOnly("yongpyong-white-sports", "화이트스포츠 용평 리프트 할인 요금", whiteSource, whiteNote, {
       period: { key: "35-official", label: "공식 리프트가 35% 할인", validFrom: seasonFrom, validTo: seasonTo },
-      memo: "사용자 지시에 따라 용평 공식 성인·소인 요금의 65%를 계산해 임시 반영했다. 업체가 직접 게시한 확정 판매가가 아니며 현장 판매·날짜별 변동 안내가 있다. 공식 요금은 샵 listPrice로 저장하지 않았다.",
+      memo: "사용자 지시에 따라 용평 공식 성인·소인 요금의 65%를 계산해 임시 반영했다. 업체가 직접 게시한 확정 판매가가 아니며 현장 판매·날짜별 변동 안내가 있다. 공식 요금은 샵 listPrice로 저장하지 않았다. 2026-12-14 라이브 확인: 리프트권할인 상품 페이지는 고정가 없이 '현장판매'로만 표기하고 '용평 35% 이상 할인'·사전 문의를 안내한다.",
       prices: whiteLiftRates.map(([timeSlot, adultDeal, childDeal]) => ({
         timeSlot,
         weekday: adultDeal, weekend: adultDeal,
@@ -402,10 +402,22 @@ const rainbowRates = tierRows("yongpyong-rainbow", "레인보우 렌탈샵 용�
   { timeSlot: "4h", hours: "4시간", equipment: 25000, clothing: 25000, goggles: 5000, protective: 5000 },
   { timeSlot: "6h", hours: "6시간", equipment: 30000, clothing: 30000, goggles: 5000, protective: 5000 },
   { timeSlot: "full_day", hours: "8시간", equipment: 35000, clothing: 35000, goggles: 5000, protective: 5000 }
-], "프리미엄 스키·보드와 상하의 세트 기준. 리프트권·올인원 패키지는 사용자 제공 자료가 없어 제외.");
+], "프리미엄 스키·보드와 상하의 세트 기준. 올인원 패키지는 사용자 제공 자료가 없어 제외. 리프트권은 티켓 페이지에서 2026-12-14 확인해 별도 항목으로 반영.");
+
+const rainbowLiftNote = "레인보우 티켓 페이지의 용평 리프트 판매가를 2026-12-14 확인. 판매 기간 11.22~3.31, 게이트 최초 통과부터 시간 계산, 정설 16:30~18:00 제외.";
+const rainbowLift = liftOnly("yongpyong-rainbow", "레인보우 용평 리프트 요금", "https://rainbowskishop.com/tickets", rainbowLiftNote, {
+  period: { key: "season", label: "시즌 상시가", validFrom: seasonFrom, validTo: seasonTo },
+  memo: "티켓 페이지에서 확인한 리프트 판매가. 표의 용평 정상요금은 비교가격이며 샵 listPrice로 저장하지 않는다.",
+  prices: [
+    { timeSlot: "4h", weekday: 53000, weekend: 53000, childWeekday: 47000, childWeekend: 47000 },
+    { timeSlot: "6h", weekday: 60000, weekend: 60000, childWeekday: 53000, childWeekend: 53000 },
+    { timeSlot: "full_day", weekday: 67000, weekend: 67000, childWeekday: 60000, childWeekend: 60000 }
+  ]
+});
 
 const shopRates: ShopRates[] = [
   ...rainbowRates,
+  rainbowLift,
   ...beaverShopRates,
   ...tatataRates,
   ...koreaLeisureRates,
@@ -423,8 +435,8 @@ const builtRules = buildShopRentalRules({
 export const yongpyongShopRentalRules2627: RentalPriceRule[] = [...builtRules, ...extraShopRules];
 
 export const yongpyongShopUpdates2627: Record<string, ShopUpdate> = {
-  "yongpyong-rainbow": verifiedShop("2026-12-10")("26/27 개장 공지와 용평 장비·의류 요금표 확인. 리프트권 가격은 확인이 필요합니다.", {
-    url: "https://rainbowskishop.com/", sourceUrl: rainbowSource, recommendationTags: ["26/27확인", "의류"]
+  "yongpyong-rainbow": verifiedShop(checkedAt)("26/27 개장 공지와 용평 장비·의류 요금표 확인. 리프트권 가격은 티켓 페이지에서 2026-12-14 확인했습니다.", {
+    url: "https://rainbowskishop.com/", sourceUrl: rainbowSource, recommendationTags: ["26/27확인", "의류", "리프트할인"]
   }),
   "yongpyong-beaver": verifiedShop(checkedAt)("사용자가 제공한 26/27 장비·의류·안전장비 및 성수기별 리프트 요금을 반영했습니다.", {
     url: "https://www.beavers.kr/", sourceUrl: beaverLiftSource, phone: "010-5532-6172", liftTicketSalesAvailable: true,
@@ -455,7 +467,7 @@ export const yongpyongShopUpdates2627: Record<string, ShopUpdate> = {
     serviceNote: "26/27 렌탈표의 미예약 일반 할인가는 확인했지만 사전예약가가 더 낮다고만 안내되어 상시 예약가를 특정할 수 없습니다. 패키지도 예약가 여부가 불명확해 비교 가격은 보류했습니다. 확인 가능한 25/26 요금은 없습니다.",
     url: "https://www.ypski.net/service/rental.html", sourceUrl: "https://www.ypski.net/service/rental.html",
     phone: "033-335-6623 / 010-7248-6268", liftTicketSalesAvailable: true,
-    lastCheckedAt: checkedAt,
+    lastCheckedAt: "2026-12-12",
     recommendationTags: ["예약가확인필요", "리프트패키지"]
   },
   "yongpyong-kk-2016256650": verifiedShop(checkedAt)("뽀드득 공식 홈페이지의 26/27 렌탈 및 리프트 요금표를 반영했습니다. 리프트 특별가는 이용 1일 전까지 예약 조건입니다.", {
@@ -469,7 +481,7 @@ export const yongpyongShopUpdates2627: Record<string, ShopUpdate> = {
     sourceUrl: "https://drsnow.kr/theme/IDEN_TN1/mobile/s02_01.php",
     phone: "010-3642-5062 / 033-336-4233",
     liftTicketSalesAvailable: true,
-    lastCheckedAt: checkedAt,
+    lastCheckedAt: "2026-12-12",
     recommendationTags: ["25/26참고가", "요금확인필요", "픽업"]
   }
 };

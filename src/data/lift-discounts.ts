@@ -420,7 +420,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     season: "2026-2027",
     sourceName: "모나용평 리프트&렌탈요금",
     sourceUrl: "https://www.yongpyong.co.kr/kor/skiNboard/utilizationFee/rentCharge.do",
-    lastCheckedAt: "2026-11-26",
+    lastCheckedAt: "2026-12-14",
     // 정상가 표의 8시간권은 데이터에서 종일 슬롯으로 등록돼 있다.
     slotLabels: { full_day: "8시간권" },
     periods: [
@@ -443,7 +443,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         group: "anyone",
         title: "투숙객",
         target: "객실 투숙 정원",
-        rates: { lift: 35, rental: 40 },
+        rates: { lift: 35, rental: 35 },
         altRates: { lift: 20, rental: 25 },
         highlight: true,
         notes: ["객실 투숙객 정원만큼 적용돼요."]
@@ -502,11 +502,11 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         { id: "eq-set-4h", label: "일반 스키·보드 세트 4시간", detail: "스키 플레이트+부츠 / 보드 데크+부츠", prices: [{ label: "대인", price: 44_000 }, { label: "소인", price: 39_000 }], discountable: true },
         { id: "eq-set-6h", label: "일반 스키·보드 세트 6시간", prices: [{ label: "대인", price: 49_000 }, { label: "소인", price: 44_000 }], discountable: true },
         { id: "eq-set-8h", label: "일반 스키·보드 세트 8시간", prices: [{ label: "대인", price: 54_000 }, { label: "소인", price: 49_000 }], discountable: true },
-        { id: "eq-set-20h", label: "일반 스키·보드 세트 연일권(20시간)", prices: [{ label: "대인", price: 108_000 }, { label: "소인", price: 98_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" },
+        { id: "eq-set-20h", label: "일반 스키·보드 세트 연일권(2일)", prices: [{ label: "대인", price: 108_000 }, { label: "소인", price: 98_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" },
         { id: "eq-pro-4h", label: "고급 스키 세트 4시간", prices: [{ label: "대인", price: 67_000 }, { label: "소인", price: 60_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" },
         { id: "eq-pro-6h", label: "고급 스키 세트 6시간", prices: [{ label: "대인", price: 70_000 }, { label: "소인", price: 63_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" },
         { id: "eq-pro-8h", label: "고급 스키 세트 8시간", prices: [{ label: "대인", price: 73_000 }, { label: "소인", price: 66_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" },
-        { id: "eq-pro-20h", label: "고급 스키 세트 연일권(20시간)", prices: [{ label: "대인", price: 146_000 }, { label: "소인", price: 132_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" },
+        { id: "eq-pro-20h", label: "고급 스키 세트 연일권(2일)", prices: [{ label: "대인", price: 146_000 }, { label: "소인", price: 132_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" },
         { id: "part-plate", label: "스키 플레이트 · 보드 데크 8시간", detail: "부분 렌탈", prices: [{ label: "대인", price: 34_000 }, { label: "소인", price: 31_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" },
         { id: "part-boots", label: "스키·보드 부츠 8시간", detail: "부분 렌탈", prices: [{ label: "대인", price: 29_000 }, { label: "소인", price: 26_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" },
         { id: "part-poles", label: "폴 8시간", detail: "부분 렌탈", prices: [{ label: "대인", price: 16_000 }, { label: "소인", price: 14_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" },
@@ -517,7 +517,8 @@ export const resortLiftGuides: ResortLiftGuide[] = [
       clothing: [
         { id: "cloth-day", label: "주간 08:30~16:30", prices: [{ label: "한벌", price: 33_000 }, { label: "반벌", price: 22_000 }], discountable: false, discountLabel: "한벌은 자켓+바지, 반벌은 자켓 또는 바지예요" },
         { id: "cloth-day-night", label: "주간+야간 08:30~22:00", prices: [{ label: "한벌", price: 50_000 }, { label: "반벌", price: 38_000 }], discountable: false },
-        { id: "cloth-half", label: "오전·오후·야간·오후+야간", detail: "오전 08:30~12:30 · 오후 12:30~16:30 · 야간 18:00~22:00 · 오후+야간 12:30~22:00", prices: [{ label: "한벌", price: 22_000 }, { label: "반벌", price: 17_000 }], discountable: false },
+        { id: "cloth-half", label: "오전·오후·야간", detail: "오전 08:30~12:30 · 오후 12:30~16:30 · 야간 18:00~22:00", prices: [{ label: "한벌", price: 22_000 }, { label: "반벌", price: 17_000 }], discountable: false },
+        { id: "cloth-afternoon-night", label: "오후+야간 12:30~22:00", prices: [{ label: "한벌", price: 33_000 }, { label: "반벌", price: 22_000 }], discountable: false },
         { id: "cloth-2d", label: "2일권", prices: [{ label: "한벌", price: 77_000 }, { label: "반벌", price: 50_000 }], discountable: false },
         { id: "cloth-3d", label: "3일권", prices: [{ label: "한벌", price: 83_000 }, { label: "반벌", price: 55_000 }], discountable: false },
         { id: "cloth-4d", label: "4일권", prices: [{ label: "한벌", price: 99_000 }, { label: "반벌", price: 65_000 }], discountable: false }
@@ -538,7 +539,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
       ]
     },
     extras: [
-      { label: "슬로프 1면 운영 시 특가", value: "일반 4시간 30,000원 · 6시간 35,000원 · 8시간 40,000원", note: "객실·골프회원은 20,000원·25,000원·30,000원이에요. 11/23부터 슬로프 2면이 열리면 정상가가 적용돼요." }
+      { label: "슬로프 1면 운영 시 특가", value: "일반 4시간 30,000원 · 6시간 35,000원 · 8시간 40,000원", note: "객실·골프회원은 20,000원·25,000원·30,000원이에요. 11/23부터 슬로프 2면이 열리면 정상가가 적용돼요. 2026-12-14 확인: 슬로프 4면(옐로우·핑크·뉴레드·레드) 오픈으로 특가 종료, 정상가 적용 중이에요." }
     ],
     notices: [
       "소인은 초등학생 이하에게 적용돼요. 요금에는 부가세가 포함돼 있고 주중·주말 구분이 없어요.",

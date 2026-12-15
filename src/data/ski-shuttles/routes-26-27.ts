@@ -1730,6 +1730,108 @@ const alpensiaJinbuRoutes2627: SkiShuttleRoute[] = [
   }
 ];
 
+// 26/27 O2 shuttle routes — confirmed 2026-12-15 (live operator check).
+// 오투리조트 직영 태백역 연계선 — https://www.o2resort.com/mobile/traffic/
+// Times are identical to 25/26 (09:00 / 12:55 outbound, 12:45 / 21:50 return),
+// but the page carries NO 26/27 label, no season dates and no fare/free wording
+// — included by HotHyun's decision as the Vivaldi Rideus / Alpensia Jinbu
+// exception, with the caveat recorded here. Free fare is unconfirmed on the
+// page (25/26 was free). Night operation is confirmed by the resort notice
+// ("2627시즌 야간개장 안내": from 2026-12-18, every Fri/Sat/eve of holidays,
+// 18:00–21:30). The intra-resort circulator (콘도 ↔ 스키장) on the same table
+// was NOT included (no 25/26 baseline; HotHyun chose the station link only) —
+// parked as a check item. The "시즌버스안내" image on the page is a 2019-2020
+// poster (Seoul/Daegu/Pohang lines, old fares) and must not be used.
+const o2Url = "https://www.o2resort.com/mobile/traffic/";
+const o2Period = "동계 운영일 · 26/27 라벨 미표기 (2026-12-15 확인)";
+
+const o2Routes2627: SkiShuttleRoute[] = [
+  {
+    id: "o2-taebaek-station-26-27",
+    resortId: "o2",
+    season: "26/27",
+    operator: "오투리조트",
+    operatorPhone: "033-580-7000",
+    region: "강원 태백",
+    name: "09시 태백역 연계선",
+    operationNote: "태백역 09:00 출발 · 26/27 라벨 미표기 (2026-12-15 확인) · 시간 25/26과 동일 · 교통·기상에 따라 약 5분 변동 가능 · 출발 5분 전 대기",
+    arrivalName: "오투리조트 스키하우스",
+    directions: ["outbound"],
+    priceLabel: "무료 구내셔틀",
+    fare: { type: "free", roundTripAdult: 0, note: "무료 여부 페이지 미표기 (2026-12-15 확인) · 25/26 무료 구내셔틀" },
+    service: { period: o2Period, days: "동계 운영일", bookingRequirement: "교통·기상에 따라 약 5분 변동 가능 · 출발 5분 전 대기" },
+    bookingUrl: o2Url,
+    sourceUrl: o2Url,
+    stops: [{ id: "o2-taebaek-station-26-27-1", city: "태백", name: "태백역 앞 시티투어 버스정류장", departureTime: "09:00" }],
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  },
+  {
+    id: "o2-taebaek-station-1255-26-27",
+    resortId: "o2",
+    season: "26/27",
+    operator: "오투리조트",
+    operatorPhone: "033-580-7000",
+    region: "강원 태백",
+    name: "12시 55분 태백역 연계선",
+    operationNote: "태백역 12:55 출발 · 26/27 라벨 미표기 (2026-12-15 확인) · 시간 25/26과 동일 · 교통·기상에 따라 약 5분 변동 가능 · 출발 5분 전 대기",
+    arrivalName: "오투리조트 스키하우스",
+    directions: ["outbound"],
+    priceLabel: "무료 구내셔틀",
+    fare: { type: "free", roundTripAdult: 0, note: "무료 여부 페이지 미표기 (2026-12-15 확인) · 25/26 무료 구내셔틀" },
+    service: { period: o2Period, days: "동계 운영일", bookingRequirement: "교통·기상에 따라 약 5분 변동 가능 · 출발 5분 전 대기" },
+    bookingUrl: o2Url,
+    sourceUrl: o2Url,
+    stops: [{ id: "o2-taebaek-station-1255-26-27-1", city: "태백", name: "태백역 앞 시티투어 버스정류장", departureTime: "12:55" }],
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  },
+  {
+    id: "o2-return-taebaek-1245-26-27",
+    resortId: "o2",
+    season: "26/27",
+    operator: "오투리조트",
+    operatorPhone: "033-580-7000",
+    region: "강원 태백",
+    name: "12시 45분 태백역 귀가편",
+    operationNote: "스키하우스 12:45 출발 · 26/27 라벨 미표기 (2026-12-15 확인) · 시간 25/26과 동일",
+    arrivalName: "오투리조트 스키하우스",
+    directions: ["return"],
+    returnTime: "12:45",
+    returnService: { departureName: "오투리조트 스키하우스 정문앞 도로변", departureTime: "12:45", stopOrder: "same_stops", note: "동계 운영일 · 교통·기상에 따라 약 5분 변동 가능" },
+    priceLabel: "무료 구내셔틀",
+    fare: { type: "free", roundTripAdult: 0, note: "무료 여부 페이지 미표기 (2026-12-15 확인) · 25/26 무료 구내셔틀" },
+    service: { period: o2Period, days: "동계 운영일", bookingRequirement: "교통·기상에 따라 약 5분 변동 가능 · 출발 5분 전 대기" },
+    bookingUrl: o2Url,
+    sourceUrl: o2Url,
+    stops: [{ id: "o2-return-taebaek-1245-26-27-1", city: "태백", name: "태백역 앞 시티투어 버스정류장" }],
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  },
+  {
+    id: "o2-return-taebaek-2150-26-27",
+    resortId: "o2",
+    season: "26/27",
+    operator: "오투리조트",
+    operatorPhone: "033-580-7000",
+    region: "강원 태백",
+    name: "21시 50분 태백역 귀가편",
+    operationNote: "스키하우스 21:50 출발 · 야간 운영 12/18부터 매주 금·토·공휴일 하루 전 18:00~21:30 · 26/27 라벨 미표기 (2026-12-15 확인)",
+    arrivalName: "오투리조트 스키하우스",
+    directions: ["return"],
+    returnTime: "21:50",
+    returnService: { departureName: "오투리조트 스키하우스 정문앞 도로변", departureTime: "21:50", stopOrder: "same_stops", note: "야간 스키 운영일만 · 교통·기상에 따라 약 5분 변동 가능" },
+    priceLabel: "무료 구내셔틀",
+    fare: { type: "free", roundTripAdult: 0, note: "무료 여부 페이지 미표기 (2026-12-15 확인) · 25/26 무료 구내셔틀" },
+    service: { period: o2Period, days: "야간 스키 운영일만", bookingRequirement: "출발 5분 전 대기 · 당일 야간 스키 운영 여부 확인" },
+    bookingUrl: o2Url,
+    sourceUrl: o2Url,
+    stops: [{ id: "o2-return-taebaek-2150-26-27-1", city: "태백", name: "태백역 앞 시티투어 버스정류장" }],
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  }
+];
+
 export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...high1KdRoutes2627,
   ...high1GaramRoutes2627,
@@ -1745,5 +1847,6 @@ export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...wellihilliReturnRoutes2627,
   ...alpensiaKdRoutes2627,
   ...alpensiaKdReturnRoutes2627,
-  ...alpensiaJinbuRoutes2627
+  ...alpensiaJinbuRoutes2627,
+  ...o2Routes2627
 ];

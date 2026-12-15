@@ -510,7 +510,7 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 137,
+      completedTargetCount: 139,
       progressPercent: 22,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
@@ -568,8 +568,15 @@ describe("static data validation", () => {
     // 동일해 비발디 라이더스식 예외로 포함했고, 라벨 미표기 사유를 코드에
     // 기록했다. 오후차 14:30의 12-26 일자별 조회 미표시 건은 확인 필요
     // 목록에 남겼다.
+    // 오투는 2026-12-15에 26/27 셔틀(태백역 연계선 2개 + 귀가편 2개)이
+    // 확인돼 셔틀은 확정 상태가 됐다. 25/26 출발 노선 2개가 이름 그대로
+    // 대체됐다. 페이지에 26/27 라벨·시즌 날짜·요금 문구가 없지만 시간은
+    // 25/26과 동일해 비발디 라이더스·알펜시아 진부역식 예외로 포함했고,
+    // 라벨·무료 미표기 사유를 코드에 기록했다. 구내 순환버스(콘도 ↔
+    // 스키장)는 같은 표에 있으나 25/26 기준이 없어 이번에는 제외하고
+    // 확인 필요 목록에 남겼다.
     const shuttleInReview = new Set(["high1", "yongpyong", "phoenix", "wellihilli"]);
-    const confirmedShuttle = new Set(["vivaldi", "alpensia"]);
+    const confirmedShuttle = new Set(["vivaldi", "alpensia", "o2"]);
     expect(report.seasonTransition.resorts.every(resort =>
       (confirmedShuttle.has(resort.resortId)
         ? resort.shuttle.status === "confirmed"

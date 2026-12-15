@@ -545,17 +545,22 @@ describe("static data validation", () => {
     // replacementKey로 25/26 산본·안양선과 연결했다. 오전차 4개는 25/26 휘닉스
     // 기준에 없어 신규 노선이다.
     // 비발디는 2026-12-15에 26/27 셔틀(국내 라이더스 17개 + 귀가편 15개 +
-    // 외국인 전용 대명투어 4개 + 귀가편 4개)이 확인돼 셔틀은 부분 반영 상태가
-    // 됐다. 25/26 출발 노선 20개(국내 16개 + 외국인 4개)가 전부 26/27 확정
-    // 노선으로 대체됐고, 오전 외국인 전용 홍대선 1개는 신규 노선이다. 국내
-    // 노선 페이지는 26/27 라벨이 없지만 HotHyun이 포함을 선택했고, 라벨
-    // 미표기 사실은 국내 노선 요금 메모에 남겼다. 야간·밤샘 노선 정류장은
-    // 라이브 페이지 기준으로 25/26 기록보다 자세히 반영했다.
-    const shuttleInReview = new Set(["high1", "yongpyong", "phoenix", "vivaldi"]);
+    // 외국인 전용 대명투어 4개 + 귀가편 4개)이 확인돼 25/26 출발 노선 20개
+    // (국내 16개 + 외국인 4개)가 전부 26/27 확정 노선으로 대체됐고, 오전
+    // 외국인 전용 홍대선 1개는 신규 노선이다. 미대체 노선이 0개라
+    // classifySeasonCategory 기준 셔틀 상태는 확정(confirmed)이다 — 셔틀
+    // 확정 1호 리조트. 국내 노선 페이지는 26/27 라벨이 없지만 HotHyun이
+    // 포함을 선택했고, 라벨 미표기 사실은 국내 노선 요금 메모에 남겼다.
+    // 야간·밤샘 노선 정류장은 라이브 페이지 기준으로 25/26 기록보다 자세히
+    // 반영했다.
+    const shuttleInReview = new Set(["high1", "yongpyong", "phoenix"]);
+    const confirmedShuttle = new Set(["vivaldi"]);
     expect(report.seasonTransition.resorts.every(resort =>
-      (shuttleInReview.has(resort.resortId)
-        ? resort.shuttle.status === "in_review"
-        : resort.shuttle.status === "not_published") &&
+      (confirmedShuttle.has(resort.resortId)
+        ? resort.shuttle.status === "confirmed"
+        : shuttleInReview.has(resort.resortId)
+          ? resort.shuttle.status === "in_review"
+          : resort.shuttle.status === "not_published") &&
       (partiallyPublished.has(resort.resortId)
         ? resort.lift.status === "in_review" && resort.rental.status === "in_review"
         : confirmedRentalPublished.has(resort.resortId)

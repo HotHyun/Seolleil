@@ -80,6 +80,25 @@ describe("ski shuttle data", () => {
     expect(routes.some(route => ["phoenix-kd-cheongnyangni-26-27", "phoenix-kd-suwon-26-27", "phoenix-return-2130-jamsil-26-27", "phoenix-return-1700-hongdae-26-27"].includes(route.id))).toBe(false);
   });
 
+  it("covers the confirmed 26/27 Vivaldi shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("vivaldi", "26/27");
+    expect(routes).toHaveLength(40);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["라이더스(그레이스트래블)", "대명투어"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(21);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(19);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.arrivalName === "비발디파크")).toBe(true);
+    expect(routes.find(route => route.id === "vivaldi-domestic-sinchon-early-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["06:10", "06:30", "06:40", "06:50", "07:05"]);
+    expect(routes.find(route => route.id === "vivaldi-domestic-sinchon-night-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["19:00", "19:30", "19:50", "20:20"]);
+    expect(routes.find(route => route.id === "vivaldi-domestic-foreign-hongdae-morning-26-27")?.stops.map(stop => stop.name)).toEqual(["홍대입구역", "명동 롯데호텔", "CALT"]);
+    expect(routes.find(route => route.id === "vivaldi-domestic-sinchon-early-26-27")).toMatchObject({ fare: { type: "unknown" } });
+    expect(routes.find(route => route.id === "vivaldi-foreign-hongdae-0630-26-27")).toMatchObject({ fare: { type: "single_ride", oneWayAdult: 10000, roundTripAdult: 20000 } });
+    expect(routes.find(route => route.id === "vivaldi-foreign-hongdae-0900-26-27")?.service?.period).toBe("2026-12-05 ~ 2027-02-21");
+    expect(routes.find(route => route.id === "vivaldi-foreign-return-1300-hongdae-26-27")?.service?.period).toBe("2026-12-25 ~ 2027-02-06");
+    expect(routes.find(route => route.id === "vivaldi-foreign-return-1700-hongdae-26-27")?.stops.map(stop => stop.name)).toEqual(["건대입구역", "동대문역사문화공원역", "홍대입구역"]);
+  });
+
   it("models High1 return trips separately from outbound pickup times", () => {
     const osung = getSkiShuttleRoutes("high1").find(route => route.id === "osung-daegu-3");
     expect(osung).toMatchObject({ returnService: { departureName: "하이원 밸리 스키하우스 주차장", departureTime: "16:30", stopOrder: "reverse" } });

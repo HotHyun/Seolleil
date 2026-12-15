@@ -785,11 +785,359 @@ const phoenixReturnRoutes2627: SkiShuttleRoute[] = [
   ])
 ];
 
+// 26/27 Vivaldi Park shuttle routes — confirmed 2026-12-15 (live operator checks).
+// Two operators, NOT Purple Bus. HotHyun chose to include the domestic Rideus
+// routes too, even though their pages carry no explicit 26/27 label (see note
+// in vdDomesticFare); the foreigner-only Daemyung Tour page is explicitly
+// 2026/27 ("2026/27 Season Ski Shuttle", Seoul 2026-11-27 ~ 2027-03-01).
+// Domestic: 라이더스(그레이스트래블) — booking https://www.busline.co.kr/page/vivaldipark,
+// timetable https://vivaldipark.rideus.net/vivaldipark/page/1. All 16 outbound
+// + 15 return routes match 25/26; night/overnight stop lists are fuller on the
+// live page than the 25/26 records (extra stops added, e.g. 동대문·건대 on the
+// night Sinchon line, 여의도 21:10 → 21:15 on the overnight Mokdong line).
+// One new morning route: 외국인 전용 홍대 07:30 → 명동 롯데호텔 08:00 → CALT 08:30.
+// Fares still booking-only; busline (16:30) and rideus (17:00) disagree on the
+// booking deadline and on max passengers — left as a check item, not in code.
+// Foreign: 대명투어 — https://vivabus.net/, timetable
+// https://vivabus.net/en/vivabus/page/vivaldi-timetable. Times match 25/26;
+// two late-morning routes run 2026-12-05 ~ 2027-02-21 only, the 13:00 Hongdae
+// return 2026-12-25 ~ 2027-02-06 only. Fares unchanged (adult 10,000/20,000);
+// child (under 13) 8,000/16,000 newly confirmed. Incheon Airport season is
+// listed (2026-12-18 ~ 2027-02-28) but has no timetable on the page — check item.
+// Local buses (양덕원 1,400원 · 홍천 1,700원) are public transit, not affiliate
+// shuttles, and are not in code (Konjiam precedent).
+const vdDomesticBookingUrl = "https://www.busline.co.kr/page/vivaldipark";
+const vdDomesticSourceUrl = "https://vivaldipark.rideus.net/vivaldipark/page/1";
+const vdDomesticPeriod = "시즌 날짜 미표기 · 2026-12-15 현재 시간표 기준";
+const vdDomesticFare: NonNullable<SkiShuttleRoute["fare"]> = {
+  type: "unknown",
+  note: "국내 노선 요금은 예약 화면에서 확인 · 26/27 라벨 미표기 (2026-12-15 확인)"
+};
+const vdForeignBookingUrl = "https://vivabus.net/";
+const vdForeignSourceUrl = "https://vivabus.net/en/vivabus/page/vivaldi-timetable";
+const vdForeignFare: NonNullable<SkiShuttleRoute["fare"]> = {
+  type: "single_ride",
+  oneWayAdult: 10000,
+  roundTripAdult: 20000,
+  note: "외국인 전용 · 소인(13세 미만) 편도 8,000원·왕복 16,000원 · 취소·변경 출발 2일 전까지 무료, 이후 100% 위약금 · 노쇼 환불 불가"
+};
+
+function vdDomesticRoute(
+  id: string,
+  name: string,
+  operationNote: string,
+  days: string,
+  stops: StopInput[]
+): SkiShuttleRoute {
+  return {
+    id,
+    resortId: "vivaldi",
+    season: "26/27",
+    operator: "라이더스(그레이스트래블)",
+    operatorPhone: "033-439-7695",
+    region: "서울",
+    name,
+    operationNote,
+    arrivalName: "비발디파크",
+    directions: ["outbound"],
+    fare: vdDomesticFare,
+    service: { period: vdDomesticPeriod, days, bookingRequirement: "이용 전일 16:30까지 예약 · 새벽·밤샘노선 당일예약 불가 · 취소는 이용일 전일 16:30까지" },
+    bookingUrl: vdDomesticBookingUrl,
+    sourceUrl: vdDomesticSourceUrl,
+    stops: toStops(id, stops),
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  };
+}
+
+function vdDomesticReturnRoute(
+  id: string,
+  name: string,
+  operationNote: string,
+  days: string,
+  departureTime: string,
+  stops: ReturnStopInput[]
+): SkiShuttleRoute {
+  const stopObjects = stops.map(([city, name], index) => ({ id: `${id}-${index + 1}`, city, name }));
+  return {
+    id,
+    resortId: "vivaldi",
+    season: "26/27",
+    operator: "라이더스(그레이스트래블)",
+    operatorPhone: "033-439-7695",
+    region: "서울",
+    name,
+    operationNote,
+    arrivalName: "비발디파크",
+    directions: ["return"],
+    returnTime: departureTime,
+    returnService: {
+      departureName: "비발디파크 버스주차장",
+      departureTime,
+      stopOrder: "listed",
+      stops: stopObjects,
+      note: `${days} · 하차 노선은 예약 화면에서 재확인`
+    },
+    fare: vdDomesticFare,
+    service: { period: vdDomesticPeriod, days, bookingRequirement: "이용 전일 16:30까지 예약 · 서울행 당일예약 16:30까지 가능" },
+    bookingUrl: vdDomesticBookingUrl,
+    sourceUrl: vdDomesticSourceUrl,
+    stops: stopObjects,
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  };
+}
+
+function vdForeignRoute(
+  id: string,
+  name: string,
+  operationNote: string,
+  period: string,
+  stops: StopInput[]
+): SkiShuttleRoute {
+  return {
+    id,
+    resortId: "vivaldi",
+    season: "26/27",
+    operator: "대명투어",
+    operatorPhone: "031-765-7965",
+    region: "서울",
+    name,
+    operationNote,
+    arrivalName: "비발디파크",
+    directions: ["outbound"],
+    priceLabel: "외국인 전용 편도 10,000원 · 왕복 20,000원",
+    fare: vdForeignFare,
+    service: { period, days: period, bookingRequirement: "대명투어 홈페이지 사전 예약 · 출발 15분 전 탑승 권장" },
+    bookingUrl: vdForeignBookingUrl,
+    sourceUrl: vdForeignSourceUrl,
+    stops: toStops(id, stops),
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  };
+}
+
+function vdForeignReturnRoute(
+  id: string,
+  name: string,
+  operationNote: string,
+  period: string,
+  departureTime: string,
+  stops: ReturnStopInput[]
+): SkiShuttleRoute {
+  const stopObjects = stops.map(([city, name], index) => ({ id: `${id}-${index + 1}`, city, name }));
+  return {
+    id,
+    resortId: "vivaldi",
+    season: "26/27",
+    operator: "대명투어",
+    operatorPhone: "031-765-7965",
+    region: "서울",
+    name,
+    operationNote,
+    arrivalName: "비발디파크",
+    directions: ["return"],
+    returnTime: departureTime,
+    returnService: {
+      departureName: "비발디파크 스키하우스 1층",
+      departureTime,
+      stopOrder: "listed",
+      stops: stopObjects,
+      note: `${period} · 하차 위치는 교통 상황에 따라 변경 가능`
+    },
+    priceLabel: "외국인 전용 편도 10,000원 · 왕복 20,000원",
+    fare: vdForeignFare,
+    service: { period, days: period, bookingRequirement: "대명투어 홈페이지 사전 예약 · 출발 15분 전 탑승 권장" },
+    bookingUrl: vdForeignBookingUrl,
+    sourceUrl: vdForeignSourceUrl,
+    stops: stopObjects,
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  };
+}
+
+const vivaldiDomesticRoutes2627: SkiShuttleRoute[] = [
+  vdDomesticRoute("vivaldi-domestic-sinchon-early-26-27", "새벽 신촌·건대선", "새벽 노선 · 예약 인원이 없으면 미운행", "요일 구분 없음", [
+    ["서울", "신촌역", "06:10"],
+    ["서울", "광화문", "06:30"],
+    ["서울", "동대문역사문화공원역", "06:40"],
+    ["서울", "왕십리역", "06:50"],
+    ["서울", "건대입구역", "07:05"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-mokdong-early-26-27", "새벽 목동·여의도선", "새벽 노선 · 예약 인원이 없으면 미운행", "요일 구분 없음", [
+    ["서울", "목동역", "06:10"],
+    ["서울", "대림역", "06:25"],
+    ["서울", "영등포역", "06:35"],
+    ["서울", "여의도역", "06:45"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-sadang-early-26-27", "새벽 서울대·압구정선", "새벽 노선 · 예약 인원이 없으면 미운행", "요일 구분 없음", [
+    ["서울", "서울대입구역", "06:10"],
+    ["서울", "사당역", "06:30"],
+    ["서울", "반포", "06:45"],
+    ["서울", "압구정", "06:55"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-sinchon-morning-26-27", "오전 신촌·건대선", "오전 노선 · 예약 인원이 없으면 미운행", "요일 구분 없음", [
+    ["서울", "신촌역", "08:00"],
+    ["서울", "광화문", "08:30"],
+    ["서울", "동대문역사문화공원역", "08:50"],
+    ["서울", "건대입구역", "09:20"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-foreign-hongdae-morning-26-27", "오전 외국인 전용 홍대선", "오전 노선 · 외국인 전용 · 예약 인원이 없으면 미운행", "요일 구분 없음", [
+    ["서울", "홍대입구역", "07:30"],
+    ["서울", "명동 롯데호텔", "08:00"],
+    ["서울", "CALT", "08:30"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-sinchon-late-morning-26-27", "오전 신촌·광나루선", "오전 노선 · 예약 인원이 없으면 미운행", "요일 구분 없음", [
+    ["서울", "신촌역", "09:20"],
+    ["서울", "광화문", "09:40"],
+    ["서울", "군자역", "10:10"],
+    ["서울", "광나루역", "10:20"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-nowon-morning-26-27", "오전 노원·구리선", "오전 노선 · 예약 인원이 없으면 미운행", "요일 구분 없음", [
+    ["서울", "노원역", "07:50"],
+    ["서울", "태릉입구역", "08:20"],
+    ["구리", "구리", "08:50"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-jamsil-afternoon-26-27", "오후 종합운동장선", "야간 스키 운영일 오후 노선 · 예약 인원이 없으면 미운행", "야간 스키 운영일", [
+    ["서울", "종합운동장역", "15:00"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-sinchon-afternoon-26-27", "오후 신촌선", "야간 스키 운영일 오후 노선 · 예약 인원이 없으면 미운행", "야간 스키 운영일", [
+    ["서울", "신촌역", "16:30"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-sadang-afternoon-26-27", "오후 사당선", "야간 스키 운영일 오후 노선 · 예약 인원이 없으면 미운행", "야간 스키 운영일", [
+    ["서울", "사당역", "15:30"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-nowon-afternoon-26-27", "오후 노원선", "야간 스키 운영일 오후 노선 · 예약 인원이 없으면 미운행", "야간 스키 운영일", [
+    ["서울", "노원역", "15:30"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-sinchon-night-26-27", "야간 신촌·광화문선", "야간 스키 운영일 · 예약 인원이 없으면 미운행", "야간 스키 운영일", [
+    ["서울", "신촌역", "19:00"],
+    ["서울", "광화문", "19:30"],
+    ["서울", "동대문역사문화공원역", "19:50"],
+    ["서울", "건대입구역", "20:20"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-mokdong-night-26-27", "야간 목동선", "야간 스키 운영일 · 예약 인원이 없으면 미운행", "야간 스키 운영일", [
+    ["서울", "목동역", "19:30"],
+    ["서울", "대림역", "19:45"],
+    ["서울", "영등포역", "19:55"],
+    ["서울", "여의도역", "20:05"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-nowon-night-26-27", "야간 노원선", "야간 스키 운영일 · 예약 인원이 없으면 미운행", "야간 스키 운영일", [
+    ["서울", "노원역", "19:30"],
+    ["서울", "태릉입구역", "20:00"],
+    ["구리", "구리", "20:30"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-sinchon-overnight-26-27", "밤샘 신촌·광화문선", "밤샘 스키 운영일 · 예약 인원이 없으면 미운행", "밤샘 스키 운영일", [
+    ["서울", "신촌역", "21:00"],
+    ["서울", "광화문", "21:30"],
+    ["서울", "동대문역사문화공원역", "21:50"],
+    ["서울", "건대입구역", "22:20"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-dongdaemun-overnight-26-27", "밤샘 동대문·건대선", "밤샘 스키 운영일 · 예약 인원이 없으면 미운행", "밤샘 스키 운영일", [
+    ["서울", "동대문역사문화공원역", "21:00"],
+    ["서울", "광화문", "21:30"],
+    ["서울", "건대입구역", "22:20"]
+  ]),
+  vdDomesticRoute("vivaldi-domestic-mokdong-overnight-26-27", "밤샘 목동·여의도선", "밤샘 스키 운영일 · 예약 인원이 없으면 미운행", "밤샘 스키 운영일", [
+    ["서울", "목동역", "20:40"],
+    ["서울", "대림역", "20:55"],
+    ["서울", "영등포역", "21:05"],
+    ["서울", "여의도역", "21:15"]
+  ])
+];
+
+const vivaldiDomesticReturnRoutes2627: SkiShuttleRoute[] = [
+  vdDomesticReturnRoute("vivaldi-domestic-return-0830-jamsil-26-27", "08시 30분 종합운동장행", "오전 귀가편 · 예약 인원이 없으면 미운행", "매일", "08:30", [
+    ["서울", "종합운동장역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-1300-jamsil-26-27", "13시 종합운동장행", "오후 귀가편 · 예약 인원이 없으면 미운행", "매일", "13:00", [
+    ["서울", "종합운동장역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-1300-sinchon-26-27", "13시 신촌행", "오후 귀가편 · 예약 인원이 없으면 미운행", "매일", "13:00", [
+    ["서울", "신촌역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-1300-sadang-26-27", "13시 사당행", "오후 귀가편 · 예약 인원이 없으면 미운행", "매일", "13:00", [
+    ["서울", "사당역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-1300-nowon-26-27", "13시 노원행", "오후 귀가편 · 예약 인원이 없으면 미운행", "매일", "13:00", [
+    ["서울", "노원역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-1730-jamsil-26-27", "17시 30분 종합운동장행", "저녁 귀가편 · 예약 인원이 없으면 미운행", "매일", "17:30", [
+    ["서울", "종합운동장역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-1730-sinchon-26-27", "17시 30분 신촌행", "저녁 귀가편 · 예약 인원이 없으면 미운행", "매일", "17:30", [
+    ["서울", "신촌역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-1730-sadang-26-27", "17시 30분 사당행", "저녁 귀가편 · 예약 인원이 없으면 미운행", "매일", "17:30", [
+    ["서울", "사당역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-1730-nowon-26-27", "17시 30분 노원행", "저녁 귀가편 · 예약 인원이 없으면 미운행", "매일", "17:30", [
+    ["서울", "노원역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-2230-sinchon-26-27", "22시 30분 신촌행", "야간 스키 운영일 · 예약 인원이 없으면 미운행", "야간 스키 운영일", "22:30", [
+    ["서울", "신촌역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-2230-jamsil-26-27", "22시 30분 잠실행", "야간 스키 운영일 · 예약 인원이 없으면 미운행", "야간 스키 운영일", "22:30", [
+    ["서울", "잠실역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-0530-sinchon-26-27", "05시 30분 신촌행", "밤샘 스키 운영일 · 예약 인원이 없으면 미운행", "밤샘 스키 운영일", "05:30", [
+    ["서울", "신촌역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-0530-jamsil-26-27", "05시 30분 잠실행", "밤샘 스키 운영일 · 예약 인원이 없으면 미운행", "밤샘 스키 운영일", "05:30", [
+    ["서울", "잠실역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-0100-26-27", "01시 잠실행", "심야 스키 운영일 · 예약 인원이 없으면 미운행", "심야 스키 운영일", "01:00", [
+    ["서울", "잠실역"]
+  ]),
+  vdDomesticReturnRoute("vivaldi-domestic-return-0300-26-27", "03시 잠실행", "심야 스키 운영일 · 예약 인원이 없으면 미운행", "심야 스키 운영일", "03:00", [
+    ["서울", "잠실역"]
+  ])
+];
+
+const vivaldiForeignRoutes2627: SkiShuttleRoute[] = [
+  vdForeignRoute("vivaldi-foreign-hongdae-0630-26-27", "외국인 전용 06시 30분 홍대선", "Open ~ 3/1 · 외국인 전용 유료 셔틀", "2026-11-27 ~ 2027-03-01", [
+    ["서울", "홍대입구역", "06:30"],
+    ["서울", "동대문역사문화공원역", "07:00"],
+    ["서울", "건대입구역", "07:20"]
+  ]),
+  vdForeignRoute("vivaldi-foreign-hongdae-0900-26-27", "외국인 전용 09시 홍대선", "2026-12-05 ~ 2027-02-21 · 외국인 전용 유료 셔틀", "2026-12-05 ~ 2027-02-21", [
+    ["서울", "홍대입구역", "09:00"],
+    ["서울", "건대입구역", "10:00"]
+  ]),
+  vdForeignRoute("vivaldi-foreign-jamsil-0720-26-27", "외국인 전용 07시 20분 종합운동장선", "Open ~ 3/1 · 외국인 전용 유료 셔틀", "2026-11-27 ~ 2027-03-01", [
+    ["서울", "종합운동장역", "07:20"]
+  ]),
+  vdForeignRoute("vivaldi-foreign-jamsil-1030-26-27", "외국인 전용 10시 30분 종합운동장선", "2026-12-05 ~ 2027-02-21 · 외국인 전용 유료 셔틀", "2026-12-05 ~ 2027-02-21", [
+    ["서울", "종합운동장역", "10:30"]
+  ])
+];
+
+const vivaldiForeignReturnRoutes2627: SkiShuttleRoute[] = [
+  vdForeignReturnRoute("vivaldi-foreign-return-1300-jamsil-26-27", "외국인 전용 13시 종합운동장행", "Open ~ 3/1 · 외국인 전용 유료 셔틀", "2026-11-27 ~ 2027-03-01", "13:00", [
+    ["서울", "종합운동장역"]
+  ]),
+  vdForeignReturnRoute("vivaldi-foreign-return-1300-hongdae-26-27", "외국인 전용 13시 홍대행", "2026-12-25 ~ 2027-02-06 · 외국인 전용 유료 셔틀", "2026-12-25 ~ 2027-02-06", "13:00", [
+    ["서울", "홍대입구역"]
+  ]),
+  vdForeignReturnRoute("vivaldi-foreign-return-1700-jamsil-26-27", "외국인 전용 17시 종합운동장행", "Open ~ 3/1 · 외국인 전용 유료 셔틀", "2026-11-27 ~ 2027-03-01", "17:00", [
+    ["서울", "종합운동장역"]
+  ]),
+  vdForeignReturnRoute("vivaldi-foreign-return-1700-hongdae-26-27", "외국인 전용 17시 홍대행", "Open ~ 3/1 · 외국인 전용 유료 셔틀", "2026-11-27 ~ 2027-03-01", "17:00", [
+    ["서울", "건대입구역"],
+    ["서울", "동대문역사문화공원역"],
+    ["서울", "홍대입구역"]
+  ])
+];
+
 export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...high1KdRoutes2627,
   ...high1GaramRoutes2627,
   ...yongpyongKdRoutes2627,
   ...yongpyongReturnRoutes2627,
   ...phoenixKdRoutes2627,
-  ...phoenixReturnRoutes2627
+  ...phoenixReturnRoutes2627,
+  ...vivaldiDomesticRoutes2627,
+  ...vivaldiDomesticReturnRoutes2627,
+  ...vivaldiForeignRoutes2627,
+  ...vivaldiForeignReturnRoutes2627
 ];

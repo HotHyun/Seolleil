@@ -12,8 +12,13 @@ export const ENV_FILE_ORDER: Record<AppEnv, string[]> = {
 export function parseEnvFlag(argv: string[]): { env: AppEnv; rest: string[]; requireSecrets: boolean } {
   let env: AppEnv = "production";
   let requireSecrets = false;
-  const rest: string[] = [];
-  for (let i = 0; i < argv.length; i++) {
+  // Only flags before the command belong to with-env. Once the command
+  // starts, everything is passed through verbatim — a child command's own
+  // --env flag (e.g. `wrangler deploy --env development`) must reach it.
+  // The old loop consumed flags anywhere in argv, silently dropping the
+  // child's --env and deploying the top-level (production) environment.
+  let i = 0;
+  for (; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--env" && argv[i + 1] !== undefined) {
       const value = argv[++i];
@@ -29,11 +34,14 @@ export function parseEnvFlag(argv: string[]): { env: AppEnv; rest: string[]; req
       env = value;
     } else if (arg === "--require-secrets") {
       requireSecrets = true;
+    } else if (arg === "--") {
+      i++;
+      break;
     } else {
-      rest.push(arg);
+      break;
     }
   }
-  return { env, rest, requireSecrets };
+  return { env, rest: argv.slice(i), requireSecrets };
 }
 
 export function loadDotenv(path = ".env") {

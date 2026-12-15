@@ -54,6 +54,21 @@ describe("env split", () => {
     expect(() => parseEnvFlag(["--env", "staging"])).toThrow("--env must be");
   });
 
+  it("passes a child command's own --env flag through verbatim", () => {
+    expect(
+      parseEnvFlag(["--env", "development", "opennextjs-cloudflare", "deploy", "--env", "development"])
+    ).toEqual({
+      env: "development",
+      rest: ["opennextjs-cloudflare", "deploy", "--env", "development"],
+      requireSecrets: false
+    });
+    expect(parseEnvFlag(["--env", "development", "wrangler", "deploy", "--env", "development"])).toEqual({
+      env: "development",
+      rest: ["wrangler", "deploy", "--env", "development"],
+      requireSecrets: false
+    });
+  });
+
   it("treats REPLACE_WITH_ placeholders as missing (names only)", () => {
     setEnv("development");
     process.env.NEXT_PUBLIC_FIREBASE_API_KEY = "REPLACE_WITH_DEV_FIREBASE_API_KEY";

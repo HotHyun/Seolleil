@@ -2176,6 +2176,166 @@ const mujuRoutes2627: SkiShuttleRoute[] = [
   }
 ];
 
+// 26/27 Elysian shuttle routes — confirmed 2026-12-15 (live official check).
+// 수도권 스키버스는 26/27에 전면 변경됐다: 운영사가 엘리시안 강촌 직영
+// 무료·비예약제에서 (유)하늘교육여행사(https://shuttlebus.skytour114.com/,
+// 고객센터 070-5099-7613) 유료 예약제로 바뀌었다. 편도 19,000원 · 왕복
+// 37,000원, 예약 필수(운행일 30일 전부터, 1회 최대 6명, 차량 44석, QR
+// 승차권), 최소 6명 이상 예약 시 운행, 전일 18시까지 예약자 5명 이하 시
+// 미운행. 취소: 출발 4일 전 100% 환불 / 3~2일 전 30% 위약금 / 1일 전 40% /
+// 전일 18시 이후·당일 환불 불가. 공식 페이지 첫 문장: "26/27 동계시즌
+// 엘리시안 스키버스 운영정보를 안내드립니다." 공지 No.727 (2026.12.04).
+// 노선은 25/26 11개 체계에서 9개로 재편됐다: 오전 강남선·오전 강북선
+// (13:30 귀가 포함)은 사라졌고, 나머지 노선명·정류장·시각이 바뀌었다.
+// 가는 편은 1회차만, 전 노선 리조트 도착 08:45 동일. 귀가편은 17:30 한
+// 번만, 중간 하차 시각은 미공개(최종 도착만 표기), "스키하우스 뒤편
+// 안내센터 앞" 출발 장소 문구와 "가는 편 탑승객 없으면 귀가편 미운행"
+// 문구는 26/27에 없다.
+// replacementKey mapping (25/26 operator was 엘리시안 강촌):
+// 강남선→비수기 새벽 강남선, 강북선→비수기 새벽 강북선,
+// 고촌-화정선→성수기 새벽 부천·김포·일산선,
+// 노원-신내선·덕계-마석선→성수기 새벽 의정부선 (분리된 두 노선이 같은 키),
+// 송정-여의도선→성수기 새벽 발산역선, 신림-천호선→성수기 새벽 강남1선,
+// 신촌-청량리선→성수기 새벽 신촌선, 합정-삼송선→성수기 새벽 합정역선.
+// 미대체: 성수기 새벽 강남2선, 성수기 오전 강남선, 성수기 오전 강북선.
+// 백양리역 순환선은 이름이 25/26과 동일해 키 없이 대체된다 (무료 유지,
+// 단 백양리역↔콘도 순환만, 스키/챌린지하우스 미운영, 시간대별 분 단위 운행).
+// 춘천시내 셔틀(무료, 1~6회)은 운영기간 "추후 공지될 예정입니다"라 미확정 —
+// 코드에 넣지 않고 확인 필요 목록에 남겼다.
+const elSkyUrl = "https://shuttlebus.skytour114.com/";
+const elOfficialUrl = "https://www.elysian.co.kr/shuttle-bus-reservation";
+const elShortPeriod = "26/27 단축운영 12/12(토)~12/31(목) · 02/22(월)~03/01(월) · 주말·공휴일만 운행";
+const elPeakPeriod = "26/27 확장운영 01/01(금)~02/21(일) · 매일 운행";
+const elFare: NonNullable<SkiShuttleRoute["fare"]> = {
+  type: "single_ride",
+  oneWayAdult: 19000,
+  roundTripAdult: 37000,
+  note: "편도 19,000원 · 왕복 37,000원 · 최소 6명 이상 예약 시 운행 · 전일 18시까지 예약자 5명 이하 시 미운행 · 취소: 출발 4일 전 100% 환불, 3~2일 전 30% 위약금, 1일 전 40%, 전일 18시 이후·당일 환불 불가"
+};
+const elBookingRequirement = "예약 필수 · 운행일 30일 전부터 예약 · 1회 최대 6명 · 최소 6명 이상 예약 시 운행 · 전일 18시까지 예약자 5명 이하 시 미운행";
+
+type ElMetroSpec = [suffix: string, region: string, name: string, period: string, days: string, replacementKey: string, stops: StopInput[], finalArrival: string];
+const elMetroSpecs: ElMetroSpec[] = [
+  ["gangnam-offpeak", "서울", "강남선(비수기 주말)", elShortPeriod, "주말·공휴일", "elysian|엘리시안 강촌|비수기 새벽 강남선", [["서울", "영등포역 7번 출구", "06:05"], ["서울", "신림역 4번 출구", "06:23"], ["서울", "사당역 11번 출구", "06:45"], ["서울", "강남역 10번 출구", "07:02"], ["서울", "잠실역 11번 출구", "07:20"]], "영등포역 20:00"],
+  ["gangbuk-offpeak", "서울·경기", "강북선(비수기 주말)", elShortPeriod, "주말·공휴일", "elysian|엘리시안 강촌|비수기 새벽 강북선", [["서울", "신촌역 8번 출구 다이소 앞", "06:40"], ["서울", "서울역 8번 출구 서울로타워 앞", "06:50"], ["서울", "동대문역사공원역 9번 출구", "07:00"], ["서울", "청량리역 4번 출구 환승센터 1번 승강장", "07:15"], ["서울", "상봉역 4번 출구 앞", "07:35"], ["경기", "별내역 6번 출구 맞은편", "07:50"]], "신촌역 20:00"],
+  ["gochon-hwajeong", "경기", "고촌-화정선", elPeakPeriod, "매일", "elysian|엘리시안 강촌|성수기 새벽 부천·김포·일산선", [["경기", "고촌역 2번 출구", "06:25"], ["경기", "마두역 4번 출구 스타벅스 앞", "06:48"], ["경기", "화정역 1번 출구", "07:03"]], "고촌역 1번 출구 19:50"],
+  ["nowon-sinnae", "서울·경기", "노원-신내선", elPeakPeriod, "매일", "elysian|엘리시안 강촌|성수기 새벽 의정부선", [["서울", "노원역 7번 출구", "06:15"], ["서울", "미아사거리역 6번 출구", "06:36"], ["서울", "태릉입구역 8번 출구", "07:05"], ["서울", "신내역 3번 출구", "07:16"]], "노원역 7번 출구 20:00"],
+  ["deokgye-maseok", "경기", "덕계-마석선", elPeakPeriod, "매일", "elysian|엘리시안 강촌|성수기 새벽 의정부선", [["경기", "덕계역 2번 출구", "06:25"], ["경기", "의정부역 4번 출구", "06:45"], ["경기", "회룡역 5번 출구", "06:50"], ["경기", "별내역 6번 출구 맞은편", "07:20"], ["경기", "평내호평역 2번 출구", "07:40"], ["경기", "마석역 1번 출구 건너편", "07:55"]], "덕계역 2번 출구 맞은편 19:50"],
+  ["songjeong-yeouido", "서울", "송정-여의도선", elPeakPeriod, "매일", "elysian|엘리시안 강촌|성수기 새벽 발산역선", [["서울", "송정역 4번 출구", "06:05"], ["서울", "발산역 8번 출구(중앙차로)", "06:12"], ["서울", "신도림역 5번 출구(중앙차로)", "06:42"], ["서울", "영등포역 6번 출구(중앙차로)", "06:50"], ["서울", "여의도역 6번 출구", "07:00"]], "송정역 2번 출구 20:10"],
+  ["sinlim-cheonho", "서울", "신림-천호선", elPeakPeriod, "매일", "elysian|엘리시안 강촌|성수기 새벽 강남1선", [["서울", "신림역 4번 출구", "06:20"], ["서울", "고속터미널역 8번 출구 호남선", "06:47"], ["서울", "논현역 1번 출구", "06:55"], ["서울", "청담역 4번 출구", "07:03"], ["서울", "잠실역 11번 출구", "07:15"], ["서울", "천호역 1번 출구", "07:30"]], "신림역 8번 출구 19:55"],
+  ["sinchon-cheongnyangni", "서울", "신촌-청량리선", elPeakPeriod, "매일", "elysian|엘리시안 강촌|성수기 새벽 신촌선", [["서울", "신촌역 8번 출구 다이소 앞", "06:10"], ["서울", "공덕역 7번 출구", "06:22"], ["서울", "서울역 8번 출구 서울로타워 앞", "06:35"], ["서울", "동대문역사공원역 9번 출구", "06:47"], ["서울", "청량리역 4번 출구 환승센터 1번 승강장", "07:00"]], "신촌역 1번 출구 메가커피 앞 20:00"],
+  ["hapjeong-samsong", "서울·경기", "합정-삼송선", elPeakPeriod, "매일", "elysian|엘리시안 강촌|성수기 새벽 합정역선", [["서울", "합정역 4번 출구 버스정류장", "06:25"], ["서울", "홍대입구역 사거리 라이즈오토그래프컬렉션 호텔 앞 버스정류장", "06:30"], ["서울", "디지털미디어시티역 상암사거리 버스정류장", "06:40"], ["서울", "연신내역 1번·2번 출구 사이 버스정류장", "06:55"], ["서울", "구파발역(중앙차로 버스정류장)", "07:00"], ["경기", "삼송역 현대 헤리엇아파트 버스정류장", "07:05"]], "합정역 2번 출구 19:50"]
+];
+// 복귀 하차 정류장 (가는 편 역순). 강남선·강북선은 복귀 출구가 페이지에
+// 명시됐고, 성수기 7개 노선은 최종 도착만 표기돼 중간 하차 출구는 미표기다.
+const elReturnStops: Record<string, [city: string, name: string][]> = {
+  "gangnam-offpeak": [["서울", "잠실역 9번 출구"], ["서울", "강남역 10번 출구 맞은편"], ["서울", "사당역 6번 출구"], ["서울", "신림역 8번 출구"], ["서울", "영등포역 5번 출구 맞은편"]],
+  "gangbuk-offpeak": [["경기", "별내역 6번 출구"], ["서울", "상봉역 4번 출구 맞은편"], ["서울", "청량리역 2번 출구"], ["서울", "동대문역사공원역 8번 출구"], ["서울", "서울역 1번 출구"], ["서울", "신촌역 1번 출구 메가커피 앞"]],
+  "gochon-hwajeong": [["경기", "화정역 1번 출구"], ["경기", "마두역 4번 출구"], ["경기", "고촌역 1번 출구"]],
+  "nowon-sinnae": [["서울", "신내역 3번 출구"], ["서울", "태릉입구역 8번 출구"], ["서울", "미아사거리역 6번 출구"], ["서울", "노원역 7번 출구"]],
+  "deokgye-maseok": [["경기", "마석역 1번 출구"], ["경기", "평내호평역 2번 출구"], ["경기", "별내역 6번 출구"], ["경기", "회룡역 5번 출구"], ["경기", "의정부역 4번 출구"], ["경기", "덕계역 2번 출구"]],
+  "songjeong-yeouido": [["서울", "여의도역 6번 출구"], ["서울", "영등포역 6번 출구"], ["서울", "신도림역 5번 출구"], ["서울", "발산역 8번 출구"], ["서울", "송정역 2번 출구"]],
+  "sinlim-cheonho": [["서울", "천호역 1번 출구"], ["서울", "잠실역 11번 출구"], ["서울", "청담역 4번 출구"], ["서울", "논현역 1번 출구"], ["서울", "고속터미널역 8번 출구"], ["서울", "신림역 8번 출구"]],
+  "sinchon-cheongnyangni": [["서울", "청량리역 4번 출구"], ["서울", "동대문역사공원역 9번 출구"], ["서울", "서울역 8번 출구"], ["서울", "공덕역 7번 출구"], ["서울", "신촌역 1번 출구"]],
+  "hapjeong-samsong": [["경기", "삼송역"], ["서울", "구파발역"], ["서울", "연신내역"], ["서울", "디지털미디어시티역"], ["서울", "홍대입구역"], ["서울", "합정역 2번 출구"]]
+};
+
+const elysianRoutes2627: SkiShuttleRoute[] = [
+  ...elMetroSpecs.flatMap(([suffix, region, name, period, days, replacementKey, stops, finalArrival]): SkiShuttleRoute[] => {
+    const outboundId = `elysian-metro-${suffix}-26-27`;
+    const returnId = `elysian-return-${suffix}-26-27`;
+    const service = { period, days, bookingRequirement: elBookingRequirement };
+    const returnStops = elReturnStops[suffix];
+    return [
+      {
+        replacementKey,
+        id: outboundId,
+        resortId: "elysian",
+        season: "26/27",
+        operator: "(유)하늘교육여행사",
+        operatorPhone: "070-5099-7613",
+        region,
+        name,
+        operationNote: `${period.split(" · ")[0]} · 전 노선 리조트 도착 08:45`,
+        arrivalName: "엘리시안 강촌",
+        directions: ["outbound"],
+        priceLabel: "편도 19,000원 · 왕복 37,000원",
+        fare: elFare,
+        service,
+        bookingUrl: elSkyUrl,
+        sourceUrl: elOfficialUrl,
+        stops: toStops(outboundId, stops),
+        dataStatus: "confirmed",
+        lastCheckedAt: checkedAt
+      },
+      {
+        id: returnId,
+        resortId: "elysian",
+        season: "26/27",
+        operator: "(유)하늘교육여행사",
+        operatorPhone: "070-5099-7613",
+        region,
+        name: `17:30 ${name} 귀가편`,
+        operationNote: `엘리시안 강촌 17:30 출발 · 최종 도착 ${finalArrival}`,
+        arrivalName: "엘리시안 강촌",
+        directions: ["return"],
+        returnTime: "17:30",
+        returnService: { departureName: "엘리시안 강촌", departureTime: "17:30", stopOrder: "reverse", note: `중간 하차 시각 미공개 · 최종 도착 ${finalArrival} · 최소 6명 이상 예약 시 운행` },
+        priceLabel: "편도 19,000원 · 왕복 37,000원",
+        fare: elFare,
+        service,
+        bookingUrl: elSkyUrl,
+        sourceUrl: elOfficialUrl,
+        stops: returnStops.map(([city, stopName], index) => ({ id: `${returnId}-${index + 1}`, city, name: stopName })),
+        dataStatus: "confirmed",
+        lastCheckedAt: checkedAt
+      }
+    ];
+  }),
+  {
+    id: "elysian-baegyangri-26-27",
+    resortId: "elysian",
+    season: "26/27",
+    operator: "엘리시안 강촌",
+    operatorPhone: "033-260-2345",
+    region: "강원 춘천",
+    name: "백양리역 무료 순환선",
+    operationNote: "백양리역 ↔ 콘도 순환 · 스키/챌린지하우스 미운영 · 시간대별 분 단위 운행 (막차 월~목·일 19:00, 금·토 20:00) · 리조트 상황에 따라 변동 가능",
+    arrivalName: "엘리시안 강촌 스키하우스",
+    directions: ["outbound"],
+    priceLabel: "무료 순환",
+    fare: { type: "free", roundTripAdult: 0 },
+    service: { period: "상시 운행 · 시즌 날짜 미표기 (2026-12-15 확인)", days: "상시 운행", bookingRequirement: "비예약제 · 백양리역·콘도 순환" },
+    bookingUrl: elOfficialUrl,
+    sourceUrl: elOfficialUrl,
+    stops: [{ id: "elysian-baegyangri-26-27-1", city: "춘천", name: "백양리역 앞 셔틀 승강장", departureTime: "07:40 첫차" }],
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  },
+  {
+    id: "elysian-return-baegyangri-26-27",
+    resortId: "elysian",
+    season: "26/27",
+    operator: "엘리시안 강촌",
+    operatorPhone: "033-260-2345",
+    region: "강원 춘천",
+    name: "백양리역 무료 귀가 순환선",
+    operationNote: "콘도에서 백양리역 순환 · 스키/챌린지하우스 미운영 · 시간대별 분 단위 운행 (막차 월~목·일 19:00, 금·토 20:00)",
+    arrivalName: "엘리시안 강촌 스키하우스",
+    directions: ["return"],
+    returnTime: "07:40 첫차",
+    returnService: { departureName: "콘도 앞 셔틀 승강장", departureTime: "07:40 첫차", stopOrder: "same_stops", note: "백양리역행 · 시간대별 분 단위 운행 (막차 월~목·일 19:00, 금·토 20:00) · 리조트 상황에 따라 변동 가능" },
+    priceLabel: "무료 순환",
+    fare: { type: "free", roundTripAdult: 0 },
+    service: { period: "상시 운행 · 시즌 날짜 미표기 (2026-12-15 확인)", days: "상시 운행", bookingRequirement: "비예약제 · 백양리역·콘도 순환" },
+    bookingUrl: elOfficialUrl,
+    sourceUrl: elOfficialUrl,
+    stops: [{ id: "elysian-return-baegyangri-26-27-1", city: "춘천", name: "백양리역 앞 셔틀 승강장" }],
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  }
+];
+
 export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...high1KdRoutes2627,
   ...high1GaramRoutes2627,
@@ -2194,5 +2354,6 @@ export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...alpensiaJinbuRoutes2627,
   ...o2Routes2627,
   ...oakvalleyRoutes2627,
-  ...mujuRoutes2627
+  ...mujuRoutes2627,
+  ...elysianRoutes2627
 ];

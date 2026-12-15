@@ -510,8 +510,8 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 141,
-      progressPercent: 22,
+      completedTargetCount: 150,
+      progressPercent: 24,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,
@@ -586,7 +586,14 @@ describe("static data validation", () => {
     // 확인됐다. KD투어 수도권 노선은 달력에서 시간·요금이 뜨지 않아
     // 포함하지 않고 확인 필요 목록에 남겼다. 리조트 자체 쏠라티 셔틀은
     // 노선·시간이 없고, 재개일 12/26은 리조트 공지에서 미확인이다.
-    const shuttleInReview = new Set(["high1", "yongpyong", "phoenix", "wellihilli", "oakvalley"]);
+    // 엘리시안은 2026-12-15에 26/27 셔틀(수도권 9개 노선 + 백양리역
+    // 순환선)이 확인돼 셔틀은 검토 중 상태가 됐다. 수도권은 무료·
+    // 비예약제에서 하늘교육여행사 유료 예약제(편도 19,000원·왕복
+    // 37,000원)로 바뀌었고 노선이 11개에서 9개로 재편됐다. 오전선
+    // 2개와 강남2선은 대체되지 않았다. 백양리역 순환선은 이름 그대로
+    // 대체됐고 무료 유지(스키·챌린지하우스 미운영). 춘천시내 셔틀은
+    // 운영기간 미정이라 확인 필요 목록에 남겼다.
+    const shuttleInReview = new Set(["high1", "yongpyong", "phoenix", "wellihilli", "oakvalley", "elysian"]);
     const confirmedShuttle = new Set(["vivaldi", "alpensia", "o2", "muju"]);
     expect(report.seasonTransition.resorts.every(resort =>
       (confirmedShuttle.has(resort.resortId)

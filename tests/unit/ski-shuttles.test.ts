@@ -187,6 +187,26 @@ describe("ski shuttle data", () => {
     expect(routes.find(route => route.id === "muju-mujuro-return-1630-26-27")).toMatchObject({ returnTime: "16:30" });
   });
 
+  it("covers the confirmed 26/27 Elysian shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("elysian", "26/27");
+    expect(routes).toHaveLength(20);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["(유)하늘교육여행사", "엘리시안 강촌"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(10);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(10);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    const metro = routes.filter(route => route.operator === "(유)하늘교육여행사");
+    expect(metro).toHaveLength(18);
+    expect(metro.every(route => route.fare?.type === "single_ride")).toBe(true);
+    expect(routes.find(route => route.id === "elysian-metro-gangnam-offpeak-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["06:05", "06:23", "06:45", "07:02", "07:20"]);
+    expect(routes.find(route => route.id === "elysian-metro-gangbuk-offpeak-26-27")?.stops.map(stop => stop.name)).toContain("별내역 6번 출구 맞은편");
+    expect(routes.find(route => route.id === "elysian-metro-gochon-hwajeong-26-27")).toMatchObject({ replacementKey: "elysian|엘리시안 강촌|성수기 새벽 부천·김포·일산선" });
+    expect(routes.find(route => route.id === "elysian-metro-deokgye-maseok-26-27")).toMatchObject({ replacementKey: "elysian|엘리시안 강촌|성수기 새벽 의정부선" });
+    expect(routes.find(route => route.id === "elysian-return-gangnam-offpeak-26-27")).toMatchObject({ returnTime: "17:30" });
+    expect(routes.find(route => route.id === "elysian-baegyangri-26-27")).toMatchObject({ fare: { type: "free" }, name: "백양리역 무료 순환선" });
+    expect(routes.find(route => route.id === "elysian-return-baegyangri-26-27")).toMatchObject({ fare: { type: "free" } });
+  });
+
   it("models High1 return trips separately from outbound pickup times", () => {
     const osung = getSkiShuttleRoutes("high1").find(route => route.id === "osung-daegu-3");
     expect(osung).toMatchObject({ returnService: { departureName: "하이원 밸리 스키하우스 주차장", departureTime: "16:30", stopOrder: "reverse" } });

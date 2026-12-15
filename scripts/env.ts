@@ -134,14 +134,14 @@ export function loadWranglerPublicVars(path = "wrangler.jsonc", env: AppEnv = "p
   const source = readFileSync(file, "utf8");
   const config = parseJsonc(source) as {
     vars?: Record<string, unknown>;
-    environments?: Record<string, { vars?: Record<string, unknown> }>;
+    env?: Record<string, { vars?: Record<string, unknown> }>
   };
 
   // Top-level vars are the production fallback; the target environment's
   // vars override them. Only non-secret vars are read here (public client
   // config, project ID, collection names, Sentry environment). Secrets are
   // never in wrangler.jsonc and are never loaded from it.
-  const merged: Record<string, unknown> = { ...(config.vars ?? {}), ...(config.environments?.[env]?.vars ?? {}) };
+  const merged: Record<string, unknown> = { ...(config.vars ?? {}), ...(config.env?.[env]?.vars ?? {}) };
   for (const [key, value] of Object.entries(merged)) {
     if (!WRANGLER_NON_SECRET_VARS(key) || typeof value !== "string") continue;
     if (process.env[key] !== undefined) continue;

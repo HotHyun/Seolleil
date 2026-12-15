@@ -34,10 +34,10 @@ describe("env split", () => {
     const parsed = parseJsonc(`{
       // a comment
       "vars": { "NEXT_PUBLIC_SITE_URL": "https://seolleil.com", /* inline */ "FIREBASE_PROJECT_ID": "korean-ski", },
-      "environments": { "development": { "vars": { "FIREBASE_PROJECT_ID": "korean-ski-dev" } } },
-    }`) as { vars: Record<string, string>; environments: { development: { vars: Record<string, string> } } };
+      "env": { "development": { "vars": { "FIREBASE_PROJECT_ID": "korean-ski-dev" } } },
+    }`) as { vars: Record<string, string>; env: { development: { vars: Record<string, string> } } };
     expect(parsed.vars.NEXT_PUBLIC_SITE_URL).toBe("https://seolleil.com");
-    expect(parsed.environments.development.vars.FIREBASE_PROJECT_ID).toBe("korean-ski-dev");
+    expect(parsed.env.development.vars.FIREBASE_PROJECT_ID).toBe("korean-ski-dev");
   });
 
   it("parses --env and --require-secrets flags", () => {

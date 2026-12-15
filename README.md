@@ -18,16 +18,17 @@ Browser → Cloudflare Workers / Next.js → Firebase Auth + Cloud Firestore
 
 ```bash
 pnpm install
-cp .env.example .env
+cp .env.example .env.development   # 로컬 개발은 development 환경
+pnpm env:check --env development
 ```
 
-Firebase 프로젝트, Authentication, IAM, Cloudflare secret 준비는 [`docs/product/firebase-setup.md`](docs/product/firebase-setup.md)를 따릅니다. Firestore 컬렉션은 첫 쓰기 때 자동 생성됩니다.
+Firebase 프로젝트, Authentication, IAM, Cloudflare secret 준비는 [`docs/product/firebase-setup.md`](docs/product/firebase-setup.md)를 따릅니다. 환경 분리(local / development / production)는 [`docs/product/environments.md`](docs/product/environments.md)를 봅니다. Firestore 컬렉션은 첫 쓰기 때 자동 생성됩니다.
 
 Sentry is optional and remains disabled until `NEXT_PUBLIC_SENTRY_DSN`/`SENTRY_DSN` are configured. Source-map upload additionally requires `SENTRY_ORG`, `SENTRY_PROJECT`, and secret `SENTRY_AUTH_TOKEN`; see `docs/product/error-handling.md`.
 
 ## Deploy And Verify
 
-`pnpm cf:deploy`와 production 검증은 각각 별도 지시가 필요합니다. production 테스트는 격리된 익명 트립을 만들고 cleanup합니다.
+`pnpm cf:deploy:dev`와 `pnpm cf:deploy:prod`는 각각 별도 지시가 필요합니다. `pnpm cf:deploy`는 프로덕션 별칭이다. production 검증은 격리된 익명 트립을 만들고 cleanup합니다.
 
 ## Product Constraints
 

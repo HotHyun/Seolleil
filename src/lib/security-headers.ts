@@ -7,7 +7,14 @@ const kakaoDevHttp = process.env.NODE_ENV === "production" ? [] : ["http://dapi.
 const umami = "https://umami.hothyun.com";
 const cloudflareInsights = ["https://static.cloudflareinsights.com", "https://cloudflareinsights.com"];
 const sentryIngest = ["https://*.ingest.us.sentry.io", "https://*.ingest.sentry.io"];
-const googleAuth = ["https://apis.google.com", "https://www.gstatic.com", "https://accounts.google.com", "https://www.googleapis.com", "https://*.googleapis.com", "https://korean-ski.firebaseapp.com", "https://*.firebaseapp.com"];
+// Firebase Auth domain is environment-driven: prod uses
+// korean-ski.firebaseapp.com, dev uses korean-ski-dev.firebaseapp.com.
+// This module is evaluated at build time (next.config.ts), so the value must
+// be present when the build runs — scripts/with-env.ts guarantees that.
+// The *.firebaseapp.com wildcard stays as a second layer; the explicit
+// domain is what Firebase Auth actually uses for the popup/redirect flow.
+const firebaseAuthDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ?? "korean-ski.firebaseapp.com";
+const googleAuth = ["https://apis.google.com", "https://www.gstatic.com", "https://accounts.google.com", "https://www.googleapis.com", "https://*.googleapis.com", `https://${firebaseAuthDomain}`, "https://*.firebaseapp.com"];
 const recaptcha = ["https://www.google.com", "https://www.recaptcha.net"];
 
 // React 개발 모드는 콜스택 복원에 eval을 쓴다. 운영 빌드에서는 지도 경로(allowEval)에만 허용한다.
@@ -22,7 +29,7 @@ export function buildContentSecurityPolicy({ allowEval }: { allowEval: boolean }
     `img-src 'self' data: blob: https:${kakaoDevHttp.length ? " http:" : ""}`,
     "font-src 'self' data:",
     `connect-src 'self' ${[...kakao, ...kakaoDevHttp, umami, ...googleAuth, ...recaptcha, ...cloudflareInsights, ...sentryIngest].join(" ")}`,
-    `frame-src ${["https://korean-ski.firebaseapp.com", "https://*.firebaseapp.com", "https://accounts.google.com", ...recaptcha].join(" ")}`,
+    `frame-src ${[`https://${firebaseAuthDomain}`, "https://*.firebaseapp.com", "https://accounts.google.com", ...recaptcha].join(" ")}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

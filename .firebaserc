@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "korean-ski"
+    "default": "korean-ski",
+    "dev": "korean-ski-dev"
   }
 }

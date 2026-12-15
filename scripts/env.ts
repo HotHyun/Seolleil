@@ -1,6 +1,41 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+export type AppEnv = "development" | "production";
+
+export const ENV_FILE_ORDER: Record<AppEnv, string[]> = {
+  // Earlier files win: a key already set is never overwritten by a later file.
+  development: [".env.development", ".env.local", ".env"],
+  production: [".env.production", ".env.local", ".env"]
+};
+
+export function parseEnvFlag(argv: string[]): { env: AppEnv; rest: string[]; requireSecrets: boolean } {
+  let env: AppEnv = "production";
+  let requireSecrets = false;
+  const rest: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--env" && argv[i + 1] !== undefined) {
+      const value = argv[++i];
+      if (value !== "development" && value !== "production") {
+        throw new Error(`--env must be "development" or "production", got ${JSON.stringify(value)}`);
+      }
+      env = value;
+    } else if (arg.startsWith("--env=")) {
+      const value = arg.slice("--env=".length);
+      if (value !== "development" && value !== "production") {
+        throw new Error(`--env must be "development" or "production", got ${JSON.stringify(value)}`);
+      }
+      env = value;
+    } else if (arg === "--require-secrets") {
+      requireSecrets = true;
+    } else {
+      rest.push(arg);
+    }
+  }
+  return { env, rest, requireSecrets };
+}
+
 export function loadDotenv(path = ".env") {
   const file = resolve(process.cwd(), path);
   if (!existsSync(file)) return;
@@ -17,18 +52,100 @@ export function loadDotenv(path = ".env") {
   }
 }
 
-export function loadWranglerPublicVars(path = "wrangler.jsonc") {
+/** Load env files for an environment, in precedence order. */
+export function loadEnvFiles(env: AppEnv) {
+  for (const file of ENV_FILE_ORDER[env]) loadDotenv(file);
+}
+
+// Public (non-secret) vars every environment needs. Checked by name only;
+// values are never printed, so a missing name can be reported safely.
+export const REQUIRED_PUBLIC_VARS = [
+  "NEXT_PUBLIC_SITE_URL",
+  "NEXT_PUBLIC_FIREBASE_API_KEY",
+  "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN",
+  "NEXT_PUBLIC_FIREBASE_PROJECT_ID",
+  "NEXT_PUBLIC_FIREBASE_APP_ID",
+  "FIREBASE_PROJECT_ID"
+] as const;
+
+// Secrets a locally-running server needs (next dev, wrangler dev). Deploy
+// commands must NOT require these locally: prod/dev secrets live in
+// Cloudflare, not in this machine's .env files.
+export const REQUIRED_SECRET_VARS = ["FIREBASE_SERVICE_ACCOUNT_JSON", "FIREBASE_SHARE_TOKEN_KEY"] as const;
+
+export function isPlaceholder(value: string | undefined): boolean {
+  return value === undefined || value === "" || value.startsWith("REPLACE_WITH_");
+}
+
+// The one cross-environment mix-up that must never happen silently: a prod
+// build pointed at the dev project (or vice versa), e.g. via a stale
+// .env.local. Project IDs are not secrets, so naming the expected one is safe.
+export const EXPECTED_PROJECT_ID: Record<AppEnv, string> = {
+  development: "korean-ski-dev",
+  production: "korean-ski"
+};
+
+/** Names of required vars that are missing (or still placeholders). Names only. */
+export function missingRequiredVars(env: AppEnv, options?: { requireSecrets?: boolean }): string[] {
+  const missing: string[] = [];
+  for (const name of REQUIRED_PUBLIC_VARS) {
+    if (isPlaceholder(process.env[name])) missing.push(name);
+  }
+  if (options?.requireSecrets) {
+    for (const name of REQUIRED_SECRET_VARS) {
+      if (isPlaceholder(process.env[name])) missing.push(name);
+    }
+  }
+  return missing;
+}
+
+/** Fail fast with a names-only error. Throws so scripts can decide how to exit. */
+export function validateRequiredVars(env: AppEnv, options?: { requireSecrets?: boolean }): void {
+  const missing = missingRequiredVars(env, options);
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required environment variables for "${env}": ${missing.join(", ")}. ` +
+        `Set them in ${ENV_FILE_ORDER[env].join(", ")} (first file wins) or, for deployed secrets, ` +
+        `in Cloudflare. Values are never printed here.`
+    );
+  }
+  const expected = EXPECTED_PROJECT_ID[env];
+  for (const name of ["FIREBASE_PROJECT_ID", "NEXT_PUBLIC_FIREBASE_PROJECT_ID"] as const) {
+    if (process.env[name] !== expected) {
+      throw new Error(
+        `${name} does not point at the "${expected}" project for "${env}". ` +
+          `Check ${ENV_FILE_ORDER[env].join(", ")} and wrangler.jsonc — a stale .env.local ` +
+          `from the other environment is the usual cause. Values are never printed here.`
+      );
+    }
+  }
+}
+
+const WRANGLER_NON_SECRET_VARS = (key: string): boolean =>
+  key.startsWith("NEXT_PUBLIC_") ||
+  key === "FIREBASE_PROJECT_ID" ||
+  key.endsWith("_COLLECTION") ||
+  key === "SENTRY_ENVIRONMENT";
+
+export function loadWranglerPublicVars(path = "wrangler.jsonc", env: AppEnv = "production") {
   const file = resolve(process.cwd(), path);
   if (!existsSync(file)) return;
 
   const source = readFileSync(file, "utf8");
-  const config = JSON.parse(source.replace(/,\s*([}\]])/g, "$1")) as {
+  const config = parseJsonc(source) as {
     vars?: Record<string, unknown>;
+    environments?: Record<string, { vars?: Record<string, unknown> }>;
   };
 
-  for (const [key, value] of Object.entries(config.vars ?? {})) {
-    if (!key.startsWith("NEXT_PUBLIC_") || typeof value !== "string") continue;
-    if (process.env[key] === undefined) process.env[key] = value;
+  // Top-level vars are the production fallback; the target environment's
+  // vars override them. Only non-secret vars are read here (public client
+  // config, project ID, collection names, Sentry environment). Secrets are
+  // never in wrangler.jsonc and are never loaded from it.
+  const merged: Record<string, unknown> = { ...(config.vars ?? {}), ...(config.environments?.[env]?.vars ?? {}) };
+  for (const [key, value] of Object.entries(merged)) {
+    if (!WRANGLER_NON_SECRET_VARS(key) || typeof value !== "string") continue;
+    if (process.env[key] !== undefined) continue;
+    process.env[key] = value;
   }
 }
 
@@ -40,4 +157,47 @@ function unquote(value: string) {
     return value.slice(1, -1);
   }
   return value;
+}
+
+/** Parse wrangler.jsonc: strip // and block comments, then trailing commas.
+ * Comment stripping is string-aware — "https://..." inside a value must
+ * survive — so a regex is not enough. */
+export function parseJsonc(source: string): unknown {
+  let out = "";
+  let i = 0;
+  let inString = false;
+  while (i < source.length) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (inString) {
+      out += ch;
+      if (ch === "\\" && next !== undefined) {
+        out += next;
+        i += 2;
+        continue;
+      }
+      if (ch === '"') inString = false;
+      i++;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === "/" && next === "/") {
+      while (i < source.length && source[i] !== "\n") i++;
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      i += 2;
+      while (i < source.length && !(source[i] === "*" && source[i + 1] === "/")) i++;
+      i += 2;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return JSON.parse(out.replace(/,\s*([}\]])/g, "$1"));
 }

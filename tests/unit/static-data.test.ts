@@ -510,8 +510,8 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 119,
-      progressPercent: 19,
+      completedTargetCount: 134,
+      progressPercent: 21,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,
@@ -553,7 +553,14 @@ describe("static data validation", () => {
     // 포함을 선택했고, 라벨 미표기 사실은 국내 노선 요금 메모에 남겼다.
     // 야간·밤샘 노선 정류장은 라이브 페이지 기준으로 25/26 기록보다 자세히
     // 반영했다.
-    const shuttleInReview = new Set(["high1", "yongpyong", "phoenix"]);
+    // 웰리힐리는 2026-12-15에 26/27 셔틀(퍼플버스 수도권 16개 + 귀가편 4개)이
+    // 확인돼 셔틀은 부분 반영 상태가 됐다. 25/26 출발 노선 16개 중 15개가
+    // 26/27 확정 노선으로 대체됐고, 나머지 1개(청량리선)는 미대체 상태다.
+    // 안양선은 용평·휘닉스와 같이 페이지 표기 "안양선"으로 이름을 바꾸고
+    // replacementKey로 25/26 산본·안양선과 연결했다. 위례선 1개는 신규
+    // 노선이다. 11:00 잠실 귀가편은 시즌표 기준 포함했고, 당일 조회
+    // 미표시 건은 확인 필요 목록에 남겼다.
+    const shuttleInReview = new Set(["high1", "yongpyong", "phoenix", "wellihilli"]);
     const confirmedShuttle = new Set(["vivaldi"]);
     expect(report.seasonTransition.resorts.every(resort =>
       (confirmedShuttle.has(resort.resortId)

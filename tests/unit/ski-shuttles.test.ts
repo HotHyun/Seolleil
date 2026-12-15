@@ -99,6 +99,26 @@ describe("ski shuttle data", () => {
     expect(routes.find(route => route.id === "vivaldi-foreign-return-1700-hongdae-26-27")?.stops.map(stop => stop.name)).toEqual(["건대입구역", "동대문역사문화공원역", "홍대입구역"]);
   });
 
+  it("covers the confirmed 26/27 Welli Hilli shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("wellihilli", "26/27");
+    expect(routes).toHaveLength(20);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["대원관광"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(16);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(4);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.arrivalName === "서관 앞 주차장")).toBe(true);
+    expect(routes.every(route => route.sourceUrl === "https://skibus.purplebus.co.kr/Wh/")).toBe(true);
+    expect(routes.find(route => route.id === "wellihilli-kd-sadang-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["05:55", "06:10", "06:12", "06:15", "06:40"]);
+    expect(routes.find(route => route.id === "wellihilli-kd-sadang-26-27")).toMatchObject({ fare: { type: "season_pass", seasonPassAdult: 265000, oneWayAdult: 18000, roundTripAdult: 32000 } });
+    expect(routes.find(route => route.id === "wellihilli-kd-anyang-26-27")).toMatchObject({ replacementKey: "wellihilli|대원관광|산본·안양선" });
+    expect(routes.find(route => route.id === "wellihilli-kd-anyang-26-27")?.stops.map(stop => stop.name)).toEqual(["범계역", "평촌역", "인덕원역", "판교", "서현역"]);
+    expect(routes.find(route => route.id === "wellihilli-kd-ilsan-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["05:15", "05:20", "05:25", "05:30", "06:10"]);
+    expect(routes.find(route => route.id === "wellihilli-kd-wirye-26-27")?.stops.map(stop => stop.name)).toEqual(["감일", "위례", "종합운동장"]);
+    expect(routes.find(route => route.id === "wellihilli-return-1300-central-26-27")?.stops.map(stop => stop.name)).toEqual(["잠실역", "종합운동장역", "명동역", "신촌역", "홍대입구"]);
+    expect(routes.some(route => ["wellihilli-kd-cheongnyangni-26-27"].includes(route.id))).toBe(false);
+  });
+
   it("models High1 return trips separately from outbound pickup times", () => {
     const osung = getSkiShuttleRoutes("high1").find(route => route.id === "osung-daegu-3");
     expect(osung).toMatchObject({ returnService: { departureName: "하이원 밸리 스키하우스 주차장", departureTime: "16:30", stopOrder: "reverse" } });

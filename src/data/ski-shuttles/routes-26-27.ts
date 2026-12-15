@@ -1129,6 +1129,238 @@ const vivaldiForeignReturnRoutes2627: SkiShuttleRoute[] = [
   ])
 ];
 
+];
+
+// 26/27 Welli Hilli shuttle routes — confirmed 2026-12-15 (live operator check).
+// 대원관광 Purple Bus — https://skibus.purplebus.co.kr/Wh/
+// ("웰리힐리파크 26/27 동계 셔틀버스(수도권)"). Season pass 265,000 KRW
+// (was 250,000 in 25/26; confirmed on the KD season-pass page, matching the
+// Yongpyong page). Single-ride adult one-way 18,000 / round-trip 32,000 /
+// field 20,000; child (age 4–elementary) one-way 18,000 / round-trip 26,000 /
+// field 20,000. Round-trip only within 5 days. Bus+lift PKG "준비 중"
+// (no prices) — check item. Arrival "서관 앞 주차장" (page wording, shorter
+// than the 25/26 "웰리힐리파크 서관 앞 버스주차장").
+// Changes vs 25/26: 위례선 new (감일 06:00, 위례 06:10, 종합운동장 06:40);
+// 안양선 산본 removed / 판교 added, first stops 10 minutes earlier, renamed
+// "안양선" with replacementKey; 일산선 first four stops 5 minutes earlier
+// (same as Yongpyong); 노원선 peak weekdays dropped; 13:00/17:00 도심선 add
+// 홍대 as a drop-off; 17:00 도심선 now runs off-peak daily too. Removed:
+// 성신여대·청량리선 (absent from the season table and daily lookups).
+// 11:00 잠실선 is a Yongpyong-origin bus via Welli Hilli; the season table
+// says 매일 but the 2026-12-15 daily lookup did not show it — included per
+// the season table, discrepancy parked as a check item.
+const whUrl = "https://skibus.purplebus.co.kr/Wh/";
+const whPeriod = "2026-12-05 ~ 2027-03-01 · 성수기 2026-12-26 ~ 2027-02-14 · 구정연휴 2027-02-05 ~ 02-09 단축운행";
+const whFare: NonNullable<SkiShuttleRoute["fare"]> = {
+  type: "season_pass",
+  seasonPassAdult: 265000,
+  oneWayAdult: 18000,
+  roundTripAdult: 32000,
+  note: "단건 대인 편도 18,000원·왕복 32,000원·현장 편도 20,000원 · 소인 편도 18,000원·왕복 26,000원·현장 20,000원 · 왕복은 5일 이내만 · KD통합 교통시즌권 370,000원 · 버스+리프트 PKG 준비 중"
+};
+
+function whRoute(
+  id: string,
+  region: string,
+  name: string,
+  operationNote: string,
+  days: string,
+  stops: StopInput[],
+  opts: { replacementKey?: string } = {}
+): SkiShuttleRoute {
+  return {
+    ...(opts.replacementKey ? { replacementKey: opts.replacementKey } : {}),
+    id,
+    resortId: "wellihilli",
+    season: "26/27",
+    operator: "대원관광",
+    operatorPhone: "02-2201-7710",
+    region,
+    name,
+    operationNote,
+    arrivalName: "서관 앞 주차장",
+    directions: ["outbound"],
+    priceLabel: "편도 18,000원 · 교통시즌권 265,000원",
+    fare: whFare,
+    service: { period: whPeriod, days, bookingRequirement: "대원관광 홈페이지 사전 예약 · 전화 예약 불가 · 예약 3주 전부터 가능" },
+    bookingUrl: whUrl,
+    sourceUrl: whUrl,
+    stops: toStops(id, stops),
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  };
+}
+
+function whReturnRoute(
+  id: string,
+  region: string,
+  name: string,
+  operationNote: string,
+  days: string,
+  departureTime: string,
+  stops: ReturnStopInput[]
+): SkiShuttleRoute {
+  const stopObjects = stops.map(([city, name], index) => ({ id: `${id}-${index + 1}`, city, name }));
+  return {
+    id,
+    resortId: "wellihilli",
+    season: "26/27",
+    operator: "대원관광",
+    operatorPhone: "02-2201-7710",
+    region,
+    name,
+    operationNote,
+    arrivalName: "서관 앞 주차장",
+    directions: ["return"],
+    returnTime: departureTime,
+    returnService: {
+      departureName: "서관 앞 주차장",
+      departureTime,
+      stopOrder: "listed",
+      stops: stopObjects,
+      note: `${days} · 구정연휴 2027-02-05 ~ 02-09 단축운행`
+    },
+    priceLabel: "편도 18,000원 · 교통시즌권 265,000원",
+    fare: whFare,
+    service: { period: whPeriod, days, bookingRequirement: "대원관광 홈페이지 사전 예약 · 전화 예약 불가 · 예약 3주 전부터 가능" },
+    bookingUrl: whUrl,
+    sourceUrl: whUrl,
+    stops: stopObjects,
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  };
+}
+
+const wellihilliKdRoutes2627: SkiShuttleRoute[] = [
+  whRoute("wellihilli-kd-sadang-26-27", "서울", "사당·강남선", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 매일", [
+    ["서울", "사당역", "05:55"],
+    ["서울", "양재역", "06:10"],
+    ["서울", "도곡역", "06:12"],
+    ["서울", "대치역", "06:15"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  whRoute("wellihilli-kd-sinchon-26-27", "서울", "홍대·신촌선", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 토·일", [
+    ["서울", "홍대입구", "05:40"],
+    ["서울", "신촌역", "05:45"],
+    ["서울", "광흥창역", "05:50"],
+    ["서울", "마포역", "05:55"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  whRoute("wellihilli-kd-myeongdong-26-27", "서울", "명동·강남선", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 운행 없음", [
+    ["서울", "명동역", "05:45"],
+    ["서울", "동대문", "05:55"],
+    ["서울", "강남역", "06:07"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  whRoute("wellihilli-kd-nowon-26-27", "서울", "노원·광나루선", "성수기 평일 축소 · 토·일 운행", "성수기 토·일 · 비수기 토·일 · 3/2부터 운행 없음", [
+    ["서울", "노원역", "05:35"],
+    ["서울", "석계역", "05:45"],
+    ["서울", "군자역", "06:00"],
+    ["서울", "광나루역", "06:05"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  whRoute("wellihilli-kd-mokdong-26-27", "서울", "강서·목동선", "성수기 매일 · 비수기 토·일", "성수기 매일 · 비수기 토·일 · 3/2부터 운행 없음", [
+    ["서울", "강서", "05:35"],
+    ["서울", "목동역", "05:45"],
+    ["서울", "여의도", "06:00"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  whRoute("wellihilli-kd-sillim-26-27", "서울", "구디·신림선", "성수기 토·일만 운행", "성수기 토·일 · 비수기·3/2부터 운행 없음", [
+    ["서울", "구로디지털단지역", "05:45"],
+    ["서울", "신림역", "05:55"],
+    ["서울", "서울대입구역", "06:00"],
+    ["서울", "이수역", "06:10"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  whRoute("wellihilli-kd-wirye-26-27", "서울", "위례선", "신규 노선 · 성수기 토·일만 운행", "성수기 토·일 · 비수기·3/2부터 운행 없음", [
+    ["서울", "감일", "06:00"],
+    ["서울", "위례", "06:10"],
+    ["서울", "종합운동장", "06:40"]
+  ]),
+  whRoute("wellihilli-kd-bundang-26-27", "경기", "수지·분당선", "성수기·비수기 토·일", "성수기·비수기 토·일 · 3/2부터 운행 없음", [
+    ["용인", "수지", "06:05"],
+    ["용인", "죽전", "06:10"],
+    ["성남", "미금역", "06:15"],
+    ["성남", "정자역", "06:20"],
+    ["성남", "서현역", "06:40"]
+  ]),
+  whRoute("wellihilli-kd-anyang-26-27", "경기", "안양선", "산본 제거·판교 추가 · 범계부터 10분씩 앞당겨짐", "성수기·비수기 토·일 · 3/2부터 운행 없음", [
+    ["안양", "범계역", "05:40"],
+    ["안양", "평촌역", "05:50"],
+    ["안양", "인덕원역", "06:00"],
+    ["성남", "판교", "06:10"],
+    ["성남", "서현역", "06:40"]
+  ], { replacementKey: "wellihilli|대원관광|산본·안양선" }),
+  whRoute("wellihilli-kd-ilsan-26-27", "경기", "일산선", "첫 4개 정류장 5분씩 앞당겨짐", "성수기·비수기 토·일 · 3/2부터 운행 없음", [
+    ["고양", "대화역", "05:15"],
+    ["고양", "주엽역", "05:20"],
+    ["고양", "정발산역", "05:25"],
+    ["고양", "백석역", "05:30"],
+    ["부천", "송내역", "06:10"]
+  ]),
+  whRoute("wellihilli-kd-incheon-26-27", "인천", "인천·부평선", "성수기·비수기 토·일", "성수기·비수기 토·일 · 3/2부터 운행 없음", [
+    ["인천", "인천터미널", "05:15"],
+    ["인천", "간석오거리", "05:25"],
+    ["인천", "부평역", "05:40"],
+    ["부천", "송내역", "06:10"]
+  ]),
+  whRoute("wellihilli-kd-sadang-morning-26-27", "서울", "오전 사당·강남선", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 매일", [
+    ["서울", "사당역", "09:00"],
+    ["서울", "양재역", "09:20"],
+    ["서울", "도곡역", "09:25"],
+    ["서울", "대치역", "09:30"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  whRoute("wellihilli-kd-sinchon-morning-26-27", "서울", "오전 홍대·신촌선", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 운행 없음", [
+    ["서울", "홍대입구", "08:50"],
+    ["서울", "신촌역", "08:55"],
+    ["서울", "광흥창역", "09:00"],
+    ["서울", "마포역", "09:10"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  whRoute("wellihilli-kd-myeongdong-morning-26-27", "서울", "오전 명동·강남선", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 운행 없음", [
+    ["서울", "명동역", "08:45"],
+    ["서울", "동대문", "08:55"],
+    ["서울", "강남역", "09:25"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  whRoute("wellihilli-kd-nowon-morning-26-27", "서울", "오전 노원·광나루선", "성수기 토·일만 운행", "성수기 토·일 · 비수기·3/2부터 운행 없음", [
+    ["서울", "노원역", "08:55"],
+    ["서울", "석계역", "09:05"],
+    ["서울", "군자역", "09:25"],
+    ["서울", "광나루역", "09:30"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  whRoute("wellihilli-kd-night-26-27", "서울", "야간 종합운동장선", "성수기 금요일만 운행", "성수기 금요일", [
+    ["서울", "종합운동장", "20:00"]
+  ])
+];
+
+const wellihilliReturnRoutes2627: SkiShuttleRoute[] = [
+  whReturnRoute("wellihilli-return-1100-jamsil-26-27", "서울", "11시 잠실선", "용평발 웰리힐리경유 · 12-15 당일 조회 미표시로 재확인 필요", "성수기 매일 · 비수기·3/2부터 운행 없음", "11:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"]
+  ]),
+  whReturnRoute("wellihilli-return-1300-central-26-27", "서울", "13시 도심선", "홍대 경유 추가 · 귀가편", "성수기·비수기 매일 · 3/2부터 매일", "13:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "명동역"],
+    ["서울", "신촌역"],
+    ["서울", "홍대입구"]
+  ]),
+  whReturnRoute("wellihilli-return-1700-central-26-27", "서울", "17시 도심선", "홍대 경유 추가 · 비수기 매일로 확대 · 귀가편", "성수기·비수기 매일 · 3/2부터 운행 없음", "17:00", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "명동역"],
+    ["서울", "신촌역"],
+    ["서울", "홍대입구"]
+  ]),
+  whReturnRoute("wellihilli-return-1700-gyeonggi-26-27", "경기", "17시 경기선", "귀가편", "성수기·비수기 토·일 · 3/2부터 운행 없음", "17:00", [
+    ["성남", "서현역"],
+    ["부천", "송내역"]
+  ])
+];
+
 export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...high1KdRoutes2627,
   ...high1GaramRoutes2627,
@@ -1139,5 +1371,7 @@ export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...vivaldiDomesticRoutes2627,
   ...vivaldiDomesticReturnRoutes2627,
   ...vivaldiForeignRoutes2627,
-  ...vivaldiForeignReturnRoutes2627
+  ...vivaldiForeignReturnRoutes2627,
+  ...wellihilliKdRoutes2627,
+  ...wellihilliReturnRoutes2627
 ];

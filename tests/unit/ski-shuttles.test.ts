@@ -170,6 +170,23 @@ describe("ski shuttle data", () => {
     expect(routes.find(route => route.id === "oakvalley-circulator-5-outbound-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["19:50", "20:35"]);
   });
 
+  it("covers the confirmed 26/27 Muju shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("muju", "26/27");
+    expect(routes).toHaveLength(4);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["무주레져투어"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(2);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(2);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.arrivalName === "무주 덕유산리조트 설천하우스")).toBe(true);
+    expect(routes.every(route => route.sourceUrl === "http://www.mujuro.co.kr/costbus/03_costbus_05.php")).toBe(true);
+    expect(routes.find(route => route.id === "muju-mujuro-early-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["06:00", "06:30", "07:20", "07:22", "07:30", "07:35"]);
+    expect(routes.find(route => route.id === "muju-mujuro-morning-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["09:45", "09:50", "09:57", "10:00"]);
+    expect(routes.find(route => route.id === "muju-mujuro-early-26-27")?.stops[0]).toMatchObject({ oneWayFareAdult: 32000, roundTripFareAdult: 64000 });
+    expect(routes.find(route => route.id === "muju-mujuro-return-1300-26-27")).toMatchObject({ returnTime: "13:00", fare: { type: "single_ride" } });
+    expect(routes.find(route => route.id === "muju-mujuro-return-1630-26-27")).toMatchObject({ returnTime: "16:30" });
+  });
+
   it("models High1 return trips separately from outbound pickup times", () => {
     const osung = getSkiShuttleRoutes("high1").find(route => route.id === "osung-daegu-3");
     expect(osung).toMatchObject({ returnService: { departureName: "하이원 밸리 스키하우스 주차장", departureTime: "16:30", stopOrder: "reverse" } });

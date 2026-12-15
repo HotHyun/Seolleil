@@ -2027,6 +2027,155 @@ const oakvalleyRoutes2627: SkiShuttleRoute[] = [
   }
 ];
 
+// 26/27 Muju shuttle routes — confirmed 2026-12-15 (live operator check).
+// 무주레져투어 — http://www.mujuro.co.kr/costbus/03_costbus_05.php
+// Page header explicitly says "26/27 동계시즌 탑승지역 입니다.(PKG 8인이상
+// 예약제로 운영합니다.)". Times and fares are identical to 25/26; child fares
+// are newly confirmed (전주 18,000/36,000 · 익산 24,000/48,000 · 군산
+// 30,000/60,000원). Season dates / operating days are not stated on the page.
+// Package-combined fares (P-1/P-2, 6h only, weekday/weekend) exist on the fare
+// page — 전주 대인 P-1 124,000/134,000 · P-2 143,000/152,000, 소인 P-1
+// 104,000/112,000 · P-2 124,000/130,000; 익산 대인 P-1 136,000/146,000 · P-2
+// 155,000/164,000, 소인 P-1 116,000/124,000 · P-2 136,000/142,000; 군산 대인
+// P-1 148,000/158,000 · P-2 167,000/176,000, 소인 P-1 128,000/136,000 · P-2
+// 148,000/154,000 — but P-1/P-2 definitions are not on the page, so they are
+// recorded here as text only, not modeled. The 26/27 page does not state the
+// drop-off order ('역순 하차' wording from 25/26 is absent); the return stop
+// list keeps the 25/26 order. Operator mobile 010-3657-8809 is also listed.
+// KD Tour (대원관광) runs a separate 수도권 Muju line, but its calendar page
+// shows no times or fares on any checked date (2026-12-19/20/26/27/28,
+// 2027-01-02) — times/fares only appear after selection and never appeared —
+// so it is NOT included here; parked as a check item. The resort's own
+// 15-passenger Solati shuttle (resumed 2026-09-01) has no routes/times either.
+// Resort reopening date (2026-12-26 rumored) is NOT confirmed on the resort
+// notice ("12월 6일 ~ 별도공지시까지" 휴장).
+const mjUrl = "http://www.mujuro.co.kr/costbus/03_costbus_05.php";
+const mjPeriod = "26/27 동계시즌 · 시즌 날짜 미표기 (2026-12-15 확인)";
+const mjFareNote = "성인 기준 · 소인 전주 18,000/36,000원 · 익산 24,000/48,000원 · 군산 30,000/60,000원 · P-1/P-2 패키지 결합가(6시간) 요금표에 있음, 구성 미정의";
+const mjFareByCity: Record<string, [oneWay: number, roundTrip: number]> = {
+  전주: [20000, 40000],
+  익산: [26000, 52000],
+  군산: [32000, 64000]
+};
+type MjStopInput = [city: string, name: string, departureTime?: string];
+const mjStops = (id: string, stops: MjStopInput[]) => stops.map(([city, name, departureTime], index) => {
+  const [oneWayFareAdult, roundTripFareAdult] = mjFareByCity[city];
+  return { id: `${id}-${index + 1}`, city, name, departureTime, oneWayFareAdult, roundTripFareAdult };
+});
+
+const mujuRoutes2627: SkiShuttleRoute[] = [
+  {
+    id: "muju-mujuro-early-26-27",
+    resortId: "muju",
+    season: "26/27",
+    operator: "무주레져투어",
+    operatorPhone: "063-231-8801 · 063-231-8777",
+    region: "전북",
+    name: "군산·익산·전주 새벽선",
+    operationNote: "군산 06:00 · 익산 06:30 · 전주 07:20부터 · PKG 8명 이상 예약 운행",
+    arrivalName: "무주 덕유산리조트 설천하우스",
+    directions: ["outbound"],
+    priceLabel: "성인 전주 왕복 4만원 · 익산 5.2만원 · 군산 6.4만원",
+    fare: { type: "single_ride", note: mjFareNote },
+    service: { period: mjPeriod, days: "PKG 8명 이상 예약 운행", bookingRequirement: "사전 예약 필수 · 당일 운행 여부 전화 확인" },
+    bookingUrl: mjUrl,
+    sourceUrl: mjUrl,
+    stops: mjStops("muju-mujuro-early-26-27", [
+      ["군산", "수송동 롯데마트 건너편 동양생명 앞", "06:00"],
+      ["익산", "원광대 체육관 건너편 맥도널드 앞", "06:30"],
+      ["전주", "스타벅스 앞·덕진광장 앞", "07:20"],
+      ["전주", "전북일보사 건너편 기아자동차 앞", "07:22"],
+      ["전주", "안골사거리 국민은행 인후동지점 앞", "07:30"],
+      ["전주", "고려병원 건너편 버스정류장 앞", "07:35"]
+    ]),
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  },
+  {
+    id: "muju-mujuro-morning-26-27",
+    resortId: "muju",
+    season: "26/27",
+    operator: "무주레져투어",
+    operatorPhone: "063-231-8801 · 063-231-8777",
+    region: "전북",
+    name: "전주 오전선",
+    operationNote: "전주 덕진광장 09:45부터 · 8명 이상 예약 운행",
+    arrivalName: "무주 덕유산리조트 설천하우스",
+    directions: ["outbound"],
+    priceLabel: "성인 전주 왕복 4만원 · 익산 5.2만원 · 군산 6.4만원",
+    fare: { type: "single_ride", note: mjFareNote },
+    service: { period: mjPeriod, days: "PKG 8명 이상 예약 운행", bookingRequirement: "사전 예약 필수 · 당일 운행 여부 전화 확인" },
+    bookingUrl: mjUrl,
+    sourceUrl: mjUrl,
+    stops: mjStops("muju-mujuro-morning-26-27", [
+      ["전주", "스타벅스 앞·덕진광장 앞", "09:45"],
+      ["전주", "전북일보사 건너편 기아자동차 앞", "09:50"],
+      ["전주", "안골사거리 국민은행 인후동지점 앞", "09:57"],
+      ["전주", "고려병원 건너편 버스정류장 앞", "10:00"]
+    ]),
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  },
+  {
+    id: "muju-mujuro-return-1300-26-27",
+    resortId: "muju",
+    season: "26/27",
+    operator: "무주레져투어",
+    operatorPhone: "063-231-8801 · 063-231-8777",
+    region: "전북",
+    name: "13시 귀가편",
+    operationNote: "설천하우스 13:00 출발 · 8명 이상 예약 시 운행",
+    arrivalName: "무주 덕유산리조트 설천하우스",
+    directions: ["return"],
+    returnTime: "13:00",
+    returnService: { departureName: "무주 덕유산리조트 설천하우스", departureTime: "13:00", stopOrder: "same_stops", note: "8명 이상 예약 시 운행 · 운영 여부 당일 전화 확인 · 하차 순서는 26/27 페이지 미표기 (25/26 기록 순서 유지)" },
+    priceLabel: "성인 전주 왕복 4만원 · 익산 5.2만원 · 군산 6.4만원",
+    fare: { type: "single_ride", note: mjFareNote },
+    service: { period: mjPeriod, days: "PKG 8명 이상 예약 운행", bookingRequirement: "8명 이상 예약 시 운행 · 당일 운행 여부 전화 확인" },
+    bookingUrl: mjUrl,
+    sourceUrl: mjUrl,
+    stops: mjStops("muju-mujuro-return-1300-26-27", [
+      ["전주", "고려병원 건너편 버스정류장 인근"],
+      ["전주", "안골사거리 국민은행 인후동지점 인근"],
+      ["전주", "전북일보사·기아자동차 인근"],
+      ["전주", "덕진광장·스타벅스 인근"],
+      ["익산", "원광대 체육관·맥도널드 인근"],
+      ["군산", "수송동 롯데마트·동양생명 인근"]
+    ]),
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  },
+  {
+    id: "muju-mujuro-return-1630-26-27",
+    resortId: "muju",
+    season: "26/27",
+    operator: "무주레져투어",
+    operatorPhone: "063-231-8801 · 063-231-8777",
+    region: "전북",
+    name: "16시 30분 귀가편",
+    operationNote: "설천하우스 16:30 출발 · 예약 시 운행",
+    arrivalName: "무주 덕유산리조트 설천하우스",
+    directions: ["return"],
+    returnTime: "16:30",
+    returnService: { departureName: "무주 덕유산리조트 설천하우스", departureTime: "16:30", stopOrder: "same_stops", note: "예약 시 운행 · 운영 여부 당일 전화 확인 · 하차 순서는 26/27 페이지 미표기 (25/26 기록 순서 유지)" },
+    priceLabel: "성인 전주 왕복 4만원 · 익산 5.2만원 · 군산 6.4만원",
+    fare: { type: "single_ride", note: mjFareNote },
+    service: { period: mjPeriod, days: "PKG 8명 이상 예약 운행", bookingRequirement: "예약 시 운행 · 당일 운행 여부 전화 확인" },
+    bookingUrl: mjUrl,
+    sourceUrl: mjUrl,
+    stops: mjStops("muju-mujuro-return-1630-26-27", [
+      ["전주", "고려병원 건너편 버스정류장 인근"],
+      ["전주", "안골사거리 국민은행 인후동지점 인근"],
+      ["전주", "전북일보사·기아자동차 인근"],
+      ["전주", "덕진광장·스타벅스 인근"],
+      ["익산", "원광대 체육관·맥도널드 인근"],
+      ["군산", "수송동 롯데마트·동양생명 인근"]
+    ]),
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  }
+];
+
 export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...high1KdRoutes2627,
   ...high1GaramRoutes2627,
@@ -2044,5 +2193,6 @@ export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...alpensiaKdReturnRoutes2627,
   ...alpensiaJinbuRoutes2627,
   ...o2Routes2627,
-  ...oakvalleyRoutes2627
+  ...oakvalleyRoutes2627,
+  ...mujuRoutes2627
 ];

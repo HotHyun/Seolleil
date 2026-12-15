@@ -510,7 +510,7 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 139,
+      completedTargetCount: 141,
       progressPercent: 22,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
@@ -580,8 +580,14 @@ describe("static data validation", () => {
     // 26/27 공지가 없어 대체되지 않았고, 만종역 셔틀은 별개 신규
     // 노선이라 완료 수치는 그대로다. 요금·운행 요일 미표기, 순환버스
     // 2~5회 귀가편 미표기, 대표번호 불일치는 확인 필요 목록에 남겼다.
+    // 무주는 2026-12-15에 26/27 셔틀(무주레져투어 새벽선·오전선 + 귀가편
+    // 2개)이 확인돼 셔틀은 확정 상태가 됐다. 25/26 출발 노선 2개가 이름
+    // 그대로 대체됐고, 시간·요금은 25/26과 동일하며 소인 요금이 새로
+    // 확인됐다. KD투어 수도권 노선은 달력에서 시간·요금이 뜨지 않아
+    // 포함하지 않고 확인 필요 목록에 남겼다. 리조트 자체 쏠라티 셔틀은
+    // 노선·시간이 없고, 재개일 12/26은 리조트 공지에서 미확인이다.
     const shuttleInReview = new Set(["high1", "yongpyong", "phoenix", "wellihilli", "oakvalley"]);
-    const confirmedShuttle = new Set(["vivaldi", "alpensia", "o2"]);
+    const confirmedShuttle = new Set(["vivaldi", "alpensia", "o2", "muju"]);
     expect(report.seasonTransition.resorts.every(resort =>
       (confirmedShuttle.has(resort.resortId)
         ? resort.shuttle.status === "confirmed"

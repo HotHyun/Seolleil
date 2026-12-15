@@ -119,6 +119,25 @@ describe("ski shuttle data", () => {
     expect(routes.some(route => ["wellihilli-kd-cheongnyangni-26-27"].includes(route.id))).toBe(false);
   });
 
+  it("covers the confirmed 26/27 Alpensia shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("alpensia", "26/27");
+    expect(routes).toHaveLength(33);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["경기대원고속관광", "알펜시아 리조트"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(21);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(12);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.arrivalName === "알펜시아 웰컴센터 앞")).toBe(true);
+    expect(routes.find(route => route.id === "alpensia-kd-myeongdong-morning-26-27")).toMatchObject({ replacementKey: "alpensia|경기대원고속관광|명동·종합운동장 정기노선" });
+    expect(routes.find(route => route.id === "alpensia-kd-myeongdong-morning-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["08:45", "08:55", "09:25", "10:00"]);
+    expect(routes.find(route => route.id === "alpensia-kd-myeongdong-morning-26-27")).toMatchObject({ fare: { type: "season_pass", seasonPassAdult: 305000, oneWayAdult: 20000, roundTripAdult: 36000 } });
+    expect(routes.find(route => route.id === "alpensia-kd-airport-26-27")).toMatchObject({ fare: { type: "single_ride", oneWayAdult: 40000, roundTripAdult: 80000 } });
+    expect(routes.find(route => route.id === "alpensia-kd-airport-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["09:00", "09:30"]);
+    expect(routes.find(route => route.id === "alpensia-jinbu-1100-26-27")).toMatchObject({ fare: { type: "free", roundTripAdult: 0 } });
+    expect(routes.find(route => route.id === "alpensia-jinbu-1410-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["14:10"]);
+    expect(routes.some(route => route.id === "alpensia-kd-return-1310-26-27")).toBe(false);
+  });
+
   it("models High1 return trips separately from outbound pickup times", () => {
     const osung = getSkiShuttleRoutes("high1").find(route => route.id === "osung-daegu-3");
     expect(osung).toMatchObject({ returnService: { departureName: "하이원 밸리 스키하우스 주차장", departureTime: "16:30", stopOrder: "reverse" } });

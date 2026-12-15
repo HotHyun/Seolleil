@@ -1359,6 +1359,377 @@ const wellihilliReturnRoutes2627: SkiShuttleRoute[] = [
   ])
 ];
 
+// 26/27 Alpensia shuttle routes — confirmed 2026-12-15 (live operator checks).
+// Two operators. (1) 경기대원고속관광 Purple Bus — https://skibus.purplebus.co.kr/Ap/
+// ("26/27 동계 셔틀버스 안내", 운행 2026-11-27 ~ 2027-03-01). The 25/26
+// single 명동선 became a full 수도권 network like Yongpyong/Phoenix/Welli Hilli:
+// 18 outbound rows + Incheon Airport line. Single-ride adult one-way 20,000 /
+// round-trip 36,000 / field 22,000; child 16,000 / 28,000 / 18,000. Round-trip
+// only within 5 days. Season pass 용평/알펜시아 305,000 KRW (KD page, matching
+// the Yongpyong page). Reservation from 4 weeks ahead; no-show bus does not run.
+// Arrival wording differs by page: daily timetable "리조트 버스주차장", main
+// guidance "알펜시아 웰컴센터 앞" — code keeps the latter (also the 25/26 name).
+// The 25/26 13:10 return is gone; returns are now 10:10 / 12:30 / 14:30 / 16:30.
+// Afternoon bus 14:30: season table says Mon–Sat peak, but the 2026-12-26 (Sat)
+// daily lookup showed none (same pattern as Phoenix) — parked as a check item.
+// (2) 알펜시아 리조트 free KTX 진부역 shuttle — official directions page
+// (https://www.alpensia.com/guide/directions-public.do). Times and free fare are
+// identical to 25/26, but the page carries NO 26/27 label ("스키시즌 운행기간은
+// 별도 안내일까지" only) — included by HotHyun's decision as the Vivaldi Rideus
+// exception, with the caveat recorded here. The official page still shows the
+// 25/26 direct-line info (09:30, 34,000원, 편도 불가), which conflicts with the
+// live Purple Bus page — the operator page governs.
+// Stop names follow the codebase convention ("사당역" etc.); the season-table
+// image omits "역" on some stops.
+const apUrl = "https://skibus.purplebus.co.kr/Ap/";
+const apPeriod = "2026-11-27 ~ 2027-03-01 · 성수기 2026-12-26 ~ 2027-02-14 · 구정연휴 2027-02-05 ~ 02-09 단축운행";
+const apFare: NonNullable<SkiShuttleRoute["fare"]> = {
+  type: "season_pass",
+  seasonPassAdult: 305000,
+  oneWayAdult: 20000,
+  roundTripAdult: 36000,
+  note: "단건 대인 편도 20,000원·왕복 36,000원·현장 편도 22,000원 · 소인 편도 16,000원·왕복 28,000원·현장 18,000원 · 왕복은 5일 이내만 · KD통합 교통시즌권 370,000원"
+};
+const apAirportFare: NonNullable<SkiShuttleRoute["fare"]> = {
+  type: "single_ride",
+  oneWayAdult: 40000,
+  roundTripAdult: 80000,
+  note: "소인 편도 35,000원·왕복 70,000원 · 현장결제 불가 · 시즌권 무료탑승 불가 · 운행 기간 2026-12-07 ~ 2027-02-12 · 용평·알펜시아·라마다 경유"
+};
+
+function apRoute(
+  id: string,
+  region: string,
+  name: string,
+  operationNote: string,
+  days: string,
+  stops: StopInput[],
+  opts: { replacementKey?: string; fare?: NonNullable<SkiShuttleRoute["fare"]>; priceLabel?: string; period?: string } = {}
+): SkiShuttleRoute {
+  return {
+    ...(opts.replacementKey ? { replacementKey: opts.replacementKey } : {}),
+    id,
+    resortId: "alpensia",
+    season: "26/27",
+    operator: "경기대원고속관광",
+    operatorPhone: "02-2201-7710",
+    region,
+    name,
+    operationNote,
+    arrivalName: "알펜시아 웰컴센터 앞",
+    directions: ["outbound"],
+    priceLabel: opts.priceLabel ?? "편도 20,000원 · 교통시즌권 305,000원",
+    fare: opts.fare ?? apFare,
+    service: { period: opts.period ?? apPeriod, days, bookingRequirement: "대원관광 홈페이지 사전 예약 · 전화 예약 불가 · 예약 4주 전부터 가능" },
+    bookingUrl: apUrl,
+    sourceUrl: apUrl,
+    stops: toStops(id, stops),
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  };
+}
+
+function apReturnRoute(
+  id: string,
+  region: string,
+  name: string,
+  operationNote: string,
+  days: string,
+  departureTime: string,
+  stops: ReturnStopInput[],
+  opts: { fare?: NonNullable<SkiShuttleRoute["fare"]>; priceLabel?: string; period?: string } = {}
+): SkiShuttleRoute {
+  const stopObjects = stops.map(([city, name], index) => ({ id: `${id}-${index + 1}`, city, name }));
+  return {
+    id,
+    resortId: "alpensia",
+    season: "26/27",
+    operator: "경기대원고속관광",
+    operatorPhone: "02-2201-7710",
+    region,
+    name,
+    operationNote,
+    arrivalName: "알펜시아 웰컴센터 앞",
+    directions: ["return"],
+    returnTime: departureTime,
+    returnService: {
+      departureName: "알펜시아 웰컴센터 앞",
+      departureTime,
+      stopOrder: "listed",
+      stops: stopObjects,
+      note: `${days} · 구정연휴 2027-02-05 ~ 02-09 단축운행`
+    },
+    priceLabel: opts.priceLabel ?? "편도 20,000원 · 교통시즌권 305,000원",
+    fare: opts.fare ?? apFare,
+    service: { period: opts.period ?? apPeriod, days, bookingRequirement: "대원관광 홈페이지 사전 예약 · 전화 예약 불가 · 예약 4주 전부터 가능" },
+    bookingUrl: apUrl,
+    sourceUrl: apUrl,
+    stops: stopObjects,
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  };
+}
+
+const alpensiaKdRoutes2627: SkiShuttleRoute[] = [
+  apRoute("alpensia-kd-sadang-dawn-26-27", "서울", "사당선 새벽차", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 운행 없음", [
+    ["서울", "사당역", "05:35"],
+    ["서울", "양재역", "05:50"],
+    ["서울", "도곡역", "05:52"],
+    ["서울", "대치역", "05:55"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  apRoute("alpensia-kd-sadang-morning-26-27", "서울", "사당선 오전차", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 운행 없음", [
+    ["서울", "사당역", "09:00"],
+    ["서울", "양재역", "09:20"],
+    ["서울", "도곡역", "09:25"],
+    ["서울", "대치역", "09:30"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  apRoute("alpensia-kd-sinchon-dawn-26-27", "서울", "신촌선 새벽차", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 토·일", [
+    ["서울", "홍대입구", "05:25"],
+    ["서울", "신촌역", "05:30"],
+    ["서울", "광흥창역", "05:35"],
+    ["서울", "마포역", "05:40"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  apRoute("alpensia-kd-sinchon-morning-26-27", "서울", "신촌선 오전차", "매일 운행 중심 · 종합운동장 합류", "성수기·비수기 매일 · 3/2부터 운행 없음", [
+    ["서울", "홍대입구", "08:50"],
+    ["서울", "신촌역", "08:55"],
+    ["서울", "광흥창역", "09:00"],
+    ["서울", "마포역", "09:10"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  apRoute("alpensia-kd-myeongdong-dawn-26-27", "서울", "명동선 새벽차", "신규 새벽차 · 3/2부터 매일 운행", "성수기·비수기 매일 · 3/2부터 매일", [
+    ["서울", "명동역", "05:25"],
+    ["서울", "동대문", "05:35"],
+    ["서울", "강남역", "05:47"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  apRoute("alpensia-kd-myeongdong-morning-26-27", "서울", "명동선 오전차", "25/26 명동 09:30 → 08:45 앞당겨짐 · 동대문·강남 경유 추가 · 종합운동장 7번 → 6번 출구", "성수기·비수기 매일 · 3/2부터 매일", [
+    ["서울", "명동역", "08:45"],
+    ["서울", "동대문", "08:55"],
+    ["서울", "강남역", "09:25"],
+    ["서울", "종합운동장", "10:00"]
+  ], { replacementKey: "alpensia|경기대원고속관광|명동·종합운동장 정기노선" }),
+  apRoute("alpensia-kd-nowon-dawn-26-27", "서울", "노원선 새벽차", "성수기·비수기 토·일", "성수기 토·일 · 비수기 토·일 · 3/2부터 운행 없음", [
+    ["서울", "노원역", "05:15"],
+    ["서울", "석계역", "05:25"],
+    ["서울", "군자역", "05:40"],
+    ["서울", "광나루역", "05:45"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  apRoute("alpensia-kd-nowon-morning-26-27", "서울", "노원선 오전차", "성수기 토·일만 운행", "성수기 토·일 · 비수기·3/2부터 운행 없음", [
+    ["서울", "노원역", "08:55"],
+    ["서울", "석계역", "09:05"],
+    ["서울", "군자역", "09:25"],
+    ["서울", "광나루역", "09:30"],
+    ["서울", "종합운동장", "10:00"]
+  ]),
+  apRoute("alpensia-kd-mokdong-dawn-26-27", "서울", "목동선 새벽차", "성수기 매일 · 비수기 토·일", "성수기 매일 · 비수기 토·일 · 3/2부터 운행 없음", [
+    ["서울", "강서", "05:15"],
+    ["서울", "목동역", "05:25"],
+    ["서울", "여의도", "05:40"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  apRoute("alpensia-kd-sillim-dawn-26-27", "서울", "신림선 새벽차", "성수기 토·일만 운행", "성수기 토·일 · 비수기·3/2부터 운행 없음", [
+    ["서울", "구로디지털단지역", "05:25"],
+    ["서울", "신림역", "05:35"],
+    ["서울", "서울대입구역", "05:40"],
+    ["서울", "이수역", "05:50"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  apRoute("alpensia-kd-wirye-dawn-26-27", "서울", "위례선 새벽차", "성수기 토·일만 운행", "성수기 토·일 · 비수기·3/2부터 운행 없음", [
+    ["서울", "감일", "05:40"],
+    ["서울", "위례", "05:50"],
+    ["서울", "종합운동장", "06:20"]
+  ]),
+  apRoute("alpensia-kd-bundang-dawn-26-27", "경기", "분당선 새벽차", "성수기 매일 · 비수기 토·일", "성수기 매일 · 비수기 토·일 · 3/2부터 운행 없음", [
+    ["용인", "수지", "06:05"],
+    ["용인", "죽전", "06:10"],
+    ["성남", "미금역", "06:15"],
+    ["성남", "정자역", "06:20"],
+    ["성남", "서현역", "06:40"]
+  ]),
+  apRoute("alpensia-kd-anyang-dawn-26-27", "경기", "안양선 새벽차", "성수기 매일 · 비수기 토·일", "성수기 매일 · 비수기 토·일 · 3/2부터 운행 없음", [
+    ["안양", "범계역", "05:40"],
+    ["안양", "평촌역", "05:50"],
+    ["안양", "인덕원역", "06:00"],
+    ["성남", "판교", "06:10"],
+    ["성남", "서현역", "06:40"]
+  ]),
+  apRoute("alpensia-kd-ilsan-dawn-26-27", "경기", "일산선 새벽차", "성수기 매일 · 비수기 토·일", "성수기 매일 · 비수기 토·일 · 3/2부터 운행 없음", [
+    ["고양", "대화역", "05:15"],
+    ["고양", "주엽역", "05:20"],
+    ["고양", "정발산역", "05:25"],
+    ["고양", "백석역", "05:30"],
+    ["부천", "송내역", "06:10"]
+  ]),
+  apRoute("alpensia-kd-incheon-dawn-26-27", "인천", "인천선 새벽차", "성수기 매일 · 비수기 토·일", "성수기 매일 · 비수기 토·일 · 3/2부터 운행 없음", [
+    ["인천", "인천터미널", "05:15"],
+    ["인천", "간석오거리", "05:25"],
+    ["인천", "부평역", "05:40"],
+    ["부천", "송내역", "06:10"]
+  ]),
+  apRoute("alpensia-kd-dongtan-dawn-26-27", "경기", "동탄선 새벽차", "성수기·비수기 토·일", "성수기 토·일 · 비수기 토·일 · 3/2부터 운행 없음", [
+    ["화성", "동탄역", "06:00"],
+    ["화성", "동탄라마다", "06:10"],
+    ["수원", "영통역", "06:40"]
+  ]),
+  apRoute("alpensia-kd-sadang-afternoon-26-27", "서울", "사당선 오후차", "휘닉스 경유 · 12-26 토요일 일자별 조회 미표시 (시즌표 월~토와 불일치, 확인 필요)", "성수기 월~토 · 비수기·3/2부터 운행 없음", [
+    ["서울", "종합운동장", "14:30"]
+  ]),
+  apRoute("alpensia-kd-night-26-27", "서울", "잠실선 저녁차", "웰리힐리 또는 휘닉스 경유 · 성수기 금요일만 운행", "성수기 금요일 · 비수기·3/2부터 운행 없음", [
+    ["서울", "종합운동장", "20:00"]
+  ]),
+  apRoute("alpensia-kd-airport-26-27", "인천", "인천공항선", "시즌 이미지 미표기 · 일자별 조회·공항 탭 기준 · 용평·라마다 경유", "운행 기간 12/7 ~ 2/12 · 요일 구분 미표기", [
+    ["인천", "인천공항 2청사", "09:00"],
+    ["인천", "인천공항 1청사", "09:30"]
+  ], { fare: apAirportFare, priceLabel: "인천공항 편도 40,000원 · 왕복 80,000원", period: "2026-12-07 ~ 2027-02-12" })
+];
+
+const alpensiaKdReturnRoutes2627: SkiShuttleRoute[] = [
+  apReturnRoute("alpensia-return-1010-jamsil-26-27", "서울", "10시 10분 잠실선", "웰리힐리 또는 휘닉스 경유 · 귀가편", "성수기 매일 · 비수기·3/2부터 운행 없음", "10:10", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"]
+  ]),
+  apReturnRoute("alpensia-return-1230-central-26-27", "서울", "12시 30분 도심선", "귀가편", "성수기·비수기 매일 · 3/2부터 매일", "12:30", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "명동역"],
+    ["서울", "신촌역"],
+    ["서울", "홍대입구"]
+  ]),
+  apReturnRoute("alpensia-return-1230-sadang-26-27", "서울", "12시 30분 사당선", "귀가편", "성수기·비수기 토·일 · 3/2부터 운행 없음", "12:30", [
+    ["서울", "잠실역"],
+    ["서울", "사당역"]
+  ]),
+  apReturnRoute("alpensia-return-1430-jamsil-26-27", "서울", "14시 30분 잠실선", "웰리힐리 또는 휘닉스 경유 · 귀가편", "성수기 토·일 · 비수기·3/2부터 운행 없음", "14:30", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"]
+  ]),
+  apReturnRoute("alpensia-return-1630-central-26-27", "서울", "16시 30분 도심선", "귀가편", "성수기·비수기 매일 · 3/2부터 매일", "16:30", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "명동역"],
+    ["서울", "신촌역"],
+    ["서울", "홍대입구"]
+  ]),
+  apReturnRoute("alpensia-return-1630-sadang-26-27", "서울", "16시 30분 사당·신림·목동선", "귀가편", "성수기 매일 · 비수기 토·일 · 3/2부터 운행 없음", "16:30", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "사당역"],
+    ["서울", "신림역"],
+    ["서울", "목동역"]
+  ]),
+  apReturnRoute("alpensia-return-1630-nowon-26-27", "서울", "16시 30분 노원선", "귀가편", "성수기 토·일 · 비수기·3/2부터 운행 없음", "16:30", [
+    ["서울", "잠실역"],
+    ["서울", "종합운동장역"],
+    ["서울", "노원역"]
+  ]),
+  apReturnRoute("alpensia-return-1630-gyeonggi-26-27", "경기", "16시 30분 경기선", "귀가편", "성수기 매일 · 비수기 토·일 · 3/2부터 운행 없음", "16:30", [
+    ["성남", "서현역"],
+    ["안양", "범계역"],
+    ["부천", "송내역"],
+    ["고양", "백석역"]
+  ]),
+  apReturnRoute("alpensia-return-1630-dongtan-26-27", "경기", "16시 30분 동탄선", "귀가편", "성수기 토·일 · 비수기 토·일 · 3/2부터 운행 없음", "16:30", [
+    ["수원", "영통역"],
+    ["화성", "동탄라마다"],
+    ["화성", "동탄역"]
+  ]),
+  apReturnRoute("alpensia-return-1010-airport-26-27", "인천", "10시 10분 인천공항선", "귀가편 · 용평·라마다 경유", "운행 기간 12/7 ~ 2/12 · 요일 구분 미표기", "10:10", [
+    ["인천", "인천공항 2청사"],
+    ["인천", "인천공항 1청사"]
+  ], { fare: apAirportFare, priceLabel: "인천공항 편도 40,000원 · 왕복 80,000원", period: "2026-12-07 ~ 2027-02-12" })
+];
+
+const alpensiaJinbuRoutes2627: SkiShuttleRoute[] = [
+  {
+    id: "alpensia-jinbu-1100-26-27",
+    resortId: "alpensia",
+    season: "26/27",
+    operator: "알펜시아 리조트",
+    operatorPhone: "033-339-0000",
+    region: "강원 평창",
+    name: "11시 진부역선",
+    operationNote: "진부(오대산)역 11:00 출발 · 26/27 라벨 미표기 (2026-12-15 확인) · 시간·무료 25/26과 동일",
+    arrivalName: "알펜시아 웰컴센터 앞",
+    directions: ["outbound"],
+    priceLabel: "KTX 진부역 무료 셔틀",
+    fare: { type: "free", roundTripAdult: 0, note: "무료 · 알펜시아 이용객 전용 · 예약 문자 확인 · 단체 이용 불가 · 선착순 좌석" },
+    service: { period: "스키시즌 운행기간은 별도 안내일까지 · 26/27 라벨 미표기 (2026-12-15 확인)", days: "공식 운행일", bookingRequirement: "알펜시아 이용객 전용 · 예약 문자 확인 · 단체 이용 불가 · 선착순 좌석" },
+    bookingUrl: "https://www.alpensia.com/guide/directions-public.do",
+    sourceUrl: "https://www.alpensia.com/guide/directions-public.do",
+    stops: [{ id: "alpensia-jinbu-1100-26-27-1", city: "평창", name: "KTX 진부(오대산)역", departureTime: "11:00" }],
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  },
+  {
+    id: "alpensia-jinbu-1410-26-27",
+    resortId: "alpensia",
+    season: "26/27",
+    operator: "알펜시아 리조트",
+    operatorPhone: "033-339-0000",
+    region: "강원 평창",
+    name: "14시 10분 진부역선",
+    operationNote: "진부(오대산)역 14:10 출발 · 26/27 라벨 미표기 (2026-12-15 확인) · 시간·무료 25/26과 동일",
+    arrivalName: "알펜시아 웰컴센터 앞",
+    directions: ["outbound"],
+    priceLabel: "KTX 진부역 무료 셔틀",
+    fare: { type: "free", roundTripAdult: 0, note: "무료 · 알펜시아 이용객 전용 · 예약 문자 확인 · 단체 이용 불가 · 선착순 좌석" },
+    service: { period: "스키시즌 운행기간은 별도 안내일까지 · 26/27 라벨 미표기 (2026-12-15 확인)", days: "공식 운행일", bookingRequirement: "알펜시아 이용객 전용 · 예약 문자 확인 · 단체 이용 불가 · 선착순 좌석" },
+    bookingUrl: "https://www.alpensia.com/guide/directions-public.do",
+    sourceUrl: "https://www.alpensia.com/guide/directions-public.do",
+    stops: [{ id: "alpensia-jinbu-1410-26-27-1", city: "평창", name: "KTX 진부(오대산)역", departureTime: "14:10" }],
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  },
+  {
+    id: "alpensia-return-jinbu-1030-26-27",
+    resortId: "alpensia",
+    season: "26/27",
+    operator: "알펜시아 리조트",
+    operatorPhone: "033-339-0000",
+    region: "강원 평창",
+    name: "10시 30분 진부역 귀가선",
+    operationNote: "알펜시아 웰컴센터 10:30 출발 · 26/27 라벨 미표기 (2026-12-15 확인)",
+    arrivalName: "알펜시아 웰컴센터 앞",
+    directions: ["return"],
+    returnTime: "10:30",
+    returnService: { departureName: "알펜시아 웰컴센터 앞", departureTime: "10:30", stopOrder: "same_stops", note: "KTX 진부(오대산)역행 무료 셔틀 · 도로·열차 상황에 따라 변경 가능" },
+    priceLabel: "KTX 진부역 무료 셔틀",
+    fare: { type: "free", roundTripAdult: 0, note: "무료 · 알펜시아 이용객 전용 · 예약 문자 확인 · 단체 이용 불가 · 선착순 좌석" },
+    service: { period: "스키시즌 운행기간은 별도 안내일까지 · 26/27 라벨 미표기 (2026-12-15 확인)", days: "공식 운행일", bookingRequirement: "알펜시아 이용객 전용 · 예약 문자 확인 · 단체 이용 불가 · 선착순 좌석" },
+    bookingUrl: "https://www.alpensia.com/guide/directions-public.do",
+    sourceUrl: "https://www.alpensia.com/guide/directions-public.do",
+    stops: [{ id: "alpensia-return-jinbu-1030-26-27-1", city: "평창", name: "KTX 진부(오대산)역" }],
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  },
+  {
+    id: "alpensia-return-jinbu-1340-26-27",
+    resortId: "alpensia",
+    season: "26/27",
+    operator: "알펜시아 리조트",
+    operatorPhone: "033-339-0000",
+    region: "강원 평창",
+    name: "13시 40분 진부역 귀가선",
+    operationNote: "알펜시아 웰컴센터 13:40 출발 · 26/27 라벨 미표기 (2026-12-15 확인)",
+    arrivalName: "알펜시아 웰컴센터 앞",
+    directions: ["return"],
+    returnTime: "13:40",
+    returnService: { departureName: "알펜시아 웰컴센터 앞", departureTime: "13:40", stopOrder: "same_stops", note: "KTX 진부(오대산)역행 무료 셔틀 · 도로·열차 상황에 따라 변경 가능" },
+    priceLabel: "KTX 진부역 무료 셔틀",
+    fare: { type: "free", roundTripAdult: 0, note: "무료 · 알펜시아 이용객 전용 · 예약 문자 확인 · 단체 이용 불가 · 선착순 좌석" },
+    service: { period: "스키시즌 운행기간은 별도 안내일까지 · 26/27 라벨 미표기 (2026-12-15 확인)", days: "공식 운행일", bookingRequirement: "알펜시아 이용객 전용 · 예약 문자 확인 · 단체 이용 불가 · 선착순 좌석" },
+    bookingUrl: "https://www.alpensia.com/guide/directions-public.do",
+    sourceUrl: "https://www.alpensia.com/guide/directions-public.do",
+    stops: [{ id: "alpensia-return-jinbu-1340-26-27-1", city: "평창", name: "KTX 진부(오대산)역" }],
+    dataStatus: "confirmed",
+    lastCheckedAt: checkedAt
+  }
+];
+
 export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...high1KdRoutes2627,
   ...high1GaramRoutes2627,
@@ -1371,5 +1742,8 @@ export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...vivaldiForeignRoutes2627,
   ...vivaldiForeignReturnRoutes2627,
   ...wellihilliKdRoutes2627,
-  ...wellihilliReturnRoutes2627
+  ...wellihilliReturnRoutes2627,
+  ...alpensiaKdRoutes2627,
+  ...alpensiaKdReturnRoutes2627,
+  ...alpensiaJinbuRoutes2627
 ];

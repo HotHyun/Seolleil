@@ -510,8 +510,8 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "25/26",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 134,
-      progressPercent: 21,
+      completedTargetCount: 137,
+      progressPercent: 22,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,
@@ -560,8 +560,16 @@ describe("static data validation", () => {
     // replacementKey로 25/26 산본·안양선과 연결했다. 위례선 1개는 신규
     // 노선이다. 11:00 잠실 귀가편은 시즌표 기준 포함했고, 당일 조회
     // 미표시 건은 확인 필요 목록에 남겼다.
+    // 알펜시아는 2026-12-15에 26/27 셔틀(퍼플버스 전 노선망 19개 + 귀가편 10개
+    // + 진부역 무료 셔틀 4개)이 확인돼 셔틀은 확정 상태가 됐다. 25/26 출발
+    // 노선 3개가 전부 대체됐다(명동선은 오전차에 replacementKey로 연결,
+    // 진부역선 2개는 이름이 그대로). 13시 10분 귀가편은 26/27 시즌표에서
+    // 사라졌다. 진부역 셔틀은 26/27 라벨이 없지만 시간·무료가 25/26과
+    // 동일해 비발디 라이더스식 예외로 포함했고, 라벨 미표기 사유를 코드에
+    // 기록했다. 오후차 14:30의 12-26 일자별 조회 미표시 건은 확인 필요
+    // 목록에 남겼다.
     const shuttleInReview = new Set(["high1", "yongpyong", "phoenix", "wellihilli"]);
-    const confirmedShuttle = new Set(["vivaldi"]);
+    const confirmedShuttle = new Set(["vivaldi", "alpensia"]);
     expect(report.seasonTransition.resorts.every(resort =>
       (confirmedShuttle.has(resort.resortId)
         ? resort.shuttle.status === "confirmed"

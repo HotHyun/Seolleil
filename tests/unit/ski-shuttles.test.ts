@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { getShuttleRegions, getShuttleStopsForDirection, getSkiShuttleCoverage, getSkiShuttleRoutes, isConfirmedShuttleRoute, searchShuttleRoutes, skiShuttleOperators, skiShuttleRoutes2526, skiShuttleSeasons, skiShuttleStops } from "@/data/ski-shuttles";
+import { getShuttleRegions, getShuttleStopsForDirection, getSkiShuttleCoverage, getSkiShuttleRoutes, isConfirmedShuttleRoute, searchShuttleRoutes, skiShuttleOperators, skiShuttleRoutes2526, skiShuttleRoutes2627, skiShuttleSeasons, skiShuttleStops } from "@/data/ski-shuttles";
 import { resorts } from "@/data/resorts";
 
-describe("25/26 ski shuttle data", () => {
+describe("ski shuttle data", () => {
   it("recognizes legacy and season-neutral confirmed route states", () => {
     const route = skiShuttleRoutes2526[0];
 
@@ -17,6 +17,194 @@ describe("25/26 ski shuttle data", () => {
     expect(operators).toEqual(new Set(["대원관광", "오성고속관광", "부산은성관광", "대원여행사", "가람관광여행사"]));
     expect(routes.every(route => route.sourceUrl && route.bookingUrl && route.stops.length > 0)).toBe(true);
     expect(routes.every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+  });
+
+  it("covers the confirmed 26/27 High1 shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("high1", "26/27");
+    expect(routes).toHaveLength(16);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(routes.every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["대원관광", "가람관광여행사"]));
+    expect(routes.find(route => route.id === "kd-sadang-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["05:35", "05:50", "05:52", "05:55", "06:20"]);
+    expect(routes.find(route => route.id === "kd-sadang-26-27")).toMatchObject({ fare: { type: "season_pass", seasonPassAdult: 315000 } });
+    expect(routes.find(route => route.id === "kd-wirye-26-27")?.stops.map(stop => stop.name)).toEqual(["감일", "위례", "종합운동장"]);
+    expect(routes.find(route => route.id === "kd-sadang-am-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["09:00", "09:20", "09:25", "09:30", "10:00"]);
+    expect(routes.find(route => route.id === "kd-anyang-26-27")?.stops.map(stop => stop.name)).toEqual(["범계역", "평촌역", "인덕원역", "판교", "서현역"]);
+    expect(routes.some(route => ["kd-suwon-26-27", "kd-ilsan-26-27", "kd-incheon-26-27", "kd-cheongnyangni-26-27"].includes(route.id))).toBe(false);
+    expect(routes.find(route => route.id === "garam-pohang-1-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["04:20", "04:45", "04:54", "04:57", "05:00", "05:03", "05:04", "05:05", "05:13", "05:14", "05:20"]);
+    expect(getShuttleStopsForDirection(routes.find(route => route.id === "garam-pohang-1-26-27")!, "return").map(stop => stop.name)).toEqual(["흥해초등학교", "LH아파트 101동 건너", "포항온천 앞 건너편", "부산프라자 앞", "아이파크 건너", "창포사거리", "우현사거리 하이마트 건너편", "쌍용아파트 건너 사격장 앞", "양학육교", "종합운동장 경비실 앞", "문덕 농협사거리"]);
+    expect(routes.find(route => route.id === "garam-ulsan-3-26-27")).toMatchObject({ returnService: { departureName: "하이원 하늘주차장", departureTime: "16:30", stopOrder: "listed" } });
+  });
+
+  it("covers the confirmed 26/27 Yongpyong shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("yongpyong", "26/27");
+    expect(routes).toHaveLength(29);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["대원관광"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(19);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(10);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.arrivalName === "용평 블리스힐스테이 1층 버스전용주차장")).toBe(true);
+    expect(routes.find(route => route.id === "yongpyong-kd-sadang-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["05:35", "05:50", "05:52", "05:55", "06:20"]);
+    expect(routes.find(route => route.id === "yongpyong-kd-sadang-26-27")).toMatchObject({ fare: { type: "season_pass", seasonPassAdult: 305000, oneWayAdult: 20000, roundTripAdult: 36000 } });
+    expect(routes.find(route => route.id === "yongpyong-kd-anyang-26-27")).toMatchObject({ replacementKey: "yongpyong|대원관광|산본·안양선" });
+    expect(routes.find(route => route.id === "yongpyong-kd-anyang-26-27")?.stops.map(stop => stop.name)).toEqual(["범계역", "평촌역", "인덕원역", "판교", "서현역"]);
+    expect(routes.find(route => route.id === "yongpyong-kd-ilsan-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["05:15", "05:20", "05:25", "05:30", "06:10"]);
+    expect(routes.find(route => route.id === "yongpyong-kd-wirye-26-27")?.stops.map(stop => stop.name)).toEqual(["감일", "위례", "종합운동장"]);
+    expect(routes.find(route => route.id === "yongpyong-kd-dongtan-26-27")?.stops.map(stop => stop.name)).toEqual(["동탄역", "동탄라마다", "영통역"]);
+    expect(routes.find(route => route.id === "yongpyong-airport-26-27")).toMatchObject({ fare: { type: "unknown" } });
+    expect(routes.find(route => route.id === "yongpyong-return-1700-dongtan-26-27")?.stops.map(stop => stop.name)).toEqual(["영통", "동탄라마다", "동탄역"]);
+    expect(routes.some(route => ["yongpyong-kd-cheongnyangni-26-27", "yongpyong-kd-suwon-26-27", "yongpyong-return-1700-sillim-26-27"].includes(route.id))).toBe(false);
+  });
+
+  it("covers the confirmed 26/27 Phoenix shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("phoenix", "26/27");
+    expect(routes).toHaveLength(28);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["대원관광"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(18);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(10);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.arrivalName === "스키하우스 앞 대형버스 주차장")).toBe(true);
+    expect(routes.every(route => route.sourceUrl === "https://skibus.purplebus.co.kr/Pp/")).toBe(true);
+    expect(routes.find(route => route.id === "phoenix-kd-sadang-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["05:55", "06:10", "06:12", "06:15", "06:40"]);
+    expect(routes.find(route => route.id === "phoenix-kd-sadang-26-27")).toMatchObject({ fare: { type: "season_pass", seasonPassAdult: 290000, oneWayAdult: 19000, roundTripAdult: 34000 } });
+    expect(routes.find(route => route.id === "phoenix-kd-anyang-26-27")).toMatchObject({ replacementKey: "phoenix|대원관광|산본·안양선" });
+    expect(routes.find(route => route.id === "phoenix-kd-anyang-26-27")?.stops.map(stop => stop.name)).toEqual(["범계역", "평촌역", "인덕원역", "판교", "서현역"]);
+    expect(routes.find(route => route.id === "phoenix-kd-ilsan-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["05:15", "05:20", "05:25", "05:30", "06:10"]);
+    expect(routes.find(route => route.id === "phoenix-kd-wirye-26-27")?.stops.map(stop => stop.name)).toEqual(["감일", "위례", "종합운동장"]);
+    expect(routes.find(route => route.id === "phoenix-kd-dongtan-26-27")?.stops.map(stop => stop.name)).toEqual(["동탄역", "동탄라마다", "영통역"]);
+    expect(routes.find(route => route.id === "phoenix-kd-sadang-am-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["09:00", "09:20", "09:25", "09:30", "10:00"]);
+    expect(routes.find(route => route.id === "phoenix-kd-nowon-26-27")?.service?.days).toBe("성수기 토·일 · 비수기 토·일");
+    expect(routes.find(route => route.id === "phoenix-return-1700-dongtan-26-27")?.stops.map(stop => stop.name)).toEqual(["영통", "동탄라마다", "동탄역"]);
+    expect(routes.some(route => ["phoenix-kd-cheongnyangni-26-27", "phoenix-kd-suwon-26-27", "phoenix-return-2130-jamsil-26-27", "phoenix-return-1700-hongdae-26-27"].includes(route.id))).toBe(false);
+  });
+
+  it("covers the confirmed 26/27 Vivaldi shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("vivaldi", "26/27");
+    expect(routes).toHaveLength(40);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["라이더스(그레이스트래블)", "대명투어"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(21);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(19);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.arrivalName === "비발디파크")).toBe(true);
+    expect(routes.find(route => route.id === "vivaldi-domestic-sinchon-early-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["06:10", "06:30", "06:40", "06:50", "07:05"]);
+    expect(routes.find(route => route.id === "vivaldi-domestic-sinchon-night-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["19:00", "19:30", "19:50", "20:20"]);
+    expect(routes.find(route => route.id === "vivaldi-domestic-foreign-hongdae-morning-26-27")?.stops.map(stop => stop.name)).toEqual(["홍대입구역", "명동 롯데호텔", "CALT"]);
+    expect(routes.find(route => route.id === "vivaldi-domestic-sinchon-early-26-27")).toMatchObject({ fare: { type: "unknown" } });
+    expect(routes.find(route => route.id === "vivaldi-foreign-hongdae-0630-26-27")).toMatchObject({ fare: { type: "single_ride", oneWayAdult: 10000, roundTripAdult: 20000 } });
+    expect(routes.find(route => route.id === "vivaldi-foreign-hongdae-0900-26-27")?.service?.period).toBe("2026-12-05 ~ 2027-02-21");
+    expect(routes.find(route => route.id === "vivaldi-foreign-return-1300-hongdae-26-27")?.service?.period).toBe("2026-12-25 ~ 2027-02-06");
+    expect(routes.find(route => route.id === "vivaldi-foreign-return-1700-hongdae-26-27")?.stops.map(stop => stop.name)).toEqual(["건대입구역", "동대문역사문화공원역", "홍대입구역"]);
+  });
+
+  it("covers the confirmed 26/27 Welli Hilli shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("wellihilli", "26/27");
+    expect(routes).toHaveLength(20);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["대원관광"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(16);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(4);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.arrivalName === "서관 앞 주차장")).toBe(true);
+    expect(routes.every(route => route.sourceUrl === "https://skibus.purplebus.co.kr/Wh/")).toBe(true);
+    expect(routes.find(route => route.id === "wellihilli-kd-sadang-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["05:55", "06:10", "06:12", "06:15", "06:40"]);
+    expect(routes.find(route => route.id === "wellihilli-kd-sadang-26-27")).toMatchObject({ fare: { type: "season_pass", seasonPassAdult: 265000, oneWayAdult: 18000, roundTripAdult: 32000 } });
+    expect(routes.find(route => route.id === "wellihilli-kd-anyang-26-27")).toMatchObject({ replacementKey: "wellihilli|대원관광|산본·안양선" });
+    expect(routes.find(route => route.id === "wellihilli-kd-anyang-26-27")?.stops.map(stop => stop.name)).toEqual(["범계역", "평촌역", "인덕원역", "판교", "서현역"]);
+    expect(routes.find(route => route.id === "wellihilli-kd-ilsan-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["05:15", "05:20", "05:25", "05:30", "06:10"]);
+    expect(routes.find(route => route.id === "wellihilli-kd-wirye-26-27")?.stops.map(stop => stop.name)).toEqual(["감일", "위례", "종합운동장"]);
+    expect(routes.find(route => route.id === "wellihilli-return-1300-central-26-27")?.stops.map(stop => stop.name)).toEqual(["잠실역", "종합운동장역", "명동역", "신촌역", "홍대입구"]);
+    expect(routes.some(route => ["wellihilli-kd-cheongnyangni-26-27"].includes(route.id))).toBe(false);
+  });
+
+  it("covers the confirmed 26/27 Alpensia shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("alpensia", "26/27");
+    expect(routes).toHaveLength(33);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["경기대원고속관광", "알펜시아 리조트"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(21);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(12);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.arrivalName === "알펜시아 웰컴센터 앞")).toBe(true);
+    expect(routes.find(route => route.id === "alpensia-kd-myeongdong-morning-26-27")).toMatchObject({ replacementKey: "alpensia|경기대원고속관광|명동·종합운동장 정기노선" });
+    expect(routes.find(route => route.id === "alpensia-kd-myeongdong-morning-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["08:45", "08:55", "09:25", "10:00"]);
+    expect(routes.find(route => route.id === "alpensia-kd-myeongdong-morning-26-27")).toMatchObject({ fare: { type: "season_pass", seasonPassAdult: 305000, oneWayAdult: 20000, roundTripAdult: 36000 } });
+    expect(routes.find(route => route.id === "alpensia-kd-airport-26-27")).toMatchObject({ fare: { type: "single_ride", oneWayAdult: 40000, roundTripAdult: 80000 } });
+    expect(routes.find(route => route.id === "alpensia-kd-airport-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["09:00", "09:30"]);
+    expect(routes.find(route => route.id === "alpensia-jinbu-1100-26-27")).toMatchObject({ fare: { type: "free", roundTripAdult: 0 } });
+    expect(routes.find(route => route.id === "alpensia-jinbu-1410-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["14:10"]);
+    expect(routes.some(route => route.id === "alpensia-kd-return-1310-26-27")).toBe(false);
+  });
+
+  it("covers the confirmed 26/27 O2 shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("o2", "26/27");
+    expect(routes).toHaveLength(4);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["오투리조트"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(2);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(2);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.arrivalName === "오투리조트 스키하우스")).toBe(true);
+    expect(routes.every(route => route.sourceUrl === "https://www.o2resort.com/mobile/traffic/")).toBe(true);
+    expect(routes.find(route => route.id === "o2-taebaek-station-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["09:00"]);
+    expect(routes.find(route => route.id === "o2-taebaek-station-1255-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["12:55"]);
+    expect(routes.find(route => route.id === "o2-return-taebaek-2150-26-27")).toMatchObject({ returnTime: "21:50", fare: { type: "free", roundTripAdult: 0 } });
+  });
+
+  it("covers the confirmed 26/27 Oak Valley shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("oakvalley", "26/27");
+    expect(routes).toHaveLength(10);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["오크밸리"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(7);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(3);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.sourceUrl === "https://oakvalley.co.kr/overview/location")).toBe(true);
+    expect(routes.find(route => route.id === "oakvalley-manjong-1-outbound-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["07:40", "07:55", "08:15"]);
+    expect(routes.find(route => route.id === "oakvalley-manjong-2-outbound-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["14:10", "14:25", "14:45", "14:55"]);
+    expect(routes.find(route => route.id === "oakvalley-manjong-1-return-26-27")).toMatchObject({ returnTime: "18:45", fare: { type: "unknown" } });
+    expect(routes.find(route => route.id === "oakvalley-circulator-1-outbound-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["08:10", "08:55"]);
+    expect(routes.find(route => route.id === "oakvalley-circulator-1-return-26-27")).toMatchObject({ returnTime: "09:00" });
+    expect(routes.find(route => route.id === "oakvalley-circulator-5-outbound-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["19:50", "20:35"]);
+  });
+
+  it("covers the confirmed 26/27 Muju shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("muju", "26/27");
+    expect(routes).toHaveLength(4);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["무주레져투어"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(2);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(2);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.arrivalName === "무주 덕유산리조트 설천하우스")).toBe(true);
+    expect(routes.every(route => route.sourceUrl === "http://www.mujuro.co.kr/costbus/03_costbus_05.php")).toBe(true);
+    expect(routes.find(route => route.id === "muju-mujuro-early-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["06:00", "06:30", "07:20", "07:22", "07:30", "07:35"]);
+    expect(routes.find(route => route.id === "muju-mujuro-morning-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["09:45", "09:50", "09:57", "10:00"]);
+    expect(routes.find(route => route.id === "muju-mujuro-early-26-27")?.stops[0]).toMatchObject({ oneWayFareAdult: 32000, roundTripFareAdult: 64000 });
+    expect(routes.find(route => route.id === "muju-mujuro-return-1300-26-27")).toMatchObject({ returnTime: "13:00", fare: { type: "single_ride" } });
+    expect(routes.find(route => route.id === "muju-mujuro-return-1630-26-27")).toMatchObject({ returnTime: "16:30" });
+  });
+
+  it("covers the confirmed 26/27 Elysian shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("elysian", "26/27");
+    expect(routes).toHaveLength(20);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["(유)하늘교육여행사", "엘리시안 강촌"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(10);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(10);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    const metro = routes.filter(route => route.operator === "(유)하늘교육여행사");
+    expect(metro).toHaveLength(18);
+    expect(metro.every(route => route.fare?.type === "single_ride")).toBe(true);
+    expect(routes.find(route => route.id === "elysian-metro-gangnam-offpeak-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["06:05", "06:23", "06:45", "07:02", "07:20"]);
+    expect(routes.find(route => route.id === "elysian-metro-gangbuk-offpeak-26-27")?.stops.map(stop => stop.name)).toContain("별내역 6번 출구 맞은편");
+    expect(routes.find(route => route.id === "elysian-metro-gochon-hwajeong-26-27")).toMatchObject({ replacementKey: "elysian|엘리시안 강촌|성수기 새벽 부천·김포·일산선" });
+    expect(routes.find(route => route.id === "elysian-metro-deokgye-maseok-26-27")).toMatchObject({ replacementKey: "elysian|엘리시안 강촌|성수기 새벽 의정부선" });
+    expect(routes.find(route => route.id === "elysian-return-gangnam-offpeak-26-27")).toMatchObject({ returnTime: "17:30" });
+    expect(routes.find(route => route.id === "elysian-baegyangri-26-27")).toMatchObject({ fare: { type: "free" }, name: "백양리역 무료 순환선" });
+    expect(routes.find(route => route.id === "elysian-return-baegyangri-26-27")).toMatchObject({ fare: { type: "free" } });
   });
 
   it("models High1 return trips separately from outbound pickup times", () => {
@@ -176,10 +364,10 @@ describe("25/26 ski shuttle data", () => {
   });
 
   it("builds normalized season, operator, and stop catalogs from the route source", () => {
-    expect(skiShuttleSeasons).toEqual(["25/26"]);
+    expect(skiShuttleSeasons).toEqual(["25/26", "26/27"]);
     expect(skiShuttleOperators.find(operator => operator.name === "대원관광")?.resortIds).toEqual(expect.arrayContaining(["high1", "phoenix", "wellihilli", "yongpyong"]));
     expect(skiShuttleOperators.find(operator => operator.name === "경기대원고속관광")?.resortIds).toEqual(["alpensia"]);
-    expect(skiShuttleStops).toHaveLength(skiShuttleRoutes2526.reduce((count, route) => count + route.stops.length, 0));
+    expect(skiShuttleStops).toHaveLength(skiShuttleRoutes2526.reduce((count, route) => count + route.stops.length, 0) + skiShuttleRoutes2627.reduce((count, route) => count + route.stops.length, 0));
     expect(skiShuttleStops.find(stop => stop.name === "동래역 3번 출구")).toMatchObject({ resortId: "high1", season: "25/26" });
     expect(skiShuttleRoutes2526.every(route => route.fare && route.service)).toBe(true);
   });

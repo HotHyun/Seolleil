@@ -1129,8 +1129,6 @@ const vivaldiForeignReturnRoutes2627: SkiShuttleRoute[] = [
   ])
 ];
 
-];
-
 // 26/27 Welli Hilli shuttle routes — confirmed 2026-12-15 (live operator check).
 // 대원관광 Purple Bus — https://skibus.purplebus.co.kr/Wh/
 // ("웰리힐리파크 26/27 동계 셔틀버스(수도권)"). Season pass 265,000 KRW

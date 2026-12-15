@@ -153,6 +153,23 @@ describe("ski shuttle data", () => {
     expect(routes.find(route => route.id === "o2-return-taebaek-2150-26-27")).toMatchObject({ returnTime: "21:50", fare: { type: "free", roundTripAdult: 0 } });
   });
 
+  it("covers the confirmed 26/27 Oak Valley shuttle routes", () => {
+    const routes = getSkiShuttleRoutes("oakvalley", "26/27");
+    expect(routes).toHaveLength(10);
+    expect(routes.every(route => route.season === "26/27" && route.dataStatus === "confirmed" && route.service?.period)).toBe(true);
+    expect(new Set(routes.map(route => route.operator))).toEqual(new Set(["오크밸리"]));
+    expect(routes.filter(route => route.directions?.includes("outbound"))).toHaveLength(7);
+    expect(routes.filter(route => route.directions?.includes("return"))).toHaveLength(3);
+    expect(routes.filter(route => route.directions?.includes("return")).every(route => route.returnService && getShuttleStopsForDirection(route, "return").length > 0)).toBe(true);
+    expect(routes.every(route => route.sourceUrl === "https://oakvalley.co.kr/overview/location")).toBe(true);
+    expect(routes.find(route => route.id === "oakvalley-manjong-1-outbound-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["07:40", "07:55", "08:15"]);
+    expect(routes.find(route => route.id === "oakvalley-manjong-2-outbound-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["14:10", "14:25", "14:45", "14:55"]);
+    expect(routes.find(route => route.id === "oakvalley-manjong-1-return-26-27")).toMatchObject({ returnTime: "18:45", fare: { type: "unknown" } });
+    expect(routes.find(route => route.id === "oakvalley-circulator-1-outbound-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["08:10", "08:55"]);
+    expect(routes.find(route => route.id === "oakvalley-circulator-1-return-26-27")).toMatchObject({ returnTime: "09:00" });
+    expect(routes.find(route => route.id === "oakvalley-circulator-5-outbound-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["19:50", "20:35"]);
+  });
+
   it("models High1 return trips separately from outbound pickup times", () => {
     const osung = getSkiShuttleRoutes("high1").find(route => route.id === "osung-daegu-3");
     expect(osung).toMatchObject({ returnService: { departureName: "하이원 밸리 스키하우스 주차장", departureTime: "16:30", stopOrder: "reverse" } });

@@ -1832,6 +1832,201 @@ const o2Routes2627: SkiShuttleRoute[] = [
   }
 ];
 
+// 26/27 Oak Valley shuttle routes — confirmed 2026-12-15 (live operator check).
+// 오크밸리 직영 — https://oakvalley.co.kr/overview/location
+// The 25/26 Wonju weekend shuttle (원주역·버스터미널 경유) has NO 26/27 notice
+// and is NOT replaced here: the 26/27 service is a DIFFERENT one — the KTX
+// Manjong Station shuttle (서원주역 경유, 힐스빌리지/빌리지센터행). Whether the
+// Wonju shuttle returns under a separate notice is unknown (check item).
+// Manjong fares are NOT stated on the page (no "무료" wording), so fare is
+// "unknown" — unlike the 25/26 free shuttle. 1호/2호 operating days are also
+// unstated. The circulator's 2–5회 빌리지센터→힐스빌리지 legs are unstated
+// (only 1회 09:00→09:40 is shown); the 5회 pair 19:50/20:35 is listed as
+// 힐스빌리지→빌리지센터 (45분, 1–4회와 같은 패턴) with the page's
+// "(빌리지센터 기준)" note flagged as ambiguous in a check item.
+// Operator phone uses the live site's 1588-7676 (the 25/26 code had
+// 033-763-1005; discrepancy parked as a check item).
+const ovUrl = "https://oakvalley.co.kr/overview/location";
+const ovCommon = {
+  resortId: "oakvalley",
+  season: "26/27",
+  operator: "오크밸리",
+  operatorPhone: "1588-7676",
+  region: "강원 원주",
+  bookingUrl: ovUrl,
+  sourceUrl: ovUrl,
+  dataStatus: "confirmed",
+  lastCheckedAt: checkedAt
+} as const;
+const ovManjongFare = { type: "unknown", note: "요금 미표기 (2026-12-15 확인) · 25/26 무료 셔틀과 별개 노선" } as const;
+const ovCirculatorFare = { type: "unknown", note: "요금 미표기 (2026-12-15 확인) · 예약제" } as const;
+const ovManjongPeriod1 = "스키장 개장일 ~ 2027-02-21";
+const ovManjongPeriod2 = "2026-12-19 ~ 2027-02-21 (이후 토·일 상시 운행)";
+const ovCirculatorPeriod = "시즌 날짜 미표기 · 2026-12-15 현재 시간표 기준";
+const ovCirculatorNote = "월송리CC·뮤지엄 산·성문안CC·오크밸리CC·빌라N 경유 · 예약제 · 컨시어지 통해 당일 예약 (콘도프론트 033-330-5000, 빌리지센터 프론트 033-330-5070)";
+
+const oakvalleyRoutes2627: SkiShuttleRoute[] = [
+  {
+    ...ovCommon,
+    id: "oakvalley-manjong-1-outbound-26-27",
+    name: "1호 KTX만종역 → 힐스빌리지",
+    operationNote: "KTX만종역 07:40 출발 · 운행 요일 미표기 · 요금 미표기",
+    arrivalName: "오크밸리 힐스빌리지",
+    directions: ["outbound"],
+    priceLabel: "요금 미표기",
+    fare: ovManjongFare,
+    service: { period: ovManjongPeriod1, days: "미표기", bookingRequirement: "운행 요일·요금 미표기 · 탑승 전 공식 페이지 재확인" },
+    stops: [
+      { id: "oakvalley-manjong-1-outbound-26-27-1", city: "원주", name: "KTX만종역", departureTime: "07:40" },
+      { id: "oakvalley-manjong-1-outbound-26-27-2", city: "원주", name: "서원주역", departureTime: "07:55" },
+      { id: "oakvalley-manjong-1-outbound-26-27-3", city: "원주", name: "힐스빌리지", departureTime: "08:15" }
+    ]
+  },
+  {
+    ...ovCommon,
+    id: "oakvalley-manjong-1-return-26-27",
+    name: "1호 힐스빌리지 → KTX만종역",
+    operationNote: "힐스빌리지 18:45 출발 · 서원주역 19:05 · KTX만종역 19:20 도착 · 운행 요일 미표기 · 요금 미표기",
+    arrivalName: "오크밸리 힐스빌리지",
+    directions: ["return"],
+    returnTime: "18:45",
+    returnService: { departureName: "오크밸리 힐스빌리지", departureTime: "18:45", stopOrder: "reverse", note: "스키장 개장일 ~ 2027-02-21 · 운행 요일 미표기" },
+    priceLabel: "요금 미표기",
+    fare: ovManjongFare,
+    service: { period: ovManjongPeriod1, days: "미표기", bookingRequirement: "운행 요일·요금 미표기 · 탑승 전 공식 페이지 재확인" },
+    stops: [
+      { id: "oakvalley-manjong-1-return-26-27-1", city: "원주", name: "서원주역" },
+      { id: "oakvalley-manjong-1-return-26-27-2", city: "원주", name: "KTX만종역" }
+    ]
+  },
+  {
+    ...ovCommon,
+    id: "oakvalley-manjong-2-return-26-27",
+    name: "2호 빌리지센터 → KTX만종역",
+    operationNote: "빌리지센터 11:10 출발 · 힐스빌리지 11:20 · 서원주역 11:40 · KTX만종역 11:55 도착 · 운행 요일 미표기 · 요금 미표기",
+    arrivalName: "오크밸리 빌리지센터",
+    directions: ["return"],
+    returnTime: "11:10",
+    returnService: { departureName: "오크밸리 빌리지센터", departureTime: "11:10", stopOrder: "reverse", note: "2026-12-19 ~ 2027-02-21 (이후 토·일 상시 운행) · 운행 요일 미표기" },
+    priceLabel: "요금 미표기",
+    fare: ovManjongFare,
+    service: { period: ovManjongPeriod2, days: "미표기", bookingRequirement: "운행 요일·요금 미표기 · 탑승 전 공식 페이지 재확인" },
+    stops: [
+      { id: "oakvalley-manjong-2-return-26-27-1", city: "원주", name: "힐스빌리지" },
+      { id: "oakvalley-manjong-2-return-26-27-2", city: "원주", name: "서원주역" },
+      { id: "oakvalley-manjong-2-return-26-27-3", city: "원주", name: "KTX만종역" }
+    ]
+  },
+  {
+    ...ovCommon,
+    id: "oakvalley-manjong-2-outbound-26-27",
+    name: "2호 KTX만종역 → 빌리지센터",
+    operationNote: "KTX만종역 14:10 출발 · 운행 요일 미표기 · 요금 미표기",
+    arrivalName: "오크밸리 빌리지센터",
+    directions: ["outbound"],
+    priceLabel: "요금 미표기",
+    fare: ovManjongFare,
+    service: { period: ovManjongPeriod2, days: "미표기", bookingRequirement: "운행 요일·요금 미표기 · 탑승 전 공식 페이지 재확인" },
+    stops: [
+      { id: "oakvalley-manjong-2-outbound-26-27-1", city: "원주", name: "KTX만종역", departureTime: "14:10" },
+      { id: "oakvalley-manjong-2-outbound-26-27-2", city: "원주", name: "서원주역", departureTime: "14:25" },
+      { id: "oakvalley-manjong-2-outbound-26-27-3", city: "원주", name: "힐스빌리지", departureTime: "14:45" },
+      { id: "oakvalley-manjong-2-outbound-26-27-4", city: "원주", name: "빌리지센터", departureTime: "14:55" }
+    ]
+  },
+  {
+    ...ovCommon,
+    id: "oakvalley-circulator-1-outbound-26-27",
+    name: "순환 1회 힐스빌리지 → 빌리지센터",
+    operationNote: `힐스빌리지 08:10 출발 · 빌리지센터 08:55 도착 · ${ovCirculatorNote} · 요금 미표기`,
+    arrivalName: "오크밸리 빌리지센터",
+    directions: ["outbound"],
+    priceLabel: "요금 미표기",
+    fare: ovCirculatorFare,
+    service: { period: ovCirculatorPeriod, days: "미표기", bookingRequirement: "예약제 · 컨시어지 통해 당일 예약" },
+    stops: [
+      { id: "oakvalley-circulator-1-outbound-26-27-1", city: "원주", name: "힐스빌리지", departureTime: "08:10" },
+      { id: "oakvalley-circulator-1-outbound-26-27-2", city: "원주", name: "빌리지센터", departureTime: "08:55" }
+    ]
+  },
+  {
+    ...ovCommon,
+    id: "oakvalley-circulator-1-return-26-27",
+    name: "순환 1회 빌리지센터 → 힐스빌리지",
+    operationNote: `빌리지센터 09:00 출발 · 힐스빌리지 09:40 도착 · ${ovCirculatorNote} · 요금 미표기 · 2~5회 귀가편 시각 미표기`,
+    arrivalName: "오크밸리 힐스빌리지",
+    directions: ["return"],
+    returnTime: "09:00",
+    returnService: { departureName: "오크밸리 빌리지센터", departureTime: "09:00", stopOrder: "same_stops", note: "예약제 · 2~5회 귀가편 시각 미표기" },
+    priceLabel: "요금 미표기",
+    fare: ovCirculatorFare,
+    service: { period: ovCirculatorPeriod, days: "미표기", bookingRequirement: "예약제 · 컨시어지 통해 당일 예약" },
+    stops: [
+      { id: "oakvalley-circulator-1-return-26-27-1", city: "원주", name: "힐스빌리지" }
+    ]
+  },
+  {
+    ...ovCommon,
+    id: "oakvalley-circulator-2-outbound-26-27",
+    name: "순환 2회 힐스빌리지 → 빌리지센터",
+    operationNote: `힐스빌리지 11:00 출발 · 빌리지센터 11:45 도착 · ${ovCirculatorNote} · 요금 미표기 · 귀가편 시각 미표기`,
+    arrivalName: "오크밸리 빌리지센터",
+    directions: ["outbound"],
+    priceLabel: "요금 미표기",
+    fare: ovCirculatorFare,
+    service: { period: ovCirculatorPeriod, days: "미표기", bookingRequirement: "예약제 · 컨시어지 통해 당일 예약" },
+    stops: [
+      { id: "oakvalley-circulator-2-outbound-26-27-1", city: "원주", name: "힐스빌리지", departureTime: "11:00" },
+      { id: "oakvalley-circulator-2-outbound-26-27-2", city: "원주", name: "빌리지센터", departureTime: "11:45" }
+    ]
+  },
+  {
+    ...ovCommon,
+    id: "oakvalley-circulator-3-outbound-26-27",
+    name: "순환 3회 힐스빌리지 → 빌리지센터",
+    operationNote: `힐스빌리지 14:00 출발 · 빌리지센터 14:45 도착 · ${ovCirculatorNote} · 요금 미표기 · 귀가편 시각 미표기`,
+    arrivalName: "오크밸리 빌리지센터",
+    directions: ["outbound"],
+    priceLabel: "요금 미표기",
+    fare: ovCirculatorFare,
+    service: { period: ovCirculatorPeriod, days: "미표기", bookingRequirement: "예약제 · 컨시어지 통해 당일 예약" },
+    stops: [
+      { id: "oakvalley-circulator-3-outbound-26-27-1", city: "원주", name: "힐스빌리지", departureTime: "14:00" },
+      { id: "oakvalley-circulator-3-outbound-26-27-2", city: "원주", name: "빌리지센터", departureTime: "14:45" }
+    ]
+  },
+  {
+    ...ovCommon,
+    id: "oakvalley-circulator-4-outbound-26-27",
+    name: "순환 4회 힐스빌리지 → 빌리지센터",
+    operationNote: `힐스빌리지 17:00 출발 · 빌리지센터 17:45 도착 · ${ovCirculatorNote} · 요금 미표기 · 귀가편 시각 미표기`,
+    arrivalName: "오크밸리 빌리지센터",
+    directions: ["outbound"],
+    priceLabel: "요금 미표기",
+    fare: ovCirculatorFare,
+    service: { period: ovCirculatorPeriod, days: "미표기", bookingRequirement: "예약제 · 컨시어지 통해 당일 예약" },
+    stops: [
+      { id: "oakvalley-circulator-4-outbound-26-27-1", city: "원주", name: "힐스빌리지", departureTime: "17:00" },
+      { id: "oakvalley-circulator-4-outbound-26-27-2", city: "원주", name: "빌리지센터", departureTime: "17:45" }
+    ]
+  },
+  {
+    ...ovCommon,
+    id: "oakvalley-circulator-5-outbound-26-27",
+    name: "순환 5회 힐스빌리지 → 빌리지센터",
+    operationNote: `힐스빌리지 19:50 출발 · 빌리지센터 20:35 도착 · ${ovCirculatorNote} · 요금 미표기 · 귀가편 시각 미표기 · 5회 시간의 "(빌리지센터 기준)" 표기 의미 모호 (확인 필요 목록 참고)`,
+    arrivalName: "오크밸리 빌리지센터",
+    directions: ["outbound"],
+    priceLabel: "요금 미표기",
+    fare: ovCirculatorFare,
+    service: { period: ovCirculatorPeriod, days: "미표기", bookingRequirement: "예약제 · 컨시어지 통해 당일 예약" },
+    stops: [
+      { id: "oakvalley-circulator-5-outbound-26-27-1", city: "원주", name: "힐스빌리지", departureTime: "19:50" },
+      { id: "oakvalley-circulator-5-outbound-26-27-2", city: "원주", name: "빌리지센터", departureTime: "20:35" }
+    ]
+  }
+];
+
 export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...high1KdRoutes2627,
   ...high1GaramRoutes2627,
@@ -1848,5 +2043,6 @@ export const skiShuttleRoutes2627: SkiShuttleRoute[] = [
   ...alpensiaKdRoutes2627,
   ...alpensiaKdReturnRoutes2627,
   ...alpensiaJinbuRoutes2627,
-  ...o2Routes2627
+  ...o2Routes2627,
+  ...oakvalleyRoutes2627
 ];

@@ -575,7 +575,12 @@ describe("static data validation", () => {
     // 라벨·무료 미표기 사유를 코드에 기록했다. 구내 순환버스(콘도 ↔
     // 스키장)는 같은 표에 있으나 25/26 기준이 없어 이번에는 제외하고
     // 확인 필요 목록에 남겼다.
-    const shuttleInReview = new Set(["high1", "yongpyong", "phoenix", "wellihilli"]);
+    // 오크밸리는 2026-12-15에 26/27 만종역 셔틀 4개 + 구내 순환버스 6개가
+    // 확인돼 셔틀은 검토 중 상태가 됐다. 25/26 원주 셔틀(출발 노선 2개)은
+    // 26/27 공지가 없어 대체되지 않았고, 만종역 셔틀은 별개 신규
+    // 노선이라 완료 수치는 그대로다. 요금·운행 요일 미표기, 순환버스
+    // 2~5회 귀가편 미표기, 대표번호 불일치는 확인 필요 목록에 남겼다.
+    const shuttleInReview = new Set(["high1", "yongpyong", "phoenix", "wellihilli", "oakvalley"]);
     const confirmedShuttle = new Set(["vivaldi", "alpensia", "o2"]);
     expect(report.seasonTransition.resorts.every(resort =>
       (confirmedShuttle.has(resort.resortId)

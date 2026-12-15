@@ -1,6 +1,6 @@
 import { departureLocations, getRentalShopsForResort } from "@/data/resorts";
 import { priceRules, rentalPriceRules } from "@/data/prices";
-import { getSkiShuttleRoutes } from "@/data/ski-shuttles";
+import { getAllSkiShuttleRoutes, getSkiShuttleRoutes } from "@/data/ski-shuttles";
 import type {
   CostEstimate,
   CostItem,
@@ -15,7 +15,7 @@ import type {
 } from "@/lib/types";
 import { optionAppliesToDay, rentalOptionIds, type TripSkiPlan } from "@/lib/trip-ski-plan";
 import { normalizeTransportType } from "@/lib/transport";
-import { CURRENT_SEASON, CURRENT_SHUTTLE_SEASON, timeSlotLabels } from "@/lib/constants";
+import { CURRENT_SEASON, CURRENT_SHUTTLE_SEASON, PREVIOUS_SHUTTLE_SEASON, timeSlotLabels } from "@/lib/constants";
 import { canUseAsReference, isUpcomingSeasonDate, previousSeasonDate, ruleForDate, toReferenceRule } from "@/lib/season-fallback";
 
 function appendToIndex<T>(index: Map<string, T[]>, key: string, value: T) {
@@ -254,15 +254,24 @@ export function estimateTransportCost(resort: SkiResort, input: TripInput, shutt
   };
 }
 
+// 저장된 트립의 셔틀 노선은 현 시즌(26/27) 것을 먼저 찾고, 없으면 지난 시즌
+// (25/26) 노선까지 뒤져 본다. 시즌이 바뀌어도 예전 트립의 교통비 계산이
+// generic 추정치로 떨어지지 않게 한다.
+function findShuttleRoute(resortId: string, routeId: string | null | undefined): SkiShuttleRoute | undefined {
+  if (!routeId) return undefined;
+  const routes = getAllSkiShuttleRoutes(resortId);
+  return routes.find(route => route.id === routeId && route.season === CURRENT_SHUTTLE_SEASON)
+    ?? routes.find(route => route.id === routeId);
+}
+
 export function estimateTransportPlanCost(resort: SkiResort, input: TripInput, plan: TripSkiPlan): CostItem {
   const [outbound, returning] = plan.transportLegs;
   if (!outbound || !returning) return estimateTransportCost(resort, input);
   const outboundType = normalizeTransportType(outbound.transportType);
   const returningType = normalizeTransportType(returning.transportType);
   if (outboundType === "public_transit" && returningType === "public_transit") {
-    const routes = getSkiShuttleRoutes(resort.id);
-    const outboundRoute = routes.find(item => item.id === outbound.shuttleRouteId);
-    const returnRoute = routes.find(item => item.id === returning.shuttleRouteId);
+    const outboundRoute = findShuttleRoute(resort.id, outbound.shuttleRouteId);
+    const returnRoute = findShuttleRoute(resort.id, returning.shuttleRouteId);
     const seasonPassAdult = outboundRoute?.fare?.seasonPassAdult;
     if (outboundRoute && returnRoute && seasonPassAdult !== undefined && returnRoute.fare?.seasonPassAdult === seasonPassAdult && returnRoute.operator === outboundRoute.operator && returnRoute.sourceUrl === outboundRoute.sourceUrl) {
       const total = seasonPassAdult * input.peopleCount;
@@ -280,7 +289,7 @@ export function estimateTransportPlanCost(resort: SkiResort, input: TripInput, p
   }
   if (outboundType === returningType) {
     const route = outboundType === "public_transit" && outbound.shuttleRouteId === returning.shuttleRouteId
-      ? getSkiShuttleRoutes(resort.id).find(item => item.id === outbound.shuttleRouteId)
+      ? findShuttleRoute(resort.id, outbound.shuttleRouteId)
       : undefined;
     const sharedStop = route && outbound.shuttleStopId && outbound.shuttleStopId === returning.shuttleStopId
       ? route.stops.find(stop => stop.id === outbound.shuttleStopId)
@@ -303,7 +312,7 @@ export function estimateTransportPlanCost(resort: SkiResort, input: TripInput, p
 function estimateTransportLegCost(resort: SkiResort, input: TripInput, leg: TripSkiPlan["transportLegs"][number]): CostItem {
   const transportType = normalizeTransportType(leg.transportType);
   if (transportType === "public_transit" && leg.shuttleRouteId) {
-    const route = getSkiShuttleRoutes(resort.id).find(item => item.id === leg.shuttleRouteId);
+    const route = findShuttleRoute(resort.id, leg.shuttleRouteId);
     const fare = route?.fare;
     if (route && fare) {
       const stop = route.stops.find(item => item.id === leg.shuttleStopId);
@@ -441,9 +450,9 @@ export function estimateTripCost(
 function markShuttleReference(item: CostItem, resortId: string, input: TripInput, shuttleRoute: SkiShuttleRoute | undefined, skiPlan: TripSkiPlan | undefined): CostItem {
   if (item.confidence !== "confirmed") return item;
   const usedRoutes = skiPlan?.transportLegs.length
-    ? skiPlan.transportLegs.map(leg => ({ date: leg.date, route: leg.shuttleRouteId ? getSkiShuttleRoutes(resortId).find(route => route.id === leg.shuttleRouteId) : undefined }))
+    ? skiPlan.transportLegs.map(leg => ({ date: leg.date, route: leg.shuttleRouteId ? findShuttleRoute(resortId, leg.shuttleRouteId) : undefined }))
     : [{ date: input.visitDate, route: shuttleRoute }];
-  const usesReference = usedRoutes.some(({ date, route }) => route?.season === CURRENT_SHUTTLE_SEASON && isUpcomingSeasonDate(date));
+  const usesReference = usedRoutes.some(({ date, route }) => route?.season === PREVIOUS_SHUTTLE_SEASON && isUpcomingSeasonDate(date));
   if (!usesReference) return item;
   return {
     ...item,

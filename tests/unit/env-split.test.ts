@@ -78,11 +78,47 @@ describe("env split", () => {
   it("rejects a Firebase project ID from the other environment", () => {
     setEnv("development");
     process.env.FIREBASE_PROJECT_ID = "korean-ski";
-    expect(() => validateRequiredVars("development")).toThrow("FIREBASE_PROJECT_ID does not point");
+    expect(() => validateRequiredVars("development")).toThrow("FIREBASE_PROJECT_ID does not match");
     setEnv("development");
     expect(() => validateRequiredVars("development")).not.toThrow();
     setEnv("production");
     expect(() => validateRequiredVars("production")).not.toThrow();
+  });
+
+  it("rejects public values mixed in from the other environment", () => {
+    const expectedPublicVars = {
+      NEXT_PUBLIC_SITE_URL: "https://dev.seolleil.com",
+      NEXT_PUBLIC_FIREBASE_API_KEY: "dev-api-key",
+      NEXT_PUBLIC_FIREBASE_APP_ID: "1:2:web:dev"
+    };
+    // Project IDs look right, but .env supplied production public values.
+    setEnv("development");
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY = "dev-api-key";
+    process.env.NEXT_PUBLIC_FIREBASE_APP_ID = "1:2:web:dev";
+    expect(() => validateRequiredVars("development", { expectedPublicVars })).not.toThrow();
+
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY = "prod-api-key";
+    expect(() => validateRequiredVars("development", { expectedPublicVars })).toThrow(
+      "NEXT_PUBLIC_FIREBASE_API_KEY does not match"
+    );
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY = "dev-api-key";
+    process.env.NEXT_PUBLIC_FIREBASE_APP_ID = "1:1:web:prod";
+    expect(() => validateRequiredVars("development", { expectedPublicVars })).toThrow(
+      "NEXT_PUBLIC_FIREBASE_APP_ID does not match"
+    );
+    process.env.NEXT_PUBLIC_FIREBASE_APP_ID = "1:2:web:dev";
+    process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = "korean-ski.firebaseapp.com";
+    expect(() => validateRequiredVars("development", { expectedPublicVars })).toThrow(
+      "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN does not match"
+    );
+    process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = "korean-ski-dev.firebaseapp.com";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://seolleil.com";
+    expect(() => validateRequiredVars("development", { expectedPublicVars })).toThrow(
+      "NEXT_PUBLIC_SITE_URL does not match"
+    );
+    // Localhost stays valid for local development runs.
+    process.env.NEXT_PUBLIC_SITE_URL = "http://localhost:3000";
+    expect(() => validateRequiredVars("development", { expectedPublicVars })).not.toThrow();
   });
 
   it("requires secrets only when asked", () => {

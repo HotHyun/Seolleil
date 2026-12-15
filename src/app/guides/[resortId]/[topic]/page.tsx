@@ -16,6 +16,7 @@ import { getResort } from "@/data/resorts";
 import {
   getGuideParams,
   dayTypeLabels,
+  getGuideTopicNote,
   getLiftGuideRows,
   getRentalGuideRows,
   getShuttleGuideRows,
@@ -148,6 +149,7 @@ export default async function GuidePage({ params }: PageProps) {
   const count = topicCount(resortId, topic);
   const copy = guideCopy(resort.name, topic, count, resortId);
   const faq = buildFaq(resortId, resort.name, topic);
+  const topicNote = getGuideTopicNote(resortId, topic);
   const otherTopics = guideTopicsForResort(resort).filter((item) => item !== topic);
   const path = `/guides/${resortId}/${topic}`;
 
@@ -187,6 +189,7 @@ export default async function GuidePage({ params }: PageProps) {
       </header>
 
       <div className="mt-6 max-w-3xl space-y-4">
+        {topicNote ? <p className="rounded-2xl border border-amber-500/40 bg-amber-500/[0.07] p-4 text-sm leading-6 text-amber-900 dark:text-amber-100" data-testid="guide-topic-note">{topicNote}</p> : null}
         {topic === "rental-shops" ? <PriceContextBanner /> : null}
         <AffiliateNotice />
       </div>
@@ -253,6 +256,7 @@ function RentalList({ resortId }: { resortId: string }) {
             <div className="shrink-0 text-right">
               <p className="text-lg font-semibold tabular-nums">{row.fromPrice !== undefined ? `${formatCurrency(row.fromPrice)}~` : "가격 확인 필요"}</p>
               <ListPrice amount={row.listPrice} price={row.fromPrice} className="block" />
+              {row.seasonLabel ? <p className="text-xs text-muted-foreground">{row.seasonLabel} 기준</p> : null}
               {row.priceLabel ? <p className="text-xs text-muted-foreground">{row.priceLabel}</p> : null}
             </div>
           </div>

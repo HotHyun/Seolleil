@@ -374,6 +374,9 @@ export const vivaldiAddedRentalShops: RentalShop[] = [
 ];
 
 export const vivaldiShopUpdates2627: Record<string, ShopUpdate> = {
+  "vivaldi-official-rental": verified("공식 26/27 장비 렌탈 요금 확인(2026-12-14 재확인). 6시간 34,000원·7시간 36,000원·8시간 38,000원(주중, 주말 +9,000원), 헬멧 5,000원·6,000원·7,000원. 의류 렌탈 가격은 공식 표에 없어요.", {
+    sourceUrl: "https://www.sonohotelsresorts.com/skiboard/discount", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
+  }),
   "vivaldi-vision": verified("장비·의류·보호구와 리프트권·묶음상품 가격 확인.", { url: "https://vivaldivision.co.kr/", sourceUrl: "https://vivaldivision.co.kr/lift01/lift02/", phone: "033-434-1948", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트패키지"], lastCheckedAt: "2026-11-30" }),
   "vivaldi-jamesboard": verified("장비·리프트권·묶음상품 가격 확인. 의류는 묶음상품으로만 가격이 있습니다.", { liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "리프트패키지"] }),
   "vivaldi-boardyoon": verified("장비·의류·보호구와 리프트권·묶음상품 가격 확인. 리프트권 단독 구매가는 부가세를 더한 금액입니다.", { url: "https://boardyoon.com/", sourceUrl: "https://boardyoon.com/theme/home/sub/package_01.php", phone: "010-4644-6443", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트패키지"] }),

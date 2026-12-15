@@ -17,6 +17,28 @@ const firebaseAuthDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ?? "kore
 const googleAuth = ["https://apis.google.com", "https://www.gstatic.com", "https://accounts.google.com", "https://www.googleapis.com", "https://*.googleapis.com", `https://${firebaseAuthDomain}`, "https://*.firebaseapp.com"];
 const recaptcha = ["https://www.google.com", "https://www.recaptcha.net"];
 
+// 검색엔진 노출 차단 여부. 운영(https://seolleil.com)에서만 색인을 허용하고,
+// 개발(dev.seolleil.com)·로컬호스트 등 운영이 아닌 URL은 전부 noindex로 취급한다.
+// 판정 신호는 빌드 시점에 with-env가 wrangler.jsonc에서 넣어 주는 두 값이다.
+//   - NEXT_PUBLIC_SITE_URL: 개발 https://dev.seolleil.com / 운영 https://seolleil.com
+//   - SENTRY_ENVIRONMENT / NEXT_PUBLIC_SENTRY_ENVIRONMENT: 개발 development / 운영 production
+// NEXT_PUBLIC_* 값은 빌드 때 번들에 인라인되므로, 배포된 Worker 런타임에서도
+// 빌드 시점과 같은 값이 보인다. SENTRY_ENVIRONMENT는 Worker 런타임 변수로도 읽힌다.
+// 값이 아예 없을 때(예: 단위 테스트, env 없는 로컬 빌드)는 기존 seo.ts의 폴백
+// (siteUrl 기본값 https://seolleil.com)과 같은 방향으로 색인을 허용한다.
+// 실제 빌드는 with-env가 NEXT_PUBLIC_SITE_URL을 필수로 검증하므로, 이 폴백이
+// 개발 빌드에 적용될 일은 없다. NODE_ENV는 개발·운영 배포 빌드가 모두
+// "production"이라 환경 판정에 쓸 수 없다.
+const normalizedSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+const sentryEnvironment = process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ?? process.env.SENTRY_ENVIRONMENT;
+export const isSearchIndexingDisabled =
+  sentryEnvironment === "development" ||
+  normalizedSiteUrl === "https://dev.seolleil.com" ||
+  (normalizedSiteUrl !== "" && normalizedSiteUrl !== "https://seolleil.com");
+
+// X-Robots-Tag 값. next.config.ts의 비공개 경로용 값과 동일하게 맞춘다.
+export const robotsTagValue = "noindex, nofollow, noarchive, nosnippet, noimageindex";
+
 // React 개발 모드는 콜스택 복원에 eval을 쓴다. 운영 빌드에서는 지도 경로(allowEval)에만 허용한다.
 const isDev = process.env.NODE_ENV === "development";
 
@@ -47,5 +69,11 @@ export const baseSecurityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" }
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
+  // 개발 환경 전용: 모든 응답에 noindex를 붙여 검색엔진 노출을 막는다.
+  // next.config.ts의 headers()가 /:path*에 이 배열을 그대로 붙인다. 운영에서는
+  // 이 항목이 없어 비공개 경로에만 X-Robots-Tag가 붙던 기존 동작이 유지된다.
+  // 개발에서 비공개 경로는 두 항목이 같은 값을 중복으로 붙이게 되는데,
+  // 값 자체가 동일하므로 크롤러가 합쳐서 해석하고 문제는 없다.
+  ...(isSearchIndexingDisabled ? [{ key: "X-Robots-Tag", value: robotsTagValue }] : [])
 ];

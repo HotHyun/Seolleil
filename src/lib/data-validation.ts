@@ -5,6 +5,7 @@ import { getAllSkiShuttleRoutes, isConfirmedShuttleRoute, routeSupportsShuttleDi
 import {
   CURRENT_SEASON,
   CURRENT_SHUTTLE_SEASON,
+  PREVIOUS_SHUTTLE_SEASON,
   seasonRefreshPriority,
   SUPPORTED_PRICE_SEASONS,
   UPCOMING_SEASON,
@@ -104,7 +105,11 @@ const pricedConfidences: PriceConfidence[] = ["confirmed", "estimated", "phone_c
 const requiredTimeSlots: TimeSlot[] = ["2h", "3h", "4h", "6h", "night", "full_day"];
 const staleAfterDays = 120;
 const supportedPriceSeasonSet = new Set<string>(SUPPORTED_PRICE_SEASONS);
-const supportedShuttleSeasonSet = new Set([CURRENT_SHUTTLE_SEASON, UPCOMING_SHUTTLE_SEASON]);
+// 25/26 노선은 전환의 출발 시즌(source) 자료라 계속 유효하다. 현재·다음
+// 셔틀 시즌이 모두 26/27이 된 뒤에도 25/26을 지원 시즌에 남겨 두지 않으면
+// 출발 시즌 노선 전부가 "지원하지 않는 전환 시즌" 오류가 된다. 임의의
+// 과거 시즌(예: 24/25)은 여전히 오류다.
+const supportedShuttleSeasonSet = new Set([PREVIOUS_SHUTTLE_SEASON, CURRENT_SHUTTLE_SEASON, UPCOMING_SHUTTLE_SEASON]);
 
 function pushIf(issues: ValidationIssue[], condition: boolean, issue: ValidationIssue) {
   if (condition) issues.push(issue);

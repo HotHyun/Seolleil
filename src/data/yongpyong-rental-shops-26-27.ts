@@ -435,6 +435,9 @@ const builtRules = buildShopRentalRules({
 export const yongpyongShopRentalRules2627: RentalPriceRule[] = [...builtRules, ...extraShopRules];
 
 export const yongpyongShopUpdates2627: Record<string, ShopUpdate> = {
+  "yongpyong-official-rental": verifiedShop(checkedAt)("공식 26/27 장비·의류 렌탈 요금 확인(2026-12-14). 일반 장비 4시간 44,000원·6시간 49,000원·8시간 54,000원, 의류 한벌 주간 33,000원·주간+야간 50,000원.", {
+    sourceUrl: "https://www.yongpyong.co.kr/kor/skiNboard/utilizationFee/rentCharge.do", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
+  }),
   "yongpyong-rainbow": verifiedShop(checkedAt)("26/27 개장 공지와 용평 장비·의류 요금표 확인. 리프트권 가격은 티켓 페이지에서 2026-12-14 확인했습니다.", {
     url: "https://rainbowskishop.com/", sourceUrl: rainbowSource, recommendationTags: ["26/27확인", "의류", "리프트할인"]
   }),

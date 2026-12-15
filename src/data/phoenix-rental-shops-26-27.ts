@@ -188,6 +188,11 @@ export const phoenixAddedRentalShops: RentalShop[] = [
 ];
 
 export const phoenixShopUpdates2627: Record<string, ShopUpdate> = {
+  "phoenix-official-rental": verifiedShop(checkedAt)("공식 26/27 장비 렌탈 요금 확인(2026-12-14 재확인). 라이트 패스 4시간 38,000원·스마트 패스 6시간 45,000원, 1일권 50,000원, 헬멧 일반 10,000원·고급 15,000원·소인 3,000원. 의류 렌탈은 공식 사이트에 없어요.", {
+    sourceUrl: "https://phoenixhnr.co.kr/static/pyeongchang/guide/price/snowpark",
+    liftTicketSalesAvailable: true,
+    recommendationTags: ["공식", "26/27확인", "리조트내"]
+  }),
   "phoenix-snowlab": verifiedShop(checkedAtSnowlab)("26/27 장비·의류 예약가, 추가 품목과 렌탈·강습 고객 리프트 요금을 확인했습니다.", {
     url: "https://snowlab.kr/home",
     sourceUrl: "https://snowlab.kr/price",

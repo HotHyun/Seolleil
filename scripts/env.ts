@@ -107,8 +107,24 @@ export function missingRequiredVars(env: AppEnv, options?: { requireSecrets?: bo
   return missing;
 }
 
-/** Fail fast with a names-only error. Throws so scripts can decide how to exit. */
-export function validateRequiredVars(env: AppEnv, options?: { requireSecrets?: boolean }): void {
+function mismatchError(name: string, env: AppEnv): Error {
+  return new Error(
+    `${name} does not match the "${env}" environment. ` +
+      `Check ${ENV_FILE_ORDER[env].join(", ")} and wrangler.jsonc — a value left over ` +
+      `from the other environment (e.g. production values in .env winning over the ` +
+      `development wrangler vars) is the usual cause. Values are never printed here.`
+  );
+}
+
+/** Fail fast with a names-only error. Throws so scripts can decide how to exit.
+ * `expectedPublicVars` (the target environment's wrangler.jsonc vars) closes
+ * the gap project-ID checks alone miss: .env can supply the other
+ * environment's API key / app ID / auth domain while the project IDs in
+ * .env.development look right, baking a mixed config into the build. */
+export function validateRequiredVars(
+  env: AppEnv,
+  options?: { requireSecrets?: boolean; expectedPublicVars?: Record<string, string> }
+): void {
   const missing = missingRequiredVars(env, options);
   if (missing.length > 0) {
     throw new Error(
@@ -119,13 +135,25 @@ export function validateRequiredVars(env: AppEnv, options?: { requireSecrets?: b
   }
   const expected = EXPECTED_PROJECT_ID[env];
   for (const name of ["FIREBASE_PROJECT_ID", "NEXT_PUBLIC_FIREBASE_PROJECT_ID"] as const) {
-    if (process.env[name] !== expected) {
-      throw new Error(
-        `${name} does not point at the "${expected}" project for "${env}". ` +
-          `Check ${ENV_FILE_ORDER[env].join(", ")} and wrangler.jsonc — a stale .env.local ` +
-          `from the other environment is the usual cause. Values are never printed here.`
-      );
+    if (process.env[name] !== expected) throw mismatchError(name, env);
+  }
+  if (process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN !== `${expected}.firebaseapp.com`) {
+    throw mismatchError("NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN", env);
+  }
+  const expectedVars = options?.expectedPublicVars ?? {};
+  for (const name of ["NEXT_PUBLIC_FIREBASE_API_KEY", "NEXT_PUBLIC_FIREBASE_APP_ID"] as const) {
+    const expectedValue = expectedVars[name];
+    if (!isPlaceholder(expectedValue) && process.env[name] !== expectedValue) {
+      throw mismatchError(name, env);
     }
+  }
+  // Site URL: the environment's canonical URL, or localhost for local runs.
+  // The other environment's canonical URL is never right.
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const expectedSiteUrl = expectedVars.NEXT_PUBLIC_SITE_URL;
+  const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(siteUrl);
+  if (!isPlaceholder(expectedSiteUrl) && siteUrl !== expectedSiteUrl && !isLocalhost) {
+    throw mismatchError("NEXT_PUBLIC_SITE_URL", env);
   }
 }
 
@@ -135,23 +163,29 @@ const WRANGLER_NON_SECRET_VARS = (key: string): boolean =>
   key.endsWith("_COLLECTION") ||
   key === "SENTRY_ENVIRONMENT";
 
-export function loadWranglerPublicVars(path = "wrangler.jsonc", env: AppEnv = "production") {
+/** The target environment's non-secret wrangler.jsonc vars. Top-level vars
+ * are the production fallback; the environment's vars override them. Only
+ * non-secret vars are read (public client config, project ID, collection
+ * names, Sentry environment). Secrets are never in wrangler.jsonc. */
+export function wranglerPublicVars(path = "wrangler.jsonc", env: AppEnv = "production"): Record<string, string> {
   const file = resolve(process.cwd(), path);
-  if (!existsSync(file)) return;
+  if (!existsSync(file)) return {};
 
   const source = readFileSync(file, "utf8");
   const config = parseJsonc(source) as {
     vars?: Record<string, unknown>;
     env?: Record<string, { vars?: Record<string, unknown> }>
   };
-
-  // Top-level vars are the production fallback; the target environment's
-  // vars override them. Only non-secret vars are read here (public client
-  // config, project ID, collection names, Sentry environment). Secrets are
-  // never in wrangler.jsonc and are never loaded from it.
   const merged: Record<string, unknown> = { ...(config.vars ?? {}), ...(config.env?.[env]?.vars ?? {}) };
+  const vars: Record<string, string> = {};
   for (const [key, value] of Object.entries(merged)) {
-    if (!WRANGLER_NON_SECRET_VARS(key) || typeof value !== "string") continue;
+    if (WRANGLER_NON_SECRET_VARS(key) && typeof value === "string") vars[key] = value;
+  }
+  return vars;
+}
+
+export function loadWranglerPublicVars(path = "wrangler.jsonc", env: AppEnv = "production") {
+  for (const [key, value] of Object.entries(wranglerPublicVars(path, env))) {
     if (process.env[key] !== undefined) continue;
     process.env[key] = value;
   }

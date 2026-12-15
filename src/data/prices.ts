@@ -148,12 +148,11 @@ const liftSeeds: LiftSeed[] = [
     sourceType: "official_site",
     verifiedByHuman: true,
     verificationNote: "25/26 외부 렌탈샵 가격표에 병기된 하이원 스키장 정상요금. 공식 사이트 원문은 재확인 필요.",
-    memo: "정상가: 3시간 62,000/50,000원, 4시간 68,000/56,000원, 5시간 74,000/62,000원, 7시간 82,000/70,000원, 종일 104,000/92,000원.",
+    memo: "정상가: 3시간 62,000/50,000원, 4시간 68,000/56,000원, 7시간 82,000/70,000원, 종일 104,000/92,000원. 26/27시즌에는 5시간권이 폐지돼 25/26 규칙에서도 뺐다.",
     slots: {
       "2h": { adult: 50000, min: 43900, max: 58000, confidence: "estimated" },
       "3h": { adult: 62000, child: 50000, min: 43900, max: 62000, confidence: "confirmed" },
       "4h": { adult: 68000, child: 56000, confidence: "confirmed" },
-      "5h": { adult: 74000, child: 62000, confidence: "confirmed" },
       "6h": { adult: 82000, child: 70000, confidence: "estimated" },
       "7h": { adult: 82000, child: 70000, confidence: "confirmed" },
       night: { adult: 62000, child: 50000, confidence: "estimated" },
@@ -720,9 +719,9 @@ const high1DetailedRentalRules: RentalPriceRule[] = [
       { ...base, id: `${shopId}-protective-gear`, itemType: "protective_gear" as const, rideType: "all" as const, ageGroup: "all" as const, label: "보호대", representativePrice: 5000, priceMin: 5000, priceMax: 5000, verificationNote: "업체 25/26 공개 가격표 확인." }
     ];
   }),
-  ...(["3h", "4h", "5h", "7h", "full_day"] as const).flatMap((timeSlot, index) => {
-    const official = [62000, 68000, 74000, 82000, 104000][index];
-    const shopPrices = { "high1-ski-no1": [44000, 48000, 52000, 58000, 73000], "high1-myski": [40000, 44000, 48000, 53000, 68000] } as const;
+  ...(["3h", "4h", "7h", "full_day"] as const).flatMap((timeSlot, index) => {
+    const official = [62000, 68000, 82000, 104000][index];
+    const shopPrices = { "high1-ski-no1": [44000, 48000, 58000, 73000], "high1-myski": [40000, 44000, 53000, 68000] } as const;
     return Object.entries(shopPrices).map(([shopId, prices]) => ({ rentalShopId: shopId, resortId: "high1", providerType: "external_shop" as const, season: CURRENT_SEASON, itemType: "lift_ticket" as const, timeSlot, rideType: "all" as const, ageGroup: "adult" as const, label: `성수기 리프트 ${timeSlot} 성인`, validFrom: "2025-12-20", validTo: "2026-02-22", dayType: "peak" as const, representativePrice: prices[index], priceMin: prices[index], priceMax: official, sourceType: "official_site" as const, sourceName: rentalShops.find((item) => item.id === shopId)?.name, sourceUrl: shopId === "high1-ski-no1" ? "https://www.hi-one.kr/sub/sub04_04.php" : "https://high1myski.com/", bookingUrl: rentalShops.find((item) => item.id === shopId)?.url, confidence: "confirmed" as const, lastCheckedAt: "2026-07-15", verifiedByHuman: true, verificationNote: "업체 25/26 성수기 공개 할인표의 성인 리프트 단독 구매가.", memo: `하이원 정상가 ${official.toLocaleString()}원 대비 업체 공개 할인 판매가.`, id: `${shopId}-lift-peak-${timeSlot}` }));
   })
 ];
@@ -761,9 +760,18 @@ type UpcomingOfficialRentalSeed = {
   validFrom: string;
   validTo: string;
   verificationNote: string;
-  memo: string;
-  equipment: { price: number; max: number };
-  clothing: { price: number; max: number };
+  lastCheckedAt?: string;
+  /** 25/26 공식 렌탈 규칙(시간권 구분 없는 대표값)을 대체하는 키. 첫 슬롯 규칙에만 붙인다. */
+  replaces?: Partial<Record<"ski" | "snowboard" | "clothing" | "package", string>>;
+  /** 시간권별 공식 렌탈가. 시간권 구분이 없으면 6시간·종일 일정도 4시간 값으로 계산돼 버리므로 반드시 슬롯별로 나눈다. */
+  slots: Array<{
+    timeSlot: TimeSlot;
+    label: string;
+    equipment: number;
+    equipmentMemo: string;
+    clothing: number;
+    clothingMemo: string;
+  }>;
 };
 
 const upcomingDayTypeSuffix = { weekday: " 주중", weekend: " 주말" } as const;
@@ -812,36 +820,51 @@ function upcomingOfficialRentalRules(seed: UpcomingOfficialRentalSeed): RentalPr
     sourceUrl: seed.sourceUrl,
     bookingUrl: seed.sourceUrl,
     confidence: "confirmed" as const,
-    lastCheckedAt: upcomingCheckedAt,
+    lastCheckedAt: seed.lastCheckedAt ?? upcomingCheckedAt,
     verifiedByHuman: true,
-    verificationNote: seed.verificationNote,
-    memo: seed.memo
+    verificationNote: seed.verificationNote
   };
-  const equipment = { representativePrice: seed.equipment.price, priceMin: seed.equipment.price, priceMax: seed.equipment.max };
-  return [
-    { ...common, ...equipment, id: `${shopId}-equipment-ski-26-27`, itemType: "equipment", rideType: "ski", label: "스키 장비 렌탈" },
-    { ...common, ...equipment, id: `${shopId}-equipment-board-26-27`, itemType: "equipment", rideType: "snowboard", label: "보드 장비 렌탈" },
+  return seed.slots.flatMap((slot, index) => [
+    ...(["ski", "snowboard"] as const).map(rideType => ({
+      ...common,
+      replacementKey: index === 0 ? seed.replaces?.[rideType] : undefined,
+      id: `${shopId}-equipment-${rideType}-${slot.timeSlot}-26-27`,
+      itemType: "equipment" as const,
+      rideType,
+      timeSlot: slot.timeSlot,
+      label: `${rideType === "ski" ? "스키" : "보드"} 장비 렌탈 ${slot.label}`,
+      representativePrice: slot.equipment,
+      priceMin: slot.equipment,
+      priceMax: slot.equipment,
+      memo: slot.equipmentMemo
+    })),
     {
       ...common,
-      id: `${shopId}-clothing-26-27`,
-      itemType: "clothing",
-      rideType: "all",
-      label: "의류 세트 렌탈",
-      representativePrice: seed.clothing.price,
-      priceMin: seed.clothing.price,
-      priceMax: seed.clothing.max
+      replacementKey: index === 0 ? seed.replaces?.clothing : undefined,
+      id: `${shopId}-clothing-${slot.timeSlot}-26-27`,
+      itemType: "clothing" as const,
+      rideType: "all" as const,
+      timeSlot: slot.timeSlot,
+      label: `의류 한벌 렌탈 ${slot.label}`,
+      representativePrice: slot.clothing,
+      priceMin: slot.clothing,
+      priceMax: slot.clothing,
+      memo: slot.clothingMemo
     },
     {
       ...common,
-      id: `${shopId}-package-26-27`,
-      itemType: "equipment_clothing_package",
-      rideType: "all",
-      label: "장비 + 의류 패키지",
-      representativePrice: seed.equipment.price + seed.clothing.price,
-      priceMin: seed.equipment.price + seed.clothing.price,
-      priceMax: seed.equipment.max + seed.clothing.max
+      replacementKey: index === 0 ? seed.replaces?.package : undefined,
+      id: `${shopId}-separate-sum-${slot.timeSlot}-26-27`,
+      itemType: "equipment_clothing_package" as const,
+      rideType: "all" as const,
+      timeSlot: slot.timeSlot,
+      label: `장비·의류 별도 대여 합산 ${slot.label}`,
+      representativePrice: slot.equipment + slot.clothing,
+      priceMin: slot.equipment + slot.clothing,
+      priceMax: slot.equipment + slot.clothing,
+      memo: `공식 묶음상품이 아니다. 장비 ${slot.equipment.toLocaleString()}원과 의류 한벌 ${slot.clothing.toLocaleString()}원을 각각 대여할 때의 합계 ${(slot.equipment + slot.clothing).toLocaleString()}원.`
     }
-  ];
+  ]);
 }
 
 const upcomingLiftSeeds: UpcomingLiftSeed[] = [
@@ -870,6 +893,7 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://www.high1.com/ski/contents.do?key=750",
     validFrom: "2026-11-24",
     validTo: "2027-03-31",
+    lastCheckedAt: "2026-11-20",
     verificationNote: "공식 스키 이용요금 페이지의 리프트권(시간권) 표 기준(2026-11-20 확인). 표에 없는 2시간·5시간·6시간·야간권은 판매하지 않는 것으로 본다. 주중·주말 구분과 소인 가격은 표시되지 않는다.",
     slots: [
       { slot: "3h", adult: 66000, memo: "공식 3시간권. 게이트 최초 통과 시점부터 적용, 정설시간(16~18시) 이용 불가." },
@@ -1571,6 +1595,7 @@ function slotRentalRules(config: {
   sourceUrl: string;
   validFrom: string;
   verificationNote: string;
+  lastCheckedAt?: string;
   /** 25/26 공식 렌탈 규칙(시간권 구분 없는 대표값)을 대체하는 키. 첫 슬롯 규칙에만 붙인다. */
   replaces?: Partial<Record<"ski" | "snowboard" | "clothing" | "package", string>>;
   slots: Array<{ timeSlot: TimeSlot; label: string; equipment: number; clothing?: number; childEquipment?: number }>;
@@ -1589,7 +1614,7 @@ function slotRentalRules(config: {
     sourceUrl: config.sourceUrl,
     bookingUrl: config.sourceUrl,
     confidence: "confirmed" as const,
-    lastCheckedAt: "2026-11-26",
+    lastCheckedAt: config.lastCheckedAt ?? "2026-11-26",
     verifiedByHuman: true,
     verificationNote: config.verificationNote
   };
@@ -1641,6 +1666,7 @@ const alpensiaUpcomingRentalRules = slotRentalRules({
   sourceName: "알펜시아 스키700 렌탈 & 시설 이용 요금",
   sourceUrl: "https://www.alpensia.com/ski/use-cost-rental.do",
   validFrom: "2026-12-01",
+  lastCheckedAt: "2026-12-14",
   replaces: {
     ski: "alpensia|alpensia-official-rental|equipment|all|all|ski|adult|스키 장비 렌탈",
     snowboard: "alpensia|alpensia-official-rental|equipment|all|all|snowboard|adult|보드 장비 렌탈",
@@ -1662,6 +1688,7 @@ const oakvalleyUpcomingRentalRules = slotRentalRules({
   sourceName: "오크밸리 스키 요금안내(26/27시즌)",
   sourceUrl: "https://oakvalley.co.kr/ski/introduction/charge-info",
   validFrom: "2026-11-01",
+  lastCheckedAt: "2026-12-14",
   replaces: {
     ski: "oakvalley|oakvalley-official-rental|equipment|all|all|ski|adult|스키 장비 렌탈",
     snowboard: "oakvalley|oakvalley-official-rental|equipment|all|all|snowboard|adult|보드 장비 렌탈"
@@ -1790,10 +1817,19 @@ rentalPriceRules.push(
     sourceUrl: "https://www.yongpyong.co.kr/kor/skiNboard/utilizationFee/rentCharge.do",
     validFrom: "2026-11-22",
     validTo: "2027-03-31",
-    verificationNote: "공식 페이지의 '26/27시즌 장비(세트) 렌탈 요금'과 의류 렌탈 표 기준. 대표값은 일반 장비 4시간 대인과 의류 한벌 주간.",
-    memo: "일반 장비 대인 4시간 44,000원~8시간 54,000원(소인 39,000~49,000원), 의류 한벌 주간 33,000원~주간+야간 50,000원. 고급 장비·부분 렌탈·연일권은 대표값에 넣지 않았다.",
-    equipment: { price: 44000, max: 54000 },
-    clothing: { price: 33000, max: 50000 }
+    lastCheckedAt: "2026-12-14",
+    verificationNote: "공식 페이지의 '26/27시즌 장비(세트) 렌탈 요금'과 의류 렌탈 표 기준(2026-12-14 확인). 대표값은 일반 장비 4시간 대인과 의류 한벌 주간.",
+    replaces: {
+      ski: "yongpyong|yongpyong-official-rental|equipment|all|all|ski|adult|스키 장비 렌탈",
+      snowboard: "yongpyong|yongpyong-official-rental|equipment|all|all|snowboard|adult|보드 장비 렌탈",
+      clothing: "yongpyong|yongpyong-official-rental|clothing|all|all|all|adult|의류 세트 렌탈",
+      package: "yongpyong|yongpyong-official-rental|equipment_clothing_package|all|all|all|adult|장비 + 의류 패키지"
+    },
+    slots: [
+      { timeSlot: "4h", label: "4시간", equipment: 44000, equipmentMemo: "일반 장비 대인 4시간 44,000원·소인 39,000원.", clothing: 33000, clothingMemo: "의류 한벌 주간(08:30~16:30) 33,000원." },
+      { timeSlot: "6h", label: "6시간", equipment: 49000, equipmentMemo: "일반 장비 대인 6시간 49,000원·소인 44,000원.", clothing: 33000, clothingMemo: "의류 한벌 주간(08:30~16:30) 33,000원." },
+      { timeSlot: "full_day", label: "8시간", equipment: 54000, equipmentMemo: "일반 장비 대인 8시간 54,000원·소인 49,000원.", clothing: 33000, clothingMemo: "의류 한벌 주간(08:30~16:30) 33,000원. 주간+야간(08:30~22:00) 한벌은 50,000원." }
+    ]
   }),
   ...upcomingOfficialRentalRules({
     resortId: "edenvalley",
@@ -1801,10 +1837,18 @@ rentalPriceRules.push(
     sourceUrl: "https://golf.edenvalley.co.kr/Club/view.asp?location=06",
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
+    lastCheckedAt: "2026-12-14",
     verificationNote: "공식 요금 페이지의 장비·의류 렌탈 표 기준(2026-12-14 라이브 재확인). 대표값은 1회권 대인, 상한은 2회권 대인. 헬멧 3,000원은 슬롯이 없어 할인 가이드에만 둔다.",
-    memo: "장비 풀세트 1회권 대인 22,000원·소인 18,000원, 2회권 대인 31,000원·소인 25,000원. 의류 1회권 대인 17,000원·소인 14,000원, 2회권 대인 24,000원·소인 19,000원. 헬멧 3,000원. 고글·보호대 부분 품목 가격은 공식 페이지에 없다.",
-    equipment: { price: 22000, max: 31000 },
-    clothing: { price: 17000, max: 24000 }
+    replaces: {
+      ski: "edenvalley|edenvalley-official-rental|equipment|all|all|ski|adult|스키 장비 렌탈",
+      snowboard: "edenvalley|edenvalley-official-rental|equipment|all|all|snowboard|adult|보드 장비 렌탈",
+      clothing: "edenvalley|edenvalley-official-rental|clothing|all|all|all|adult|의류 세트 렌탈",
+      package: "edenvalley|edenvalley-official-rental|equipment_clothing_package|all|all|all|adult|장비 + 의류 패키지"
+    },
+    slots: [
+      { timeSlot: "4h", label: "1회권(4시간)", equipment: 22000, equipmentMemo: "장비 풀세트 1회권 대인 22,000원·소인 18,000원.", clothing: 17000, clothingMemo: "의류 1회권 대인 17,000원·소인 14,000원." },
+      { timeSlot: "full_day", label: "2회권", equipment: 31000, equipmentMemo: "장비 풀세트 2회권 대인 31,000원·소인 25,000원.", clothing: 24000, clothingMemo: "의류 2회권 대인 24,000원·소인 19,000원." }
+    ]
   })
 );
 

@@ -3,6 +3,7 @@ import { AnalyticsLink } from "@/components/analytics-link";
 import { ConfidenceBadge } from "@/components/confidence-badge";
 import type { RentalGuideItem } from "@/data/lift-discounts";
 import { buildRentalDiscountCards, buildTripExamples, getLiftGuideForBoard, getLiftPriceBoard } from "@/lib/lift-price-board";
+import type { PriceConfidence } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 
 function Heading({ children, meta }: { children: React.ReactNode; meta?: React.ReactNode }) {
@@ -43,11 +44,19 @@ export function RentalPriceBoard({ resortId }: { resortId: string }) {
   const discountCards = buildRentalDiscountCards(guide);
   const examples = buildTripExamples(board, guide);
   const verified = guide.discounts.filter((discount) => discount.group === "verified" && discount.rates.rental);
+  // 보드에 표시되는 가격의 실제 신뢰도. 25/26 참고가 보드면 추정으로 내린다.
+  // 확인됨 < 전화확인 < 추정 < 확인필요 순으로 가장 낮은 신뢰도를 쓴다.
+  const confidenceOrder: PriceConfidence[] = ["confirmed", "phone_confirmed", "estimated", "unavailable"];
+  const boardConfidence: PriceConfidence = board.isReference
+    ? "estimated"
+    : board.rows
+        .flatMap((row) => Object.values(row.cells).map((cell) => cell.confidence))
+        .reduce<PriceConfidence>((worst, confidence) => (confidenceOrder.indexOf(confidence) > confidenceOrder.indexOf(worst) ? confidence : worst), "confirmed");
 
   return (
     <div className="space-y-8">
       <section aria-label="렌탈 요금" className="space-y-4">
-        <Heading meta={<span className="flex items-center gap-2 text-xs text-muted-foreground"><ConfidenceBadge confidence="confirmed" />· 확인 {guide.lastCheckedAt}</span>}>{board.seasonLabel} 렌탈 요금</Heading>
+        <Heading meta={<span className="flex items-center gap-2 text-xs text-muted-foreground"><ConfidenceBadge confidence={boardConfidence} />· 확인 {guide.lastCheckedAt}</span>}>{board.seasonLabel} 렌탈 요금</Heading>
         <ItemList title="장비 렌탈" items={rental.equipment} basis={rental.equipmentBasis} />
         {rental.clothing.length ? <ItemList title="의류 렌탈" items={rental.clothing} /> : null}
         {rental.protective.length ? <ItemList title="보호장구" items={rental.protective} /> : null}

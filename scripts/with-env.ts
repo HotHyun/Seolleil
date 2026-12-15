@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { loadEnvFiles, loadWranglerPublicVars, parseEnvFlag, validateRequiredVars } from "./env";
+import { loadEnvFiles, loadWranglerPublicVars, parseEnvFlag, validateRequiredVars, wranglerPublicVars } from "./env";
 
 // Usage: tsx scripts/with-env.ts [--env development|production] [--require-secrets] <command> [...args]
 // Default env is production: a bare command never silently targets dev.
@@ -17,7 +17,7 @@ loadEnvFiles(env);
 loadWranglerPublicVars("wrangler.jsonc", env);
 
 try {
-  validateRequiredVars(env, { requireSecrets });
+  validateRequiredVars(env, { requireSecrets, expectedPublicVars: wranglerPublicVars("wrangler.jsonc", env) });
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);

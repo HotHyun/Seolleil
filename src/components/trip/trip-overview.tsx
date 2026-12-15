@@ -1,5 +1,5 @@
 import { ConfidenceBadge, confidenceMeta } from "@/components/confidence-badge";
-import { ExternalLink, MapPinned } from "lucide-react";
+import { ExternalLink, MapPinned, TriangleAlert } from "lucide-react";
 import { AnalyticsLink } from "@/components/analytics-link";
 import { PriceContextBanner } from "@/components/price-context-banner";
 import { StatusBadge } from "@/components/status-badge";
@@ -28,6 +28,8 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
   const priceChanged =
     cost && currentCost && Math.abs(currentCost.representative - cost.representative) >= 1000;
   const usesReferencePrice = Boolean(displayCost?.items.some(item => item.referenceSeason));
+  // 가격이 없어 합계에 0원으로 들어간 항목. 총액이 완성된 금액처럼 보이지 않게 총액 옆에 알린다.
+  const unconfirmedItems = displayCost?.items.filter(item => item.confidence === "unavailable") ?? [];
   const rentalShop = rentalOption?.rentalShopId
     ? getRentalShopsForResort(trip.resortId).find((shop) => shop.id === rentalOption.rentalShopId)
     : undefined;
@@ -42,13 +44,25 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
         {displayCost ? (
           <>
             <div className="rounded-lg border bg-white/7 p-4">
-              <div className="text-xs font-semibold text-muted-foreground">예상 총액</div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="text-xs font-semibold text-muted-foreground">예상 총액</div>
+                {unconfirmedItems.length ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:text-amber-200" role="status">
+                    <TriangleAlert aria-hidden="true" className="h-3.5 w-3.5" /> 일부 가격 미확인
+                  </span>
+                ) : null}
+              </div>
               <div className="mt-1 text-2xl font-semibold">
                 {formatCurrency(displayCost.min)} ~ {formatCurrency(displayCost.max)}
               </div>
               <div className="mt-1 text-xs font-semibold text-muted-foreground">
                 대표 {formatCurrency(displayCost.representative)} · {confidenceMeta[displayCost.confidence].label}
               </div>
+              {unconfirmedItems.length ? (
+                <div className="mt-2 rounded-md bg-amber-500/10 px-3 py-2 text-xs font-semibold leading-5 text-foreground">
+                  {unconfirmedItems.map(item => item.label).join(" · ")} 가격을 확인하지 못해 합계에서 빠져 있어요. 실제 총액은 더 클 수 있어요.
+                </div>
+              ) : null}
               {usesReferencePrice ? (
                 <div className="mt-2 rounded-md bg-muted/60 px-3 py-2 text-xs font-semibold text-foreground">
                   26/27 공식 가격이 아직 없는 항목은 25/26 가격을 참고가로 합산했어요. 공식 가격이 게시되면 이 트립 금액도 자동으로 바뀌어요.

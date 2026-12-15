@@ -10,6 +10,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { FirebaseSessionProvider } from "@/components/auth/firebase-session-sync";
 import { Toaster, ToastFromUrl } from "@/components/ui/sonner";
 import { ogImagePath, siteDescription, siteName, siteTitle, siteUrl } from "@/lib/seo";
+import { isSearchIndexingDisabled } from "@/lib/security-headers";
 import "@/app/globals.css";
 
 const pretendard = localFont({
@@ -37,7 +38,9 @@ export const metadata: Metadata = {
     images: [{ url: ogImagePath, width: 1200, height: 630, alt: "설레일 - 국내 스키장 추천·가격 비교·스키 여행 계획" }]
   },
   twitter: { card: "summary_large_image", title: siteTitle, description: siteDescription, images: [ogImagePath] },
-  robots: { index: true, follow: true },
+  // 개발 환경은 noindex, nofollow로 검색엔진 노출을 막는다. 운영은 기존대로 index, follow.
+  // (OG 태그는 색인을 막지 않으므로 OG만 바꾸는 것으로는 부족하고, 이 robots 메타가 그 역할을 한다.)
+  robots: isSearchIndexingDisabled ? { index: false, follow: false } : { index: true, follow: true },
   verification: { other: { "naver-site-verification": "226e96c60075fd4395b39489ee7eef19dede0807" } }
 };
 

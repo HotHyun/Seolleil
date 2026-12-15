@@ -4,6 +4,15 @@ const checkedAt = "2026-12-14";
 const verify = verifiedShop(checkedAt);
 
 export const wellihilliShopUpdates2627: Record<string, ShopUpdate> = {
+  "wellihilli-official-rental": verify(
+    "공식 26/27 장비·의류 렌탈 요금 확인(2026-12-14 재확인). 장비 풀세트 4시간 35,000원·7시간 40,000원·야간 30,000원, 의류 세트 4시간 25,000원·7시간 30,000원, 헬멧 일반 7,000원·10,000원·프리미엄 10,000원·13,000원.",
+    {
+      sourceUrl: "https://www.wellihillipark.com/home/guide/pay/snowpark",
+      liftTicketSalesAvailable: true,
+      recommendationTags: ["공식", "26/27확인", "리조트내"],
+      lastCheckedAt: checkedAt
+    }
+  ),
   "wellihilli-ski911": verify(
     "2026-12-14 라이브 확인: 장비·의류 렌탈 가격표(이미지 형태)를 확인했다. 시즌 표기는 없으나 홈페이지 팝업이 '26/27 WINTER SEASON OPEN 2026.12.4'를 안내해 26/27 가격으로 반영했고 가격 규칙을 만들었다. 리프트 요금표는 '24/25 시즌'으로 구시즌이라 고정 리프트가는 만들지 않았다.",
     {

@@ -216,6 +216,9 @@ const verified = verifiedShop(checkedAt);
 
 // 렌탈샵 목록(수동·카카오 생성 파일)에 덮어쓰는 26/27 확인 정보. 생성 파일을 직접 고치지 않기 위해 여기에 둔다.
 export const konjiamShopUpdates2627: Record<string, ShopUpdate> = {
+  "konjiam-official-rental": verified("공식 26/27 렌탈 요금 확인(2026-12-14 재확인). 장비 풀세트 6시간 주중 36,000원·주말 39,000원, 의류 풀세트 4시간 이하 28,000원·초과 36,000원, 헬멧 9,000원·12,000원.", {
+    sourceUrl: "https://m.konjiamresort.co.kr/ski/skiInfo.dev", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
+  }),
   "konjiam-brothers": verified("26/27 홈페이지 예약가와 정상가 확인. 리프트권은 부가세 포함 금액이며 렌탈·강습 이용자만 살 수 있습니다.", {
     liftTicketSalesAvailable: true, url: "https://www.brothers-gonjiam.com/", sourceUrl: "https://www.brothers-gonjiam.com/", recommendationTags: ["26/27확인", "의류", "리프트할인"]
   }),
@@ -237,8 +240,8 @@ export const konjiamShopUpdates2627: Record<string, ShopUpdate> = {
   "konjiam-vski": verified("26/27 장비·의류·보호구 요금 확인. 리프트권은 25/26 참고가. 픽업은 장비 3개 이상 또는 대중교통 2인 이상 렌탈 조건.", {
     url: "https://xn--699ap5ss7g3teyrgw7l.kr/", sourceUrl: "https://xn--699ap5ss7g3teyrgw7l.kr/price-gallery", phone: "031-769-9997", pickupAvailable: true, recommendationTags: ["26/27확인", "조건부픽업", "리프트할인"]
   }),
-  "konjiam-youthski": verified("장비·의류·보호장구 요금 확인.", {
-    lastCheckedAt: recheckedAt, recommendationTags: ["26/27확인", "리조트인근", "특수장비"]
+  "konjiam-youthski": verified("2026-11-30 운영자 확인 값 유지 중. 2026-12-14 라이브 이미지 표의 26시즌 가격과 달라 코드 값을 바꾸지 않았고, HotHyun 확인 대기 상태라 26/27 확정가로 보지 않는다.", {
+    dataStatus: "verified_25_26", lastCheckedAt: recheckedAt, recommendationTags: ["25/26확인", "리조트인근", "특수장비", "확인대기"]
   }),
   "konjiam-kk-104019337": verified("업체 사이트의 현재 장비·의류·보호장구 요금 확인.", {
     url: "https://www.world-ski.co.kr/", sourceUrl: "https://www.world-ski.co.kr/", phone: "031-769-1237 / 010-9437-6487", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트권"]

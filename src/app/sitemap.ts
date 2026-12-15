@@ -1,11 +1,15 @@
 import type { MetadataRoute } from "next";
 import { getGuidePaths } from "@/lib/guides";
+import { isSearchIndexingDisabled } from "@/lib/security-headers";
 import { absoluteUrl, getIndexableResortPaths } from "@/lib/seo";
 import { seasonResearchRecords } from "@/data/season-research";
 
 const latestCheckedAt = seasonResearchRecords.reduce((latest, record) => (record.lastCheckedAt > latest ? record.lastCheckedAt : latest), "");
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  // 개발 환경은 빈 sitemap을 낸다: 실제 URL을 노출하지 않는다.
+  // 운영은 기존의 실제 URL 목록을 그대로 낸다.
+  if (isSearchIndexingDisabled) return [];
   const lastModified = latestCheckedAt ? new Date(latestCheckedAt) : undefined;
   return [
     { url: absoluteUrl("/"), lastModified, changeFrequency: "weekly", priority: 1 },

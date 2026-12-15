@@ -39,11 +39,11 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "high1",
     targetSeason: UPCOMING_SEASON,
     category: "shuttle",
-    status: "checked_unpublished",
+    status: "published",
     sources: [{ name: "대원관광 KD 교통시즌권", url: "https://skibus.purplebus.co.kr/" }],
-    lastCheckedAt: checkedAt,
+    lastCheckedAt: "2026-12-15",
     nextCheckAfter,
-    note: "운영사 판매 화면은 25/26 하이원 교통시즌권과 2026년 3월 2일까지의 노선만 안내합니다."
+    note: "(2026-12-15 확인) 26/27 퍼플버스 9개 노선 + 오전차 4개 + 가람 3개 코스(총 16개 노선)를 코드에 반영했습니다. 교통시즌권 315,000원. 청량리·수원·일산·인천선 폐지, 위례선 신설. 은성·오성·대원여행사 호남 노선은 미반영(확인 필요 목록)."
   },
   {
     resortId: "vivaldi",
@@ -72,14 +72,14 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "vivaldi",
     targetSeason: UPCOMING_SEASON,
     category: "shuttle",
-    status: "checked_unpublished",
+    status: "published",
     sources: [
       { name: "비발디파크 국내 셔틀", url: "https://vivaldipark.rideus.net/vivaldipark/page/1" },
       { name: "비발디파크 외국인 셔틀", url: "https://vivabus.net/en/vivabus/page/vivaldi-timetable" }
     ],
-    lastCheckedAt: checkedAt,
+    lastCheckedAt: "2026-12-15",
     nextCheckAfter,
-    note: "현재 공개 시간표는 종료일 3월 2일인 기존 시즌 노선이며 26/27 운행 기간·정류장·요금은 확인되지 않았습니다."
+    note: "(2026-12-15 확인) 26/27 국내 라이드어스 31개 노선(출발 16·귀가 15) + 외국인 전용 대명투어 9개 노선(총 40개 노선)을 코드에 반영했습니다. 국내 노선은 26/27 라벨 없이 25/26과 동일 시간표, 외국인 노선은 '2026/27 Season' 명시. 외국인 요금 성인 편도 10,000/왕복 20,000원·소인 8,000/16,000원. 국내 요금은 예약 화면에서만 확인."
   },
   {
     resortId: "yongpyong",
@@ -113,11 +113,11 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "yongpyong",
     targetSeason: UPCOMING_SEASON,
     category: "shuttle",
-    status: "checked_unpublished",
+    status: "published",
     sources: [{ name: "대원관광 KD 교통시즌권", url: "https://skibus.purplebus.co.kr/" }],
-    lastCheckedAt: checkedAt,
+    lastCheckedAt: "2026-12-15",
     nextCheckAfter,
-    note: "운영사 화면에는 25/26 용평 교통시즌권과 기존 노선만 있으며 26/27 판매·시간표는 없습니다."
+    note: "(2026-12-15 확인) 26/27 퍼플버스 29개 노선(출발 19·귀가 10)을 코드에 반영했습니다. 교통시즌권 305,000원, 단건 편도 20,000/왕복 36,000원. 청량리·수원선 폐지, 위례·동탄·인천공항선 신설. 강릉·횡계 셔틀은 미반영(확인 필요 목록)."
   },
   {
     resortId: "phoenix",
@@ -161,11 +161,11 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "phoenix",
     targetSeason: UPCOMING_SEASON,
     category: "shuttle",
-    status: "checked_unpublished",
+    status: "published",
     sources: [{ name: "대원관광 KD 교통시즌권", url: "https://skibus.purplebus.co.kr/" }],
-    lastCheckedAt: checkedAt,
+    lastCheckedAt: "2026-12-15",
     nextCheckAfter,
-    note: "대원관광 화면은 25/26 휘닉스 교통시즌권 275,000원과 기존 노선만 안내하며 26/27 판매 정보는 없습니다."
+    note: "(2026-12-15 확인) 26/27 퍼플버스 28개 노선(출발 18·귀가 10)을 코드에 반영했습니다. 교통시즌권 290,000원, 단건 편도 19,000/왕복 34,000원. 청량리·수원선 폐지, 위례·동탄·오전차 신설. 17:00 홍대 귀가행·21:30 잠실선은 미반영(확인 필요 목록)."
   },
   {
     resortId: "konjiam",
@@ -277,11 +277,11 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "elysian",
     targetSeason: UPCOMING_SEASON,
     category: "shuttle",
-    status: "checked_unpublished",
+    status: "published",
     sources: [{ name: "엘리시안 강촌 공식 셔틀 예약", url: "https://www.elysian.co.kr/shuttle-bus-reservation" }],
-    lastCheckedAt: checkedAt,
+    lastCheckedAt: "2026-12-15",
     nextCheckAfter,
-    note: "공식 예약 경로에서 26/27 수도권·백양리역 셔틀 운행 기간과 시간표가 아직 확인되지 않았습니다."
+    note: "(2026-12-15 확인) 26/27 수도권 9개 노선(출발·귀가 18개 편) + 백양리역 순환선 2개, 총 20개 노선을 코드에 반영했습니다. 수도권은 무료 리조트 운영에서 (유)하늘교육여행사 유료 예약제로 전환(편도 19,000/왕복 37,000원, 최소 6명). 백양리 순환선은 무료 유지. 춘천시내 셔틀은 운영기간 미정으로 미반영."
   },
   {
     resortId: "wellihilli",
@@ -322,14 +322,14 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "wellihilli",
     targetSeason: UPCOMING_SEASON,
     category: "shuttle",
-    status: "checked_unpublished",
+    status: "published",
     sources: [
       { name: "웰리힐리파크 수도권 스키셔틀", url: "https://www.wellihillipark.com/home/guide/map/shuttle" },
       { name: "대원관광 KD 교통시즌권", url: "https://skibus.purplebus.co.kr/" }
     ],
-    lastCheckedAt: checkedAt,
+    lastCheckedAt: "2026-12-15",
     nextCheckAfter,
-    note: "공식 화면은 대원관광 유료 셔틀 운영사만 안내하고, 운영사 판매 화면은 25/26 시즌이어서 26/27 노선은 미발표입니다."
+    note: "(2026-12-15 확인) 26/27 퍼플버스 20개 노선(출발 16·귀가 4)을 코드에 반영했습니다. 교통시즌권 265,000원, 단건 편도 18,000/왕복 32,000원. 위례선 신설, 안양선 산본 제외·판교 추가."
   },
   {
     resortId: "alpensia",
@@ -363,14 +363,14 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "alpensia",
     targetSeason: UPCOMING_SEASON,
     category: "shuttle",
-    status: "checked_unpublished",
+    status: "published",
     sources: [
       { name: "알펜시아 공식 대중교통 안내", url: "https://www.alpensia.com/guide/directions-public.do" },
       { name: "대원관광 KD 교통시즌권", url: "https://skibus.purplebus.co.kr/" }
     ],
-    lastCheckedAt: checkedAt,
+    lastCheckedAt: "2026-12-15",
     nextCheckAfter,
-    note: "공식 교통 안내와 대원관광 판매 화면에서 26/27 서울·진부역 셔틀의 운행 기간·시간표·요금을 확인할 수 없습니다."
+    note: "(2026-12-15 확인) 26/27 퍼플버스 29개 노선 + 진부역 무료 셔틀 4개(총 33개 노선)를 코드에 반영했습니다. 단건 편도 20,000/왕복 36,000원, 시즌권 305,000원. 인천공항선 신설, 명동선 오전차 08:45로 변경. 진부역 무료 셔틀은 26/27 라벨 미표기이나 시간·무료 25/26과 동일해 포함."
   },
   {
     resortId: "oakvalley",
@@ -403,14 +403,14 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "oakvalley",
     targetSeason: UPCOMING_SEASON,
     category: "shuttle",
-    status: "checked_unpublished",
+    status: "published",
     sources: [
       { name: "오크밸리 공식 25/26 고객 셔틀 공지", url: "https://oakvalley.co.kr/customer-service/notice/1432674" },
       { name: "오크밸리 교통 안내", url: "https://oakvalley.co.kr/overview/location" }
     ],
-    lastCheckedAt: checkedAt,
+    lastCheckedAt: "2026-12-15",
     nextCheckAfter,
-    note: "공식 고객 셔틀 자료는 25/26 시즌 기준이며 고객센터도 서울·경기 노선을 미기재해 26/27 운행표는 확인되지 않았습니다."
+    note: "(2026-12-15 확인) 26/27 만종역 셔틀 4개 노선 + 구내 순환선 6개 노선(총 10개 노선)을 코드에 반영했습니다. 요금은 페이지 미표기라 unknown 처리. 25/26 원주 셔틀은 26/27 공지가 없어 미반영. 만종역 1호/2호 운행일·순환선 2~5회 귀가편은 확인 필요 목록."
   },
   {
     resortId: "o2",
@@ -446,11 +446,11 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "o2",
     targetSeason: UPCOMING_SEASON,
     category: "shuttle",
-    status: "checked_unpublished",
+    status: "published",
     sources: [{ name: "오투리조트 공식 교통·셔틀 안내", url: "https://o2resort.com/mobile/traffic/" }],
-    lastCheckedAt: checkedAt,
+    lastCheckedAt: "2026-12-15",
     nextCheckAfter,
-    note: "태백역·콘도 연계 시간표는 공개돼 있으나 시즌 운영 기간이 없어 26/27 확정 셔틀로 전환하지 않았습니다."
+    note: "(2026-12-15 확인) 26/27 태백역 연계선 4개 노선(출발 2·귀가 2)을 코드에 반영했습니다. 26/27 라벨·시즌 날짜·요금 표기 없이 시간만 25/26과 동일. 무료 여부가 페이지에 없어 요금은 unknown 처리. 구내 순환선은 미반영(확인 필요 목록)."
   },
   {
     resortId: "muju",
@@ -484,14 +484,14 @@ export const seasonResearchRecords: SeasonResearchRecord[] = [
     resortId: "muju",
     targetSeason: UPCOMING_SEASON,
     category: "shuttle",
-    status: "checked_unpublished",
+    status: "published",
     sources: [
       { name: "무주 덕유산리조트 공식 셔틀", url: "https://www.mdysresort.com/guide/shuttle_bus.asp" },
       { name: "무주레져투어 스키버스", url: "http://www.mujuro.co.kr/costbus/03_costbus_05.php" }
     ],
-    lastCheckedAt: checkedAt,
+    lastCheckedAt: "2026-12-15",
     nextCheckAfter,
-    note: "공식 단지 셔틀에는 26/27 기간이 없고 외부 운영사 화면도 25/26 시간표만 안내해 다음 시즌 일일 스키버스는 미발표입니다."
+    note: "(2026-12-15 확인) 26/27 무주레져투어 4개 노선(출발 2·귀가 2)을 코드에 반영했습니다. 26/27 명시, 시간·요금 25/26과 동일, 소인 요금 신규 확인."
   },
   {
     resortId: "edenvalley",

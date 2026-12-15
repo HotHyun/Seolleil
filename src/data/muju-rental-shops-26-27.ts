@@ -104,6 +104,9 @@ export const mujuShopRentalRules2627: RentalPriceRule[] = buildShopRentalRules({
 const verified = verifiedShop(checkedAt);
 
 export const mujuShopUpdates2627: Record<string, ShopUpdate> = {
+  "muju-official-rental": verified("공식 26/27 장비·의류 렌탈 요금 확인(2026-12-14 재확인). 장비 풀세트 4시간 33,000원·6시간 37,000원, 의류 세트 4시간 21,000원·6시간 24,000원, 헬멧 1일 7,000원.", {
+    sourceUrl: "https://www.mdysresort.com/ski/charge.asp", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
+  }),
   "muju-snowpark": verified("26/27 장비·의류와 주중·주말 리프트 할인 요금 확인.", {
     url: "https://mujusp.com/",
     sourceUrl: "https://mujusp.com/%EB%A0%8C%ED%83%88%EC%9A%94%EA%B8%88",

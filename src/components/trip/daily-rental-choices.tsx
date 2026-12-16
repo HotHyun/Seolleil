@@ -87,7 +87,7 @@ export function DailyRentalChoices({ shop, options, day, peopleCount, rideType, 
   return <div className="space-y-4">
     <div className="flex flex-wrap gap-2 text-xs font-medium">
       <Tag>{tripDayTypeLabel(day.date)} 가격</Tag>
-      {priceAvailability === "outside_validity" ? <Tag>새 시즌 가격 미공개</Tag> : shop.dataStatus === "verified_26_27" && !usesReferencePrice ? <Tag>26/27 가격 확인</Tag> : shop.dataStatus === "verified_25_26" ? <Tag>25/26 가격 확인</Tag> : shop.recommendationTags?.includes("가격미확인") ? <Tag>가격 미확인</Tag> : <Tag>가격 원문 확인</Tag>}
+      {priceAvailability === "outside_validity" ? <Tag>새 시즌 가격 미공개</Tag> : shop.dataStatus === "verified_26_27" && !usesReferencePrice ? <Tag>26/27 가격 확인</Tag> : shop.dataStatus === "verified_25_26" ? <Tag>25/26 가격 확인</Tag> : <Tag>가격 원문 확인</Tag>}
       {usesReferencePrice ? <Tag>25/26 참고가</Tag> : null}
       {shop.pickupAvailable ? <Tag>픽업</Tag> : null}
       {shop.clothingRentalAvailable ? <Tag>의류</Tag> : null}
@@ -108,12 +108,12 @@ export function DailyRentalChoices({ shop, options, day, peopleCount, rideType, 
         <ModeButton active={mode === "package"} onClick={() => setMode("package")}>{hasLiftPackage ? "묶음상품" : usesSeparateRentalSum ? "장비·의류 합계" : "결합 패키지"}</ModeButton>
       </div> : null}
       {mode === "individual" ? <div className="grid gap-3 sm:grid-cols-2">
-        <ChoiceField label="장비" value={equipmentId} onValueChange={setEquipmentId} options={equipment} empty="장비를 선택하세요" unavailable="선택한 이용 시간의 장비 가격 미확인" />
-        <ChoiceField label="의류" value={clothingId} onValueChange={setClothingId} options={clothing} empty="의류 선택 안 함" unavailable="선택한 이용 시간의 의류 가격 미확인" />
+        <ChoiceField label="장비" value={equipmentId} onValueChange={setEquipmentId} options={equipment} empty="장비를 선택하세요" unavailable="이 이용 시간에는 장비 가격 정보가 없어요" />
+        <ChoiceField label="의류" value={clothingId} onValueChange={setClothingId} options={clothing} empty="의류 선택 안 함" unavailable="이 이용 시간에는 의류 가격 정보가 없어요" />
       </div> : <div className="space-y-2">
-        <ChoiceField label={hasLiftPackage ? "묶음상품" : usesSeparateRentalSum ? "장비·의류 별도 대여 합계" : "장비 + 의류 패키지"} value={packageId} onValueChange={setPackageId} options={packages} empty={usesSeparateRentalSum ? "합계를 선택하세요" : "패키지를 선택하세요"} unavailable={usesSeparateRentalSum ? "선택한 이용 시간의 합계를 확인할 수 없습니다" : "선택한 이용 시간의 패키지 가격 미확인"} required />
+        <ChoiceField label={hasLiftPackage ? "묶음상품" : usesSeparateRentalSum ? "장비·의류 별도 대여 합계" : "장비 + 의류 패키지"} value={packageId} onValueChange={setPackageId} options={packages} empty={usesSeparateRentalSum ? "합계를 선택하세요" : "패키지를 선택하세요"} unavailable={usesSeparateRentalSum ? "이 이용 시간의 합계 가격 정보가 없어요" : "이 이용 시간에는 패키지 가격 정보가 없어요"} required />
         {includesLift ? <p className="text-xs leading-5 text-muted-foreground">리프트권이 포함된 상품이에요. 저장하면 이 날짜의 리프트권은 따로 계산하지 않아요.</p> : null}
-        {addsClothing ? <ChoiceField label="의류" value={clothingId} onValueChange={setClothingId} options={clothing} empty="의류 선택 안 함" unavailable="선택한 이용 시간의 의류 가격 미확인" /> : null}
+        {addsClothing ? <ChoiceField label="의류" value={clothingId} onValueChange={setClothingId} options={clothing} empty="의류 선택 안 함" unavailable="이 이용 시간에는 의류 가격 정보가 없어요" /> : null}
         {packageSaving > 0 ? <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 p-3 text-xs font-medium text-emerald-800 dark:text-emerald-200"><PackageCheck className="h-4 w-4" /> 개별 선택보다 1인 {formatCurrency(packageSaving)} 절약</div> : null}
       </div>}
       {accessories.length ? <div>
@@ -162,7 +162,7 @@ function RentalPriceUnavailable({ shop, options, day, access, save, canEdit, rea
   });
   const sourceUrl = shop.url ?? shop.sourceUrl;
   return <div className="rounded-xl border border-border bg-muted/60 p-4 text-amber-950">
-    <div className="flex items-start gap-3"><CalendarClock aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" /><div className="min-w-0"><p className="font-semibold">{reason === "outside_validity" ? `${formatDate(day.date)} 렌탈 가격 미공개` : "저장 가능한 렌탈 가격 미확인"}</p><p className="mt-1 text-xs font-medium leading-5 opacity-85">{reason === "outside_validity" ? `장비나 의류를 대여하지 않는다는 뜻이 아닙니다. 현재 가격 데이터는 ${validFrom}~${validTo} 기준이라 선택한 날짜의 비용과 상품으로 확정할 수 없어요.` : "장비나 의류를 제공하지 않는다는 뜻이 아닙니다. 공개된 시즌 가격표를 확인하지 못해 상품 선택 대신 원문 확인이 필요해요."}</p></div></div>
+    <div className="flex items-start gap-3"><CalendarClock aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" /><div className="min-w-0"><p className="font-semibold">{reason === "outside_validity" ? `${formatDate(day.date)} 렌탈 가격 미공개` : "이 날짜에는 확정된 렌탈 가격이 없어요"}</p><p className="mt-1 text-xs font-medium leading-5 opacity-85">{reason === "outside_validity" ? `장비나 의류를 대여하지 않는다는 뜻이 아닙니다. 현재 가격 데이터는 ${validFrom}~${validTo} 기준이라 선택한 날짜의 비용과 상품으로 확정할 수 없어요.` : "장비나 의류를 제공하지 않는다는 뜻이 아닙니다. 공개된 시즌 가격표를 확인하지 못해 상품 선택 대신 원문 확인이 필요해요."}</p></div></div>
     {reference.length ? <div className="mt-3 rounded-lg bg-background/65 p-3"><p className="text-xs font-semibold opacity-70">지난 시즌 참고 가격</p><div className="mt-2 grid gap-2 text-xs sm:grid-cols-3">{reference.map(option => <div key={option.id}><span className="font-semibold">{referenceLabel(option.itemType)}</span> <span className="font-semibold">{priceLabel(option)}~</span></div>)}</div></div> : null}
     <div className="mt-3 flex flex-wrap gap-2">{sourceUrl ? <a href={sourceUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{/place\.map\.kakao\.com/.test(sourceUrl ?? "") ? "장소·연락처 보기" : "최신 가격 원문"} <ExternalLink aria-hidden="true" className="h-4 w-4" /></a> : null}{canEdit ? <form action={save}><AccessInput access={access} /><input type="hidden" name="decision" value="rental_day" /><input type="hidden" name="skiDate" value={day.date} /><input type="hidden" name="selectedRentalShopId" value={shop.id} /><input type="hidden" name="equipmentOptionId" value="none" /><input type="hidden" name="clothingOptionId" value="none" /><input type="hidden" name="packageOptionId" value="none" /><input type="hidden" name="accessoryOptionIds" value="[]" /><SubmitButton variant="secondary" pendingText="후보 저장 중…">이 날짜의 후보 샵으로 저장</SubmitButton></form> : null}</div>
   </div>;

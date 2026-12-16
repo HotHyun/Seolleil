@@ -53,23 +53,23 @@ describe("trip cost warning badge", () => {
       };
     });
     expect(html).not.toContain("참고가 포함");
-    expect(html).not.toContain("일부 가격 미확인");
+    expect(html).not.toContain("일부 금액 미포함");
   });
 
   it("still flags a 25/26 shuttle fare as a reference price", () => {
     expect(getCostWarning([{ key: "transport", label: "셔틀 왕복 비용 · 25/26 참고가", confidence: "estimated", referenceSeason: "2025-2026" }]).kind).toBe("reference");
   });
 
-  it("shows '일부 가격 미확인' when a lift slot is not sold on that date", () => {
+  it("shows '일부 금액 미포함' when a lift slot is not sold on that date", () => {
     const html = render("vivaldi", "2026-12-20", "4h");
-    expect(html).toContain("일부 가격 미확인");
+    expect(html).toContain("일부 금액 미포함");
   });
 
   it("shows no warning for a car trip now that transport is excluded from the total", () => {
     const html = render("yongpyong", "2026-12-20", "6h");
     expect(html).toContain("자차 교통비");
     expect(html).not.toContain("예상 금액 포함");
-    expect(html).not.toContain("일부 가격 미확인");
+    expect(html).not.toContain("일부 금액 미포함");
     expect(html).not.toContain("참고가 포함");
   });
 
@@ -91,12 +91,12 @@ describe("trip cost warning badge", () => {
     expect(html).not.toContain("확정 가격을 확인할 수 없어요");
   });
 
-  it("shows '일부 가격 미확인' when public transit has no shuttle route selected", () => {
+  it("shows '일부 금액 미포함' when public transit has no shuttle route selected", () => {
     const html = render("yongpyong", "2026-12-20", "6h", (current) => {
       current.transportType = "public_transit";
       current.skiPlan = parseTripSkiPlan(null, { visitDate: new Date("2026-12-20T00:00:00Z"), endDate: new Date("2026-12-20T00:00:00Z"), liftTicketTimeSlot: "6h", transportType: "public_transit" });
     });
-    expect(html).toContain("일부 가격 미확인");
+    expect(html).toContain("일부 금액 미포함");
     expect(html).toContain("대중교통 교통비");
   });
 

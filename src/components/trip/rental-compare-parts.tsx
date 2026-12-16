@@ -39,13 +39,15 @@ function breakdownRows(result: ShopComparison, needs: { equipment: boolean; clot
 }
 
 // 샵 하나의 리프트권·장비·의류 가격과 예상 총액, 공식 대비 절약액을 보여 준다. 지도 카드와 확인 시트가 함께 쓴다.
+// 가격이 없는 행은 "가격 미확인"으로 찍지 않고 목록에서 뺀다. 빠진 항목은
+// 아래 incomplete 문구에서 한 번만 말한다.
 // accessoryRows가 있으면 고른 추가 슬롯(헬멧·고글·보호대) 금액을 1인 기준으로
 // 행에 더하고 예상 총액에도 반영한다. 절약액은 리프트권·장비·의류 기본 구성
 // 기준이라 그대로 둔다(공식 구성에는 추가 슬롯이 없다).
 export type AccessoryBreakdownRow = { key: string; label: string; amount: number };
 
 export function ShopPriceBreakdown({ result, people, needs, accessoryRows }: { result: ShopComparison; people: number; needs: { equipment: boolean; clothing: boolean }; accessoryRows?: AccessoryBreakdownRow[] }) {
-  const rows: Row[] = [...breakdownRows(result, needs), ...(accessoryRows ?? []).map((row) => ({ key: row.key, label: row.label, amount: row.amount as number | null, listAmount: undefined }))];
+  const rows = [...breakdownRows(result, needs), ...(accessoryRows ?? []).map((row) => ({ key: row.key, label: row.label, amount: row.amount as number | null, listAmount: undefined }))].filter((row): row is Row & { amount: number } => row.amount !== null);
   const headline = savingsHeadline(result);
   const accessoryPerPerson = (accessoryRows ?? []).reduce((sum, row) => sum + row.amount, 0);
   const accessoryTotal = accessoryPerPerson * people;
@@ -55,7 +57,7 @@ export function ShopPriceBreakdown({ result, people, needs, accessoryRows }: { r
         <span className="text-muted-foreground">{row.label}</span>
         <span className="flex flex-wrap items-baseline justify-end gap-x-2">
           <ListPrice amount={row.listAmount} price={row.amount} />
-          <span className={cn("font-semibold tabular-nums", row.amount === null && "text-xs font-medium text-muted-foreground")}>{row.amount === null ? "가격 미확인" : formatCurrency(row.amount)}</span>
+          <span className="font-semibold tabular-nums">{formatCurrency(row.amount)}</span>
         </span>
       </li>)}
     </ul>
@@ -73,24 +75,21 @@ export function ShopPriceBreakdown({ result, people, needs, accessoryRows }: { r
 }
 
 // 샵의 추가 슬롯(헬멧·고글·보호대)을 그 자리에서 고르는 토글. 확정 가격이 있는
-// 슬롯만 토글로 보여주고, 없는 슬롯은 "가격 미확인"으로 표시한다. 장비·의류
-// 선택은 날짜별 대화상자에 그대로 둔다.
+// 슬롯만 토글로 보여주고, 없는 슬롯은 "가격 미확인" 칩 대신 아예 안 보여준다.
+// 장비·의류 선택은 날짜별 대화상자에 그대로 둔다.
 export function AccessorySlotPicker({ options, selected, onToggle }: { options: RentalPriceRule[]; selected: AccessorySlotKind[]; onToggle: (kind: AccessorySlotKind) => void }) {
-  const slots = getShopSlotAvailability(options).filter((slot) => slot.kind !== "equipment" && slot.kind !== "clothing");
-  if (slots.every((slot) => slot.cheapestPrice === null)) {
+  const slots = getShopSlotAvailability(options).filter((slot) => slot.kind !== "equipment" && slot.kind !== "clothing" && slot.cheapestPrice !== null);
+  if (!slots.length) {
     return <p className="text-xs leading-5 text-muted-foreground">이 샵은 헬멧·고글·보호대 확정 가격이 없어요.</p>;
   }
   return <div>
     <p className="mb-1.5 text-xs font-semibold text-muted-foreground">추가로 빌릴 것</p>
     <div className="flex flex-wrap gap-1.5">
       {slots.map((slot) => {
-        if (slot.cheapestPrice === null) {
-          return <span key={slot.kind} className="rounded-md border border-dashed px-2 py-1 text-xs font-medium text-muted-foreground">{slot.label} 가격 미확인</span>;
-        }
         const kind = slot.kind as AccessorySlotKind;
         const checked = selected.includes(kind);
         return <button key={slot.kind} type="button" aria-pressed={checked} onClick={() => onToggle(kind)} className={cn("inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", checked ? "border-foreground/20 bg-muted/60 text-primary" : "bg-card hover:bg-muted")}>
-          {checked ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : null}{slot.label} {formatCurrency(slot.cheapestPrice)}~
+          {checked ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : null}{slot.label} {formatCurrency(slot.cheapestPrice!)}~
         </button>;
       })}
     </div>

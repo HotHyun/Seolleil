@@ -3,8 +3,37 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AccessorySlotPicker, ShopPriceBreakdown } from "@/components/trip/rental-compare-parts";
 import { getRentalOptionsForResort } from "@/lib/pricing";
-import { compareRentalShops } from "@/lib/rental-shop-comparison";
+import { compareRentalShops, type ShopComparison } from "@/lib/rental-shop-comparison";
 import { accessoryAddonByKind } from "@/lib/rental-slots";
+
+function comparison(overrides: Partial<ShopComparison>): ShopComparison {
+  return {
+    shopId: "yongpyong-ski-zone",
+    isOfficial: false,
+    complete: false,
+    missing: ["clothing"],
+    picks: [],
+    lift: 53_000,
+    rental: null,
+    equipment: 15_000,
+    clothing: 0,
+    bundle: 0,
+    liftBundle: 0,
+    liftBundleHasClothing: false,
+    listLift: 53_000,
+    listEquipment: 15_000,
+    listClothing: 0,
+    listBundle: 0,
+    listLiftBundle: 0,
+    perPerson: null,
+    total: null,
+    savings: null,
+    usesShopLift: true,
+    confidence: "phone_confirmed",
+    reference: false,
+    ...overrides
+  };
+}
 
 const skiZoneOptions = () => getRentalOptionsForResort("yongpyong").find((item) => item.shop.id === "yongpyong-ski-zone")!.options;
 
@@ -41,6 +70,20 @@ describe("AccessorySlotPicker", () => {
 });
 
 describe("ShopPriceBreakdown with accessory rows", () => {
+  it("omits price rows without a price instead of labeling them", () => {
+    const html = renderToStaticMarkup(createElement(ShopPriceBreakdown, {
+      result: comparison({}),
+      people: 2,
+      needs: { equipment: true, clothing: true }
+    }));
+    expect(html).toContain("리프트권");
+    expect(html).toContain("장비 렌탈");
+    // 의류 가격이 없어 행 자체가 안 보인다. 배지도 없다.
+    expect(html).not.toContain("의류 렌탈");
+    expect(html).not.toContain("가격 미확인");
+    expect(html).not.toContain("미확인");
+  });
+
   it("adds chosen accessory slots to the shop card total", () => {
     const groups = getRentalOptionsForResort("yongpyong");
     const days = [{ date: "2026-12-19", timeSlot: "4h" as const }];

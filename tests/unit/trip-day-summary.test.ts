@@ -64,7 +64,7 @@ describe("trip day summary", () => {
 
   it("reports an unknown price when a saved option is no longer in the confirmed selection", () => {
     // 25/26만 있는 비버네 장비 규칙은 확정-전용 선택지에서 빠졌으므로,
-    // 예전 트립에 저장된 그 옵션은 참고가가 아니라 가격 미확인으로 보인다.
+    // 예전 트립에 저장된 그 옵션은 참고가가 아니라 합계에서 빠진다.
     const groups = getRentalOptionsForResort("alpensia");
     const stale = rentalPriceRules.find(rule => rule.rentalShopId === "alpensia-beaver" && rule.season === "2025-2026" && rule.itemType === "equipment")!;
     const plan = planFor("2027-01-16");

@@ -203,7 +203,7 @@ function TripCostBar({ summary, href, active, onNavigate }: { summary: TripCostS
       <span className="shrink-0 text-right">
         <span className="block text-xs text-muted-foreground">{summary.splitCount}명 기준 1인</span>
         <span className="block text-sm font-semibold tabular-nums">{formatCurrency(summary.perPerson)}</span>
-        {warningLabel ? <span className="block text-xs font-semibold text-amber-600 dark:text-amber-400" role="status">{warningLabel}</span> : summary.hasUnavailablePrice ? <span className="block text-xs font-semibold text-amber-600 dark:text-amber-400">일부 가격 미확인</span> : referenceShare > 0 ? <span className="block text-xs text-muted-foreground">참고가 {referenceShare}%</span> : estimatedShare > 0 ? <span className="block text-xs text-muted-foreground">예상 {estimatedShare}%</span> : <span className="block text-xs text-muted-foreground">모두 확정</span>}
+        {warningLabel ? <span className="block text-xs font-semibold text-amber-600 dark:text-amber-400" role="status">{warningLabel}</span> : summary.hasUnavailablePrice ? <span className="block text-xs font-semibold text-amber-600 dark:text-amber-400">일부 금액 미포함</span> : referenceShare > 0 ? <span className="block text-xs text-muted-foreground">참고가 {referenceShare}%</span> : estimatedShare > 0 ? <span className="block text-xs text-muted-foreground">예상 {estimatedShare}%</span> : <span className="block text-xs text-muted-foreground">모두 확정</span>}
       </span>
     </Link>
   );

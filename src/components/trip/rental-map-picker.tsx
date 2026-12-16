@@ -104,11 +104,12 @@ export function RentalMapPicker({ resortId, groups, results, people, needs, save
         const saved = ids.includes(savedShopId ?? "");
         const total = result?.complete ? result.total! : null;
         const others = ids.length - 1;
-        const price = total !== null ? formatCurrency(total) : "가격 일부 미확인";
+        // 총액을 계산할 수 없는 샵의 핀에는 가격 문구를 안 붙인다.
+        const price = total !== null ? formatCurrency(total) : null;
         const element = createPin({
           name: shop.name,
-          sub: others ? `${price} 외 ${others}곳` : price,
-          ariaLabel: `${shop.name} ${total !== null ? `예상 총액 ${price}` : price}${saved ? " 선택한 샵" : ""}${others ? ` 외 ${others}곳, 눌러서 목록 보기` : ""}`,
+          sub: others ? (price ? `${price} 외 ${others}곳` : `${others}곳`) : price,
+          ariaLabel: `${shop.name}${price ? ` 예상 총액 ${price}` : ""}${saved ? " 선택한 샵" : ""}${others ? ` 외 ${others}곳, 눌러서 목록 보기` : ""}`,
           saved: shop.id === savedShopId,
           selected: isSelected,
           dashed: !result?.complete,
@@ -141,7 +142,7 @@ export function RentalMapPicker({ resortId, groups, results, people, needs, save
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-2 p-2.5">
         <div className="pointer-events-auto flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1" role="group" aria-label="렌탈샵 필터">
           {filters.map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => onFilter(value)} className={cn("min-h-9 shrink-0 cursor-pointer rounded-full border px-3 text-xs font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", filter === value ? "border-primary bg-primary text-primary-foreground" : "bg-card/95 text-foreground hover:bg-muted")}>{label}</button>)}
-          {unpricedToggle ? <button type="button" aria-pressed={unpricedToggle.active} onClick={unpricedToggle.onToggle} className={cn("min-h-9 shrink-0 cursor-pointer rounded-full border border-dashed px-3 text-xs font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", unpricedToggle.active ? "border-primary bg-primary text-primary-foreground" : "bg-card/95 text-foreground hover:bg-muted")}>가격 미확인 {unpricedToggle.count}곳 {unpricedToggle.active ? "숨기기" : "보기"}</button> : null}
+          {unpricedToggle ? <button type="button" aria-pressed={unpricedToggle.active} onClick={unpricedToggle.onToggle} className={cn("min-h-9 shrink-0 cursor-pointer rounded-full border border-dashed px-3 text-xs font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", unpricedToggle.active ? "border-primary bg-primary text-primary-foreground" : "bg-card/95 text-foreground hover:bg-muted")}>가격 정보 없는 샵 {unpricedToggle.count}곳 {unpricedToggle.active ? "숨기기" : "보기"}</button> : null}
         </div>
         <Button type="button" variant="secondary" onClick={() => setListOpen(true)} className="pointer-events-auto h-9 shrink-0 gap-1.5 bg-card/95 px-3 text-xs shadow-sm"><List aria-hidden="true" className="h-4 w-4" />목록 {groups.length}</Button>
       </div>
@@ -150,7 +151,7 @@ export function RentalMapPicker({ resortId, groups, results, people, needs, save
       <div className="absolute inset-x-2.5 bottom-2.5 z-20 lg:right-auto lg:w-[400px]">{card}</div>
     </div> : <div className="space-y-3" data-testid="trip-place-map-fallback">
       <p className="rounded-xl border border-dashed p-3 text-sm leading-6 text-muted-foreground">{state === "error" ? "지도를 불러오지 못했어요." : "지도 연결 전이에요."} 목록에서 렌탈샵을 비교하고 정할 수 있어요. 위치는 외부 지도에서 확인해 주세요.</p>
-      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="렌탈샵 필터">{filters.map(([value, label]) => <Button key={value} type="button" variant={filter === value ? "selected" : "secondary"} aria-pressed={filter === value} className="h-9 shrink-0 px-3 text-xs hover:translate-y-0" onClick={() => onFilter(value)}>{label}</Button>)}{unpricedToggle ? <Button type="button" variant={unpricedToggle.active ? "selected" : "secondary"} aria-pressed={unpricedToggle.active} className="h-9 shrink-0 border-dashed px-3 text-xs hover:translate-y-0" onClick={unpricedToggle.onToggle}>가격 미확인 {unpricedToggle.count}곳 {unpricedToggle.active ? "숨기기" : "보기"}</Button> : null}</div>
+      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="렌탈샵 필터">{filters.map(([value, label]) => <Button key={value} type="button" variant={filter === value ? "selected" : "secondary"} aria-pressed={filter === value} className="h-9 shrink-0 px-3 text-xs hover:translate-y-0" onClick={() => onFilter(value)}>{label}</Button>)}{unpricedToggle ? <Button type="button" variant={unpricedToggle.active ? "selected" : "secondary"} aria-pressed={unpricedToggle.active} className="h-9 shrink-0 border-dashed px-3 text-xs hover:translate-y-0" onClick={unpricedToggle.onToggle}>가격 정보 없는 샵 {unpricedToggle.count}곳 {unpricedToggle.active ? "숨기기" : "보기"}</Button> : null}</div>
       <ShopList groups={groups} results={results} savedShopId={savedShopId} selectedId={selectedId} onSelect={onSelect} />
       {selected ? card : null}
     </div>}
@@ -179,7 +180,7 @@ function SelectedShopCard({ shop, options, result, people, needs, saved, canEdit
       </div>
     </div>
     <div className="mt-2 flex flex-wrap gap-1.5">
-      {isVerifiedRentalShop(shop) ? <StatusBadge tone="good">가격 확인</StatusBadge> : shop.recommendationTags?.includes("가격미확인") ? <StatusBadge tone="warn">가격 미확인</StatusBadge> : <StatusBadge>가격 원문 확인</StatusBadge>}
+      {isVerifiedRentalShop(shop) ? <StatusBadge tone="good">가격 확인</StatusBadge> : <StatusBadge>가격 원문 확인</StatusBadge>}
       {shop.pickupAvailable ? <StatusBadge>픽업</StatusBadge> : null}
       {shop.clothingRentalAvailable ? <StatusBadge>의류</StatusBadge> : null}
       {shop.liftTicketSalesAvailable ? <StatusBadge>리프트권</StatusBadge> : null}
@@ -200,7 +201,7 @@ function ShopList({ groups, results, savedShopId, selectedId, onSelect }: { grou
       <span className="min-w-0"><span className="flex items-center gap-1.5 font-semibold">{shop.id === savedShopId ? <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-600" /> : null}<span className="truncate">{shop.name}</span></span><span className="mt-0.5 block text-xs text-muted-foreground">{shop.distanceMinutes !== undefined ? `약 ${shop.distanceMinutes}분` : "거리 미확인"}{shop.pickupAvailable ? " · 픽업" : ""}{shop.clothingRentalAvailable ? " · 의류" : ""}</span></span>
       <span className="shrink-0 text-right text-sm font-semibold">{result?.complete
         ? <span className="block"><span className="block tabular-nums">{formatCurrency(result.total!)}</span>{result.savings && result.savings.perPerson > 0 ? <span className="block text-xs font-medium text-emerald-700 dark:text-emerald-300">공식보다 -{formatCurrency(result.savings.total)}</span> : null}{result.reference ? <span className="mt-1 inline-block rounded-md bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-200">25/26 참고가 포함</span> : null}</span>
-        : <span className="text-xs font-medium text-muted-foreground">가격 일부 미확인</span>}</span>
+        : null}</span>
     </button></li>;
   })}</ul>;
 }

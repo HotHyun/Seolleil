@@ -24,7 +24,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 1,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/104019337",
     lastCheckedAt: "2026-11-19"
   },
@@ -48,7 +48,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 1,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/21962511",
     lastCheckedAt: "2026-11-19"
   },
@@ -72,7 +72,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 1,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/1780581840",
     lastCheckedAt: "2026-11-19"
   },
@@ -96,7 +96,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 1,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/391261606",
     lastCheckedAt: "2026-11-19"
   },
@@ -120,7 +120,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 1,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/10542380",
     lastCheckedAt: "2026-11-19"
   },
@@ -144,7 +144,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 1,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/26787561",
     lastCheckedAt: "2026-11-19"
   },
@@ -168,7 +168,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 1,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/15988543",
     lastCheckedAt: "2026-11-19"
   },
@@ -192,7 +192,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 1,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/21692268",
     lastCheckedAt: "2026-11-19"
   },
@@ -216,7 +216,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 5,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/15185675",
     lastCheckedAt: "2026-11-19"
   },
@@ -240,7 +240,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 4,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/1381558584",
     lastCheckedAt: "2026-11-19"
   },
@@ -264,7 +264,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 1,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/12601566",
     lastCheckedAt: "2026-11-19"
   },
@@ -288,7 +288,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 1,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/14874961",
     lastCheckedAt: "2026-11-19"
   },
@@ -312,7 +312,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 5,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/27162880",
     lastCheckedAt: "2026-11-19"
   },
@@ -336,7 +336,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 6,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/1225647759",
     lastCheckedAt: "2026-11-19"
   },
@@ -360,7 +360,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 6,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/12645162",
     lastCheckedAt: "2026-11-19"
   },
@@ -384,7 +384,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 6,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/2016256650",
     lastCheckedAt: "2026-11-19"
   },
@@ -408,7 +408,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 6,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/976958784",
     lastCheckedAt: "2026-11-19"
   },
@@ -432,7 +432,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 8,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/907138481",
     lastCheckedAt: "2026-11-19"
   },
@@ -456,7 +456,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 2,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/22529916",
     lastCheckedAt: "2026-11-19"
   },
@@ -480,7 +480,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 2,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/1221061846",
     lastCheckedAt: "2026-11-19"
   },
@@ -504,7 +504,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 3,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/1274154187",
     lastCheckedAt: "2026-11-19"
   },
@@ -528,7 +528,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 3,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/11584330",
     lastCheckedAt: "2026-11-19"
   },
@@ -552,7 +552,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 4,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/1240262483",
     lastCheckedAt: "2026-11-19"
   },
@@ -576,7 +576,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 4,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/8619810",
     lastCheckedAt: "2026-11-19"
   },
@@ -600,7 +600,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 2,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/15177973",
     lastCheckedAt: "2026-11-19"
   },
@@ -624,7 +624,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 5,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/2139504484",
     lastCheckedAt: "2026-11-19"
   },
@@ -648,7 +648,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 5,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/1594414369",
     lastCheckedAt: "2026-11-19"
   },
@@ -672,7 +672,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 5,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/1191110680",
     lastCheckedAt: "2026-11-19"
   },
@@ -696,7 +696,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 5,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/1899737316",
     lastCheckedAt: "2026-11-19"
   },
@@ -720,7 +720,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 6,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/12557804",
     lastCheckedAt: "2026-11-19"
   },
@@ -744,7 +744,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 6,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/921912297",
     lastCheckedAt: "2026-11-19"
   },
@@ -768,7 +768,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 5,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/1814631623",
     lastCheckedAt: "2026-11-19"
   },
@@ -792,7 +792,7 @@ export const discoveredRentalShops: RentalShop[] = [
     dataStatus: "listed_25_26",
     serviceNote: "카카오 장소 검색에서 스키·보드 렌탈로 등록된 업체입니다. 26/27 가격과 의류 대여 여부는 업체에 확인하세요.",
     distanceMinutes: 8,
-    recommendationTags: ["카카오확인", "가격미확인"],
+    recommendationTags: ["카카오확인"],
     sourceUrl: "https://place.map.kakao.com/176524732",
     lastCheckedAt: "2026-11-19"
   },

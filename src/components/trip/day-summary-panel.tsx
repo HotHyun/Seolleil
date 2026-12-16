@@ -43,7 +43,6 @@ export function DaySummaryPanel({ summaries, peopleCount, onSelectDay, canEdit }
         <div className="rounded-2xl border border-foreground/20 bg-muted/60 p-4">
           <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
             전체 {summaries.length}일 렌탈·리프트 합계
-            {anyUnknown ? <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:text-amber-200" role="status">일부 가격 미확인</span> : null}
           </p>
           <p className="mt-1 text-xl font-semibold">{formatCurrency(grandPerPerson * people)} <span className="text-xs font-semibold text-muted-foreground">1인 {formatCurrency(grandPerPerson)} · {people}명</span></p>
           {anyUnknown ? <p className="mt-1 text-xs text-muted-foreground">가격 미공개 항목은 합계에서 빠져 있어요. 실제 합계는 더 클 수 있어요.</p> : null}

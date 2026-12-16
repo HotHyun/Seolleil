@@ -314,6 +314,9 @@ export type CostItem = {
   lastCheckedAt?: string;
   verifiedByHuman?: boolean;
   referenceSeason?: string;
+  // 합산에는 포함하지 않지만 참고로 보여주는 금액. 자차 교통비의 왕복
+  // 거리·연비·유가·통행료 기준 추정치처럼, 총액에서 제외된 참고 금액을 싣는다.
+  referenceAmount?: number;
   note?: string;
 };
 

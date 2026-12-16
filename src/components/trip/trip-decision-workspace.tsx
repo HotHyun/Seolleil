@@ -14,7 +14,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import type { NearbyLodging } from "@/data/resort-map";
 import { getSkiShuttleCoverage, getSkiShuttleRoutes } from "@/data/ski-shuttles";
 import type { RentalPriceRule, RentalShop } from "@/lib/types";
-import { liftTicketSavings } from "@/lib/pricing";
+import { estimateOwnCarReferenceForDeparture, liftTicketSavings } from "@/lib/pricing";
 import type { TripDecisionView } from "@/lib/trip-workspace";
 import { formatCurrency } from "@/lib/utils";
 import { DailyRentalChoices } from "@/components/trip/daily-rental-choices";
@@ -29,7 +29,7 @@ import { TripLodgingPlan } from "@/components/trip/trip-lodging-plan";
 import { TripTransportPlan } from "@/components/trip/trip-transport-plan";
 import type { TripSkiPlan } from "@/lib/trip-ski-plan";
 
-type Trip = { id: string; resortId: string; ownsEquipment?: boolean; ownsClothing?: boolean; visitDate: Date; endDate: Date; peopleCount: number; rideType: "ski" | "snowboard" | "both"; skiPlan: TripSkiPlan; selectedRentalOptionId: string | null; selectedLiftTicketOptionId: string | null; selectedRentalShopId: string | null; liftTicketTimeSlot: string; transportType: string; shuttleRouteId: string | null; shuttleStopId: string | null; lodgingName: string | null; lodgingUrl: string | null; lodgingCostInput: number | null };
+type Trip = { id: string; resortId: string; ownsEquipment?: boolean; ownsClothing?: boolean; visitDate: Date; endDate: Date; peopleCount: number; departureLocation: string; rideType: "ski" | "snowboard" | "both"; skiPlan: TripSkiPlan; selectedRentalOptionId: string | null; selectedLiftTicketOptionId: string | null; selectedRentalShopId: string | null; liftTicketTimeSlot: string; transportType: string; shuttleRouteId: string | null; shuttleStopId: string | null; lodgingName: string | null; lodgingUrl: string | null; lodgingCostInput: number | null };
 type RentalGroup = { shop: RentalShop; options: RentalPriceRule[] };
 
 export function TripDecisionWorkspace({ view, trip, rentalGroups, lodgingOptions, liftUrl, shuttleUrl, lodgingSearchUrl, editToken, shareToken, canEdit = true }: { view: TripDecisionView; trip: Trip; rentalGroups: RentalGroup[]; lodgingOptions: NearbyLodging[]; liftUrl?: string; shuttleUrl?: string; lodgingSearchUrl?: string; editToken?: string; shareToken?: string; canEdit?: boolean }) {
@@ -51,6 +51,10 @@ export function TripDecisionWorkspace({ view, trip, rentalGroups, lodgingOptions
   }, [rentalGroups, trip.skiPlan.days]);
   const resortName = getResort(trip.resortId)?.name ?? "스키장";
   const shuttleRoutes = useMemo(() => getSkiShuttleRoutes(trip.resortId), [trip.resortId]);
+  const carReference = useMemo(() => {
+    const resort = getResort(trip.resortId);
+    return resort ? estimateOwnCarReferenceForDeparture(resort, trip.departureLocation) : null;
+  }, [trip.resortId, trip.departureLocation]);
   const shuttleCoverage = useMemo(() => getSkiShuttleCoverage({ id: trip.resortId, shuttleUrl, lastCheckedAt: "2026-07-17" }, shuttleRoutes), [shuttleRoutes, shuttleUrl, trip.resortId]);
   const workspaceCopy = view === "rental_lift"
     ? { title: "어디서 빌리고 리프트권을 살까요?", description: "샵마다 리프트권과 장비·의류를 합친 예상 총액을 공식 리조트와 비교했어요. 핀을 눌러 정하세요." }
@@ -109,7 +113,7 @@ export function TripDecisionWorkspace({ view, trip, rentalGroups, lodgingOptions
     </DecisionSection>
     : null}
 
-    {view === "transport" ? <DecisionSection id="transport" title="왕복 교통" description="가는 날과 돌아오는 날의 이동수단을 따로 정하세요. 같은 조건이면 한 번에 적용할 수 있습니다." icon={<BusFront />}><TripTransportPlan plan={trip.skiPlan} routes={shuttleRoutes} coverage={shuttleCoverage} access={access} save={save} canEdit={canEdit} /></DecisionSection> : null}
+    {view === "transport" ? <DecisionSection id="transport" title="왕복 교통" description="가는 날과 돌아오는 날의 이동수단을 따로 정하세요. 같은 조건이면 한 번에 적용할 수 있습니다." icon={<BusFront />}><TripTransportPlan plan={trip.skiPlan} routes={shuttleRoutes} coverage={shuttleCoverage} access={access} save={save} canEdit={canEdit} carReference={carReference} /></DecisionSection> : null}
   </div>;
 }
 

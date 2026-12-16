@@ -1,6 +1,5 @@
 import { getResort } from "@/data/resorts";
-import { getSkiShuttleRoutes } from "@/data/ski-shuttles";
-import { estimateTripCost } from "@/lib/pricing";
+import { estimateTripCost, findShuttleRoute } from "@/lib/pricing";
 import type { TripSkiPlan } from "@/lib/trip-ski-plan";
 import type { CostEstimate, TimeSlot, TransportType } from "@/lib/types";
 
@@ -32,7 +31,10 @@ export type CostableTrip = {
 export function computeCurrentTripCost(trip: CostableTrip): CostEstimate | null {
   const resort = getResort(trip.resortId);
   if (!resort) return null;
-  const shuttleRoute = trip.shuttleRouteId ? getSkiShuttleRoutes(trip.resortId).find(route => route.id === trip.shuttleRouteId) : undefined;
+  // 저장된 셔틀 노선은 현 시즌(26/27) 것을 먼저 찾고, 없으면 지난 시즌
+  // (25/26) 노선까지 뒤져 본다. 현 시즌만 조회하면 예전 트립의 교통비가
+  // 대중교통 일반 추정치로 떨어진다.
+  const shuttleRoute = trip.shuttleRouteId ? findShuttleRoute(trip.resortId, trip.shuttleRouteId) : undefined;
   return estimateTripCost(
     resort,
     {

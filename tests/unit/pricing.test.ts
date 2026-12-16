@@ -3,7 +3,7 @@ import { optionAppliesToDay } from "@/lib/trip-ski-plan";
 import { resorts } from "@/data/resorts";
 import { priceRules, rentalPriceRules } from "@/data/prices";
 import { getSkiShuttleRoutes } from "@/data/ski-shuttles";
-import { estimateTransportCost, estimateTransportPlanCost, estimateTripCost, getRentalOptionsForResort, getSellableLiftSlots, isLiftSlotNotSold, liftTicketSavings, resolveLiftPrice } from "@/lib/pricing";
+import { estimateOwnCarReference, estimateTransportCost, estimateTransportPlanCost, estimateTripCost, getRentalOptionsForResort, getSellableLiftSlots, isLiftSlotNotSold, liftTicketSavings, resolveLiftPrice } from "@/lib/pricing";
 import { tripInput } from "../fixtures/trip-input";
 import { createEmptySkiDay, SKI_PLAN_VERSION, type TripSkiPlan } from "@/lib/trip-ski-plan";
 
@@ -18,7 +18,8 @@ describe("pricing", () => {
     );
     expect(estimate.min).toBeGreaterThan(0);
     expect(estimate.max).toBeGreaterThanOrEqual(estimate.min);
-    expect(estimate.confidence).toBe("estimated");
+    // 자차 교통비는 0원 확정이라 더 이상 전체 confidence를 estimated로 만들지 않는다.
+    expect(estimate.confidence).toBe("confirmed");
   });
 
   it("does not add rental cost when equipment and clothing are owned unless rental is a priority", () => {
@@ -30,12 +31,63 @@ describe("pricing", () => {
     expect(estimate.items.find((item) => item.key === "rental")).toBeUndefined();
   });
 
-  it("estimates car transport from round-trip distance", () => {
+  it("charges zero for car transport and keeps the distance estimate as reference only", () => {
     const transport = estimateTransportCost(konjiam, tripInput({ transportType: "car" }));
 
-    expect(transport.key).toBe("transport");
-    expect(transport.representative).toBeGreaterThan(0);
-    expect(transport.note).toContain("왕복거리");
+    expect(transport).toMatchObject({ key: "transport", label: "자차 교통비", representative: 0, min: 0, max: 0, confidence: "confirmed" });
+    // 서울 강남→곤지암 왕복 84km 기준 참고 추정치. 합산에는 들어가지 않는다.
+    expect(transport.referenceAmount).toBe(19_982);
+    expect(transport.note).toContain("정산에 포함하지 않아요");
+  });
+
+  it("keeps the old car formula as a reference-only estimate", () => {
+    // 서울 강남→용평 왕복 370km: (370/11)×1700 + 18000 = 75,182원.
+    const yongpyong = resorts.find((resort) => resort.id === "yongpyong")!;
+    expect(estimateOwnCarReference(yongpyong, tripInput({ transportType: "car" }))).toMatchObject({
+      amount: 75_182,
+      distanceKm: 185,
+      note: expect.stringContaining("왕복 370km")
+    });
+    expect(estimateOwnCarReference(konjiam, tripInput({ departureLocation: "unknown-place", transportType: "car" }))).toBeNull();
+  });
+
+  it("marks public-transit cost unavailable without a selected shuttle route", () => {
+    const transport = estimateTransportCost(konjiam, tripInput({ transportType: "public_transit" }));
+
+    expect(transport).toMatchObject({ key: "transport", confidence: "unavailable" });
+    expect(transport.representative).toBeUndefined();
+    expect(transport.note).toContain("셔틀 노선을 선택하면");
+  });
+
+  it("marks a selected shuttle route with an unlisted fare as unavailable, not a generic estimate", () => {
+    const high1 = resorts.find((resort) => resort.id === "high1")!;
+    const route = getSkiShuttleRoutes("high1", "26/27").find(item => item.id === "garam-pohang-1-26-27")!;
+    expect(route.fare?.type).toBe("unknown");
+
+    const direct = estimateTransportCost(high1, tripInput({ transportType: "public_transit" }), route);
+    expect(direct).toMatchObject({ key: "transport", confidence: "unavailable" });
+    expect(direct.representative).toBeUndefined();
+    expect(direct.note).toContain("요금이 공개되지 않아");
+
+    const plan: TripSkiPlan = { version: 2, days: [createEmptySkiDay("2026-12-20")], lodgingNights: [], transportLegs: [
+      { direction: "outbound", date: "2026-12-20", transportType: "shuttle", shuttleRouteId: route.id, shuttleStopId: route.stops[0].id },
+      { direction: "return", date: "2026-12-20", transportType: "shuttle", shuttleRouteId: route.id, shuttleStopId: route.stops[0].id }
+    ] };
+    expect(estimateTransportPlanCost(high1, tripInput({ transportType: "shuttle", peopleCount: 2 }), plan)).toMatchObject({
+      confidence: "unavailable"
+    });
+    expect(estimateTransportPlanCost(high1, tripInput({ transportType: "shuttle", peopleCount: 2 }), plan).representative).toBeUndefined();
+  });
+
+  it("charges zero for a car plan on both legs and keeps the full reference amount", () => {
+    const plan: TripSkiPlan = { version: 2, days: [createEmptySkiDay("2026-12-20")], lodgingNights: [], transportLegs: [
+      { direction: "outbound", date: "2026-12-20", transportType: "car", shuttleRouteId: null, shuttleStopId: null },
+      { direction: "return", date: "2026-12-20", transportType: "car", shuttleRouteId: null, shuttleStopId: null }
+    ] };
+    const transport = estimateTransportPlanCost(konjiam, tripInput({ transportType: "car" }), plan);
+
+    expect(transport).toMatchObject({ key: "transport", representative: 0, min: 0, max: 0, confidence: "confirmed" });
+    expect(transport.referenceAmount).toBe(19_982);
   });
 
   it("returns grouped rental options for a resort", () => {

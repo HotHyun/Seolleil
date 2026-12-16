@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canEditOwnedTrip, canManageTripSharing, canMutateWithSharePermission, createdTripDestination } from "@/lib/trip-access";
+import { canEditOwnedTrip, canManageTripSharing, canMutateWithSharePermission, createdTripDestination, resolveShareLinkPermission } from "@/lib/trip-access";
 import { createToken, hashToken } from "@/lib/tokens";
 import { assertShareLinkBelongsToTrip } from "@/lib/trip-store";
 
@@ -22,6 +22,15 @@ describe("trip access security", () => {
     expect(canManageTripSharing("viewer", "owner")).toBe(false);
     expect(canManageTripSharing("editor", "owner")).toBe(false);
     expect(canManageTripSharing(undefined, "owner")).toBe(false);
+  });
+
+  it("forces read-only share links for edit-token (anonymous) owners", () => {
+    expect(resolveShareLinkPermission("edit", true)).toBe("read");
+    expect(resolveShareLinkPermission("read", true)).toBe("read");
+    expect(resolveShareLinkPermission(undefined, true)).toBe("read");
+    expect(resolveShareLinkPermission("edit", false)).toBe("edit");
+    expect(resolveShareLinkPermission("read", false)).toBe("read");
+    expect(resolveShareLinkPermission(undefined, false)).toBe("read");
   });
 
   it("sends a newly created owned trip to its canonical account route", () => {

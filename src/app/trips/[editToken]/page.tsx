@@ -14,7 +14,7 @@ import { getTripWorkspaceView, isTripDecisionView } from "@/lib/trip-workspace";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getResort } from "@/data/resorts";
-import { getTripByEditTokenHash, getTripDisplayName } from "@/lib/trip-store";
+import { getTripByEditTokenHash, getTripDisplayName, listTripShareLinks } from "@/lib/trip-store";
 import { withCurrentCost } from "@/lib/trip-current-cost";
 import { summarizeTripCost } from "@/lib/trip-cost-summary";
 import { hashToken } from "@/lib/tokens";
@@ -61,6 +61,7 @@ export default async function TripEditPage({
   const lodgingOptions = getNearbyLodgingsForResort(trip.resortId);
   const rentalOptions = rentalGroups.flatMap(({ shop, options }) => options.filter(option => option.itemType !== "lift_ticket" && option.itemType !== "lift_equipment_package").map(option => ({ value: option.id, label: `${shop.name} · ${option.label}` })));
   const shareUrl = shareToken ? `/share/${shareToken}` : undefined;
+  const shareLinks = await listTripShareLinks(trip.id);
   const costSummary = summarizeTripCost(trip);
 
   return (
@@ -80,7 +81,7 @@ export default async function TripEditPage({
             peopleCount={trip.peopleCount}
             badges={<><StatusBadge tone="good">{tripSeasonFor(trip.visitDate, trip.season)}</StatusBadge><StatusBadge>{trip.status === "planning" ? "계획중" : trip.status === "completed" ? "완료" : trip.status}</StatusBadge></>}
             title={<TripIdentityEditor tripId={trip.id} editToken={editToken} name={getTripDisplayName(trip)} canEdit />}
-            actions={<TripManagementMenu trip={trip} editToken={editToken} shareUrl={shareUrl} sharePermission={sharePermission} canManageSharing={false} />}
+            actions={<TripManagementMenu trip={trip} editToken={editToken} shareUrl={shareUrl} sharePermission={sharePermission} shareLinks={shareLinks} allowEditShare={false} />}
           /> : null}
           {activeView === "overview" ? <TripDashboard trip={trip} basePath={`/trips/${editToken}`} costWarning={costSummary?.costWarning ?? null} /> : null}
           {activeView === "overview" && !trip.userId ? (

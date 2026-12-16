@@ -13,7 +13,7 @@ import { isLegacyTransportType, normalizeTransportType } from "@/lib/transport";
 import { buildRequiredTasks, getRecommendations } from "@/lib/recommendation";
 import { sellableLiftSlot } from "@/lib/lift-slots";
 import { createToken, hashToken } from "@/lib/tokens";
-import { canEditOwnedTrip, canManageTripSharing, canMutateWithSharePermission, createdTripDestination } from "@/lib/trip-access";
+import { canEditOwnedTrip, canManageTripSharing, canMutateWithSharePermission, createdTripDestination, resolveShareLinkPermission } from "@/lib/trip-access";
 import { parseTripInput } from "@/lib/trip-input";
 import {
   createTask,
@@ -1083,9 +1083,10 @@ export async function deleteTripAction(formData: FormData) {
 
 export async function createShareLinkSafeAction(formData: FormData) {
   try {
-    const trip = await findShareManageableTrip(formData);
+    const found = await findShareManageableTrip(formData);
+    const trip = found?.trip;
     if (!trip || trip.status === "archived" || trip.status === "deleted") throw new AppError("NOT_FOUND", "공유할 트립을 찾을 수 없습니다. 화면을 새로고침해 주세요.");
-    const permission: "read" | "edit" = String(formData.get("permission") ?? "read") === "edit" ? "edit" : "read";
+    const permission = resolveShareLinkPermission(String(formData.get("permission") ?? "read"), found.viaEditToken);
     const shareToken = createToken();
     const session = await getSession();
     await createTripShareLink({ tripId: trip.id, tokenHash: hashToken(shareToken), tokenValue: shareToken, permission, createdBy: session?.user?.id ?? null });
@@ -1130,12 +1131,23 @@ async function findOwnedManagementTrip(formData: FormData) {
 }
 
 async function findShareManageableTrip(formData: FormData) {
-  return findOwnedManagementTrip(formData);
+  // Anonymous owners prove ownership with the edit link, not a session:
+  // the edit token already grants full trip editing (including trip deletion),
+  // so letting its holder create/revoke read-only share links adds no new
+  // power. Edit-permission share links stay owner-only (see
+  // resolveShareLinkPermission). Account invites are unchanged: owner-only.
+  const editToken = String(formData.get("editToken") ?? "");
+  if (editToken) {
+    const trip = await getTripByEditTokenHash(hashToken(editToken));
+    return trip ? { trip, viaEditToken: true } : null;
+  }
+  return { trip: await findOwnedManagementTrip(formData), viaEditToken: false };
 }
 
 export async function revokeShareLinkAction(formData: FormData) {
   try {
-    const trip = await findShareManageableTrip(formData);
+    const found = await findShareManageableTrip(formData);
+    const trip = found?.trip;
     if (!trip) throw new AppError("NOT_FOUND");
     const linkId = String(formData.get("linkId") ?? "");
     if (!linkId) throw new AppError("INVALID_INPUT");

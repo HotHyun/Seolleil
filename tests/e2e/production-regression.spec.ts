@@ -48,7 +48,7 @@ test.describe("production regression", () => {
 
     await page.goto("/resorts/konjiam");
     await expect(page.getByRole("heading", { name: "퇴근 후에도 닿는 수도권 스키" })).toBeVisible();
-    await expect(page.getByRole("link", { name: /곤지암리조트으로 트립 만들기/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /곤지암리조트로 스키 여행 계획하기/ })).toBeVisible();
     const konjiamCoverage = page.getByTestId("shuttle-coverage");
     await expect(konjiamCoverage.getByText("확인된 25/26 제휴 셔틀 없음", { exact: true })).toBeVisible();
     await expect(konjiamCoverage.getByText("운행 없음", { exact: true })).toBeVisible();

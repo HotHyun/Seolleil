@@ -1,6 +1,7 @@
 import { ArrowRight, CheckCircle2, Link2, ShieldCheck } from "lucide-react";
 import { confidenceMeta, confidenceOrder } from "@/components/confidence-badge";
 import { AnalyticsLink } from "@/components/analytics-link";
+import { TripGuideLinks } from "@/components/trip-guide-links";
 import { CinematicHero } from "@/components/ui/cinematic-landing-hero";
 import { HeroQuickForm } from "@/components/ui/hero-quick-form";
 import { TripResultPreviewCard, type SampleRow } from "@/components/ui/trip-result-preview-card";
@@ -164,6 +165,14 @@ export default function HomePage() {
             </p>
           </div>
           <TripResultPreviewCard rows={sample.rows} label={sample.label} />
+        </div>
+      </section>
+
+      <section aria-labelledby="home-guides-title" className="border-t py-14 sm:py-20">
+        <div className="page-shell">
+          <h2 id="home-guides-title" className="text-balance text-2xl font-semibold leading-tight sm:text-3xl">스키 여행 계획, 여기서 시작하세요</h2>
+          <p className="mb-6 mt-2 text-muted-foreground">비용과 스키장 비교부터 준비물까지 순서대로 확인할 수 있어요.</p>
+          <TripGuideLinks />
         </div>
       </section>
 

@@ -27,12 +27,14 @@ import {
   isGuideTopic,
   type GuideTopic
 } from "@/lib/guides";
+import { instrumentalParticle, topicParticle } from "@/lib/korean-particles";
 import { absoluteUrl, jsonLd, ogImagePath } from "@/lib/seo";
 import { getResortLiftGuide } from "@/data/lift-discounts";
 import { getLiftGuideForBoard, getLiftPriceBoard } from "@/lib/lift-price-board";
 import { timeSlotLabels } from "@/lib/constants";
 import type { DayType, TimeSlot } from "@/lib/types";
-import { formatCurrency } from "@/lib/utils";
+import { getDriveTimes } from "@/lib/trip-guides";
+import { formatCurrency, formatMinutes } from "@/lib/utils";
 
 type PageProps = { params: Promise<{ resortId: string; topic: string }> };
 
@@ -74,7 +76,7 @@ function guideCopy(resortName: string, topic: GuideTopic, count: number, resortI
   }
   return {
     title: `${resortName} 스키버스·셔틀 노선과 요금 | 설레일`,
-    description: `${resortName}으로 가는 스키버스·셔틀 ${count}개 노선의 운영사, 요금, 운행 조건을 한눈에 확인하세요.`,
+    description: `${resortName}${instrumentalParticle(resortName)} 가는 스키버스·셔틀 ${count}개 노선의 운영사, 요금, 운행 조건을 한눈에 확인하세요.`,
     heading: `${resortName} 스키버스·셔틀`
   };
 }
@@ -147,12 +149,12 @@ function buildFaq(resortId: string, resortName: string, topic: GuideTopic): Faq[
   if (!rows.length) {
     const coverage = getShuttleGuideCoverage(resortId);
     return [
-      { question: `${resortName}으로 가는 스키버스는 운행하나요?`, answer: coverage?.status === "on_hold" ? `${resortName}은 26/27 시즌 스키버스 운행 시간표와 요금이 아직 확인되지 않았어요. 지난 시즌에는 제휴 셔틀이 있었지만, 이번 시즌 공지가 나오면 반영할게요.` : `${resortName}은 26/27 시즌에 확인된 제휴 스키버스·셔틀이 없어요. 시외·고속버스 등 다른 교통편을 확인해 주세요.` },
+      { question: `${resortName}${instrumentalParticle(resortName)} 가는 스키버스는 운행하나요?`, answer: coverage?.status === "on_hold" ? `${resortName}${topicParticle(resortName)} 26/27 시즌 스키버스 운행 시간표와 요금이 아직 확인되지 않았어요. 지난 시즌에는 제휴 셔틀이 있었지만, 이번 시즌 공지가 나오면 반영할게요.` : `${resortName}${topicParticle(resortName)} 26/27 시즌에 확인된 제휴 스키버스·셔틀이 없어요. 시외·고속버스 등 다른 교통편을 확인해 주세요.` },
       { question: "셔틀 요금과 운행 시간은 어디서 확인하나요?", answer: "확정된 노선이 있으면 요금을 노선별로 표시하고 있어요. 운행 일정과 예약 마감은 운영사에 따라 바뀌므로 예약 전 운영사 안내에서 확인하세요." }
     ];
   }
   return [
-    { question: `${resortName}으로 가는 스키버스는 몇 개 노선인가요?`, answer: `설레일에는 26/27 시즌 확정 노선 ${rows.length}개가 등록되어 있습니다. 운영사와 지역에 따라 탑승 장소와 운행 조건이 다릅니다.` },
+    { question: `${resortName}${instrumentalParticle(resortName)} 가는 스키버스는 몇 개 노선인가요?`, answer: `설레일에는 26/27 시즌 확정 노선 ${rows.length}개가 등록되어 있습니다. 운영사와 지역에 따라 탑승 장소와 운행 조건이 다릅니다.` },
     { question: "셔틀 요금과 운행 시간은 어디서 확인하나요?", answer: "요금은 노선별로 표시하고 있으며, 운행 일정과 예약 마감은 운영사에 따라 바뀌므로 예약 전 운영사 안내에서 확인하세요." }
   ];
 }
@@ -230,11 +232,11 @@ export default async function GuidePage({ params }: PageProps) {
       </section>
 
       <section className="mt-12 max-w-3xl rounded-2xl border border-primary/25 bg-card p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">{resort.name} 트립을 만들어 볼까요?</h2>
+        <h2 className="text-lg font-semibold">{resort.name} 스키 여행을 계획해 볼까요?</h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">날짜와 인원만 정하면 리프트권·렌탈·교통 예상 비용과 준비 체크리스트를 한 번에 만들 수 있어요. 로그인은 필요 없습니다.</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <AnalyticsLink href={`/plan?resortId=${resortId}&ref=guide`} eventName="guide_cta_click" eventData={{ resortId, topic }}>
-            <Button className="h-12 px-5">{resort.name}으로 트립 만들기 <ArrowRight className="h-4 w-4" /></Button>
+            <Button className="h-12 px-5">{resort.name}{instrumentalParticle(resort.name)} 스키 여행 계획하기 <ArrowRight className="h-4 w-4" /></Button>
           </AnalyticsLink>
           <Link href={`/resorts/${resortId}`}><Button variant="secondary" className="h-12 px-5">스키장 상세 보기</Button></Link>
         </div>
@@ -301,9 +303,29 @@ function ShuttleSection({ resortId }: { resortId: string }) {
   const rows = getShuttleGuideRows(resortId);
   if (!rows.length) {
     const coverage = getShuttleGuideCoverage(resortId);
-    return coverage ? <NoAffiliateShuttleNotice coverage={coverage} /> : null;
+    return (
+      <>
+        {coverage ? <NoAffiliateShuttleNotice coverage={coverage} /> : null}
+        <ShuttleAlternatives resortId={resortId} />
+      </>
+    );
   }
   return <ShuttleList resortId={resortId} />;
+}
+
+function ShuttleAlternatives({ resortId }: { resortId: string }) {
+  const driveTimes = getDriveTimes(resortId);
+  return (
+    <section className="mt-8" aria-labelledby="shuttle-alternatives">
+      <h2 id="shuttle-alternatives" className="text-xl font-semibold">셔틀 대신 가는 방법</h2>
+      {resortId === "konjiam" ? <p className="mt-3 text-sm leading-6 text-muted-foreground">대중교통으로 간다면 경강선 곤지암역까지 전철로 이동한 뒤 택시나 버스로 갈아타세요. 장비를 들고 돌아오는 막차 시간을 먼저 확인하세요.</p> : null}
+      <h3 className="mt-4 font-semibold">자차 이동 시간</h3>
+      <dl className="mt-2 divide-y rounded-xl border bg-card px-4 text-sm">
+        {driveTimes.map((item) => <div key={item.id} className="flex items-baseline justify-between gap-3 py-3"><dt>{item.label}에서</dt><dd className="font-medium tabular-nums">약 {formatMinutes(item.minutes)} ({item.km}km)</dd></div>)}
+      </dl>
+      <p className="mt-2 text-xs leading-5 text-muted-foreground">실시간 교통을 반영하지 않은 추정치예요. 출발 전 지도 앱에서 다시 확인하세요.</p>
+    </section>
+  );
 }
 
 function ShuttleList({ resortId }: { resortId: string }) {

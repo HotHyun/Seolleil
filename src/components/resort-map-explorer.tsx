@@ -16,6 +16,7 @@ import {
   type NearbyMapItem
 } from "@/data/resort-map";
 import type { RentalShop, SkiResort } from "@/lib/types";
+import { operationStatusLabel } from "@/lib/operation-status";
 import { cn } from "@/lib/utils";
 
 type KakaoMap = {
@@ -248,12 +249,12 @@ export function ResortMapExplorer({ resorts, rentalShops }: { resorts: SkiResort
   );
 
   return (
-    <section className="grid min-h-[calc(100svh-4rem)] bg-background lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[380px_1fr]">
+    <section className="relative grid min-h-[calc(100svh-4rem)] bg-background lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[380px_1fr]">
       <aside className="z-20 hidden min-w-0 w-full flex-col border-b bg-card shadow-lg lg:sticky lg:top-16 lg:flex lg:max-h-[calc(100vh-4rem)] lg:border-b-0 lg:border-r">
         {sidebar}
       </aside>
 
-      <h1 className="sr-only lg:hidden">국내 스키장</h1>
+      <h1 className="sr-only">국내 스키장 추천·비교</h1>
 
       <div ref={mapSectionRef} className="relative min-w-0 w-full scroll-mt-16 lg:min-h-[calc(100vh-4rem)]">
         <div data-testid="ski-map-viewport" className="relative h-[calc(100svh-4rem)] w-full lg:absolute lg:inset-0 lg:h-auto">
@@ -282,8 +283,7 @@ export function ResortMapExplorer({ resorts, rentalShops }: { resorts: SkiResort
           <DrawerTrigger asChild>
             <button
               type="button"
-              style={{ top: "4.75rem" }}
-              className="fixed left-1/2 z-40 flex h-10 -translate-x-1/2 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute left-1/2 top-3 z-40 flex h-10 -translate-x-1/2 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <List aria-hidden="true" className="h-4 w-4" />
               {showNearby && selected ? "주변 렌탈·숙박 목록" : "스키장 선택"}
@@ -318,7 +318,7 @@ function ResortSidebar({
   return (
     <>
       <div className="border-b p-4">
-        <h1 className="text-2xl font-semibold">국내 스키장</h1>
+        <h2 className="text-2xl font-semibold">국내 스키장</h2>
         <div className="mt-4 flex items-center gap-2 rounded-lg border bg-muted px-3 py-2">
           <Search className="h-4 w-4 text-muted-foreground" />
           <input
@@ -352,7 +352,7 @@ function ResortSidebar({
                   <ChevronRight className={cn("h-4 w-4 shrink-0", isSelected ? "text-primary" : "text-muted-foreground")} />
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <StatusBadge tone={resort.operationStatus === "operating" ? "good" : "warn"}>{statusLabel(resort.operationStatus)}</StatusBadge>
+                  <StatusBadge tone={resort.operationStatus === "operating" ? "good" : "warn"}>{operationStatusLabel(resort.operationStatus)}</StatusBadge>
                   {resort.tags.slice(0, 2).map((tag) => <StatusBadge key={tag}>{tag}</StatusBadge>)}
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs font-medium text-muted-foreground">
@@ -391,7 +391,7 @@ function NearbySidebar({
         <Button variant="ghost" className="mb-3 h-9 px-2" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" /> 스키장 목록
         </Button>
-        <h1 className="text-2xl font-semibold">{resort.name}</h1>
+        <h2 className="text-2xl font-semibold">{resort.name}</h2>
         <p className="mt-1 text-sm text-muted-foreground">주변 렌탈샵과 숙박 후보</p>
         <div className="mt-4 flex gap-2 overflow-x-auto pb-1">{([ ["all", "전체"], ["rental", "렌탈"], ["lodging", "숙박"], ["pickup", "픽업"], ["priced", "가격 확인"] ] as const).map(([value, label]) => <button key={value} type="button" onClick={() => onFilter(value)} className={cn("min-h-9 shrink-0 rounded-lg border px-3 text-xs font-medium", filter === value ? "border-primary bg-primary text-primary-foreground" : "bg-background text-muted-foreground")}>{label}</button>)}</div>
       </div>
@@ -480,7 +480,7 @@ function SelectedResortCard({
   return (
     <>
       <div className="flex flex-wrap gap-2 sm:gap-2">
-        <StatusBadge tone={resort.operationStatus === "operating" ? "good" : "warn"}>{statusLabel(resort.operationStatus)}</StatusBadge>
+        <StatusBadge tone={resort.operationStatus === "operating" ? "good" : "warn"}>{operationStatusLabel(resort.operationStatus)}</StatusBadge>
         {resort.nightSkiAvailable ? <StatusBadge>야간</StatusBadge> : null}
         {resort.tags.slice(0, 3).map((tag) => <span key={tag} className="hidden sm:inline-flex"><StatusBadge>{tag}</StatusBadge></span>)}
       </div>
@@ -549,17 +549,5 @@ function MapStat({ icon, label, value }: { icon: React.ReactNode; label: string;
         <div className="text-sm font-semibold sm:mt-0.5 sm:text-base">{value}</div>
       </div>
     </div>
-  );
-}
-
-function statusLabel(status: string) {
-  return (
-    {
-      operating: "운영",
-      season_pending: "오픈 예정",
-      temporarily_closed: "임시 휴장",
-      closed: "폐장",
-      unknown: "확인 필요"
-    }[status] ?? status
   );
 }

@@ -19,7 +19,7 @@ export type SkiShuttleCoverage = {
   lastCheckedAt: string;
 };
 
-const noAffiliateServiceLastCheckedAt = new Map([["konjiam", "2026-08-10"]]);
+const noAffiliateServiceLastCheckedAt = new Map([["konjiam", "2026-12-15"]]);
 
 // 26/27 routes not yet confirmed: the resort ran an affiliate shuttle in
 // 25/26, so 0 current-season routes is a hold — never a confirmed schedule.

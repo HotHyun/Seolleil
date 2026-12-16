@@ -186,24 +186,29 @@ function ButtonLike({ onClick, collapsed }: { onClick: () => void; collapsed: bo
 }
 
 function TripCostBar({ summary, href, active, onNavigate }: { summary: TripCostSummary; href: string; active: boolean; onNavigate: (href: string) => void }) {
-  // "참고가"는 25/26 참고가로 합산한 금액의 비중이다. 확정하지 않은 금액 전체를
-  // 참고가로 부르던 기존 표기는 26/27 확정가까지 참고가로 보이게 했다.
+  // "참고가"는 25/26 참고가로 합산한 금액의 비중, "추정치"는 공식가가 아닌
+  // 추정치로 합산한 금액의 비중이다(가격 데이터 축). "직접확정/공식가 기준"은
+  // 그 아래 단계로, 사용자가 금액을 직접 입력했는지(사용자 축)와 가격
+  // 데이터가 26/27 공식가인지(가격 축)를 따로 보여준다.
   const referenceShare = summary.total > 0 && summary.referenceAmount > 0 ? Math.round(summary.referenceAmount / summary.total * 100) : 0;
   const estimatedShare = summary.total > 0 && summary.unconfirmedAmount > 0 ? Math.round(summary.unconfirmedAmount / summary.total * 100) : 0;
   // 이 바는 모든 트립 화면(개요 포함)에 뜨는 총액 자리다. 정산 화면의
-  // BudgetHero에만 배지를 두면 개요에서는 총액이 확정가처럼 보인다.
+  // BudgetHero에만 배지를 두면 개요에서는 총액이 공식가처럼 보인다.
   // 그래서 총액 바에도 정산 화면과 같은 기준의 경고 배지를 단다.
   const warningLabel = costWarningLabel(summary.costWarning?.kind ?? null);
+  // 총액이 0원이면 "모두 직접확정"이든 "공식가 기준"이든 빈약하게 보이니,
+  // 경고·미확인·참고가·추정치 표시가 없을 때는 라벨을 아예 안 보여준다.
+  const fallbackLabel = summary.total === 0 ? null : summary.confirmedAmount === summary.total ? "모두 직접확정" : "공식가 기준";
   return (
     <Link href={href} scroll={false} onClick={() => onNavigate(href)} aria-current={active ? "page" : undefined} aria-label="비용·정산으로 이동" data-testid="trip-cost-bar" style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }} className="fixed left-4 right-24 z-30 flex min-h-14 items-center justify-between gap-3 rounded-xl border bg-card px-4 py-2 shadow-lg outline-none transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring lg:sticky lg:top-16 lg:left-auto lg:right-auto lg:bottom-auto lg:min-h-12 lg:rounded-none lg:bg-card/95 lg:backdrop-blur lg:border-x-0 lg:border-t-0 lg:px-5 lg:shadow-none">
       <span className="min-w-0">
-        <span className="block text-xs text-muted-foreground">지금까지 예상 총액</span>
+        <span className="block text-xs text-muted-foreground">지금까지 계산된 총액</span>
         <span className="block text-lg font-semibold tabular-nums" data-testid="trip-cost-total">{formatCurrency(summary.total)}</span>
       </span>
       <span className="shrink-0 text-right">
         <span className="block text-xs text-muted-foreground">{summary.splitCount}명 기준 1인</span>
         <span className="block text-sm font-semibold tabular-nums">{formatCurrency(summary.perPerson)}</span>
-        {warningLabel ? <span className="block text-xs font-semibold text-amber-600 dark:text-amber-400" role="status">{warningLabel}</span> : summary.hasUnavailablePrice ? <span className="block text-xs font-semibold text-amber-600 dark:text-amber-400">일부 금액 미포함</span> : referenceShare > 0 ? <span className="block text-xs text-muted-foreground">참고가 {referenceShare}%</span> : estimatedShare > 0 ? <span className="block text-xs text-muted-foreground">예상 {estimatedShare}%</span> : <span className="block text-xs text-muted-foreground">모두 확정</span>}
+        {warningLabel ? <span className="block text-xs font-semibold text-amber-600 dark:text-amber-400" role="status">{warningLabel}</span> : summary.hasUnavailablePrice ? <span className="block text-xs font-semibold text-amber-600 dark:text-amber-400">일부 금액 미포함</span> : referenceShare > 0 ? <span className="block text-xs text-muted-foreground">참고가 {referenceShare}%</span> : estimatedShare > 0 ? <span className="block text-xs text-muted-foreground">추정치 {estimatedShare}%</span> : fallbackLabel ? <span className="block text-xs text-muted-foreground">{fallbackLabel}</span> : null}
       </span>
     </Link>
   );

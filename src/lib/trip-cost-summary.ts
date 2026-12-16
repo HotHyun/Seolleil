@@ -6,12 +6,14 @@ export type TripCostSummary = {
   total: number;
   perPerson: number;
   splitCount: number;
-  // 사용자가 직접 확정한 금액(덮어쓰기 + 추가 비용)과 아직 참고가인 금액.
+  // 사용자가 직접 확정한 금액(덮어쓰기 + 추가 비용)과 아직 미확정인 금액.
+  // "직접확정/미확정"은 사용자가 금액을 입력했는지(사용자 축)만 뜻하고,
+  // 가격 데이터가 공식가인지 참고가·추정치인지는 별개 축이다.
   confirmedAmount: number;
   estimatedAmount: number;
-  // 25/26 가격을 참고가로 합산한 금액(사용자가 확정하지 않은 항목만).
+  // 25/26 가격을 참고가로 합산한 금액(사용자가 직접확정하지 않은 항목만).
   referenceAmount: number;
-  // 26/27 확정가가 아닌 금액(참고가 + 추정치. 합계에 안 들어가는 항목은 0원으로 계산된다).
+  // 26/27 공식가가 아닌 금액(참고가 + 추정치. 합계에 안 들어가는 항목은 0원으로 계산된다).
   unconfirmedAmount: number;
   // 합계에서 빠진 금액이 있는지.
   hasUnavailablePrice: boolean;
@@ -22,10 +24,10 @@ export type TripCostSummary = {
 
 // 총액 옆 한 줄 문구의 판단. "일부 금액 미포함"은 가격이 아예 없어 합계에서
 // 빠진 항목이 있을 때, "참고가 포함"은 25/26 참고가로 합산한 항목이 있을 때,
-// "예상 금액 포함"은 공식 가격·요금이 아니라 추정치(연비·유가·통행료 등)로
+// "추정치 포함"은 공식 가격·요금이 아니라 추정치(연비·유가·통행료 등)로
 // 합산한 항목이 있을 때 뜬다. 추정치 항목도 참고가 항목과 마찬가지로
 // confidence가 "estimated"라 미확인 항목과 구분되지 않으므로, referenceSeason이
-// 있는 항목은 "참고가"로, 없는 추정치는 "예상"으로 따로 구분한다.
+// 있는 항목은 "참고가"로, 없는 추정치는 "추정치"로 따로 구분한다.
 export type TripCostWarning = {
   kind: "unavailable" | "reference" | "estimated" | null;
   unavailableLabels: string[];
@@ -61,7 +63,7 @@ export function summarizeBudget(cost: Parameters<typeof calculateTripBudget>[0],
   return { total: totals.total, perPerson: totals.perPerson, splitCount: totals.splitCount, confirmedAmount: totals.total - estimatedAmount, estimatedAmount, referenceAmount, unconfirmedAmount, hasUnavailablePrice, costWarning };
 }
 
-// 트립 전역 비용 바에 쓰는 현재 예상 총액. 현재 가격 데이터와 저장된 확정 금액을 합산한다.
+// 트립 전역 비용 바에 쓰는 현재 계산된 총액. 현재 가격 데이터와 저장된 직접확정 금액을 합산한다.
 export function summarizeTripCost(trip: SummaryTrip): TripCostSummary | null {
   const cost = computeCurrentTripCost(trip);
   if (!cost) return null;

@@ -16,7 +16,7 @@ import { announceTripCostPreview } from "@/components/trip/trip-cost-events";
 import { CostWarningBadge, CostWarningNote } from "@/components/trip/cost-warning";
 import { summarizeBudget } from "@/lib/trip-cost-summary";
 import { calculateTripBudget, type TripBudgetState, type TripExpenseCategory } from "@/lib/trip-budget";
-import type { CostEstimate } from "@/lib/types";
+import type { CostEstimate, CostItem } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { transportTypeLabel } from "@/lib/transport";
 import { rentalOptionIds, type TripSkiPlan } from "@/lib/trip-ski-plan";
@@ -51,6 +51,17 @@ const budgetCostKeys = [
 function recommendationCost(value: unknown): CostEstimate | null {
   if (!value || typeof value !== "object" || !("cost" in value)) return null;
   return (value as { cost?: CostEstimate }).cost ?? null;
+}
+
+// 항목별 금액 라벨. 두 축을 섞지 않는다: 사용자가 직접 입력했으면 "직접확정",
+// 아니면 가격 데이터의 출처를 "공식가/추정치/미확인"으로 보여준다.
+// 항목이 없으면 아직 고를 수 있는 가격이 없어 "직접 입력"이다.
+export function budgetItemPriceLabel(overridden: boolean, confidence?: CostItem["confidence"]): string {
+  if (overridden) return "직접확정";
+  if (!confidence) return "직접 입력";
+  if (confidence === "confirmed") return "공식가";
+  if (confidence === "unavailable") return "미확인";
+  return "추정치";
 }
 
 export function TripBudgetWorkspace({ trip, basePath, editToken, shareToken, canEdit = true, rentalOptions }: {
@@ -135,11 +146,11 @@ export function TripBudgetWorkspace({ trip, basePath, editToken, shareToken, can
           </section>
 
           <section>
-            <h2 className="mb-3 font-semibold">예상 비용을 실제 금액으로 확정</h2>
+            <h2 className="mb-3 font-semibold">자동 계산 금액을 실제 금액으로 직접 확정</h2>
             {referenceKeys.size ? <p className="mb-3 rounded-md bg-muted/60 px-3 py-2 text-sm text-muted-foreground">26/27 공식 가격이 아직 없는 항목은 25/26 가격을 참고가로 합산했어요. 공식 가격이 게시되면 이 금액도 자동으로 바뀌어요.</p> : null}
             <div className="grid gap-3 sm:grid-cols-2">
               {budgetCostKeys.map(({ key, label }) => { const item = totals.items.find(candidate => candidate.key === key); return (
-                <Field key={key} label={<span className="inline-flex flex-wrap items-center gap-x-2">{label}<span className="inline-flex items-center gap-2 font-normal text-muted-foreground">{budget.overrides[key] !== undefined ? <><ConfidenceDot confidence="confirmed" />확정</> : item ? <><ConfidenceDot confidence={item.confidence} />{item.confidence === "confirmed" ? "확정" : item.confidence === "unavailable" ? "미포함" : "예상"} {formatCurrency(item.amount)}{referenceKeys.has(key) ? " · 25/26 참고가" : ""}{key === "transport" && item.referenceAmount ? ` · 자차 참고 예상 ${formatCurrency(item.referenceAmount)}` : ""}</> : "직접 입력"}</span></span>}>
+                <Field key={key} label={<span className="inline-flex flex-wrap items-center gap-x-2">{label}<span className="inline-flex items-center gap-2 font-normal text-muted-foreground">{budget.overrides[key] !== undefined ? <><ConfidenceDot confidence="confirmed" />직접확정</> : item ? <><ConfidenceDot confidence={item.confidence} />{budgetItemPriceLabel(false, item.confidence)} {formatCurrency(item.amount)}{referenceKeys.has(key) ? " · 25/26 참고가" : ""}{key === "transport" && item.referenceAmount ? ` · 자차 참고 추정치 ${formatCurrency(item.referenceAmount)}` : ""}</> : "직접 입력"}</span></span>}>
                   <Input name={`${key}Override`} type="number" min={0} inputMode="numeric" defaultValue={budget.overrides[key]} placeholder={item ? formatCurrency(item.amount) : "₩0"} onChange={event => setBudget(current => ({ ...current, overrides: { ...current.overrides, [key]: event.target.value === "" ? undefined : Number(event.target.value) } }))} />
                 </Field>
               ); })}
@@ -168,17 +179,17 @@ export function TripBudgetWorkspace({ trip, basePath, editToken, shareToken, can
 
 const segmentColors = ["bg-sky-400", "bg-emerald-400", "bg-amber-400", "bg-violet-400", "bg-rose-400", "bg-teal-400"];
 
-function BudgetHero({ totals, summary, splitCount, onSplitChange }: { totals: ReturnType<typeof calculateTripBudget>; summary: ReturnType<typeof summarizeBudget>; splitCount: number; onSplitChange: (value: number) => void }) {
+export function BudgetHero({ totals, summary, splitCount, onSplitChange }: { totals: ReturnType<typeof calculateTripBudget>; summary: ReturnType<typeof summarizeBudget>; splitCount: number; onSplitChange: (value: number) => void }) {
   const rows = [
     ...totals.items.map(item => ({ key: item.key, label: budgetCostKeys.find(entry => entry.key === item.key)?.label ?? item.label, amount: item.amount, confidence: item.overridden ? "confirmed" as const : item.confidence })),
     ...(totals.extrasTotal > 0 ? [{ key: "extras", label: "추가 비용", amount: totals.extrasTotal, confidence: "confirmed" as const }] : [])
   ];
   const sum = rows.reduce((acc, row) => acc + row.amount, 0);
-  // 총액이 확정가가 아닐 때 배지를 띄운다. 가격이 아예 없는 항목, 25/26 참고가
-  // 항목뿐 아니라 추정치 항목도 포함한다. 사용자가 금액을 직접 확정(덮어쓰기)한
-  // 항목은 calculateTripBudget에서 confidence가 "confirmed"가 되어 배지
-  // 대상에서 빠진다. 즉 이 배지는 가격 데이터의 불확실성을 알리는 것이고,
-  // summary의 확정/예상 금액(사용자 확정 여부)과는 다른 기준이다.
+  // 총액이 공식가만으로 이뤄진 게 아닐 때 배지를 띄운다. 가격이 아예 없는 항목,
+  // 25/26 참고가 항목뿐 아니라 추정치 항목도 포함한다. 사용자가 금액을 직접
+  // 확정(덮어쓰기)한 항목은 calculateTripBudget에서 confidence가 "confirmed"가
+  // 되어 배지 대상에서 빠진다. 즉 이 배지는 가격 데이터의 불확실성(가격 축)을
+  // 알리는 것이고, 아래 "직접확정/미확정" 칩(사용자 축)과는 다른 기준이다.
   // summarizeBudget이 같은 기준으로 costWarning을 함께 계산하므로,
   // 개요 화면의 총액 바·대시보드 배너와 같은 경고가 뜬다.
   const costWarning = summary.costWarning;
@@ -189,10 +200,11 @@ function BudgetHero({ totals, summary, splitCount, onSplitChange }: { totals: Re
         <div className="min-w-0 text-left sm:text-right"><p className="text-xs font-medium opacity-70">{totals.splitCount}명이 나누면 1인당</p><p className="mt-1 break-words text-2xl font-semibold tabular-nums text-primary">{formatCurrency(totals.perPerson)}</p></div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1"><ConfidenceDot confidence="confirmed" />확정 {formatCurrency(summary.confirmedAmount)}</span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1"><ConfidenceDot confidence="estimated" />예상 {formatCurrency(summary.estimatedAmount)}</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1"><ConfidenceDot confidence="confirmed" />직접확정 {formatCurrency(summary.confirmedAmount)}</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1"><ConfidenceDot confidence="estimated" />미확정 {formatCurrency(summary.estimatedAmount)}</span>
         <CostWarningBadge warning={costWarning} tone="dark" />
       </div>
+      <p className="mt-2 text-xs leading-5 opacity-70">직접확정은 내가 입력한 금액, 미확정은 아직 입력하지 않은 자동 계산 금액이에요. 공식가·추정치·참고가는 가격 데이터의 출처예요.</p>
       {costWarning.kind ? <div className="mt-3"><CostWarningNote warning={costWarning} tone="dark" /></div> : null}
       {sum > 0 ? <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-background/15" role="img" aria-label={rows.map(row => `${row.label} ${formatCurrency(row.amount)}`).join(", ")}>
         {rows.filter(row => row.amount > 0).map((row, index) => <span key={row.key} className={segmentColors[index % segmentColors.length]} style={{ width: `${(row.amount / sum) * 100}%` }} />)}

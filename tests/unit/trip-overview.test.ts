@@ -68,8 +68,10 @@ describe("trip cost warning badge", () => {
   it("shows no warning for a car trip now that transport is excluded from the total", () => {
     const html = render("yongpyong", "2026-12-20", "6h");
     expect(html).toContain("자차 교통비");
+    expect(html).not.toContain("추정치 포함");
     expect(html).not.toContain("예상 금액 포함");
     expect(html).not.toContain("일부 금액 미포함");
+    expect(html).not.toContain("일부 가격 미확인");
     expect(html).not.toContain("참고가 포함");
   });
 
@@ -118,7 +120,7 @@ describe("trip cost warning badge", () => {
     expect(summary.referenceAmount).toBe(0);
     expect(summary.unconfirmedAmount).toBe(0);
     const html = render("yongpyong", "2026-12-19", "4h");
-    expect(html).not.toContain("예상 금액 포함");
+    expect(html).not.toContain("추정치 포함");
     expect(html).toContain("자차 교통비");
   });
 });

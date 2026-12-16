@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calculateTripBudget, parseTripBudget } from "@/lib/trip-budget";
+import { budgetItemPriceLabel } from "@/components/trip/trip-budget-workspace";
 import type { CostEstimate } from "@/lib/types";
 
 const cost: CostEstimate = {
@@ -32,5 +33,18 @@ describe("trip budget", () => {
     const result = calculateTripBudget({ ...cost, items: [...(cost.items ?? []), { key: "rental", label: "렌탈", representative: 40_000, confidence: "estimated", referenceSeason: "2025-2026" }] }, { overrides: {}, extras: [] }, 2);
     expect(result.items.find(item => item.key === "rental")).toMatchObject({ referenceSeason: "2025-2026" });
     expect(result.items.find(item => item.key === "lift_ticket")).toMatchObject({ referenceSeason: undefined });
+  });
+});
+
+describe("budget item price label", () => {
+  it("keeps the user axis and the price-data axis apart", () => {
+    // 덮어쓴 항목은 가격 출처와 무관하게 직접확정이다.
+    expect(budgetItemPriceLabel(true, "confirmed")).toBe("직접확정");
+    expect(budgetItemPriceLabel(true, "estimated")).toBe("직접확정");
+    // 안 덮어쓴 항목은 가격 데이터의 출처를 보여준다.
+    expect(budgetItemPriceLabel(false, "confirmed")).toBe("공식가");
+    expect(budgetItemPriceLabel(false, "estimated")).toBe("추정치");
+    expect(budgetItemPriceLabel(false, "unavailable")).toBe("미확인");
+    expect(budgetItemPriceLabel(false, undefined)).toBe("직접 입력");
   });
 });

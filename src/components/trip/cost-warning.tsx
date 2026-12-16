@@ -8,7 +8,7 @@ export type { TripCostWarning } from "@/lib/trip-cost-summary";
 export function costWarningLabel(kind: TripCostWarning["kind"]): string | null {
   if (kind === "unavailable") return "일부 금액 미포함";
   if (kind === "reference") return "참고가 포함";
-  if (kind === "estimated") return "예상 금액 포함";
+  if (kind === "estimated") return "추정치 포함";
   return null;
 }
 

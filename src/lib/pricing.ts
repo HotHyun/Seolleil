@@ -16,7 +16,7 @@ import type {
 import { optionAppliesToDay, rentalOptionIds, type TripSkiPlan } from "@/lib/trip-ski-plan";
 import { normalizeTransportType } from "@/lib/transport";
 import { CURRENT_SEASON, CURRENT_SHUTTLE_SEASON, PREVIOUS_SHUTTLE_SEASON, timeSlotLabels } from "@/lib/constants";
-import { canUseAsReference, isUpcomingSeasonDate, previousSeasonDate, ruleForDate, toReferenceRule } from "@/lib/season-fallback";
+import { isConfirmedUpcomingRule, isPricableForDate, isUpcomingSeasonDate, ruleForDate } from "@/lib/season-fallback";
 
 function appendToIndex<T>(index: Map<string, T[]>, key: string, value: T) {
   const values = index.get(key);
@@ -30,20 +30,10 @@ for (const rule of priceRules) {
 }
 
 const rentalRulesByResort = new Map<string, RentalPriceRule[]>();
-const rentalRulesByResortAndType = new Map<string, Map<RentalPriceRule["itemType"], RentalPriceRule[]>>();
 const rentalRulesByShop = new Map<string, RentalPriceRule[]>();
 for (const rule of rentalPriceRules) {
   appendToIndex(rentalRulesByResort, rule.resortId, rule);
   if (rule.rentalShopId) appendToIndex(rentalRulesByShop, rule.rentalShopId, rule);
-
-  let rulesByType = rentalRulesByResortAndType.get(rule.resortId);
-  if (!rulesByType) {
-    rulesByType = new Map();
-    rentalRulesByResortAndType.set(rule.resortId, rulesByType);
-  }
-  const rules = rulesByType.get(rule.itemType);
-  if (rules) rules.push(rule);
-  else rulesByType.set(rule.itemType, [rule]);
 }
 
 function combineConfidence(items: CostItem[]): PriceConfidence {
@@ -69,14 +59,11 @@ function dayTypeScore(ruleDayType: DayType, visitDayType: DayType) {
   return 0;
 }
 
+// 26/27 방문일에 25/26 참고가는 쓰지 않는다. 26/27 공식 가격이 없으면
+// undefined를 돌려줘 가격 미확인으로 표시한다. 25/26 방문일에는 그 시즌
+// 규칙이 직접 가격이다.
 export function resolveLiftPrice(resortId: string, timeSlot: TimeSlot, visitDate: string) {
-  const direct = pickLiftRule(resortId, timeSlot, visitDate, visitDate, false);
-  if (direct) return direct;
-
-  // 26/27 공식 가격이 아직 없으면 25/26 같은 날짜의 가격을 참고가로 쓴다.
-  const previousDate = previousSeasonDate(visitDate);
-  const reference = previousDate ? pickLiftRule(resortId, timeSlot, previousDate, visitDate, true) : undefined;
-  return reference ? toReferenceRule(reference) : undefined;
+  return pickLiftRule(resortId, timeSlot, visitDate, visitDate);
 }
 
 const liftSlotOrder: TimeSlot[] = ["2h", "3h", "4h", "5h", "6h", "7h", "night", "full_day"];
@@ -99,7 +86,7 @@ export function isLiftSlotNotSold(resortId: string, slot: TimeSlot, visitDate: s
   return sellable.length > 0 && !sellable.includes(slot);
 }
 
-function pickLiftRule(resortId: string, timeSlot: TimeSlot, matchDate: string, visitDate: string, referenceOnly: boolean) {
+function pickLiftRule(resortId: string, timeSlot: TimeSlot, matchDate: string, visitDate: string) {
   const visitDayType = getVisitDayType(visitDate);
   let bestRule: PriceRule | undefined;
   let bestScore = 0;
@@ -110,7 +97,6 @@ function pickLiftRule(resortId: string, timeSlot: TimeSlot, matchDate: string, v
       rule.validTo < matchDate ||
       (rule.timeSlot !== timeSlot && rule.timeSlot !== "all")
     ) continue;
-    if (referenceOnly && (!canUseAsReference(rule) || rule.confidence === "unavailable")) continue;
 
     const score = dayTypeScore(rule.dayType, visitDayType);
     if (score > bestScore) {
@@ -122,69 +108,102 @@ function pickLiftRule(resortId: string, timeSlot: TimeSlot, matchDate: string, v
   return bestRule;
 }
 
+// 렌탈이 필요한지: 장비·의류 각각. 장비 보유자도 렌탈을 우선순위에 두면 장비가 필요하다.
+function rentalNeedFor(input: TripInput) {
+  return {
+    equipment: !input.ownsEquipment || input.priorities.includes("rental"),
+    clothing: !input.ownsClothing
+  };
+}
+
+// 공식(리조트 직영) 렌탈 규칙: `${resortId}-official-rental` 샵의 resort_official 규칙.
+function isOfficialRentalRule(rule: RentalPriceRule, resortId: string) {
+  return rule.rentalShopId === `${resortId}-official-rental` && rule.providerType === "resort_official";
+}
+
+// 공식 26/27 확정 렌탈 중 해당 날짜·이용 시간에 맞는 가장 싼 규칙. 시간권이
+// 딱 맞는 규칙이 없으면(예: 휘닉스 야간권의 장비) 날짜가 맞는 공식 규칙 중
+// 가장 싼 것을 쓴다. 공식 가격이 없으면 undefined.
+function pickOfficialRentalPart(
+  resortId: string,
+  itemType: RentalPriceRule["itemType"],
+  input: TripInput,
+  date: string,
+  timeSlot: TimeSlot
+): RentalPriceRule | undefined {
+  const candidates = (rentalRulesByResort.get(resortId) ?? []).filter(
+    (rule) =>
+      rule.itemType === itemType &&
+      isOfficialRentalRule(rule, resortId) &&
+      isConfirmedUpcomingRule(rule) &&
+      rule.validFrom <= date &&
+      rule.validTo >= date &&
+      (itemType !== "equipment" || input.rideType === "both" || rule.rideType === input.rideType || rule.rideType === "all")
+  );
+  const applicable = candidates.filter((rule) => optionAppliesToDay(rule, { date, timeSlot }));
+  const pool = applicable.length ? applicable : candidates;
+  return pool.reduce<RentalPriceRule | undefined>(
+    (cheapest, rule) => (!cheapest || (rule.representativePrice ?? Infinity) < (cheapest.representativePrice ?? Infinity) ? rule : cheapest),
+    undefined
+  );
+}
+
+// 렌탈 미선택 시 기본값: 26/27 확정 공식 렌탈. 장비·의류가 둘 다 필요하면
+// 패키지(별도 대여 합산 포함) 규칙을 먼저 보고, 없으면 장비+의류 공식 규칙을
+// 합친다. 공식 가격이 없는 항목은 undefined를 돌려줘 가격 미확인으로 표시한다.
+function resolveOfficialRentalDefault(
+  resortId: string,
+  input: TripInput,
+  date: string,
+  timeSlot: TimeSlot
+): RentalPriceRule | undefined {
+  const need = rentalNeedFor(input);
+  if (!need.equipment && !need.clothing) return undefined;
+  if (need.equipment && need.clothing) {
+    const packaged = pickOfficialRentalPart(resortId, "equipment_clothing_package", input, date, timeSlot);
+    if (packaged) return packaged;
+    const equipment = pickOfficialRentalPart(resortId, "equipment", input, date, timeSlot);
+    const clothing = pickOfficialRentalPart(resortId, "clothing", input, date, timeSlot);
+    if (!equipment || !clothing) return undefined;
+    const equipmentPrice = equipment.representativePrice ?? 0;
+    const clothingPrice = clothing.representativePrice ?? 0;
+    return {
+      ...equipment,
+      id: `${resortId}-official-rental-combined-${timeSlot}-26-27`,
+      itemType: "equipment_clothing_package",
+      rideType: "all",
+      label: "공식 장비·의류 렌탈",
+      representativePrice: equipmentPrice + clothingPrice,
+      priceMin: (equipment.priceMin ?? equipmentPrice) + (clothing.priceMin ?? clothingPrice),
+      priceMax: (equipment.priceMax ?? equipmentPrice) + (clothing.priceMax ?? clothingPrice),
+      memo: `공식 묶음상품이 따로 없어 공식 장비 ${equipmentPrice.toLocaleString()}원과 공식 의류 ${clothingPrice.toLocaleString()}원을 각각 대여할 때의 합계다.`
+    };
+  }
+  return pickOfficialRentalPart(resortId, need.equipment ? "equipment" : "clothing", input, date, timeSlot);
+}
+
 function resolveRentalPrice(
   resortId: string,
   input: TripInput,
   selectedRentalOptionId?: string,
   strictDate = true
 ): RentalPriceRule | undefined {
-  const resortRules = rentalRulesByResort.get(resortId) ?? [];
   if (selectedRentalOptionId) {
-    const selected = resortRules.find(
+    const selected = (rentalRulesByResort.get(resortId) ?? []).find(
       (rule) => rule.id === selectedRentalOptionId && rule.resortId === resortId && rule.itemType !== "lift_ticket" && rule.itemType !== "lift_equipment_package"
     );
     if (!selected) return undefined;
+    // 26/27 방문일에 26/27 확정 규칙이 아닌 선택은 가격을 매길 수 없다.
+    if (!isPricableForDate(selected, input.visitDate)) return undefined;
     if (!strictDate) return selected;
     return optionAppliesToDay(selected, { date: input.visitDate, timeSlot: input.liftTicketTimeSlot })
       ? ruleForDate(selected, input.visitDate)
       : undefined;
   }
 
-  const needEquipment = !input.ownsEquipment || input.priorities.includes("rental");
-  const needClothing = !input.ownsClothing;
-  const itemType =
-    needEquipment && needClothing
-      ? "equipment_clothing_package"
-      : needEquipment
-        ? "equipment"
-        : needClothing
-          ? "clothing"
-          : undefined;
-
-  if (!itemType) return undefined;
-
-  const candidates = rentalRulesByResortAndType.get(resortId)?.get(itemType) ?? [];
-  let cheapest: RentalPriceRule | undefined;
-  let cheapestPrice = Number.POSITIVE_INFINITY;
-  let cheapestDated: RentalPriceRule | undefined;
-  let cheapestDatedPrice = Number.POSITIVE_INFINITY;
-  let cheapestReference: RentalPriceRule | undefined;
-  let cheapestReferencePrice = Number.POSITIVE_INFINITY;
-
-  for (const rule of candidates) {
-    if (itemType === "equipment" && input.rideType !== "both" && rule.rideType !== input.rideType) continue;
-
-    const price = rule.representativePrice ?? 999999;
-    if (!cheapest || price < cheapestPrice) {
-      cheapest = rule;
-      cheapestPrice = price;
-    }
-    if (optionAppliesToDay(rule, { date: input.visitDate, timeSlot: input.liftTicketTimeSlot })) {
-      const direct = rule.validFrom <= input.visitDate && rule.validTo >= input.visitDate;
-      if (direct && (!cheapestDated || price < cheapestDatedPrice)) {
-        cheapestDated = rule;
-        cheapestDatedPrice = price;
-      } else if (!direct && (!cheapestReference || price < cheapestReferencePrice)) {
-        cheapestReference = rule;
-        cheapestReferencePrice = price;
-      }
-    }
-  }
-
-  // 26/27 규칙이 직접 맞으면 그것을 우선하고, 없을 때만 25/26 참고가를 쓴다.
-  if (cheapestDated) return cheapestDated;
-  if (cheapestReference) return ruleForDate(cheapestReference, input.visitDate);
-  return strictDate ? undefined : cheapest;
+  // 미선택: 가장 싼 샵 가격이 아니라 26/27 확정 공식 렌탈이 기본값이다.
+  // 샵 가격은 사용자가 직접 샵을 골랐을 때만 쓴다.
+  return resolveOfficialRentalDefault(resortId, input, input.visitDate, input.liftTicketTimeSlot);
 }
 
 export function liftTicketSavings(option: RentalPriceRule, visitDate: string) {
@@ -383,15 +402,17 @@ export function estimateTripCost(
         optionAppliesToDay(rule, { date: input.visitDate, timeSlot: input.liftTicketTimeSlot })
       )
     : undefined;
-  const lift = discountedLift ? ruleForDate(discountedLift, input.visitDate) : resolveLiftPrice(resort.id, input.liftTicketTimeSlot, input.visitDate);
+  // 26/27 방문일에 26/27 확정 규칙이 아닌 할인 리프트권은 쓸 수 없어 공식 리프트권으로 계산한다.
+  const usableDiscountedLift = discountedLift && isPricableForDate(discountedLift, input.visitDate) ? discountedLift : undefined;
+  const lift = usableDiscountedLift ? ruleForDate(usableDiscountedLift, input.visitDate) : resolveLiftPrice(resort.id, input.liftTicketTimeSlot, input.visitDate);
 
   if (lift) {
-    const adult = discountedLift
-      ? discountedLift.representativePrice ?? discountedLift.priceMin
+    const adult = usableDiscountedLift
+      ? usableDiscountedLift.representativePrice ?? usableDiscountedLift.priceMin
       : "adultPrice" in lift ? lift.adultPrice ?? lift.priceMin : lift.priceMin;
     items.push({
       key: "lift_ticket",
-      label: discountedLift ? `${lift.sourceName ?? "렌탈샵"} · ${lift.label}` : `${lift.label}`,
+      label: usableDiscountedLift ? `${lift.sourceName ?? "렌탈샵"} · ${lift.label}` : `${lift.label}`,
       representative: adult ? adult * people : undefined,
       min: lift.priceMin ? lift.priceMin * people : undefined,
       max: lift.priceMax ? lift.priceMax * people : undefined,
@@ -429,6 +450,17 @@ export function estimateTripCost(
       referenceSeason: rental.referenceSeason,
       note: rental.memo
     });
+  } else {
+    // 렌탈이 필요한데 공식 가격도, 고른 상품의 확정 가격도 없다. 금액 없이
+    // 가격 미확인으로 표시하고 합계에서 뺀다.
+    const need = rentalNeedFor(input);
+    if (need.equipment || need.clothing) {
+      items.push({
+        key: "rental",
+        label: selectedRentalOptionId ? "선택한 렌탈 · 가격 미확인" : "렌탈 · 가격 미확인",
+        confidence: "unavailable"
+      });
+    }
   }
   }
 
@@ -505,15 +537,20 @@ function estimateSkiPlanItems(resort: SkiResort, input: TripInput, plan: TripSki
     const discountedLift = day.liftTicketOptionId
       ? resortRentalRules.find(rule => rule.id === day.liftTicketOptionId && rule.itemType === "lift_ticket" && optionAppliesToDay(rule, day))
       : undefined;
+    // 26/27 방문일에 26/27 확정 규칙이 아닌 선택은 가격을 매길 수 없다.
+    // 할인 리프트권이 무효면 공식 리프트권으로, 묶음상품이 무효면 묶음이
+    // 없는 것으로 계산한다.
+    const usableDiscountedLift = discountedLift && isPricableForDate(discountedLift, day.date) ? discountedLift : undefined;
     const liftPackage = resortRentalRules.find(rule => rule.id === day.packageOptionId && rule.itemType === "lift_equipment_package" && optionAppliesToDay(rule, day));
-    const lift = discountedLift ? ruleForDate(discountedLift, day.date) : resolveLiftPrice(resort.id, day.timeSlot, day.date);
-    if (liftPackage) {
+    const usableLiftPackage = liftPackage && isPricableForDate(liftPackage, day.date) ? liftPackage : undefined;
+    const lift = usableDiscountedLift ? ruleForDate(usableDiscountedLift, day.date) : resolveLiftPrice(resort.id, day.timeSlot, day.date);
+    if (usableLiftPackage) {
       // 금액은 묶음상품으로 렌탈 쪽에 한 번만 넣는다.
-      const included = ruleForDate(liftPackage, day.date);
+      const included = ruleForDate(usableLiftPackage, day.date);
       liftItems.push({ key: `lift_ticket:${day.date}`, label: `${day.date} · 리프트권은 렌탈 묶음상품에 포함`, representative: 0, min: 0, max: 0, confidence: included.confidence, referenceSeason: included.referenceSeason });
     } else if (lift) {
-      const adult = discountedLift
-        ? discountedLift.representativePrice ?? discountedLift.priceMin
+      const adult = usableDiscountedLift
+        ? usableDiscountedLift.representativePrice ?? usableDiscountedLift.priceMin
         : "adultPrice" in lift ? lift.adultPrice ?? lift.priceMin : lift.priceMin;
       liftItems.push({
         key: `lift_ticket:${day.date}`,
@@ -531,7 +568,7 @@ function estimateSkiPlanItems(resort: SkiResort, input: TripInput, plan: TripSki
     const selectedOptionIds = rentalOptionIds(day);
     const selectedOptions = selectedOptionIds
       .map(id => resortRentalRules.find(rule => rule.id === id && rule.itemType !== "lift_ticket"))
-      .filter((rule): rule is RentalPriceRule => Boolean(rule && optionAppliesToDay(rule, day)))
+      .filter((rule): rule is RentalPriceRule => Boolean(rule && optionAppliesToDay(rule, day) && isPricableForDate(rule, day.date)))
       .map(rule => ruleForDate(rule, day.date));
     if (selectedOptions.length) {
       for (const option of selectedOptions) {
@@ -596,8 +633,11 @@ function aggregatePlanItems(key: string, label: string, values: CostItem[]): Cos
 
 export function getRentalOptionsForResort(resortId: string) {
   const shops = getRentalShopsForResort(resortId);
-  return shops.map((shop) => ({
-    shop,
-    options: rentalRulesByShop.get(shop.id)?.slice() ?? []
-  }));
+  return shops.flatMap((shop) => {
+    // 확정-전용 트립 choke point: 렌탈 비교·선택에는 26/27 시즌 확정
+    // (confirmed/phone_confirmed) 가격 규칙만 들어간다. 25/26·미확인 규칙이
+    // 있는 샵은 선택지에서 빠지고, 확정 라인이 하나도 없는 샵은 그룹 자체가 없다.
+    const options = (rentalRulesByShop.get(shop.id)?.slice() ?? []).filter(isConfirmedUpcomingRule);
+    return options.length ? [{ shop, options }] : [];
+  });
 }

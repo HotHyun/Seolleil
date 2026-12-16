@@ -10,6 +10,7 @@ import { rentalPriceRules } from "@/data/prices";
 import { getRentalShopsForResort, getResort } from "@/data/resorts";
 import { getSkiShuttleRoutes, isConfirmedShuttleRoute } from "@/data/ski-shuttles";
 import { computeCurrentTripCost, type CostableTrip } from "@/lib/trip-current-cost";
+import { isPricableForDate } from "@/lib/season-fallback";
 import { getCostWarning } from "@/lib/trip-cost-summary";
 import type { CostEstimate, CostItem } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
@@ -22,6 +23,12 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
   const rentalOption = trip.selectedRentalOptionId
     ? rentalPriceRules.find((rule) => rule.id === trip.selectedRentalOptionId)
     : undefined;
+  // 저장된 트립이 가리키는 상품이 26/27 확정 가격이 아니면(25/26 규칙,
+  // 26/27 estimated) 가격을 보여주지 않고 다시 선택하라고 안내한다.
+  // 25/26 방문일에는 그 시즌 규칙이 직접 가격이라 그대로 보여준다.
+  const rentalOptionPricable = rentalOption
+    ? isPricableForDate(rentalOption, trip.visitDate.toISOString().slice(0, 10))
+    : false;
   const shuttleRoute = trip.shuttleRouteId ? getSkiShuttleRoutes(trip.resortId).find(route => route.id === trip.shuttleRouteId) : undefined;
   const shuttleStop = shuttleRoute?.stops.find(stop => stop.id === trip.shuttleStopId);
   const currentCost = computeCurrentTripCost(trip);
@@ -77,9 +84,16 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
           <div className="rounded-lg border bg-white/7 p-4">
             <div className="text-xs font-semibold text-muted-foreground">선택한 렌탈 옵션</div>
             <div className="mt-1 font-semibold">{rentalShop?.name ?? rentalOption.sourceName}</div>
-            <div className="mt-1 text-sm text-muted-foreground">
-              {rentalOption.label} · {formatCurrency(rentalOption.representativePrice)}
-            </div>
+            {rentalOptionPricable ? (
+              <div className="mt-1 text-sm text-muted-foreground">
+                {rentalOption.label} · {formatCurrency(rentalOption.representativePrice)}
+              </div>
+            ) : (
+              <>
+                <div className="mt-1 text-sm text-muted-foreground">{rentalOption.label}</div>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">확정 가격을 확인할 수 없어요. 26/27 확정 가격으로 렌탈 옵션을 다시 선택해주세요.</p>
+              </>
+            )}
             {rentalOption.sourceUrl ? (
               <AnalyticsLink
                 href={rentalOption.sourceUrl}

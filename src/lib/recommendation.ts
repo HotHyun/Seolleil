@@ -1,5 +1,5 @@
-import { departureLocations, getRentalShopsForResort, resorts } from "@/data/resorts";
-import { estimateTripCost } from "@/lib/pricing";
+import { departureLocations, resorts } from "@/data/resorts";
+import { estimateTripCost, getRentalOptionsForResort } from "@/lib/pricing";
 import type {
   Priority,
   Recommendation,
@@ -102,7 +102,8 @@ export function getRecommendations(input: TripInput): Recommendation[] {
         travelKm: distance?.km,
         cost,
         requiredTasks: buildRequiredTasks(input),
-        rentalShops: getRentalShopsForResort(resort.id),
+        // 추천 비교에 보이는 "렌탈 후보"는 26/27 확정 가격 라인이 있는 샵만 센다.
+        rentalShops: getRentalOptionsForResort(resort.id).map((group) => group.shop),
         accessScore
       };
     })

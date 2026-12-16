@@ -431,7 +431,9 @@ describe("static data validation", () => {
     expect(rule("jisan-kk-10542380-lift-4h-weekday-full-25-26")).toMatchObject({ representativePrice: 48800, requiresFullRental: true });
     expect(rule("jisan-kk-391261606-lift-package-4h-weekday-25-26")).toMatchObject({ representativePrice: 60000, validFrom: "2026-02-01", validTo: "2026-02-28" });
     expect(rule("jisan-kk-391261606-lift-package-4h-weekend-25-26")).toBeUndefined();
-    expect(getShopStartingPrice("jisan-yg-leports")).toMatchObject({ price: 55000, label: expect.stringContaining("리프트권+장비 묶음") });
+    // 25/26만 있는 YG는 확정-전용 정책 이후 시작가가 없다. 25/26 규칙 자체는
+    // 데이터에 남아 있어 재확인·폴백 근거로 쓴다.
+    expect(getShopStartingPrice("jisan-yg-leports")).toBeUndefined();
   });
 
   it("keeps only Phoenix shops with actual websites and separates 25/26 from 26/27 prices", () => {

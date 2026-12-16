@@ -89,7 +89,7 @@ export default async function TripGuidePage({ params }: PageProps) {
 
       <section className="mt-12" aria-labelledby="trip-guide-more">
         <h2 id="trip-guide-more" className="mb-4 text-xl font-semibold">함께 보면 좋은 가이드</h2>
-        <TripGuideLinks exclude={slug} />
+        <TripGuideLinks slugs={tripGuideSlugs.filter((item) => item !== slug)} />
       </section>
     </main>
   );

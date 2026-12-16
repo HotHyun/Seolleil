@@ -8,6 +8,7 @@ import { AnalyticsTrack } from "@/components/analytics-track";
 import { LiftPriceBoard } from "@/components/lift-price-board";
 import { StatusBadge } from "@/components/status-badge";
 import { ResortShuttleCoverage } from "@/components/shuttle-coverage";
+import { TripGuideLinks } from "@/components/trip-guide-links";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ListPrice } from "@/components/list-price";
@@ -17,6 +18,7 @@ import { getResort, resorts } from "@/data/resorts";
 import { getRentalGuideRows, guideTopicLabels, guideTopicsForResort, isRentalShopOnHold, resortHasPriceLineKind } from "@/lib/guides";
 import { instrumentalParticle } from "@/lib/korean-particles";
 import { operationNotice, operationStatusLabel } from "@/lib/operation-status";
+import { tripGuideSlugsForResort } from "@/lib/trip-guides";
 import { absoluteUrl, jsonLd, ogImagePath } from "@/lib/seo";
 import { formatCurrency } from "@/lib/utils";
 
@@ -72,7 +74,8 @@ export default async function ResortDetailPage({ params }: PageProps) {
           <div className="flex flex-wrap gap-2"><StatusBadge tone={resort.operationStatus === "operating" ? "good" : "warn"}>{operationStatusLabel(resort.operationStatus)}</StatusBadge>{resort.nightSkiAvailable ? <StatusBadge>야간 운영</StatusBadge> : null}{resort.tags.map((tag) => <StatusBadge key={tag}>{tag}</StatusBadge>)}</div>
           {resort.operationStatus !== "operating" ? <p role="note" className="mt-4 rounded-lg border bg-muted/50 px-4 py-3 text-sm leading-6">{operationNotice(resort.operationStatus, resort.id)}</p> : null}
           <p className="mt-6 text-sm text-muted-foreground">{resort.region}</p>
-          <h1 className="mt-2 text-balance text-3xl font-semibold leading-tight sm:text-5xl">{story.headline}</h1>
+          <h1 className="mt-2 text-balance text-3xl font-semibold leading-tight sm:text-5xl">{resort.name} 스키 여행</h1>
+          <p className="mt-3 text-lg font-medium sm:text-xl">{story.headline}</p>
           <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">{story.summary}</p>
           <div className="mt-8 flex flex-wrap gap-3"><Link href={`/plan?resortId=${resort.id}`}><Button className="h-12 px-5">{resort.name}{instrumentalParticle(resort.name)} 스키 여행 계획하기 <ArrowRight className="h-4 w-4" /></Button></Link><ExternalButton href={resort.slopeStatusUrl} label="오늘 운영하는 코스 확인하기" resortId={resort.id} type="slope_status" className="h-12" /></div>
         </div>
@@ -103,6 +106,7 @@ export default async function ResortDetailPage({ params }: PageProps) {
           <Card id="lodging" className="scroll-mt-32"><CardHeader><div className="flex items-end justify-between gap-3"><CardTitle>숙박 찾기</CardTitle><BedDouble aria-hidden="true" className="h-5 w-5 text-muted-foreground" /></div></CardHeader><CardContent><p className="mb-4 text-sm leading-6 text-muted-foreground">숙박 가격과 재고는 실시간으로 보여 드리지 않아요. 공식 숙박과 지도에서 후보를 찾고, 트립에 숙소명·링크·금액을 등록해 동행자와 함께 비교하세요.</p><div className="grid gap-3 sm:grid-cols-2"><ExternalButton href={resort.lodgingUrl} label="공식 숙박 보기" resortId={resort.id} type="lodging" /><Link href={`/resorts?resortId=${resort.id}`}><Button variant="secondary" className="w-full justify-between">지도에서 주변 숙소 찾기 <MapPinned className="h-4 w-4" /></Button></Link></div><NearbyPlaceHelp resortName={resort.name} kind="lodging" className="mt-4" /></CardContent></Card>
           <div id="shuttle" className="scroll-mt-32"><ResortShuttleCoverage resortName={resort.name} routes={shuttleRoutes} coverage={shuttleCoverage} /></div>
           {guideTopicsForResort(resort).length ? <section aria-label={`${resort.name} 가이드`} className="rounded-2xl border bg-card p-5"><h2 className="font-semibold">{resort.name} 가이드 더 보기</h2><div className="mt-3 flex flex-wrap gap-2">{guideTopicsForResort(resort).map((topic) => <Link key={topic} href={`/guides/${resort.id}/${topic}`} className="inline-flex min-h-10 items-center rounded-lg border px-4 text-sm font-medium transition-colors hover:bg-muted">{guideTopicLabels[topic]}</Link>)}</div></section> : null}
+          <section aria-labelledby="resort-trip-guides"><h2 id="resort-trip-guides" className="mb-3 font-semibold">스키 여행 준비 가이드</h2><TripGuideLinks slugs={tripGuideSlugsForResort(resort.id)} /></section>
         </div>
 
         <aside className="min-w-0"><Card><CardHeader><CardTitle>{resort.name} 여행, 같이 준비해요</CardTitle></CardHeader><CardContent><p className="mb-5 text-sm leading-6 text-muted-foreground">날짜와 인원만 정하면 리프트·렌탈·교통 예상 총액과 준비 체크리스트가 만들어지고, 동행자에게 링크로 공유할 수 있어요.</p><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"><Link href={`/plan?resortId=${resort.id}`} className="block"><Button className="w-full justify-between">트립 만들기 <ArrowRight className="h-4 w-4" /></Button></Link><ExternalButton href={resort.liftTicketUrl} label="공식 리프트권" resortId={resort.id} type="lift_ticket" /><ExternalButton href={resort.rentalUrl} label="공식 렌탈" resortId={resort.id} type="rental" /><ExternalButton href={resort.lodgingUrl} label="공식 숙박" resortId={resort.id} type="lodging" /><ExternalButton href={resort.mapLinks.kakao ?? resort.mapLinks.naver} label="외부 지도에서 보기" resortId={resort.id} type="external_map" /></div></CardContent></Card></aside>

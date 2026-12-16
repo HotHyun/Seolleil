@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resorts } from "@/data/resorts";
-import { getBeginnerRows, getDriveTimes, getNearSeoulRows, getResortCompareRows, getTripCostRows, getTripGuideFaq, tripGuides, tripGuideSlugs } from "@/lib/trip-guides";
+import { getBeginnerRows, getDriveTimes, getNearSeoulRows, getResortCompareRows, getTripCostRows, getTripGuideFaq, tripGuides, tripGuideSlugs, tripGuideSlugsForResort } from "@/lib/trip-guides";
 
 describe("trip guides", () => {
   it("adds two lift days and two official rental days, and leaves the total out when rental is unconfirmed", () => {
@@ -23,6 +23,11 @@ describe("trip guides", () => {
     expect(getNearSeoulRows().every((row) => row.minutes! <= 110)).toBe(true);
     expect(getBeginnerRows()).toHaveLength(6);
     expect(getDriveTimes("konjiam").length).toBeGreaterThan(0);
+  });
+
+  it("links a resort only to the guides that list it", () => {
+    expect(tripGuideSlugsForResort("konjiam")).toEqual(["cost", "near-seoul", "beginner", "packing-list"]);
+    expect(tripGuideSlugsForResort("muju")).toEqual(["cost", "packing-list"]);
   });
 
   it("has unique metadata and FAQ text without missing values", () => {

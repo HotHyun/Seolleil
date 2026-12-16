@@ -80,7 +80,8 @@ const shopRates: ShopRates[] = [
     shopId: "vivaldi-boardyoon",
     sourceName: "보드윤 렌탈·패키지 요금",
     sourceUrl: "https://boardyoon.com/theme/home/sub/package_01.php",
-    verificationNote: "업체 요금 페이지. 요금표에 시즌 표기는 없다. 2026-12-14 재확인: 프리미엄 장비 4시간 35,000·5시간 이상 45,000원, 프리미엄 의류 4시간 20,000·5시간 이상 30,000원, 리프트 VAT 별도 4시간 38,000·5시간 40,000·6시간 42,000·7시간 44,000원(주중), 주말 48,000·50,000·52,000·54,000원. 헬멧·고글·보호대 가격은 라이브에서 찾지 못해 11/30 값을 유지한다. 리프트 포함 묶음상품은 라이브 페이지에서 찾지 못해 11/30 운영자 확인 값을 유지한다. 종일권 VAT 별도 주중 55,000·주말 65,000원도 있음.",
+    checkedAt: "2026-12-16",
+    verificationNote: "업체 요금 페이지. 요금표에 시즌 표기는 없다. 2026-12-14 재확인: 프리미엄 장비 4시간 35,000·5시간 이상 45,000원, 프리미엄 의류 4시간 20,000·5시간 이상 30,000원, 리프트 VAT 별도 4시간 38,000·5시간 40,000·6시간 42,000·7시간 44,000원(주중), 주말 48,000·50,000·52,000·54,000원. 헬멧·고글·보호대 가격은 라이브에서 찾지 못해 11/30 값을 유지한다. 2026-12-16 라이브 재확인(보드윤 패키지 페이지): 리프트+장비 또는 의류 주중 4시간 58,000·5시간 65,000·6시간 67,000·7시간 69,000원, 주말 68,000·75,000·77,000·79,000원; 리프트+장비+의류 주중 4시간 73,000·5시간 85,000·6시간 87,000·7시간 89,000원, 주말 83,000·95,000·97,000·99,000원. 3시간권은 라이브 표에 없어 11/30 값을 유지한다. 종일권 VAT 별도 주중 55,000·주말 65,000원도 있음.",
     hours: { short: "3~4시간", long: "5~8시간" },
     equipment: { short: 35000, long: 45000 },
     clothing: { short: 20000, long: 30000 },
@@ -102,8 +103,8 @@ const shopRates: ShopRates[] = [
     },
     liftPackage: packages(
       "리프트+장비 또는 의류, 리프트+장비+의류 예약가. 이용 전날 23:30까지 입금.",
-      [["3h", 51000, 60000], ["4h", 54000, 62000], ["5h", 61000, 70000], ["6h", 63000, 72000], ["7h", 68000, 79000]],
-      [["3h", 66000, 75000], ["4h", 69000, 77000], ["5h", 81000, 90000], ["6h", 83000, 92000], ["7h", 88000, 99000]]
+      [["3h", 51000, 60000], ["4h", 58000, 68000], ["5h", 65000, 75000], ["6h", 67000, 77000], ["7h", 69000, 79000]],
+      [["3h", 66000, 75000], ["4h", 73000, 83000], ["5h", 85000, 95000], ["6h", 87000, 97000], ["7h", 89000, 99000]]
     ),
     memo: "프리미엄 장비·고급 의류 기준. 바이저 헬멧 15,000원."
   },
@@ -379,7 +380,7 @@ export const vivaldiShopUpdates2627: Record<string, ShopUpdate> = {
   }),
   "vivaldi-vision": verified("장비·의류·보호구와 리프트권·묶음상품 가격 확인.", { url: "https://vivaldivision.co.kr/", sourceUrl: "https://vivaldivision.co.kr/lift01/lift02/", phone: "033-434-1948", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트패키지"], lastCheckedAt: "2026-11-30" }),
   "vivaldi-jamesboard": verified("장비·리프트권·묶음상품 가격 확인. 의류는 묶음상품으로만 가격이 있습니다.", { liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "리프트패키지"] }),
-  "vivaldi-boardyoon": verified("장비·의류·보호구와 리프트권·묶음상품 가격 확인. 리프트권 단독 구매가는 부가세를 더한 금액입니다.", { url: "https://boardyoon.com/", sourceUrl: "https://boardyoon.com/theme/home/sub/package_01.php", phone: "010-4644-6443", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트패키지"] }),
+  "vivaldi-boardyoon": verified("장비·의류·보호구와 리프트권·묶음상품 가격 확인. 리프트권 단독 구매가는 부가세를 더한 금액입니다.", { url: "https://boardyoon.com/", sourceUrl: "https://boardyoon.com/theme/home/sub/package_01.php", phone: "010-4644-6443", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트패키지"], lastCheckedAt: "2026-12-16" }),
   "vivaldi-jjijjippong": verified("26/27 장비·의류·보호구와 리프트권 가격 확인.", { url: "https://zzbbong.kr/", sourceUrl: "https://zzbbong.kr/#price", phone: "010-4158-6415", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"] }),
   "vivaldi-kk-15185675": { dataStatus: "verified_25_26", serviceNote: "25/26 리프트권·묶음상품 가격 확인.", lastCheckedAt: "2026-11-30", liftTicketSalesAvailable: true, clothingRentalAvailable: true, pickupAvailable: true, recommendationTags: ["25/26확인", "리프트패키지", "픽업"] },
   "vivaldi-boss": verified("26/27 장비·의류·보호구와 리프트권·묶음상품 가격 확인.", { recommendationTags: ["26/27확인", "픽업", "리프트패키지"] }),

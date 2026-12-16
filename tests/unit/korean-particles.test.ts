@@ -13,6 +13,22 @@ describe("korean particles", () => {
     expect(withTopicParticle("리프트권")).toBe("리프트권은");
   });
 
+  it("picks 는 for vowel-ending resort names (오크밸리은 regression)", () => {
+    expect(withTopicParticle("오크밸리")).toBe("오크밸리는");
+    expect(withTopicParticle("오투")).toBe("오투는");
+    expect(withTopicParticle("비발디")).toBe("비발디는");
+    expect(withTopicParticle("무주")).toBe("무주는");
+    expect(withTopicParticle("알펜시아")).toBe("알펜시아는");
+    expect(withTopicParticle("웰리힐리")).toBe("웰리힐리는");
+    expect(withTopicParticle("에덴밸리")).toBe("에덴밸리는");
+    expect(withTopicParticle("용평")).toBe("용평은");
+    expect(withTopicParticle("하이원")).toBe("하이원은");
+    expect(withTopicParticle("휘닉스")).toBe("휘닉스는");
+    expect(withTopicParticle("엘리시안")).toBe("엘리시안은");
+    expect(withTopicParticle("곤지암")).toBe("곤지암은");
+    expect(withTopicParticle("지산")).toBe("지산은");
+  });
+
   it("picks 을/를 by the final consonant", () => {
     expect(objectParticle("4시간권")).toBe("을");
     expect(objectParticle("교통비")).toBe("를");

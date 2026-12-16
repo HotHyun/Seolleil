@@ -16,7 +16,7 @@ import { liftSlotOptions, sellableLiftSlot } from "@/lib/lift-slots";
 import { resolveLiftPrice } from "@/lib/pricing";
 import type { TimeSlot } from "@/lib/types";
 import { cn, formatCurrency } from "@/lib/utils";
-import { instrumentalParticle, objectParticle } from "@/lib/korean-particles";
+import { instrumentalParticle, objectParticle, withTopicParticle } from "@/lib/korean-particles";
 import { normalizeTransportType } from "@/lib/transport";
 import { currentPathWithSearch, readPendingTripDraft } from "@/lib/pending-trip-draft";
 
@@ -237,7 +237,7 @@ export function TripBuilderForm({
               <Field label="방문 날짜">
                 <DatePicker name="visitDate" required min={earliestSelectableDate(selectedResort?.id)} value={visitDate || draftValue("visitDate", "")} onValueChange={value => { setVisitDate(value); if (endDate && endDate <= value) setEndDate(""); }} ariaLabel="여행 방문 날짜" />
               </Field>
-              {selectedResort && getSeasonOpening(selectedResort.id) ? <p className="-mt-2 text-xs leading-5 text-muted-foreground" data-testid="open-date-hint">{selectedResort.name}은 {formatOpenDate(getSeasonOpening(selectedResort.id)!.openDate)}부터 {getSeasonOpening(selectedResort.id)!.status === "official" ? "운영해요" : "운영할 예정이에요(변경될 수 있어요)"}. 이전 날짜는 고를 수 없습니다.</p> : null}
+              {selectedResort && getSeasonOpening(selectedResort.id) ? <p className="-mt-2 text-xs leading-5 text-muted-foreground" data-testid="open-date-hint">{withTopicParticle(selectedResort.name)} {formatOpenDate(getSeasonOpening(selectedResort.id)!.openDate)}부터 {getSeasonOpening(selectedResort.id)!.status === "official" ? "운영해요" : "운영할 예정이에요(변경될 수 있어요)"}. 이전 날짜는 고를 수 없습니다.</p> : null}
               <Field label="이동 계산 기준 지역">
                 <div className="grid gap-2">
                   <SelectField

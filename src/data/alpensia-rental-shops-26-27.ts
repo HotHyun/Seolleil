@@ -136,6 +136,9 @@ export const alpensiaShopRentalRules2627: RentalPriceRule[] = buildShopRentalRul
 const verified = verifiedShop(checkedAt);
 
 export const alpensiaShopUpdates2627: Record<string, ShopUpdate> = {
+  "alpensia-official-rental": verified("공식 26/27 장비·의류 렌탈 요금 확인(2026-12-14 재확인). 장비 4시간·야간 32,000원·7시간·주간 40,000원, 의류 set 20,000원·30,000원, 헬멧 5,000원.", {
+    sourceUrl: "https://www.alpensia.com/ski/use-cost-rental.do", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
+  }),
   "alpensia-beaver": {
     dataStatus: "verified_25_26",
     serviceNote: "비버네렌탈샵 공식 사이트 요금표 기준(2026-12-14 라이브 재확인, 가격 일치). 26/27 표기가 없어 참고가로 분류했습니다. 장비·의류·리프트 및 리프트 묶음 가격을 확인했습니다.",

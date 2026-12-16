@@ -2,7 +2,9 @@ import type { TripInput } from "@/lib/types";
 
 export function tripInput(overrides: Partial<TripInput> = {}): TripInput {
   return {
-    visitDate: "2026-01-10",
+    // 26/27 시즌 중 토요일. 이전 기본값 2026-01-10은 25/26 시즌 날짜라
+    // 26/27 개장일 이전이 되어 추천 하드필터에서 운영 스키장이 남지 않았다.
+    visitDate: "2027-01-09",
     departureLocation: "seoul-gangnam",
     peopleCount: 2,
     tripDuration: "same_day",

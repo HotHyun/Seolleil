@@ -53,6 +53,9 @@ export const oakvalleyShopRentalRules2627: RentalPriceRule[] = buildShopRentalRu
 const verified = verifiedShop(checkedAt);
 
 export const oakvalleyShopUpdates2627: Record<string, ShopUpdate> = {
+  "oakvalley-official-rental": verified("공식 26/27 장비 렌탈 요금 확인(2026-12-14 재확인). 단일 4시간 28,000원·복합 주간 8시간 35,000원. 의류 렌탈 가격은 공식 페이지에 없어요.", {
+    sourceUrl: "https://oakvalley.co.kr/ski/introduction/charge-info", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
+  }),
   "oakvalley-advance": verified("26/27 장비·의류·보호구 가격과 1타임 리프트권 가격 확인.", { url: "https://smartstore.naver.com/junjinski", sourceUrl: "https://smartstore.naver.com/junjinski", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트권"] }),
   "oakvalley-kang-pro": verified("26/27 장비·의류·보호구 가격 확인.", { url: "https://smartstore.naver.com/kangproshop", sourceUrl: "https://smartstore.naver.com/kangproshop", clothingRentalAvailable: true, recommendationTags: ["26/27확인", "의류"] })
 };

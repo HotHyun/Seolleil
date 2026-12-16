@@ -43,13 +43,15 @@ pnpm install
 pnpm typecheck
 pnpm test
 pnpm data:validate
-pnpm cf:deploy
+pnpm cf:deploy:dev     # dev (korean-ski-dev / dev.seolleil.com)
+pnpm cf:deploy:prod    # prod (korean-ski / seolleil.com)
 ```
 
 - Routine validation is `pnpm typecheck`, `pnpm lint` (0 errors), and `pnpm test`.
 - Do not run `pnpm build` routinely. Do not start `pnpm dev` for OCI-agent UI verification.
 - Firestore is schemaless; there is no schema migration command.
-- `pnpm cf:deploy` deploys the application and requires explicit user authorization.
+- `pnpm cf:deploy:dev` / `pnpm cf:deploy:prod` deploy the application and require explicit user authorization. The bare `pnpm cf:deploy` is a production alias; prefer the explicit `:dev` / `:prod` form. Environments are documented in `docs/product/environments.md`.
+- CI has no build step (GitHub free-minutes limit). Verify builds locally before pushing, and at main merge.
 
 ## Tests And Deployment Verification
 

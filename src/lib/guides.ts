@@ -84,12 +84,35 @@ export type RentalGuideRow = {
   priceLabel?: string;
   listPrice?: number;
   confidence?: PriceConfidence;
+  /** 시작가가 속한 시즌. 26/27 규칙이 없어 25/26 규칙에서 가져온 경우 "2025-2026"이다. */
+  season?: string;
+  seasonLabel?: string;
   needsRecheck: boolean;
   url?: string;
   mapUrl?: string;
 };
 
-/** 샵의 장비·패키지 시작가. 26/27 규칙이 있으면 지난 시즌 가격은 섞지 않는다. */
+/** 지산처럼 공식 가격이 아직 공개되지 않은 경우, 가이드 주제별 안내 문구. */
+export function getGuideTopicNote(resortId: string, topic: GuideTopic): string | undefined {
+  if (resortId === "jisan" && topic === "rental-prices") {
+    return "지산 공식 렌탈 요금은 아직 공개되지 않았어요. 공식 종합요금안내 페이지가 2026-12-14 확인 시 열리지 않아 26/27 공식 렌탈 가격을 확인하지 못했어요. 우대 할인 안내도 공식 할인 페이지가 열리지 않아 등록하지 않았어요. 공식 가격이 게시되면 안내할게요.";
+  }
+  if (resortId === "jisan" && topic === "rental-shops") {
+    return "지산 공식 렌탈 요금은 아직 공개되지 않았어요. 아래 가격은 외부 렌탈샵에서 확인한 값이에요.";
+  }
+  return undefined;
+}
+
+// 라이브 가격표와 값이 달라 HotHyun 확인 대기 중인 샵. "확인대기" 태그가 보류의
+// 표시다. 태그가 4번째 이후라 카드에서 잘릴 수 있으니, 보류 여부는 태그 목록이
+// 아니라 이 함수로 따로 확인한다.
+export function isRentalShopOnHold(shop: { recommendationTags?: string[] }): boolean {
+  return shop.recommendationTags?.includes("확인대기") ?? false;
+}
+
+/** 샵의 장비·패키지 시작가. 26/27 규칙이 있으면 지난 시즌 가격은 섞지 않는다.
+ * 26/27 규칙이 없어 25/26 규칙에서 가져온 경우 season이 "2025-2026"이라
+ * 지난 시즌 참고가라는 것을 표시할 수 있다. */
 export function getShopStartingPrice(shopId: string) {
   const shopRules = rentalPriceRules.filter((rule) => rule.rentalShopId === shopId && (rule.representativePrice ?? rule.priceMin) !== undefined);
   const rentalOnly = shopRules.filter((rule) => rule.itemType === "equipment" || rule.itemType === "equipment_clothing_package");
@@ -100,7 +123,8 @@ export function getShopStartingPrice(shopId: string) {
   if (!rules.length) return undefined;
   const best = rules.reduce((min, rule) => ((rule.representativePrice ?? rule.priceMin ?? Infinity) < (min.representativePrice ?? min.priceMin ?? Infinity) ? rule : min));
   const confidence = rules.reduce<PriceConfidence>((worst, rule) => (confidenceRank[rule.confidence] > confidenceRank[worst] ? rule.confidence : worst), "confirmed");
-  return { price: best.representativePrice ?? best.priceMin, listPrice: best.listPrice, label: best.label, confidence };
+  const season = rules[0]?.season ?? CURRENT_SEASON;
+  return { price: best.representativePrice ?? best.priceMin, listPrice: best.listPrice, label: best.label, confidence, season, seasonLabel: seasonLabel(season) };
 }
 
 export function getRentalGuideRows(resortId: string): RentalGuideRow[] {
@@ -119,7 +143,9 @@ export function getRentalGuideRows(resortId: string): RentalGuideRow[] {
         priceLabel: price?.label,
         listPrice: price?.listPrice,
         confidence: price?.confidence,
-        needsRecheck: shop.dataStatus === "historical_needs_recheck",
+        season: price?.season,
+        seasonLabel: price?.seasonLabel,
+        needsRecheck: shop.dataStatus === "historical_needs_recheck" || isRentalShopOnHold(shop),
         url: shop.url,
         mapUrl: shop.mapLinks?.kakao ?? shop.mapLinks?.naver
       };

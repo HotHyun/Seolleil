@@ -173,7 +173,9 @@ describe("pricing", () => {
   });
 
   it("labels 25/26 shuttle fares as reference prices on 26/27 dates", () => {
-    const found = resorts.flatMap(resort => getSkiShuttleRoutes(resort.id).map(route => ({ resort, route })))
+    // 지난 시즌(25/26) 노선을 26/27 방문일에 쓰면 참고가로 표시한다.
+    // 26/27 노선은 26/27 날짜에 확정가로 표시돼야 한다.
+    const found = resorts.flatMap(resort => getSkiShuttleRoutes(resort.id, "25/26").map(route => ({ resort, route })))
       .find(({ resort, route }) => {
         const estimate = estimateTripCost(resort, tripInput({ visitDate: "2026-01-20", transportType: "public_transit" }), undefined, route);
         return estimate.items.find(item => item.key === "transport")?.confidence === "confirmed";
@@ -229,14 +231,15 @@ describe("pricing", () => {
 
   it("uses a selected shuttle's structured round-trip fare instead of the generic estimate", () => {
     const jisan = resorts.find((resort) => resort.id === "jisan")!;
-    const route = getSkiShuttleRoutes("jisan")[0];
-    const estimate = estimateTripCost(jisan, tripInput({ transportType: "shuttle", peopleCount: 3 }), undefined, route);
+    const route = getSkiShuttleRoutes("jisan", "25/26")[0];
+    // 25/26 노선을 검증하므로 방문 날짜도 25/26 시즌으로 맞춘다.
+    const estimate = estimateTripCost(jisan, tripInput({ visitDate: "2026-01-10", transportType: "shuttle", peopleCount: 3 }), undefined, route);
     expect(estimate.items.find(item => item.key === "transport")).toMatchObject({ label: "셔틀 왕복 비용", representative: 114000, confidence: "confirmed", sourceName: "투어윈도우글로벌" });
   });
 
   it("applies Jisan's round-trip discount across direction-specific routes", () => {
     const jisan = resorts.find((resort) => resort.id === "jisan")!;
-    const routes = getSkiShuttleRoutes("jisan");
+    const routes = getSkiShuttleRoutes("jisan", "25/26");
     const outbound = routes.find(route => route.id === "jisan-cityhall")!;
     const returning = routes.find(route => route.id === "jisan-return-cityhall-1800")!;
     const plan: TripSkiPlan = { version: 2, days: [createEmptySkiDay("2026-01-17")], lodgingNights: [], transportLegs: [
@@ -248,16 +251,19 @@ describe("pricing", () => {
   });
 
   it("keeps a confirmed zero cost for a selected free resort shuttle", () => {
-    const o2 = resorts.find((resort) => resort.id === "o2")!;
-    const route = getSkiShuttleRoutes("o2")[0];
-    expect(estimateTransportCost(o2, tripInput({ transportType: "shuttle" }), route)).toMatchObject({ label: "무료 셔틀", representative: 0, min: 0, max: 0, confidence: "confirmed" });
+    // 오투는 26/27에 요금 미표기(unknown)가 돼 무료 확정 대상이 아니다.
+    // 같은 의도(무료 확정 셔틀 0원)는 26/27에도 무료가 확인된 알펜시아
+    // 진부역 셔틀로 검증한다.
+    const alpensia = resorts.find((resort) => resort.id === "alpensia")!;
+    const route = getSkiShuttleRoutes("alpensia", "26/27").find(item => item.id === "alpensia-jinbu-1100-26-27")!;
+    expect(estimateTransportCost(alpensia, tripInput({ transportType: "shuttle" }), route)).toMatchObject({ label: "무료 셔틀", representative: 0, min: 0, max: 0, confidence: "confirmed" });
   });
 
   it("adds Muju's city-specific one-way fares across separate direction routes", () => {
     const muju = resorts.find((resort) => resort.id === "muju")!;
-    const routes = getSkiShuttleRoutes("muju");
-    const outbound = routes.find(route => route.id === "muju-mujuro-early")!;
-    const returning = routes.find(route => route.id === "muju-mujuro-return-1630")!;
+    const routes = getSkiShuttleRoutes("muju", "26/27");
+    const outbound = routes.find(route => route.id === "muju-mujuro-early-26-27")!;
+    const returning = routes.find(route => route.id === "muju-mujuro-return-1630-26-27")!;
     const outboundStop = outbound.stops.find(stop => stop.city === "군산")!;
     const returnStop = returning.stops.find(stop => stop.city === "군산")!;
     const plan: TripSkiPlan = { version: 2, days: [createEmptySkiDay("2026-01-17")], lodgingNights: [], transportLegs: [
@@ -270,35 +276,37 @@ describe("pricing", () => {
 
   it("counts one shared season pass across direction-specific Phoenix routes", () => {
     const phoenix = resorts.find((resort) => resort.id === "phoenix")!;
-    const routes = getSkiShuttleRoutes("phoenix");
-    const outbound = routes.find(route => route.id === "phoenix-kd-sadang")!;
-    const returning = routes.find(route => route.id === "phoenix-return-1700-central")!;
+    const routes = getSkiShuttleRoutes("phoenix", "26/27");
+    const outbound = routes.find(route => route.id === "phoenix-kd-sadang-26-27")!;
+    const returning = routes.find(route => route.id === "phoenix-return-1700-central-26-27")!;
     const plan: TripSkiPlan = { version: 2, days: [createEmptySkiDay("2026-01-17")], lodgingNights: [], transportLegs: [
       { direction: "outbound", date: "2026-01-17", transportType: "shuttle", shuttleRouteId: outbound.id, shuttleStopId: outbound.stops[0].id },
       { direction: "return", date: "2026-01-17", transportType: "shuttle", shuttleRouteId: returning.id, shuttleStopId: returning.stops[0].id }
     ] };
 
-    expect(estimateTransportPlanCost(phoenix, tripInput({ transportType: "shuttle", peopleCount: 3 }), plan)).toMatchObject({ label: "셔틀 교통시즌권", representative: 825000, confidence: "confirmed" });
+    expect(estimateTransportPlanCost(phoenix, tripInput({ transportType: "shuttle", peopleCount: 3 }), plan)).toMatchObject({ label: "셔틀 교통시즌권", representative: 870000, confidence: "confirmed" });
   });
 
   it("counts Alpensia's direction-specific direct routes as one round-trip product", () => {
     const alpensia = resorts.find((resort) => resort.id === "alpensia")!;
-    const routes = getSkiShuttleRoutes("alpensia");
-    const outbound = routes.find(route => route.id === "alpensia-kd-myeongdong")!;
-    const returning = routes.find(route => route.id === "alpensia-kd-return-1310")!;
+    // 명동 직행선은 26/27에 교통시즌권(305,000원)이 붙어 왕복 요금 분기가
+    // 타지 않으므로, 왕복 상품 분기는 시즌권이 없는 인천공항 직행선으로 검증한다.
+    const routes = getSkiShuttleRoutes("alpensia", "26/27");
+    const outbound = routes.find(route => route.id === "alpensia-kd-airport-26-27")!;
+    const returning = routes.find(route => route.id === "alpensia-return-1010-airport-26-27")!;
     const plan: TripSkiPlan = { version: 2, days: [createEmptySkiDay("2026-01-17")], lodgingNights: [], transportLegs: [
       { direction: "outbound", date: "2026-01-17", transportType: "shuttle", shuttleRouteId: outbound.id, shuttleStopId: outbound.stops[0].id },
       { direction: "return", date: "2026-01-17", transportType: "shuttle", shuttleRouteId: returning.id, shuttleStopId: returning.stops[0].id }
     ] };
 
-    expect(estimateTransportPlanCost(alpensia, tripInput({ transportType: "shuttle", peopleCount: 2 }), plan)).toMatchObject({ label: "셔틀 왕복 비용", representative: 68000, confidence: "confirmed", sourceName: "경기대원고속관광" });
+    expect(estimateTransportPlanCost(alpensia, tripInput({ transportType: "shuttle", peopleCount: 2 }), plan)).toMatchObject({ label: "셔틀 왕복 비용", representative: 160000, confidence: "confirmed", sourceName: "경기대원고속관광" });
   });
 
   it("adds Vivaldi foreign shuttle one-way fares across separate direction routes", () => {
     const vivaldi = resorts.find((resort) => resort.id === "vivaldi")!;
-    const routes = getSkiShuttleRoutes("vivaldi");
-    const outbound = routes.find(route => route.id === "vivaldi-hongdae")!;
-    const returning = routes.find(route => route.id === "vivaldi-foreign-return-1700-hongdae")!;
+    const routes = getSkiShuttleRoutes("vivaldi", "26/27");
+    const outbound = routes.find(route => route.id === "vivaldi-foreign-hongdae-0630-26-27")!;
+    const returning = routes.find(route => route.id === "vivaldi-foreign-return-1700-hongdae-26-27")!;
     const plan: TripSkiPlan = { version: 2, days: [createEmptySkiDay("2026-01-17")], lodgingNights: [], transportLegs: [
       { direction: "outbound", date: "2026-01-17", transportType: "shuttle", shuttleRouteId: outbound.id, shuttleStopId: outbound.stops[0].id },
       { direction: "return", date: "2026-01-17", transportType: "shuttle", shuttleRouteId: returning.id, shuttleStopId: returning.stops[0].id }

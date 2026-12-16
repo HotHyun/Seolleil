@@ -3,11 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "tsx scripts/with-env.ts --env development --require-secrets next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "env:check": "tsx scripts/check-env.ts",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
@@ -17,9 +18,14 @@
     "test:e2e:production": "E2E_BASE_URL=https://seolleil.com E2E_ALLOW_PRODUCTION_WRITES=1 playwright test tests/e2e/production-regression.spec.ts",
     "test:e2e:ui": "playwright test --ui",
     "test:all": "pnpm typecheck && pnpm test && pnpm test:e2e",
-    "cf:build": "tsx scripts/with-env.ts opennextjs-cloudflare build",
-    "cf:preview": "pnpm cf:build && tsx scripts/with-env.ts wrangler dev",
-    "cf:deploy": "tsx scripts/with-env.ts opennextjs-cloudflare build && tsx scripts/with-env.ts opennextjs-cloudflare deploy",
+    "cf:build": "tsx scripts/with-env.ts --env production opennextjs-cloudflare build",
+    "cf:build:dev": "tsx scripts/with-env.ts --env development opennextjs-cloudflare build",
+    "cf:build:prod": "tsx scripts/with-env.ts --env production opennextjs-cloudflare build",
+    "cf:preview": "pnpm cf:build:prod && tsx scripts/with-env.ts --env production wrangler dev",
+    "cf:preview:dev": "pnpm cf:build:dev && tsx scripts/with-env.ts --env development --require-secrets wrangler dev --env development",
+    "cf:deploy": "tsx scripts/with-env.ts --env production opennextjs-cloudflare build && tsx scripts/with-env.ts --env production opennextjs-cloudflare deploy --env production",
+    "cf:deploy:dev": "tsx scripts/with-env.ts --env development opennextjs-cloudflare build && tsx scripts/with-env.ts --env development opennextjs-cloudflare deploy --env development",
+    "cf:deploy:prod": "tsx scripts/with-env.ts --env production opennextjs-cloudflare build && tsx scripts/with-env.ts --env production opennextjs-cloudflare deploy --env production",
     "cf:typegen": "wrangler types --env-interface CloudflareEnv src/types/cloudflare-env.d.ts",
     "data:validate": "tsx scripts/validate-static-data.ts",
     "data:report": "tsx scripts/report-static-data.ts",
@@ -63,9 +69,13 @@
     "tsx": "^4.20.6",
     "typescript": "^5.7.2",
     "vitest": "^3.2.4",
-    "wrangler": "^4.153.0"
+    "wrangler": "^4.173.1"
   },
   "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=9.15.0"
+  },
   "pnpm": {
     "overrides": {
       "postcss": ">=8.5.23",

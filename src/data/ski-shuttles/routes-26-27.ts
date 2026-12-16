@@ -1735,8 +1735,9 @@ const alpensiaJinbuRoutes2627: SkiShuttleRoute[] = [
 // Times are identical to 25/26 (09:00 / 12:55 outbound, 12:45 / 21:50 return),
 // but the page carries NO 26/27 label, no season dates and no fare/free wording
 // — included by HotHyun's decision as the Vivaldi Rideus / Alpensia Jinbu
-// exception, with the caveat recorded here. Free fare is unconfirmed on the
-// page (25/26 was free). Night operation is confirmed by the resort notice
+// exception, with the caveat recorded here. Fare is modeled as "unknown":
+// the page never says free (25/26 was free), so no 0-won fare is shown or
+// charged. Night operation is confirmed by the resort notice
 // ("2627시즌 야간개장 안내": from 2026-12-18, every Fri/Sat/eve of holidays,
 // 18:00–21:30). The intra-resort circulator (콘도 ↔ 스키장) on the same table
 // was NOT included (no 25/26 baseline; HotHyun chose the station link only) —
@@ -1757,8 +1758,8 @@ const o2Routes2627: SkiShuttleRoute[] = [
     operationNote: "태백역 09:00 출발 · 26/27 라벨 미표기 (2026-12-15 확인) · 시간 25/26과 동일 · 교통·기상에 따라 약 5분 변동 가능 · 출발 5분 전 대기",
     arrivalName: "오투리조트 스키하우스",
     directions: ["outbound"],
-    priceLabel: "무료 구내셔틀",
-    fare: { type: "free", roundTripAdult: 0, note: "무료 여부 페이지 미표기 (2026-12-15 확인) · 25/26 무료 구내셔틀" },
+    priceLabel: "요금 미표기(구내셔틀)",
+    fare: { type: "unknown", note: "요금 미표기 (2026-12-15 확인) · 25/26 무료 구내셔틀" },
     service: { period: o2Period, days: "동계 운영일", bookingRequirement: "교통·기상에 따라 약 5분 변동 가능 · 출발 5분 전 대기" },
     bookingUrl: o2Url,
     sourceUrl: o2Url,
@@ -1777,8 +1778,8 @@ const o2Routes2627: SkiShuttleRoute[] = [
     operationNote: "태백역 12:55 출발 · 26/27 라벨 미표기 (2026-12-15 확인) · 시간 25/26과 동일 · 교통·기상에 따라 약 5분 변동 가능 · 출발 5분 전 대기",
     arrivalName: "오투리조트 스키하우스",
     directions: ["outbound"],
-    priceLabel: "무료 구내셔틀",
-    fare: { type: "free", roundTripAdult: 0, note: "무료 여부 페이지 미표기 (2026-12-15 확인) · 25/26 무료 구내셔틀" },
+    priceLabel: "요금 미표기(구내셔틀)",
+    fare: { type: "unknown", note: "요금 미표기 (2026-12-15 확인) · 25/26 무료 구내셔틀" },
     service: { period: o2Period, days: "동계 운영일", bookingRequirement: "교통·기상에 따라 약 5분 변동 가능 · 출발 5분 전 대기" },
     bookingUrl: o2Url,
     sourceUrl: o2Url,
@@ -1799,8 +1800,8 @@ const o2Routes2627: SkiShuttleRoute[] = [
     directions: ["return"],
     returnTime: "12:45",
     returnService: { departureName: "오투리조트 스키하우스 정문앞 도로변", departureTime: "12:45", stopOrder: "same_stops", note: "동계 운영일 · 교통·기상에 따라 약 5분 변동 가능" },
-    priceLabel: "무료 구내셔틀",
-    fare: { type: "free", roundTripAdult: 0, note: "무료 여부 페이지 미표기 (2026-12-15 확인) · 25/26 무료 구내셔틀" },
+    priceLabel: "요금 미표기(구내셔틀)",
+    fare: { type: "unknown", note: "요금 미표기 (2026-12-15 확인) · 25/26 무료 구내셔틀" },
     service: { period: o2Period, days: "동계 운영일", bookingRequirement: "교통·기상에 따라 약 5분 변동 가능 · 출발 5분 전 대기" },
     bookingUrl: o2Url,
     sourceUrl: o2Url,
@@ -1821,8 +1822,8 @@ const o2Routes2627: SkiShuttleRoute[] = [
     directions: ["return"],
     returnTime: "21:50",
     returnService: { departureName: "오투리조트 스키하우스 정문앞 도로변", departureTime: "21:50", stopOrder: "same_stops", note: "야간 스키 운영일만 · 교통·기상에 따라 약 5분 변동 가능" },
-    priceLabel: "무료 구내셔틀",
-    fare: { type: "free", roundTripAdult: 0, note: "무료 여부 페이지 미표기 (2026-12-15 확인) · 25/26 무료 구내셔틀" },
+    priceLabel: "요금 미표기(구내셔틀)",
+    fare: { type: "unknown", note: "요금 미표기 (2026-12-15 확인) · 25/26 무료 구내셔틀" },
     service: { period: o2Period, days: "야간 스키 운영일만", bookingRequirement: "출발 5분 전 대기 · 당일 야간 스키 운영 여부 확인" },
     bookingUrl: o2Url,
     sourceUrl: o2Url,

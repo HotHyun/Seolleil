@@ -13,6 +13,7 @@ import { Field, Input } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { announceTripCostPreview } from "@/components/trip/trip-cost-events";
+import { CostWarningBadge, CostWarningNote } from "@/components/trip/cost-warning";
 import { summarizeBudget } from "@/lib/trip-cost-summary";
 import { calculateTripBudget, type TripBudgetState, type TripExpenseCategory } from "@/lib/trip-budget";
 import type { CostEstimate } from "@/lib/types";
@@ -173,6 +174,14 @@ function BudgetHero({ totals, summary, splitCount, onSplitChange }: { totals: Re
     ...(totals.extrasTotal > 0 ? [{ key: "extras", label: "추가 비용", amount: totals.extrasTotal, confidence: "confirmed" as const }] : [])
   ];
   const sum = rows.reduce((acc, row) => acc + row.amount, 0);
+  // 총액이 확정가가 아닐 때 배지를 띄운다. 가격이 아예 없는 항목, 25/26 참고가
+  // 항목뿐 아니라 추정치 항목도 포함한다. 사용자가 금액을 직접 확정(덮어쓰기)한
+  // 항목은 calculateTripBudget에서 confidence가 "confirmed"가 되어 배지
+  // 대상에서 빠진다. 즉 이 배지는 가격 데이터의 불확실성을 알리는 것이고,
+  // summary의 확정/예상 금액(사용자 확정 여부)과는 다른 기준이다.
+  // summarizeBudget이 같은 기준으로 costWarning을 함께 계산하므로,
+  // 개요 화면의 총액 바·대시보드 배너와 같은 경고가 뜬다.
+  const costWarning = summary.costWarning;
   return (
     <section aria-label="비용 요약" data-testid="budget-hero" className="rounded-2xl bg-foreground p-5 text-background">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
@@ -182,7 +191,9 @@ function BudgetHero({ totals, summary, splitCount, onSplitChange }: { totals: Re
       <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1"><ConfidenceDot confidence="confirmed" />확정 {formatCurrency(summary.confirmedAmount)}</span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1"><ConfidenceDot confidence="estimated" />예상 {formatCurrency(summary.estimatedAmount)}</span>
+        <CostWarningBadge warning={costWarning} tone="dark" />
       </div>
+      {costWarning.kind ? <div className="mt-3"><CostWarningNote warning={costWarning} tone="dark" /></div> : null}
       {sum > 0 ? <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-background/15" role="img" aria-label={rows.map(row => `${row.label} ${formatCurrency(row.amount)}`).join(", ")}>
         {rows.filter(row => row.amount > 0).map((row, index) => <span key={row.key} className={segmentColors[index % segmentColors.length]} style={{ width: `${(row.amount / sum) * 100}%` }} />)}
       </div> : null}

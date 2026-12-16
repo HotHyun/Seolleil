@@ -9,6 +9,9 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS",
   },
+  // Top-level vars are the production values. They stay prod-safe: a bare
+  // `wrangler deploy` (no --env) deploys production. Environment vars below
+  // override these for that environment only.
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://seolleil.com",
     "NEXT_PUBLIC_FIREBASE_API_KEY": "AIzaSyAfL_G6wHT3KLLQszuYZnNp69fcr139syg",
@@ -25,6 +28,56 @@
     "SENTRY_ENVIRONMENT": "production",
     "NEXT_PUBLIC_SENTRY_ENVIRONMENT": "production",
     "NEXT_PUBLIC_UMAMI_WEBSITE_ID": "2c429146-5854-4245-b6d5-88aa9e7d32c5",
-    "NEXT_PUBLIC_UMAMI_SCRIPT_URL": "https://umami.hothyun.com/script.js"
+    "NEXT_PUBLIC_UMAMI_SCRIPT_URL": "https://umami.hothyun.com/script.js",
+  },
+  "env": {
+    "production": {
+      "name": "korean-ski",
+      "vars": {
+        "NEXT_PUBLIC_SITE_URL": "https://seolleil.com",
+        "NEXT_PUBLIC_FIREBASE_API_KEY": "AIzaSyAfL_G6wHT3KLLQszuYZnNp69fcr139syg",
+        "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN": "korean-ski.firebaseapp.com",
+        "NEXT_PUBLIC_FIREBASE_PROJECT_ID": "korean-ski",
+        "NEXT_PUBLIC_FIREBASE_APP_ID": "1:1060420779079:web:595fd888cc7095f1d44562",
+        "FIREBASE_PROJECT_ID": "korean-ski",
+        "FIREBASE_TRIPS_COLLECTION": "trips",
+        "FIREBASE_TRIP_TASKS_COLLECTION": "trip_tasks",
+        "FIREBASE_ANALYTICS_EVENTS_COLLECTION": "analytics_events",
+        "FIREBASE_TRIP_SHARE_LINKS_COLLECTION": "trip_share_links",
+        "FIREBASE_TRIP_MEMBERSHIPS_COLLECTION": "trip_memberships",
+        "FIREBASE_TRIP_TEAMS_COLLECTION": "trip_teams",
+        "SENTRY_ENVIRONMENT": "production",
+        "NEXT_PUBLIC_SENTRY_ENVIRONMENT": "production",
+        "NEXT_PUBLIC_UMAMI_WEBSITE_ID": "2c429146-5854-4245-b6d5-88aa9e7d32c5",
+        "NEXT_PUBLIC_UMAMI_SCRIPT_URL": "https://umami.hothyun.com/script.js",
+      },
+    },
+    "development": {
+      "name": "korean-ski-dev",
+      "vars": {
+        "NEXT_PUBLIC_SITE_URL": "https://dev.seolleil.com",
+        // TODO(HotHyun): fill from Firebase Console > korean-ski-dev > Project
+        // settings > Your apps (web app). Do NOT copy the production values.
+        // `pnpm env:check --env development` fails while these placeholders
+        // remain, so a dev deploy cannot go out with them by accident.
+        "NEXT_PUBLIC_FIREBASE_API_KEY": "AIzaSyB4Md5pT8eIYXZLaCrylQgRQimtOF8IkvI",
+        "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN": "korean-ski-dev.firebaseapp.com",
+        "NEXT_PUBLIC_FIREBASE_PROJECT_ID": "korean-ski-dev",
+        "NEXT_PUBLIC_FIREBASE_APP_ID": "1:214592042022:web:b49671bd4d5d1815bd22e7",
+        "FIREBASE_PROJECT_ID": "korean-ski-dev",
+        "FIREBASE_TRIPS_COLLECTION": "trips",
+        "FIREBASE_TRIP_TASKS_COLLECTION": "trip_tasks",
+        "FIREBASE_ANALYTICS_EVENTS_COLLECTION": "analytics_events",
+        "FIREBASE_TRIP_SHARE_LINKS_COLLECTION": "trip_share_links",
+        "FIREBASE_TRIP_MEMBERSHIPS_COLLECTION": "trip_memberships",
+        "FIREBASE_TRIP_TEAMS_COLLECTION": "trip_teams",
+        "SENTRY_ENVIRONMENT": "development",
+        "NEXT_PUBLIC_SENTRY_ENVIRONMENT": "development",
+        // Empty on purpose: dev traffic must not pollute production analytics.
+        // Fill with a separate Umami website ID when one exists.
+        "NEXT_PUBLIC_UMAMI_WEBSITE_ID": "",
+        "NEXT_PUBLIC_UMAMI_SCRIPT_URL": "https://umami.hothyun.com/script.js",
+      },
+    },
   },
 }

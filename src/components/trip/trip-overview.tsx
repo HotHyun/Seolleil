@@ -1,5 +1,6 @@
 import { ConfidenceBadge, confidenceMeta } from "@/components/confidence-badge";
 import { ExternalLink, MapPinned } from "lucide-react";
+import { CostWarningBadge, CostWarningNote } from "@/components/trip/cost-warning";
 import { AnalyticsLink } from "@/components/analytics-link";
 import { PriceContextBanner } from "@/components/price-context-banner";
 import { StatusBadge } from "@/components/status-badge";
@@ -9,6 +10,7 @@ import { rentalPriceRules } from "@/data/prices";
 import { getRentalShopsForResort, getResort } from "@/data/resorts";
 import { getSkiShuttleRoutes, isConfirmedShuttleRoute } from "@/data/ski-shuttles";
 import { computeCurrentTripCost, type CostableTrip } from "@/lib/trip-current-cost";
+import { getCostWarning } from "@/lib/trip-cost-summary";
 import type { CostEstimate, CostItem } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 
@@ -27,7 +29,9 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
   const displayCost = currentCost ?? cost;
   const priceChanged =
     cost && currentCost && Math.abs(currentCost.representative - cost.representative) >= 1000;
-  const usesReferencePrice = Boolean(displayCost?.items.some(item => item.referenceSeason));
+  // 총액이 확정가가 아닐 때 총액 옆에 알린다. 가격이 아예 없어 합계에서 빠진
+  // 항목만 보던 기존 조건은 25/26 참고가로 합산한 항목을 세지 않았다.
+  const costWarning = getCostWarning(displayCost?.items ?? []);
   const rentalShop = rentalOption?.rentalShopId
     ? getRentalShopsForResort(trip.resortId).find((shop) => shop.id === rentalOption.rentalShopId)
     : undefined;
@@ -42,18 +46,17 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
         {displayCost ? (
           <>
             <div className="rounded-lg border bg-white/7 p-4">
-              <div className="text-xs font-semibold text-muted-foreground">예상 총액</div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="text-xs font-semibold text-muted-foreground">예상 총액</div>
+                <CostWarningBadge warning={costWarning} />
+              </div>
               <div className="mt-1 text-2xl font-semibold">
                 {formatCurrency(displayCost.min)} ~ {formatCurrency(displayCost.max)}
               </div>
               <div className="mt-1 text-xs font-semibold text-muted-foreground">
                 대표 {formatCurrency(displayCost.representative)} · {confidenceMeta[displayCost.confidence].label}
               </div>
-              {usesReferencePrice ? (
-                <div className="mt-2 rounded-md bg-muted/60 px-3 py-2 text-xs font-semibold text-foreground">
-                  26/27 공식 가격이 아직 없는 항목은 25/26 가격을 참고가로 합산했어요. 공식 가격이 게시되면 이 트립 금액도 자동으로 바뀌어요.
-                </div>
-              ) : null}
+              {costWarning.kind ? <div className="mt-2"><CostWarningNote warning={costWarning} /></div> : null}
               {priceChanged && cost && currentCost ? (
                 <div className="mt-2 rounded-md bg-muted/60 px-3 py-2 text-xs font-semibold text-foreground">
                   가격이 업데이트됐어요. 저장 당시 대표 {formatCurrency(cost.representative)} → 지금 대표 {formatCurrency(currentCost.representative)}

@@ -4,7 +4,9 @@ export default defineConfig({
   test: {
     environment: "node",
     globals: true,
-    include: ["tests/**/*.{test,spec}.ts"],
+    // JSX 렌더링 테스트(.tsx)도 실행한다. 컴포넌트를 createElement로
+    // 호출하면 children prop 타입이 안 맞아 Next 빌드 타입 체크가 깨진다.
+    include: ["tests/**/*.{test,spec}.ts", "tests/**/*.{test,spec}.tsx"],
     exclude: ["tests/e2e/**", "node_modules/**", ".next/**"]
   },
   resolve: {

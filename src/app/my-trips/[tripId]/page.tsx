@@ -66,10 +66,11 @@ export default async function MyTripDetailPage({
   const lodgingOptions = getNearbyLodgingsForResort(trip.resortId);
   const rentalOptions = rentalGroups.flatMap(({ shop, options }) => options.filter(option => option.itemType !== "lift_ticket" && option.itemType !== "lift_equipment_package").map(option => ({ value: option.id, label: `${shop.name} · ${option.label}` })));
   const shareUrl = shareToken ? `/share/${shareToken}` : undefined;
+  const costSummary = summarizeTripCost(trip);
 
   return (
     <main className="min-h-[calc(100svh-4rem)] py-3 sm:py-4 lg:py-0">
-      <TripWorkspaceNav costSummary={summarizeTripCost(trip)} basePath={`/my-trips/${trip.id}`} activeView={activeView} tasks={trip.tasks} backHref="/my-trips">
+      <TripWorkspaceNav costSummary={costSummary} basePath={`/my-trips/${trip.id}`} activeView={activeView} tasks={trip.tasks} backHref="/my-trips">
         <div className="space-y-4">
           {!canEdit ? <ReadOnlyAccessBanner compact={activeView !== "overview"} /> : null}
           {activeView === "overview" ? <TripSummaryHeader
@@ -83,7 +84,7 @@ export default async function MyTripDetailPage({
             actions={isOwner ? <TripManagementMenu trip={trip} shareUrl={shareUrl} sharePermission={sharePermission} shareLinks={shareLinks} members={members} canManageTrip canManageSharing allowAccountInvites /> : undefined}
             companions={members.some(member => member.confirm && member.userId !== session.user.id) ? <div className="border-t px-4 py-3 sm:px-6"><TripCompanions members={members} currentUserId={session.user.id} /></div> : null}
           /> : null}
-          {activeView === "overview" ? <TripDashboard trip={trip} basePath={`/my-trips/${trip.id}`} canEdit={canEdit} /> : null}
+          {activeView === "overview" ? <TripDashboard trip={trip} basePath={`/my-trips/${trip.id}`} canEdit={canEdit} costWarning={costSummary?.costWarning ?? null} /> : null}
               {isTripDecisionView(activeView) ? (canEdit ? <TripDecisionWorkspace view={activeView} trip={trip} rentalGroups={rentalGroups} lodgingOptions={lodgingOptions} liftUrl={resort?.liftTicketUrl} shuttleUrl={resort?.shuttleUrl} lodgingSearchUrl={resort?.lodgingUrl} canEdit /> : <TripDecisionReadOnly view={activeView} trip={trip} rentalGroups={rentalGroups} />) : null}
               {activeView === "checklist" ? (canEdit ? <TaskList tasks={trip.tasks} tripId={trip.id} basePath={`/my-trips/${trip.id}`} /> : <TripChecklistReadOnly tasks={trip.tasks} />) : null}
               {activeView === "budget" ? (canEdit ? <TripBudgetWorkspace trip={withCurrentCost(trip)} basePath={`/my-trips/${trip.id}`} rentalOptions={rentalOptions} /> : <TripCostDisclosure trip={trip} />) : null}

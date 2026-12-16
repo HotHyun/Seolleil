@@ -30,7 +30,8 @@ pnpm test             # vitest (unit + integration)
 pnpm data:validate    # 정적 데이터 검증 (CI에서도 실행)
 pnpm data:report / data:links   # 데이터 리포트 / 공식 링크 점검
 pnpm test:e2e         # 로컬 Playwright (필요할 때만)
-pnpm cf:deploy        # 배포 — 사용자의 명시적 지시가 있을 때만
+pnpm cf:deploy:dev   # dev 배포 — 사용자의 명시적 지시가 있을 때만
+pnpm cf:deploy:prod  # prod 배포 — 사용자의 명시적 지시가 있을 때만
 ```
 
 - `pnpm build`, `pnpm dev`는 일상적으로 실행하지 않습니다.

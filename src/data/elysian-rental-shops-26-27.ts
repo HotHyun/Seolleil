@@ -100,6 +100,9 @@ export const elysianShopRentalRules2627 = buildShopRentalRules({
 const verified = verifiedShop(checkedAt);
 
 export const elysianShopUpdates2627: Record<string, ShopUpdate> = {
+  "elysian-official-rental": verified("공식 26/27 장비·의류·헬멧 렌탈 요금 확인(2026-12-14 재확인). 장비 풀세트 4시간 이하 33,000원·초과 38,000원, 의류 세트 4시간 이하 25,000원·초과 30,000원, 헬멧 5,000원·8,000원.", {
+    sourceUrl: "https://www.elysian.co.kr/about-gangchon/ski", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
+  }),
   "elysian-vision": verified("업체 사이트에서 26/27 장비·일반 의류·헬멧·보호대 요금을 확인했습니다. 한정 리프트 패키지 특가는 대표가에 넣지 않았습니다.", {
     url: "https://gcvision.co.kr/",
     sourceUrl: "https://gcvision.co.kr/pricing",

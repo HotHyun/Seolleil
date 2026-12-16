@@ -11,10 +11,12 @@ import { earliestSelectableDate, formatOpenDate, getSeasonOpening } from "@/lib/
 import { Field, Input } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select-field";
 import { departureLocations, resorts } from "@/data/resorts";
-import { priorityLabels } from "@/lib/constants";
+import { priorityLabels, timeSlotLabels } from "@/lib/constants";
 import { liftSlotOptions, sellableLiftSlot } from "@/lib/lift-slots";
+import { resolveLiftPrice } from "@/lib/pricing";
 import type { TimeSlot } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
+import { instrumentalParticle, objectParticle } from "@/lib/korean-particles";
 import { normalizeTransportType } from "@/lib/transport";
 import { currentPathWithSearch, readPendingTripDraft } from "@/lib/pending-trip-draft";
 
@@ -90,7 +92,12 @@ export function TripBuilderForm({
   const draftValue = (name: string, fallback?: string) => draftValues[name] ?? fallback;
   const slotDate = visitDate || draftValue("visitDate", "")!;
   const slotResortId = slotDate ? selectedResort?.id : undefined;
-  const liftSlot = sellableLiftSlot(slotResortId, slotDate, pickedLiftSlot ?? draftValue("liftTicketTimeSlot", "4h") as TimeSlot);
+  // 기본 4시간권이 그 날짜에 팔리지 않으면 더 긴 시간권으로 바꾼다. 바뀐 경우 사용자에게 알린다.
+  const preferredLiftSlot = pickedLiftSlot ?? draftValue("liftTicketTimeSlot", "4h") as TimeSlot;
+  const liftSlot = sellableLiftSlot(slotResortId, slotDate, preferredLiftSlot);
+  const liftSlotReplaced = Boolean(slotResortId && slotDate && preferredLiftSlot !== "all" && liftSlot !== preferredLiftSlot);
+  const liftPreview = slotResortId && slotDate ? resolveLiftPrice(slotResortId, liftSlot, slotDate) : undefined;
+  const liftPreviewPrice = liftPreview ? (liftPreview.adultPrice ?? liftPreview.priceMin) : undefined;
 
   function goToNextStep() {
     const form = formRef.current;
@@ -322,6 +329,28 @@ export function TripBuilderForm({
                   ]}
                 />
               </Field>
+              <Field label="리프트 이용 시간">
+                <>
+                  <SelectField
+                    name="liftTicketTimeSlot"
+                    value={liftSlot}
+                    onValueChange={value => setPickedLiftSlot(value as TimeSlot)}
+                    options={liftSlotOptions(slotResortId, slotDate)}
+                  />
+                  {liftSlotReplaced ? (
+                    <p className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm font-medium leading-6 text-foreground" role="status" data-testid="lift-slot-replaced-notice">
+                      선택한 날짜에는 {timeSlotLabels[preferredLiftSlot]}{objectParticle(timeSlotLabels[preferredLiftSlot])} 판매하지 않아 {timeSlotLabels[liftSlot]}{instrumentalParticle(timeSlotLabels[liftSlot])} 바꿨어요. 아래에서 다른 시간권을 고를 수 있어요.
+                    </p>
+                  ) : null}
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                    {slotResortId && slotDate
+                      ? liftPreviewPrice !== undefined
+                        ? `리프트권 ${timeSlotLabels[liftSlot]} 1인 ${formatCurrency(liftPreviewPrice)}${liftPreview?.referenceSeason ? " · 25/26 참고가" : ""}부터`
+                        : "이 날짜의 리프트권 가격을 아직 확인하지 못했어요."
+                      : "스키장과 날짜를 고르면 리프트권 가격을 미리 보여 줘요."}
+                  </p>
+                </>
+              </Field>
               <details className="rounded-xl border bg-card p-4 md:col-span-2">
                 <summary className="min-h-8 cursor-pointer font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   예산과 추천 우선순위 설정 <span className="ml-1 text-xs font-medium text-muted-foreground">선택 사항</span>
@@ -341,14 +370,6 @@ export function TripBuilderForm({
                   </Field>
                   <Field label="3순위">
                     <SelectField name="priority3" defaultValue={draftValue("priority3", "rental")} options={Object.entries(priorityLabels).map(([value, label]) => ({ value, label }))} />
-                  </Field>
-                  <Field label="리프트 이용 시간">
-                    <SelectField
-                      name="liftTicketTimeSlot"
-                      value={liftSlot}
-                      onValueChange={value => setPickedLiftSlot(value as TimeSlot)}
-                      options={liftSlotOptions(slotResortId, slotDate)}
-                    />
                   </Field>
                   <Field label="숙박비 직접 입력">
                     <Input name="lodgingCostInput" type="number" min={0} step={10000} defaultValue={draftValue("lodgingCostInput")} placeholder="1박이면 선택 입력" />

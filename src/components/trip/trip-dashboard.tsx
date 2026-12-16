@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BedDouble, BusFront, Check, ChevronRight, ExternalLink, Shirt, Ticket } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
+import { CostWarningBadge, CostWarningNote, type TripCostWarning } from "@/components/trip/cost-warning";
 import { getRentalShopsForResort } from "@/data/resorts";
 import { getSkiShuttleRoutes } from "@/data/ski-shuttles";
 import { getRentalOptionsForResort } from "@/lib/pricing";
@@ -14,7 +15,7 @@ import { transportTypeLabel } from "@/lib/transport";
 
 type Trip = { resortId: string; skiPlan: TripSkiPlan; selectedRentalOptionId: string | null; selectedLiftTicketOptionId: string | null; selectedRentalShopId: string | null; liftTicketTimeSlot: string; transportType: string; shuttleRouteId: string | null; shuttleStopId: string | null; lodgingName: string | null; lodgingUrl: string | null; tasks: TripTaskRecord[] };
 
-export function TripDashboard({ trip, basePath, canEdit = true }: { trip: Trip; basePath: string; canEdit?: boolean }) {
+export function TripDashboard({ trip, basePath, canEdit = true, costWarning }: { trip: Trip; basePath: string; canEdit?: boolean; costWarning?: TripCostWarning | null }) {
   const shops = getRentalShopsForResort(trip.resortId);
   const plannedRentalDays = trip.skiPlan.days.filter(day => day.rentalShopId && rentalOptionIds(day).length > 0);
   const plannedShopNames = [...new Set(plannedRentalDays.map(day => shops.find(item => item.id === day.rentalShopId)?.name).filter((name): name is string => Boolean(name)))];
@@ -88,6 +89,12 @@ export function TripDashboard({ trip, basePath, canEdit = true }: { trip: Trip; 
         <CardTitle>이번 여행, 지금 정해진 것</CardTitle>
         <Link href={`${basePath}?view=${nextAction.view}`} className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto">{canEdit ? nextAction.label : "결정 내용 보기"}</Link>
       </div>
+      {costWarning?.kind ? (
+        <div className="space-y-2 border-b p-4 sm:px-6">
+          <CostWarningBadge warning={costWarning} />
+          <CostWarningNote warning={costWarning} />
+        </div>
+      ) : null}
       <ul className="divide-y">
         {rows.map(row => <DashboardRow key={row.label} {...row} />)}
       </ul>

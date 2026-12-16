@@ -336,6 +336,9 @@ const verified = verifiedShop(checkedAt);
 const verified1213 = verifiedShop("2026-12-13");
 
 export const high1ShopUpdates2627: Record<string, ShopUpdate> = {
+  "high1-official-rental": verified("공식 26/27 스키·보드 대여 요금 확인(2026-11-26). 4시간 28,000원·7시간 38,000원·종일 54,000원, 헬멧 무료. 의류 렌탈 가격은 공식 페이지에 없어요.", {
+    sourceUrl: "https://www.high1.com/ski/contents.do?key=750", lastCheckedAt: "2026-11-26", recommendationTags: ["공식", "26/27확인", "리조트내"]
+  }),
   "high1-ski-no1": verified("26/27 장비·의류·보호구와 시즌별 리프트 할인·착한/감동 패키지 가격 확인. 의류는 성인 고급의류 기준입니다.", {
     sourceUrl: "https://www.hi-one.kr/sub/sub04_02.php", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트패키지"]
   }),

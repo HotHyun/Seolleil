@@ -44,7 +44,7 @@ export const resorts: SkiResort[] = [
     transportScore: 70,
     rentalConvenienceScore: 86,
     tags: ["수도권", "당일치기", "초보"],
-    operationStatus: "operating",
+    operationStatus: "season_pending",
     lastCheckedAt: checkedAt
   },
   {
@@ -71,7 +71,7 @@ export const resorts: SkiResort[] = [
     transportScore: 64,
     rentalConvenienceScore: 88,
     tags: ["수도권", "저예산", "초보"],
-    operationStatus: "operating",
+    operationStatus: "season_pending",
     lastCheckedAt: checkedAt
   },
   {
@@ -266,7 +266,7 @@ export const resorts: SkiResort[] = [
     transportScore: 66,
     rentalConvenienceScore: 74,
     tags: ["가족", "원주", "초보"],
-    operationStatus: "operating",
+    operationStatus: "season_pending",
     lastCheckedAt: checkedAt
   },
   {
@@ -350,7 +350,7 @@ export const resorts: SkiResort[] = [
     transportScore: 50,
     rentalConvenienceScore: 78,
     tags: ["남부권", "대형", "1박"],
-    operationStatus: "operating",
+    operationStatus: "temporarily_closed",
     lastCheckedAt: checkedAt
   },
   {

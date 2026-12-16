@@ -60,11 +60,12 @@ export default async function SharePage({ params, searchParams }: { params: Prom
   const rentalOptions = rentalGroups.flatMap(({ shop, options }) => options.filter(option => option.itemType !== "lift_ticket" && option.itemType !== "lift_equipment_package").map(option => ({ value: option.id, label: `${shop.name} · ${option.label}` })));
 
   await recordAnalyticsEvent({ tripId: trip.id, eventName: "share_page_viewed" });
+  const costSummary = summarizeTripCost(trip);
 
   return (
     <main className="min-h-[calc(100svh-4rem)] py-3 sm:py-4 lg:py-0">
       <AnalyticsTrack eventName="share_page_view" eventData={{ permission: canEdit ? "edit" : "view" }} />
-      <TripWorkspaceNav costSummary={summarizeTripCost(trip)} basePath={`/share/${shareToken}`} activeView={activeView} tasks={trip.tasks}>
+      <TripWorkspaceNav costSummary={costSummary} basePath={`/share/${shareToken}`} activeView={activeView} tasks={trip.tasks}>
       {activeView === "overview" ? <div className="mb-4"><TripSummaryHeader
         resortId={trip.resortId}
         resortName={trip.resortNameSnapshot}
@@ -77,7 +78,7 @@ export default async function SharePage({ params, searchParams }: { params: Prom
           {!canEdit ? <div className="mb-4"><ReadOnlyAccessBanner compact={activeView !== "overview"} /></div> : null}
           {activeView === "overview" ? (
             <div className="space-y-5">
-              <TripDashboard trip={trip} basePath={`/share/${shareToken}`} canEdit={canEdit} />
+              <TripDashboard trip={trip} basePath={`/share/${shareToken}`} canEdit={canEdit} costWarning={costSummary?.costWarning ?? null} />
               <ShareInviteCta permission={canEdit ? "edit" : "view"} />
             </div>
           ) : null}

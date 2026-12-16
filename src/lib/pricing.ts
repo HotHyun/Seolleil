@@ -60,7 +60,7 @@ function dayTypeScore(ruleDayType: DayType, visitDayType: DayType) {
 }
 
 // 26/27 방문일에 25/26 참고가는 쓰지 않는다. 26/27 공식 가격이 없으면
-// undefined를 돌려줘 가격 미확인으로 표시한다. 25/26 방문일에는 그 시즌
+// undefined를 돌려줘 합계에서 뺀다. 25/26 방문일에는 그 시즌
 // 규칙이 직접 가격이다.
 export function resolveLiftPrice(resortId: string, timeSlot: TimeSlot, visitDate: string) {
   return pickLiftRule(resortId, timeSlot, visitDate, visitDate);
@@ -150,7 +150,7 @@ function pickOfficialRentalPart(
 
 // 렌탈 미선택 시 기본값: 26/27 확정 공식 렌탈. 장비·의류가 둘 다 필요하면
 // 패키지(별도 대여 합산 포함) 규칙을 먼저 보고, 없으면 장비+의류 공식 규칙을
-// 합친다. 공식 가격이 없는 항목은 undefined를 돌려줘 가격 미확인으로 표시한다.
+// 합친다. 공식 가격이 없는 항목은 undefined를 돌려줘 합계에서 뺀다.
 function resolveOfficialRentalDefault(
   resortId: string,
   input: TripInput,
@@ -236,7 +236,7 @@ export function estimateTransportCost(resort: SkiResort, input: TripInput, shutt
   if (transportType === "public_transit") {
     // 셔틀 노선을 고르지 않았거나, 고른 노선의 요금이 미표기면 대중교통
     // 비용은 추정하지 않는다. 교통 단계에서 셔틀 노선을 고르면 확정
-    // 요금으로 정산한다. 금액이 없어 합계에서 빠지고 "일부 가격 미확인"으로 뜬다.
+    // 요금으로 정산한다. 금액이 없어 합계에서 빠지고 "일부 금액 미포함"으로 뜬다.
     return {
       key: "transport",
       label: "대중교통 교통비",
@@ -452,12 +452,12 @@ export function estimateTripCost(
     });
   } else {
     // 렌탈이 필요한데 공식 가격도, 고른 상품의 확정 가격도 없다. 금액 없이
-    // 가격 미확인으로 표시하고 합계에서 뺀다.
+    // 합계에서 빼고, 총액 옆 "일부 금액 미포함" 한 줄로만 알린다.
     const need = rentalNeedFor(input);
     if (need.equipment || need.clothing) {
       items.push({
         key: "rental",
-        label: selectedRentalOptionId ? "선택한 렌탈 · 가격 미확인" : "렌탈 · 가격 미확인",
+        label: selectedRentalOptionId ? "선택한 렌탈" : "렌탈",
         confidence: "unavailable"
       });
     }
@@ -581,6 +581,15 @@ function estimateSkiPlanItems(resort: SkiResort, input: TripInput, plan: TripSki
           confidence: option.confidence,
           referenceSeason: option.referenceSeason
         });
+      }
+      // 선택 중 일부만 그 날짜에 맞으면 안 맞는 선택도 합계에서 빠진
+      // 라인으로 남긴다. 조용히 빼면 총액이 실제보다 작아 보인다.
+      const inapplicable = selectedOptionIds.filter(id => {
+        const rule = resortRentalRules.find(rule => rule.id === id && rule.itemType !== "lift_ticket");
+        return rule === undefined || !(optionAppliesToDay(rule, day) && isPricableForDate(rule, day.date));
+      });
+      if (inapplicable.length) {
+        rentalItems.push({ key: `rental:${day.date}:unavailable`, label: `${day.date} 선택 렌탈 일부`, confidence: "unavailable" });
       }
     } else if (selectedOptionIds.length) {
       rentalItems.push({ key: `rental:${day.date}`, label: `${day.date} 선택 렌탈`, confidence: "unavailable" });

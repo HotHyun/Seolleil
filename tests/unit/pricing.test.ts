@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { costWarningLabel } from "@/components/trip/cost-warning";
 import { optionAppliesToDay } from "@/lib/trip-ski-plan";
+import { getCostWarning } from "@/lib/trip-cost-summary";
 import { resorts } from "@/data/resorts";
 import { priceRules, rentalPriceRules } from "@/data/prices";
 import { getSkiShuttleRoutes } from "@/data/ski-shuttles";
 import { estimateOwnCarReference, estimateTransportCost, estimateTransportPlanCost, estimateTripCost, getRentalOptionsForResort, getSellableLiftSlots, isLiftSlotNotSold, liftTicketSavings, resolveLiftPrice } from "@/lib/pricing";
 import { tripInput } from "../fixtures/trip-input";
-import { createEmptySkiDay, SKI_PLAN_VERSION, type TripSkiPlan } from "@/lib/trip-ski-plan";
+import { createEmptySkiDay, createLegacySkiPlan, enumerateTripDates, rebuildSkiSchedule, skiDaysForExtendedEndDate, SKI_PLAN_VERSION, type TripSkiPlan } from "@/lib/trip-ski-plan";
 
 describe("pricing", () => {
   const konjiam = resorts.find((resort) => resort.id === "konjiam")!;
@@ -154,7 +156,7 @@ describe("pricing", () => {
     expect(estimate.items.find(item => item.key === "lift_ticket")?.label).not.toContain("25/26 참고가");
     // 곤지암 미선택 렌탈은 공식 별도 대여 합산 주말 67,000원 × 2명이다.
     expect(estimate.items.find(item => item.key === "rental")).toMatchObject({ representative: 134000, confidence: "confirmed" });
-    // 25/26 규칙을 고른 옛 선택은 가격 미확인이다. 공식 가격으로 대체하지 않는다.
+    // 25/26 규칙을 고른 옛 선택은 합계에서 빠진다. 공식 가격으로 대체하지 않는다.
     expect(referenceRentalEstimate.items.find(item => item.key === "rental")).toMatchObject({ confidence: "unavailable" });
     expect(referenceRentalEstimate.items.find(item => item.key === "rental")?.representative).toBeUndefined();
     // 25/26 샵 리프트권을 고른 옛 선택은 공식 리프트권으로 계산한다.
@@ -506,7 +508,7 @@ describe("lift and equipment packages", () => {
     };
     const estimate = estimateTripCost(jisan, input, undefined, undefined, undefined, plan);
     // 25/26 묶음상품은 26/27 방문일에 가격을 매길 수 없어 리프트권은 공식
-    // 가격으로, 렌탈은 가격 미확인으로 계산한다.
+    // 가격으로, 렌탈은 합계에서 빠진다.
     expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 154000 });
     expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ confidence: "unavailable" });
     expect(estimate.items.find((item) => item.key === "rental")?.representative).toBeUndefined();
@@ -550,6 +552,147 @@ describe("lift and equipment packages", () => {
     // 스키존 규칙은 전화 확인(phone_confirmed)이다.
     expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 100_000, confidence: "phone_confirmed" });
     expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 158_000 });
+  });
+
+  it("doubles the official-default total for a two-day Yongpyong trip", () => {
+    const yongpyong = resorts.find((resort) => resort.id === "yongpyong")!;
+    const input = tripInput({ visitDate: "2026-12-19", peopleCount: 2 });
+    const plan = createLegacySkiPlan({
+      visitDate: new Date("2026-12-19T00:00:00Z"),
+      endDate: new Date("2026-12-20T00:00:00Z"),
+      liftTicketTimeSlot: "4h",
+      transportType: "car",
+      createDaysForRange: true
+    });
+    const estimate = estimateTripCost(yongpyong, input, undefined, undefined, undefined, plan);
+    // 1일 기본 총액 312,000원(공식 리프트 158,000 + 공식 렌탈 154,000 + 자차 0)의 2배.
+    expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 316_000, confidence: "confirmed" });
+    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 308_000, confidence: "confirmed" });
+    expect(estimate.items.find((item) => item.key === "transport")).toMatchObject({ representative: 0, confidence: "confirmed" });
+    expect(estimate.representative).toBe(624_000);
+    expect(getCostWarning(estimate.items ?? []).kind).toBeNull();
+  });
+
+  it("prices inherited Ski Zone slots on both days of a two-day trip", () => {
+    const yongpyong = resorts.find((resort) => resort.id === "yongpyong")!;
+    const input = tripInput({ visitDate: "2026-12-19", peopleCount: 2 });
+    const day = (date: string) => ({ ...createEmptySkiDay(date, "4h"),
+      rentalShopId: "yongpyong-ski-zone",
+      equipmentOptionId: "yongpyong-ski-zone-ski-tong-boots-4h-26-27",
+      clothingOptionId: "yongpyong-ski-zone-clothing-standard-4h-26-27",
+      liftTicketOptionId: "yongpyong-ski-zone-lift-4h-weekend-highlighted-33-26-27",
+      accessoryOptionIds: [
+        "yongpyong-ski-zone-helmet-all-26-27",
+        "yongpyong-ski-zone-goggles-all-26-27",
+        "yongpyong-ski-zone-protective-all-26-27"
+      ] });
+    const plan: TripSkiPlan = { version: SKI_PLAN_VERSION, days: [day("2026-12-19"), day("2026-12-20")], lodgingNights: [], transportLegs: [] };
+    const estimate = estimateTripCost(yongpyong, input, undefined, undefined, undefined, plan);
+    // 1일 206,000원(샵 할인 리프트 53,000×2 + 풀슬롯 50,000×2)의 2배.
+    expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 212_000, confidence: "phone_confirmed" });
+    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 200_000, confidence: "phone_confirmed" });
+    expect(estimate.representative).toBe(412_000);
+    expect(getCostWarning(estimate.items ?? []).kind).toBeNull();
+  });
+
+  it("keeps only the fitting lines priced when an inherited rule does not fit the second day", () => {
+    const yongpyong = resorts.find((resort) => resort.id === "yongpyong")!;
+    const input = tripInput({ visitDate: "2026-12-19", peopleCount: 2 });
+    const day1 = { ...createEmptySkiDay("2026-12-19", "4h"),
+      rentalShopId: "yongpyong-ski-zone",
+      equipmentOptionId: "yongpyong-ski-zone-ski-tong-boots-4h-26-27",
+      clothingOptionId: "yongpyong-ski-zone-clothing-standard-4h-26-27",
+      liftTicketOptionId: "yongpyong-ski-zone-lift-4h-weekend-highlighted-33-26-27",
+      accessoryOptionIds: [
+        "yongpyong-ski-zone-helmet-all-26-27",
+        "yongpyong-ski-zone-goggles-all-26-27",
+        "yongpyong-ski-zone-protective-all-26-27"
+      ] };
+    // 둘째날은 6시간권으로 바꿨다. 물려받은 4시간 장비·의류 규칙은 안 맞고,
+    // 시간 구분 없는 추가 슬롯(헬멧·고글·보호대)만 맞는다.
+    const day2 = { ...day1, date: "2026-12-20", timeSlot: "6h" as const, liftTicketOptionId: "yongpyong-ski-zone-lift-4h-weekend-highlighted-33-26-27" };
+    const plan: TripSkiPlan = { version: SKI_PLAN_VERSION, days: [day1, day2], lodgingNights: [], transportLegs: [] };
+    const estimate = estimateTripCost(yongpyong, input, undefined, undefined, undefined, plan);
+    // 렌탈: 1일 풀슬롯 100,000원 + 2일 추가 슬롯만 30,000원 = 130,000원.
+    // 4시간 장비·의류(2인 70,000원)는 합계에 안 들어간다.
+    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 130_000, confidence: "unavailable" });
+    // 안 맞는 선택은 합계에서 빠진 라인으로 남아 총액 경고를 띄운다.
+    expect(getCostWarning(estimate.items ?? []).kind).toBe("unavailable");
+    expect(costWarningLabel("unavailable")).toBe("일부 금액 미포함");
+  });
+
+  it("adds a ski day with inherited slots when the trip is extended to a third day", () => {
+    const yongpyong = resorts.find((resort) => resort.id === "yongpyong")!;
+    const input = tripInput({ visitDate: "2026-12-19", peopleCount: 2 });
+    const plan2 = createLegacySkiPlan({
+      visitDate: new Date("2026-12-19T00:00:00Z"),
+      endDate: new Date("2026-12-20T00:00:00Z"),
+      liftTicketTimeSlot: "4h",
+      transportType: "car",
+      createDaysForRange: true
+    });
+    const dates = enumerateTripDates("2026-12-19", "2026-12-21");
+    const plan3 = rebuildSkiSchedule(plan2, skiDaysForExtendedEndDate(plan2, "2026-12-20", dates, "4h"), "2026-12-19", "2026-12-21");
+    expect(plan3.days.map((day) => day.date)).toEqual(["2026-12-19", "2026-12-20", "2026-12-21"]);
+    const estimate = estimateTripCost(yongpyong, input, undefined, undefined, undefined, plan3);
+    // 1일 기본 총액 312,000원(공식 리프트 158,000 + 공식 렌탈 154,000 + 자차 0)의 3배.
+    expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 474_000, confidence: "confirmed" });
+    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 462_000, confidence: "confirmed" });
+    expect(estimate.representative).toBe(936_000);
+    expect(getCostWarning(estimate.items ?? []).kind).toBeNull();
+  });
+
+  it("falls back to the official lift on the extended Monday when the inherited lift rule is weekend-only", () => {
+    const yongpyong = resorts.find((resort) => resort.id === "yongpyong")!;
+    const input = tripInput({ visitDate: "2026-12-19", peopleCount: 2 });
+    const day = (date: string) => ({ ...createEmptySkiDay(date, "4h"),
+      rentalShopId: "yongpyong-ski-zone",
+      equipmentOptionId: "yongpyong-ski-zone-ski-tong-boots-4h-26-27",
+      clothingOptionId: "yongpyong-ski-zone-clothing-standard-4h-26-27",
+      liftTicketOptionId: "yongpyong-ski-zone-lift-4h-weekend-highlighted-33-26-27",
+      accessoryOptionIds: [
+        "yongpyong-ski-zone-helmet-all-26-27",
+        "yongpyong-ski-zone-goggles-all-26-27",
+        "yongpyong-ski-zone-protective-all-26-27"
+      ] });
+    const plan2: TripSkiPlan = { version: SKI_PLAN_VERSION, days: [day("2026-12-19"), day("2026-12-20")], lodgingNights: [], transportLegs: [] };
+    const dates = enumerateTripDates("2026-12-19", "2026-12-21");
+    const plan3 = rebuildSkiSchedule(plan2, skiDaysForExtendedEndDate(plan2, "2026-12-20", dates, "4h"), "2026-12-19", "2026-12-21");
+    expect(plan3.days[2]).toMatchObject({ date: "2026-12-21", timeSlot: "4h", rentalShopId: "yongpyong-ski-zone", liftTicketOptionId: "yongpyong-ski-zone-lift-4h-weekend-highlighted-33-26-27" });
+    const estimate = estimateTripCost(yongpyong, input, undefined, undefined, undefined, plan3);
+    // 토·일 할인 리프트권 53,000×2인×2일 = 212,000원 + 월요일 공식 리프트권 158,000원.
+    // 렌탈은 4시간 풀슬롯이 월요일에도 맞아 50,000×2인×3일 = 300,000원.
+    expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 370_000, confidence: "phone_confirmed" });
+    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 300_000, confidence: "phone_confirmed" });
+    expect(estimate.representative).toBe(670_000);
+    expect(getCostWarning(estimate.items ?? []).kind).toBeNull();
+  });
+
+  it("keeps only the fitting lines priced when the extended day changes to a 6-hour ticket", () => {
+    const yongpyong = resorts.find((resort) => resort.id === "yongpyong")!;
+    const input = tripInput({ visitDate: "2026-12-19", peopleCount: 2 });
+    const day = (date: string) => ({ ...createEmptySkiDay(date, "4h"),
+      rentalShopId: "yongpyong-ski-zone",
+      equipmentOptionId: "yongpyong-ski-zone-ski-tong-boots-4h-26-27",
+      clothingOptionId: "yongpyong-ski-zone-clothing-standard-4h-26-27",
+      liftTicketOptionId: "yongpyong-ski-zone-lift-4h-weekend-highlighted-33-26-27",
+      accessoryOptionIds: [
+        "yongpyong-ski-zone-helmet-all-26-27",
+        "yongpyong-ski-zone-goggles-all-26-27",
+        "yongpyong-ski-zone-protective-all-26-27"
+      ] });
+    const plan2: TripSkiPlan = { version: SKI_PLAN_VERSION, days: [day("2026-12-19"), day("2026-12-20")], lodgingNights: [], transportLegs: [] };
+    const dates = enumerateTripDates("2026-12-19", "2026-12-21");
+    const plan3 = rebuildSkiSchedule(plan2, skiDaysForExtendedEndDate(plan2, "2026-12-20", dates, "4h"), "2026-12-19", "2026-12-21");
+    // 연장된 셋째날을 6시간권으로 바꿨다. 물려받은 4시간 장비·의류 규칙은 안 맞고,
+    // 시간 구분 없는 추가 슬롯(헬멧·고글·보호대)만 맞는다.
+    const plan3six: TripSkiPlan = { ...plan3, days: [plan3.days[0], plan3.days[1], { ...plan3.days[2], timeSlot: "6h" as const }] };
+    const estimate = estimateTripCost(yongpyong, input, undefined, undefined, undefined, plan3six);
+    // 렌탈: 1·2일 풀슬롯 200,000원 + 3일 추가 슬롯만 30,000원 = 230,000원.
+    // 4시간 장비·의류(2인 70,000원)는 합계에 안 들어간다.
+    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 230_000, confidence: "unavailable" });
+    expect(getCostWarning(estimate.items ?? []).kind).toBe("unavailable");
+    expect(costWarningLabel("unavailable")).toBe("일부 금액 미포함");
   });
 });
 

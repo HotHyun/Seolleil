@@ -152,7 +152,7 @@ describe("compareRentalShops", () => {
 });
 
 // 실제 화면과 같은 데이터·계산으로, 트립 선택지에 남는(26/27 확정가가 있는)
-// 외부 렌탈샵이 "가격 일부 미확인"으로 빠지지 않는지 확인한다.
+// 외부 렌탈샵이 합계 계산 불가로 비교에서 빠지지 않는지 확인한다.
 // 25/26만 있거나 가격이 없는 샵은 getRentalOptionsForResort에서 이미 제외되므로
 // withoutPrice에는 확정가 샵 중 해당 시간권 가격만 없는 샵만 남는다.
 describe("refreshed resorts price coverage", () => {

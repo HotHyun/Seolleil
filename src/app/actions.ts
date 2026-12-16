@@ -44,6 +44,7 @@ import {
   lodgingPlanIsComplete,
   optionAppliesToDay,
   rebuildSkiSchedule,
+  skiDaysForExtendedEndDate,
   toDateOnly,
   transportPlanIsComplete,
   type TripSkiPlan
@@ -157,7 +158,8 @@ export async function createTripAction(formData: FormData) {
     selectedRentalOptionId,
     rentalOptions: getRentalOptionsForResort(resortId).flatMap(group => group.options),
     transportType: input.transportType,
-    lodgingCostInput: input.lodgingCostInput
+    lodgingCostInput: input.lodgingCostInput,
+    createDaysForRange: true
   });
   const trip = await createTrip({
       userId: session?.user?.id ?? null,
@@ -297,7 +299,7 @@ export async function createDirectTripAction(formData: FormData) {
       selectedLiftTicketOptionId: null,
       selectedRentalOptionId: null,
       selectedRentalShopId: null,
-      skiPlan: createLegacySkiPlan({ visitDate, endDate, liftTicketTimeSlot: input.liftTicketTimeSlot, transportType: input.transportType, lodgingCostInput: input.lodgingCostInput }),
+      skiPlan: createLegacySkiPlan({ visitDate, endDate, liftTicketTimeSlot: input.liftTicketTimeSlot, transportType: input.transportType, lodgingCostInput: input.lodgingCostInput, createDaysForRange: true }),
       status: "planning",
       archivedAt: null,
       expiresAt,
@@ -371,10 +373,8 @@ export async function updateTripDetailsAction(formData: FormData) {
   if (!dates.length || dates.at(-1) !== endDateOnly) throw new AppError("INVALID_INPUT", "여행 기간은 최대 14일까지 선택할 수 있습니다.");
   const visitDate = new Date(`${startDate}T00:00:00Z`);
   const endDate = new Date(`${endDateOnly}T00:00:00Z`);
-  const existingDays = current.skiPlan.days
-    .filter(day => day.date >= startDate && day.date <= endDateOnly)
-    .map(day => ({ date: day.date, timeSlot: day.timeSlot }));
-  const skiPlan = rebuildSkiSchedule(current.skiPlan, existingDays.length ? existingDays : [{ date: startDate, timeSlot: input.liftTicketTimeSlot }], startDate, endDateOnly);
+  const selectedDays = skiDaysForExtendedEndDate(current.skiPlan, toDateOnly(current.endDate), dates, input.liftTicketTimeSlot);
+  const skiPlan = rebuildSkiSchedule(current.skiPlan, selectedDays.length ? selectedDays : [{ date: startDate, timeSlot: input.liftTicketTimeSlot }], startDate, endDateOnly);
   const resort = getResort(current.resortId);
   const shuttleRoute = current.shuttleRouteId ? getSkiShuttleRoutes(current.resortId).find(route => route.id === current.shuttleRouteId) : undefined;
   const cost = resort ? estimateTripCost(resort, { ...input, endDate: endDateOnly }, selectedRentalOptionId, shuttleRoute, current.selectedLiftTicketOptionId ?? undefined, skiPlan) : recommendation.cost;

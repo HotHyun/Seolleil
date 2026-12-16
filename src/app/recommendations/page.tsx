@@ -206,11 +206,7 @@ function RentalCostComparison({ resort, input, baseEstimate, expanded }: { resor
         <span className="min-w-0">
           <span className="block text-sm">공식 리조트와 주변 렌탈샵 비교</span>
           <span className="mt-0.5 block text-xs font-semibold text-muted-foreground">
-            {itemType === null ? "장비·의류 보유로 렌탈 비교 제외" : <>
-              {official ? `공식 ${scenarioTotalLabel(official.estimate)}` : "공식 렌탈 가격 미확인"}
-              {" · "}
-              {external ? `주변 ${scenarioTotalLabel(external.estimate)}` : "주변 샵 가격 미확인"}
-            </>}
+            {itemType === null ? "장비·의류 보유로 렌탈 비교 제외" : <ScenarioTotals official={official} external={external} />}
           </span>
           {savings !== null && savings !== 0 ? <span className="mt-1 block text-xs font-semibold text-primary">대표 예상액 기준 {savings > 0 ? "주변 샵이" : "공식 렌탈이"}{" "}{formatCurrency(Math.abs(savings))} 낮아요</span> : null}
         </span>
@@ -391,6 +387,17 @@ function hasCompleteCost(estimate: CostEstimate) {
 function scenarioTotalLabel(estimate: CostEstimate) {
   const prefix = hasCompleteCost(estimate) ? "" : "확인 항목 ";
   return `${prefix}${formatCurrency(estimate.representative)}`;
+}
+
+// 공식·주변 시나리오 중 가격을 계산할 수 있는 쪽만 보여준다. 없는 쪽은
+// "가격 미확인" 배지 대신 아예 안 띄운다.
+function ScenarioTotals({ official, external }: { official?: RentalCostScenario; external?: RentalCostScenario }) {
+  const parts = [
+    official ? `공식 ${scenarioTotalLabel(official.estimate)}` : null,
+    external ? `주변 ${scenarioTotalLabel(external.estimate)}` : null
+  ].filter((part): part is string => Boolean(part));
+  if (!parts.length) return null;
+  return <>{parts.join(" · ")}</>;
 }
 
 function formatCostItem(item: CostItem) {

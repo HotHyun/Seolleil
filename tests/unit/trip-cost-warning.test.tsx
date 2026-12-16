@@ -94,7 +94,7 @@ describe("cost warning on the overview screen", () => {
   });
 
   it("shows the badge and explanation in the dashboard on the overview screen", () => {
-    // 대중교통인데 셔틀 노선을 고르지 않은 트립: 교통비가 미확인이라 배지가 뜬다.
+    // 대중교통인데 셔틀 노선을 고르지 않은 트립: 교통비가 합계에 못 들어가서 총액 옆에 한 줄이 뜬다.
     const date = new Date("2026-12-19T00:00:00Z");
     const transit = { ...liveTrip(), transportType: "public_transit" as const, skiPlan: parseTripSkiPlan(null, { visitDate: date, endDate: date, liftTicketTimeSlot: "4h", transportType: "public_transit" }) };
     const transitCost = (withCurrentCost(transit).selectedRecommendation as { cost: CostEstimate }).cost;
@@ -118,7 +118,7 @@ describe("cost warning on the overview screen", () => {
       basePath: "/trips/abc",
       costWarning: warning
     }));
-    expect(html).toContain("일부 가격 미확인");
+    expect(html).toContain("일부 금액 미포함");
     expect(html).toContain("대중교통 교통비");
   });
 
@@ -145,7 +145,7 @@ describe("cost warning on the overview screen", () => {
       costWarning: warning
     }));
     expect(html).not.toContain("예상 금액 포함");
-    expect(html).not.toContain("일부 가격 미확인");
+    expect(html).not.toContain("일부 금액 미포함");
   });
 
   it("carries the zero transport cost through summarizeTripCost, the source of the nav bar", () => {

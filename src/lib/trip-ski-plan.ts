@@ -52,6 +52,9 @@ export type LegacySkiPlanInput = {
   lodgingName?: string | null;
   lodgingUrl?: string | null;
   lodgingCostInput?: number | null;
+  // 새 트립 생성 시에만 쓴다. true면 방문일부터 복귀일까지 날짜마다 스키
+  // 날짜를 만든다. 옛 트립 파싱 폴백은 이 값을 안 넘겨 첫날 1개만 만든다.
+  createDaysForRange?: boolean;
 };
 
 const timeSlots = new Set<TimeSlot>(["2h", "3h", "4h", "5h", "6h", "7h", "night", "full_day", "all"]);
@@ -99,6 +102,18 @@ export function createEmptySkiDay(date: string, timeSlot: TimeSlot = "4h"): SkiD
   };
 }
 
+// 날짜를 추가할 때 설정을 물려받을 가장 가까운 기존 날짜. 거리가 같으면
+// 더 이른 날짜를 고른다. 기존 날짜가 하나도 없으면 undefined다.
+function nearestTemplateDay(days: SkiDayPlan[], date: string): SkiDayPlan | undefined {
+  if (!days.length) return undefined;
+  const target = new Date(`${date}T00:00:00Z`).getTime();
+  return [...days].sort((left, right) => {
+    const leftGap = Math.abs(new Date(`${left.date}T00:00:00Z`).getTime() - target);
+    const rightGap = Math.abs(new Date(`${right.date}T00:00:00Z`).getTime() - target);
+    return leftGap - rightGap || left.date.localeCompare(right.date);
+  })[0];
+}
+
 export function createLegacySkiPlan(input: LegacySkiPlanInput): TripSkiPlan {
   const day = createEmptySkiDay(
     toDateOnly(input.visitDate),
@@ -124,9 +139,15 @@ export function createLegacySkiPlan(input: LegacySkiPlanInput): TripSkiPlan {
       : Math.floor(totalLodgingCost / nightDates.length) + (index === 0 ? totalLodgingCost % nightDates.length : 0)
   }));
   const transportType = normalizeTransportType(input.transportType);
+  // 새 트립 생성 시에는 방문일부터 복귀일까지 날짜마다 스키 날짜를 만든다.
+  // 첫날의 샵·렌탈·리프트권 선택을 그대로 물려받고, 가격은 날짜·시간권별
+  // 규칙으로 다시 계산된다. 옛 트립 파싱 폴백은 첫날 1개만 만든다.
+  const rangeDates = input.createDaysForRange ? enumerateTripDates(startDate, endDate) : [];
+  const dates = rangeDates.length ? rangeDates : [startDate];
+  const days = dates.map(date => date === startDate ? day : { ...day, date, accessoryOptionIds: [...day.accessoryOptionIds] });
   return {
     version: SKI_PLAN_VERSION,
-    days: [day],
+    days,
     lodgingNights,
     transportLegs: [
       { direction: "outbound", date: startDate, transportType, shuttleRouteId: transportType === "public_transit" ? input.shuttleRouteId ?? null : null, shuttleStopId: transportType === "public_transit" ? input.shuttleStopId ?? null : null },
@@ -201,6 +222,31 @@ export function parseTripSkiPlan(value: unknown, fallback: LegacySkiPlanInput): 
   return { version: SKI_PLAN_VERSION, days, lodgingNights: normalizedNights, transportLegs: normalizedLegs };
 }
 
+/**
+ * 트립 상세에서 끝날짜를 늘렸을 때 일정 편집에 넘길 스키 날짜 목록.
+ * 범위 안에 이미 있는 날짜는 그대로 두고, 끝날짜를 넘어 새로 들어온 날짜는
+ * 가장 가까운 기존 날짜의 시간권을 물려받아 추가한다(동거리면 더 이른 날짜).
+ * 끝날짜를 줄이거나 시작날짜를 바꾸는 경우는 새 날짜가 없어 기존 동작과 같다.
+ * 기존 날짜가 하나도 없으면 빈 목록을 돌려주고, 호출 쪽 폴백(첫날 1개)이 동작한다.
+ */
+export function skiDaysForExtendedEndDate(
+  current: TripSkiPlan,
+  oldEndDate: string,
+  dates: string[],
+  fallbackTimeSlot: TimeSlot
+): Array<{ date: string; timeSlot: TimeSlot }> {
+  const existing = current.days
+    .filter((day) => dates.includes(day.date))
+    .map((day) => ({ date: day.date, timeSlot: day.timeSlot }))
+    .sort((left, right) => left.date.localeCompare(right.date));
+  if (!existing.length) return [];
+  const existingDates = new Set(existing.map((day) => day.date));
+  const added = dates
+    .filter((date) => date > oldEndDate && !existingDates.has(date))
+    .map((date) => ({ date, timeSlot: nearestTemplateDay(current.days, date)?.timeSlot ?? fallbackTimeSlot }));
+  return [...existing, ...added].sort((left, right) => left.date.localeCompare(right.date));
+}
+
 export function rebuildSkiSchedule(
   current: TripSkiPlan,
   selectedDays: Array<{ date: string; timeSlot: TimeSlot }>,
@@ -217,7 +263,26 @@ export function rebuildSkiSchedule(
       .filter((day, index, all) => isDateOnly(day.date) && all.findIndex((item) => item.date === day.date) === index)
       .sort((left, right) => left.date.localeCompare(right.date))
       .slice(0, MAX_TRIP_DAYS)
-      .map(({ date, timeSlot }) => ({ ...(currentByDate.get(date) ?? createEmptySkiDay(date, timeSlot)), timeSlot })),
+      .map(({ date, timeSlot }) => {
+        const existing = currentByDate.get(date);
+        if (existing) return { ...existing, timeSlot };
+        // 새로 추가되는 날짜는 가장 가까운 기존 날짜의 샵·리프트권·렌탈
+        // 선택을 물려받는다. 가격은 날짜·시간권별 규칙으로 다시 계산되므로,
+        // 물려받은 규칙이 그 날짜에 안 맞으면 해당 라인은 가격 미공개로
+        // 뜨고 날짜별 대화상자에서 바꾼다. 조용히 다른 상품으로 바꾸지 않는다.
+        const template = nearestTemplateDay(current.days, date);
+        if (!template) return createEmptySkiDay(date, timeSlot);
+        return {
+          date,
+          timeSlot,
+          rentalShopId: template.rentalShopId,
+          equipmentOptionId: template.equipmentOptionId,
+          clothingOptionId: template.clothingOptionId,
+          packageOptionId: template.packageOptionId,
+          accessoryOptionIds: [...template.accessoryOptionIds],
+          liftTicketOptionId: template.liftTicketOptionId
+        };
+      }),
     lodgingNights: dates.slice(0, -1).map(date => currentNights.get(date) ?? createEmptyLodgingNight(date)),
     transportLegs: (["outbound", "return"] as const).map(direction => {
       const previous = currentLegs.get(direction) ?? current.transportLegs[0];

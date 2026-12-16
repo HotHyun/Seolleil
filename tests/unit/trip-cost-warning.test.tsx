@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CostWarningBadge, CostWarningNote, costWarningSentences } from "@/components/trip/cost-warning";
+import { BudgetHero } from "@/components/trip/trip-budget-workspace";
 import { TripDashboard } from "@/components/trip/trip-dashboard";
 import { TripWorkspaceNav } from "@/components/trip/trip-workspace-nav";
 import { withCurrentCost, type CostableTrip } from "@/lib/trip-current-cost";
@@ -59,7 +60,7 @@ describe("cost warning wording", () => {
       createElement(CostWarningBadge, { warning }),
       createElement(CostWarningNote, { warning })
     ));
-    expect(html).toContain("예상 금액 포함");
+    expect(html).toContain("추정치 포함");
     expect(html).toContain("자차 예상 교통비는 추정치로 합산했어요");
     expect(html).not.toContain("은(는)");
   });
@@ -73,13 +74,13 @@ describe("cost warning on the overview screen", () => {
     const html = renderToStaticMarkup(
       <TripWorkspaceNav basePath="/trips/abc" activeView="overview" tasks={[]} costSummary={summary}>{null}</TripWorkspaceNav>
     );
-    expect(html).toContain("지금까지 예상 총액");
+    expect(html).toContain("지금까지 계산된 총액");
     expect(html).toContain("₩312,000");
-    expect(html).toContain("모두 확정");
-    expect(html).not.toContain("예상 금액 포함");
+    expect(html).toContain("공식가 기준");
+    expect(html).not.toContain("추정치 포함");
   });
 
-  it("shows '모두 확정' in the cost bar when every price is confirmed", () => {
+  it("shows '공식가 기준' in the cost bar when every price is confirmed but the user confirmed nothing", () => {
     const summary = summarizeBudget(
       { min: 100_000, max: 100_000, representative: 100_000, confidence: "confirmed", items: [{ key: "lift_ticket", label: "리프트권", representative: 100_000, confidence: "confirmed" }] },
       { overrides: {}, extras: [] },
@@ -89,8 +90,8 @@ describe("cost warning on the overview screen", () => {
     const html = renderToStaticMarkup(
       <TripWorkspaceNav basePath="/trips/abc" activeView="overview" tasks={[]} costSummary={summary}>{null}</TripWorkspaceNav>
     );
-    expect(html).toContain("모두 확정");
-    expect(html).not.toContain("예상 금액 포함");
+    expect(html).toContain("공식가 기준");
+    expect(html).not.toContain("추정치 포함");
   });
 
   it("shows the badge and explanation in the dashboard on the overview screen", () => {
@@ -144,14 +145,75 @@ describe("cost warning on the overview screen", () => {
       basePath: "/trips/abc",
       costWarning: warning
     }));
+    expect(html).not.toContain("추정치 포함");
     expect(html).not.toContain("예상 금액 포함");
     expect(html).not.toContain("일부 금액 미포함");
+    expect(html).not.toContain("일부 가격 미확인");
   });
 
   it("carries the zero transport cost through summarizeTripCost, the source of the nav bar", () => {
     const summary = summarizeTripCost({ ...liveTrip(), budgetData: { overrides: {}, extras: [] }, splitCount: 2 });
     expect(summary?.costWarning.kind).toBeNull();
     expect(summary?.total).toBe(312_000);
+  });
+});
+
+describe("trip cost wording: two axes", () => {
+  it("shows a fresh trip as 직접확정 ₩0 and 미확정 ₩312,000 in the budget hero", () => {
+    const cost = liveCost();
+    const budget = { overrides: {}, extras: [] };
+    const html = renderToStaticMarkup(createElement(BudgetHero, {
+      totals: calculateTripBudget(cost, budget, 2),
+      summary: summarizeBudget(cost, budget, 2),
+      splitCount: 2,
+      onSplitChange: () => {}
+    }));
+    expect(html).toContain("직접확정 ₩0");
+    expect(html).toContain("미확정 ₩312,000");
+    expect(html).toContain("직접확정은 내가 입력한 금액");
+    expect(html).not.toContain("예상");
+  });
+
+  it("grows the 직접확정 chip when the user overrides an amount", () => {
+    const cost = liveCost();
+    const budget = { overrides: { lift_ticket: 158_000 }, extras: [] };
+    const html = renderToStaticMarkup(createElement(BudgetHero, {
+      totals: calculateTripBudget(cost, budget, 2),
+      summary: summarizeBudget(cost, budget, 2),
+      splitCount: 2,
+      onSplitChange: () => {}
+    }));
+    expect(html).toContain("직접확정 ₩158,000");
+    expect(html).toContain("미확정 ₩154,000");
+  });
+
+  it("shows '모두 직접확정' in the cost bar only when the user confirmed every amount", () => {
+    const summary = summarizeBudget(
+      { min: 100_000, max: 100_000, representative: 100_000, confidence: "confirmed", items: [{ key: "lift_ticket", label: "리프트권", representative: 100_000, confidence: "confirmed" }] },
+      { overrides: { lift_ticket: 100_000 }, extras: [] },
+      2
+    );
+    expect(summary.confirmedAmount).toBe(summary.total);
+    const html = renderToStaticMarkup(
+      <TripWorkspaceNav basePath="/trips/abc" activeView="overview" tasks={[]} costSummary={summary}>{null}</TripWorkspaceNav>
+    );
+    expect(html).toContain("모두 직접확정");
+    expect(html).not.toContain("공식가 기준");
+  });
+
+  it("shows no fallback label in the cost bar for a ₩0 total", () => {
+    const summary = summarizeBudget(
+      { min: 0, max: 0, representative: 0, confidence: "confirmed", items: [] },
+      { overrides: {}, extras: [] },
+      2
+    );
+    expect(summary.total).toBe(0);
+    const html = renderToStaticMarkup(
+      <TripWorkspaceNav basePath="/trips/abc" activeView="overview" tasks={[]} costSummary={summary}>{null}</TripWorkspaceNav>
+    );
+    expect(html).toContain("₩0");
+    expect(html).not.toContain("모두 직접확정");
+    expect(html).not.toContain("공식가 기준");
   });
 });
 

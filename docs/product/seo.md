@@ -31,7 +31,7 @@
 ## 여행 계획 가이드 (중간 검색어 랜딩)
 
 - "스키 여행 계획", "1박 2일 스키 여행 비용"처럼 스키장을 정하기 전 검색어는 `/ski-trip/{planning|cost|near-seoul|beginner|packing-list}`가 받는다. `/plan`은 입력 폼이라 계속 비색인으로 두고, 이 페이지들이 `/plan`으로 연결한다.
-- 문구·데이터·FAQ는 `src/lib/trip-guides.ts`, 화면은 `src/app/ski-trip/[slug]/page.tsx`에 있다. 금액은 26/27 확정 리프트권과 공식 렌탈만 쓰고, 확인되지 않은 렌탈은 합계를 만들지 않는다.
+- 문구·데이터·FAQ는 `src/lib/trip-guides.ts`, 화면은 `src/app/ski-trip/[slug]/page.tsx`에 있다. 금액은 26/27 확정 리프트권과 공식 렌탈만 쓰고, 확인되지 않은 렌탈은 합계를 만들지 않는다. 공식 의류 요금만 없으면 리프트+장비 금액에 "의류 별도", 장비도 없으면 리프트 금액에 "렌탈 별도"를 붙여 완성된 합계와 구분한다.
 - 비용 기준일(`weekendDates`, `weekdayDates`)은 1월 중순으로 고정한다. 시즌이 바뀌면 함께 고친다.
 - 초보 추천 순서는 내부 평가(`beginnerScore`)이며 공식 순위가 아니라고 화면에 밝힌다.
 - 내부 링크: 상단 메뉴 "가이드"(`/guides`), 홈, `/guides`, `/resorts`, 푸터, 스키장 상세와 가격 가이드 하단, 가이드 간 교차 링크. 스키장 페이지에서는 그 스키장이 실제로 나오는 가이드만 건다(`tripGuideSlugsForResort`).

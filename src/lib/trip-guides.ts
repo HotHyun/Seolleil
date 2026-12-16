@@ -66,8 +66,8 @@ function confirmedLift(resortId: string, date: string): { slot: TimeSlot; label:
   return { slot, label: timeSlotLabels[slot], price };
 }
 
-/** 기준일의 공식 장비+의류 렌탈 1인 요금. 트립 예상 비용과 같은 계산을 쓴다. */
-function officialRental(resort: SkiResort, date: string, slot: TimeSlot): number | undefined {
+/** 기준일의 공식 렌탈 1인 요금(장비+의류, 또는 장비만). 트립 예상 비용과 같은 계산을 쓴다. */
+function officialRental(resort: SkiResort, date: string, slot: TimeSlot, equipmentOnly = false): number | undefined {
   const input: TripInput = {
     visitDate: date,
     departureLocation: departureId,
@@ -76,7 +76,7 @@ function officialRental(resort: SkiResort, date: string, slot: TimeSlot): number
     skillLevel: "beginner",
     rideType: "ski",
     ownsEquipment: false,
-    ownsClothing: false,
+    ownsClothing: equipmentOnly,
     transportType: "car",
     priorities: ["beginner"],
     liftTicketTimeSlot: slot
@@ -85,25 +85,31 @@ function officialRental(resort: SkiResort, date: string, slot: TimeSlot): number
   return rental && (rental.confidence === "confirmed" || rental.confidence === "phone_confirmed") ? rental.representative : undefined;
 }
 
-type StayCost = { lift: number; rental?: number; total?: number };
+/** `equipment`는 공식 의류 요금이 확인되지 않아 장비만 더할 수 있을 때만 있다. */
+type StayCost = { lift: number; rental?: number; total?: number; equipment?: number };
 
 function stayCost(resort: SkiResort, dates: string[]): StayCost | undefined {
   let lift = 0;
   let rental: number | undefined = 0;
+  let equipment: number | undefined = 0;
   for (const date of dates) {
     const ticket = confirmedLift(resort.id, date);
     if (!ticket) return undefined;
     lift += ticket.price;
     const day = officialRental(resort, date, ticket.slot);
     rental = rental === undefined || day === undefined ? undefined : rental + day;
+    const gear = officialRental(resort, date, ticket.slot, true);
+    equipment = equipment === undefined || gear === undefined ? undefined : equipment + gear;
   }
-  return { lift, rental, total: rental === undefined ? undefined : lift + rental };
+  return rental === undefined ? { lift, equipment } : { lift, rental, total: lift + rental };
 }
 
 export type TripCostRow = { resort: SkiResort; slotLabel: string; weekday: StayCost; weekend: StayCost };
 
-/** 1박 2일 1인 리프트 2회 + 공식 렌탈 2일. 렌탈까지 확인된 곳을 싼 순으로 먼저 둔다. */
+/** 1박 2일 1인 리프트 2회 + 공식 렌탈 2일. 합계가 완성된 곳, 장비만 확인된 곳, 리프트만 확인된 곳 순이며 각각 싼 순이다. */
 export function getTripCostRows(): TripCostRow[] {
+  const tier = ({ total, equipment }: StayCost) => (total !== undefined ? 0 : equipment !== undefined ? 1 : 2);
+  const amount = ({ lift, total, equipment = 0 }: StayCost) => total ?? lift + equipment;
   return resorts
     .flatMap((resort) => {
       const ticket = confirmedLift(resort.id, weekendDates[0]);
@@ -111,7 +117,7 @@ export function getTripCostRows(): TripCostRow[] {
       const weekend = stayCost(resort, weekendDates);
       return ticket && weekday && weekend ? [{ resort, slotLabel: ticket.label, weekday, weekend }] : [];
     })
-    .sort((a, b) => (a.weekend.total ?? Infinity) - (b.weekend.total ?? Infinity) || a.weekend.lift - b.weekend.lift);
+    .sort((a, b) => tier(a.weekend) - tier(b.weekend) || amount(a.weekend) - amount(b.weekend));
 }
 
 export type ResortCompareRow = {

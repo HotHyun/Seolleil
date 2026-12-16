@@ -4,6 +4,7 @@ import {
   getGuideParams,
   getLiftGuideRows,
   getRentalGuideRows,
+  getShopStartingPrice,
   getShuttleGuideRows,
   guideTopics,
   hasGuideContent,
@@ -25,22 +26,63 @@ describe("guides", () => {
     expect(params.length + empty.length).toBe(all);
   });
 
-  it("lists the upcoming season before the reference season and keeps price sources", () => {
+  it("shows only confirmed 26/27 lift prices and keeps price sources", () => {
     for (const resort of resorts) {
       const rows = getLiftGuideRows(resort.id);
-      const firstCurrent = rows.findIndex((row) => row.season === "2025-2026");
-      const lastUpcoming = rows.map((row) => row.season).lastIndexOf("2026-2027");
-      if (firstCurrent >= 0 && lastUpcoming >= 0) expect(lastUpcoming).toBeLessThan(firstCurrent);
-      for (const row of rows) expect(row.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) {
+        expect(row.season).toBe("2026-2027");
+        expect(["confirmed", "phone_confirmed"]).toContain(row.confidence);
+        expect(row.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      }
     }
   });
 
-  it("puts priced rental shops first and never invents a price", () => {
+  it("lists only shops with confirmed 26/27 prices, with a per-item price breakdown", () => {
+    const expectedCounts: Record<string, number> = {
+      konjiam: 12, jisan: 6, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
+      high1: 9, wellihilli: 5, oakvalley: 3, alpensia: 3, o2: 2, muju: 5, edenvalley: 4
+    };
+    let total = 0;
     for (const resort of resorts) {
       const rows = getRentalGuideRows(resort.id);
-      const firstUnpriced = rows.findIndex((row) => row.fromPrice === undefined);
-      if (firstUnpriced >= 0) expect(rows.slice(firstUnpriced).every((row) => row.fromPrice === undefined)).toBe(true);
-      for (const row of rows) if (row.fromPrice !== undefined) expect(row.confidence).toBeDefined();
+      expect(rows.length).toBe(expectedCounts[resort.id]);
+      total += rows.length;
+      const prices = rows.map((row) => row.fromPrice ?? Infinity);
+      expect(prices).toEqual([...prices].sort((a, b) => a - b));
+      for (const row of rows) {
+        expect(row.fromPrice).toBeDefined();
+        expect(row.prices.length).toBeGreaterThan(0);
+        expect(row.season).toBe("2026-2027");
+        expect(row.confidence).toBeDefined();
+        for (const line of row.prices) {
+          expect(line.price).toBeGreaterThan(0);
+          expect(["confirmed", "phone_confirmed"]).toContain(line.confidence);
+        }
+      }
+    }
+    expect(total).toBe(81);
+  });
+
+  it("keeps a lift-package-only shop with its package line and no 25/26 fallback", () => {
+    const rows = getRentalGuideRows("elysian");
+    const worldski = rows.find((row) => row.id === "elysian-worldski");
+    expect(worldski).toBeDefined();
+    expect(worldski?.prices.map((line) => line.kind)).toEqual(["lift_package"]);
+    expect(worldski?.fromPrice).toBe(47800);
+    // 25/26만 있는 샵은 시작가가 없다.
+    expect(getShopStartingPrice("jisan-yg-leports")).toBeUndefined();
+    expect(getRentalGuideRows("jisan").some((row) => row.id === "jisan-yg-leports")).toBe(false);
+  });
+
+  it("shows the shuttle hold/no-service status as guide content without routes", () => {
+    for (const resortId of ["jisan", "edenvalley", "konjiam"]) {
+      expect(getShuttleGuideRows(resortId)).toHaveLength(0);
+      expect(hasGuideContent(resortId, "shuttle")).toBe(true);
+      expect(getGuideParams().some((param) => param.resortId === resortId && param.topic === "shuttle")).toBe(true);
+    }
+    for (const resort of resorts) {
+      for (const row of getShuttleGuideRows(resort.id)) expect(row.season).toBe("26/27");
     }
   });
 
@@ -48,8 +90,9 @@ describe("guides", () => {
     const rows = getRentalGuideRows("konjiam");
     const youthSki = rows.find((row) => row.id === "konjiam-youthski");
     expect(youthSki?.needsRecheck).toBe(true);
-    // 다른 25/26 확인 샵은 보류가 아니라 시즌 표기만으로 구분한다.
-    expect(rows.filter((row) => row.id !== "konjiam-youthski" && row.needsRecheck).every((row) => row.fromPrice === undefined)).toBe(true);
+    // 25/26만 있는 샵은 가이드 목록에서 아예 제외되므로, 보류 표시는
+    // 확정가가 있으면서 확인 대기 중인 샵에만 붙는다.
+    expect(rows.filter((row) => row.id !== "konjiam-youthski" && row.needsRecheck)).toHaveLength(0);
   });
 
   it("describes shuttle fares and falls back when missing", () => {

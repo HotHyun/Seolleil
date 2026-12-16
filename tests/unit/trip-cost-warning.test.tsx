@@ -69,12 +69,12 @@ describe("cost warning on the overview screen", () => {
   it("shows no warning in the trip cost bar for a car trip now that transport is excluded", () => {
     const summary = summarizeBudget(liveCost(), { overrides: {}, extras: [] }, 2);
     expect(summary.costWarning.kind).toBeNull();
-    expect(summary.total).toBe(238_000);
+    expect(summary.total).toBe(312_000);
     const html = renderToStaticMarkup(
       <TripWorkspaceNav basePath="/trips/abc" activeView="overview" tasks={[]} costSummary={summary}>{null}</TripWorkspaceNav>
     );
     expect(html).toContain("지금까지 예상 총액");
-    expect(html).toContain("₩238,000");
+    expect(html).toContain("₩312,000");
     expect(html).toContain("모두 확정");
     expect(html).not.toContain("예상 금액 포함");
   });
@@ -151,7 +151,7 @@ describe("cost warning on the overview screen", () => {
   it("carries the zero transport cost through summarizeTripCost, the source of the nav bar", () => {
     const summary = summarizeTripCost({ ...liveTrip(), budgetData: { overrides: {}, extras: [] }, splitCount: 2 });
     expect(summary?.costWarning.kind).toBeNull();
-    expect(summary?.total).toBe(238_000);
+    expect(summary?.total).toBe(312_000);
   });
 });
 
@@ -161,15 +161,15 @@ describe("cost allocation is the same on both screens", () => {
     const budget = calculateTripBudget(cost, { overrides: {}, extras: [] }, 2);
     const byKey = new Map(budget.items.map(item => [item.key, item.amount]));
     expect(byKey.get("lift_ticket")).toBe(158_000);
-    expect(byKey.get("rental")).toBe(80_000);
+    expect(byKey.get("rental")).toBe(154_000);
     // 자차 교통비는 0원 확정으로 합산된다. 참고 추정치는 합계에 안 들어간다.
     expect(byKey.get("transport")).toBe(0);
-    expect(budget.total).toBe(238_000);
+    expect(budget.total).toBe(312_000);
     // 두 화면 모두 같은 현재 가격 계산 결과를 쓰므로 배분이 갈릴 수 없다.
     // 스냅샷이 아닌 현재 가격으로 다시 계산한 항목과 정산 항목이 일치한다.
     expect(cost.items?.map(item => [item.key, item.representative ?? item.min ?? 0])).toEqual([
       ["lift_ticket", 158_000],
-      ["rental", 80_000],
+      ["rental", 154_000],
       ["transport", 0]
     ]);
     expect(cost.items?.find(item => item.key === "transport")?.referenceAmount).toBe(75_182);

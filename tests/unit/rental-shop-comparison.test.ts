@@ -140,24 +140,25 @@ describe("compareRentalShops", () => {
   });
 });
 
-// 실제 화면과 같은 데이터·계산으로, 가격을 반영한 리조트의 외부 렌탈샵이 "가격 일부 미확인"으로 빠지지 않는지 확인한다.
+// 실제 화면과 같은 데이터·계산으로, 트립 선택지에 남는(26/27 확정가가 있는)
+// 외부 렌탈샵이 "가격 일부 미확인"으로 빠지지 않는지 확인한다.
+// 25/26만 있거나 가격이 없는 샵은 getRentalOptionsForResort에서 이미 제외되므로
+// withoutPrice에는 확정가 샵 중 해당 시간권 가격만 없는 샵만 남는다.
 describe("refreshed resorts price coverage", () => {
   const cases = [
     { resortId: "konjiam", slots: ["2h", "4h", "6h"], withoutPrice: [] as string[] },
-    // YG레포츠와 산타마을은 리프트+장비 묶음만 있고 의류 가격이 없다.
-    { resortId: "jisan", slots: ["2h", "3h", "4h", "6h"], withoutPrice: ["jisan-kk-391261606", "jisan-yg-leports"] },
-    { resortId: "vivaldi", slots: ["5h", "6h"], withoutPrice: [] as string[] },
+    { resortId: "jisan", slots: ["2h", "3h", "4h", "6h"], withoutPrice: [] as string[] },
+    { resortId: "vivaldi", slots: ["5h", "6h", "7h"], withoutPrice: [] as string[], withoutPriceBySlot: { "7h": ["vivaldi-jjijjippong", "vivaldi-tomato"] } },
     {
       resortId: "yongpyong",
       slots: ["4h", "6h", "full_day"],
       withoutPrice: [] as string[],
       withoutPriceBySlot: {
-        "4h": ["yongpyong-skinet", "yongpyong-kk-27162880", "yongpyong-kk-1225647759", "yongpyong-kk-12645162", "yongpyong-kk-976958784", "yongpyong-kk-907138481"],
-        "6h": ["yongpyong-white-sports", "yongpyong-skinet", "yongpyong-kk-27162880", "yongpyong-kk-1225647759", "yongpyong-kk-12645162", "yongpyong-kk-976958784", "yongpyong-kk-907138481"],
-        full_day: ["yongpyong-white-sports", "yongpyong-skinet", "yongpyong-kk-27162880", "yongpyong-kk-1225647759", "yongpyong-kk-12645162", "yongpyong-kk-976958784", "yongpyong-kk-907138481"]
+        "6h": ["yongpyong-white-sports"],
+        full_day: ["yongpyong-white-sports"]
       }
     },
-    { resortId: "phoenix", slots: ["4h", "6h", "night"], withoutPrice: ["phoenix-snowland", "phoenix-kkookine", "phoenix-jetski"] },
+    { resortId: "phoenix", slots: ["4h", "6h", "night"], withoutPrice: [] as string[] },
     { resortId: "wellihilli", slots: ["4h", "7h", "night"], withoutPrice: [], withoutPriceBySlot: { night: ["wellihilli-ski911"] } },
     {
       resortId: "elysian",
@@ -167,13 +168,12 @@ describe("refreshed resorts price coverage", () => {
         "3h": ["elysian-canada", "elysian-worldski"]
       }
     },
-    // 가격을 확인하지 못한 업체(목록만 있거나 25/26 값만 있는 곳)는 의류를 포함하면 가격 미확인으로 남는다.
-    { resortId: "high1", slots: ["3h", "4h", "7h", "full_day"], withoutPrice: ["high1-kk-22529916", "high1-kk-1221061846", "high1-kk-11584330", "high1-kk-1240262483", "high1-noonnara", "high1-donggang-explorer", "high1-winter-world", "high1-seolleim", "high1-wolnam", "high1-sereno"] },
-    { resortId: "muju", slots: ["3h", "4h", "6h"], withoutPrice: ["muju-silkroad", "muju-noritur", "muju-kk-1814631623"] },
-    { resortId: "o2", slots: ["4h", "night", "full_day"], withoutPrice: ["o2-resort-package", "o2-snow-world"] },
+    { resortId: "high1", slots: ["3h", "4h", "7h", "full_day"], withoutPrice: [] as string[] },
+    { resortId: "muju", slots: ["3h", "4h", "6h"], withoutPrice: [] as string[] },
+    { resortId: "o2", slots: ["4h", "night", "full_day"], withoutPrice: [] as string[] },
     { resortId: "edenvalley", slots: ["4h", "full_day"], withoutPrice: [] as string[] },
-    { resortId: "alpensia", slots: ["4h", "night", "full_day", "7h"], withoutPrice: ["alpensia-discovery", "alpensia-tatata", "alpensia-waug-rental"] },
-    { resortId: "oakvalley", slots: ["4h", "night", "full_day"], withoutPrice: ["oakvalley-ski1004", "oakvalley-mongski", "oakvalley-better-ski", "oakvalley-snb", "oakvalley-maru", "oakvalley-cat-ski", "oakvalley-kk-2139504484", "oakvalley-kk-1594414369", "oakvalley-kk-1191110680", "oakvalley-kk-1899737316", "oakvalley-kk-12557804", "oakvalley-kk-921912297", "oakvalley-firstclub"], withoutPriceBySlot: { full_day: ["oakvalley-advance", "oakvalley-ski1004", "oakvalley-mongski", "oakvalley-better-ski", "oakvalley-snb", "oakvalley-maru", "oakvalley-cat-ski", "oakvalley-kk-2139504484", "oakvalley-kk-1594414369", "oakvalley-kk-1191110680", "oakvalley-kk-1899737316", "oakvalley-kk-12557804", "oakvalley-kk-921912297", "oakvalley-firstclub"] } }
+    { resortId: "alpensia", slots: ["4h", "night", "full_day", "7h"], withoutPrice: [] as string[] },
+    { resortId: "oakvalley", slots: ["4h", "night", "full_day"], withoutPrice: [] as string[], withoutPriceBySlot: { full_day: ["oakvalley-advance"] } }
   ] as const;
 
   it.each(cases)("prices every external $resortId shop on its sellable lift slots", testCase => {
@@ -188,25 +188,21 @@ describe("refreshed resorts price coverage", () => {
     }
   });
 
-  it("uses DrSnow's stored 25/26 rates as labeled references for 26/27 visits", () => {
-    const drsnow = getRentalOptionsForResort("yongpyong").find(group => group.shop.id === "yongpyong-drsnow");
-    expect(drsnow).toBeDefined();
-
-    const { results } = compareRentalShops([drsnow!], [{ date: "2027-01-13", timeSlot: "4h" }], 1, {
-      rideType: "ski",
-      needsEquipment: true,
-      needsClothing: true
-    });
-
-    // 패키지 60,000원(장비+의류)이 따로 빌린 합계와 같아 코드는 패키지를 고른다.
-    expect(results[0]).toMatchObject({
-      shopId: "yongpyong-drsnow",
-      complete: true,
-      equipment: 0,
-      clothing: 0,
-      bundle: 60_000,
-      reference: true,
-      confidence: "estimated"
-    });
+  it("excludes shops without confirmed 26/27 prices from trip rental selection", () => {
+    // 25/26만 있는 샵(닥터스노우·비버네)과 estimated 26/27만 있는 샵(휘닉스 ACE)은
+    // 트립 렌탈 비교·선택에 나오지 않는다. 데이터는 유지되지만 표시·선택에서 제외된다.
+    expect(getRentalOptionsForResort("yongpyong").some((group) => group.shop.id === "yongpyong-drsnow")).toBe(false);
+    expect(getRentalOptionsForResort("alpensia").some((group) => group.shop.id === "alpensia-beaver")).toBe(false);
+    expect(getRentalOptionsForResort("phoenix").some((group) => group.shop.id === "phoenix-ace")).toBe(false);
+    // 남은 그룹의 옵션은 전부 26/27 확정 규칙이다.
+    for (const resortId of ["yongpyong", "alpensia", "phoenix", "jisan"]) {
+      for (const group of getRentalOptionsForResort(resortId)) {
+        expect(group.options.length).toBeGreaterThan(0);
+        for (const option of group.options) {
+          expect(option.season).toBe("2026-2027");
+          expect(["confirmed", "phone_confirmed"]).toContain(option.confidence);
+        }
+      }
+    }
   });
 });

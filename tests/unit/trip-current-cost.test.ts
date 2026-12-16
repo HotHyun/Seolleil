@@ -35,9 +35,9 @@ function trip(resortId: string, visitDate: string, liftTicketTimeSlot: "4h" | "6
 const costOf = (value: CostableTrip) => (value.selectedRecommendation as { cost: CostEstimate }).cost;
 
 describe("current trip cost", () => {
-  it("replaces a stale stored snapshot with the current price data", () => {
+  it("falls back to the official lift price for a stale 25/26 lift selection", () => {
     const current = trip("edenvalley", "2027-01-16", "4h");
-    // 펀박스 리프트권은 25/26 참고가라 26/27 방문일에도 참고가로 표시된다.
+    // 펀박스 리프트권은 26/27 확정 가격이 아니라 25/26 참고가라 26/27 방문일에는 쓸 수 없다.
     current.skiPlan = {
       ...current.skiPlan,
       days: [{ ...current.skiPlan.days[0], liftTicketOptionId: "edenvalley-kk-176524732-lift-4h-weekend-26-27" }]
@@ -46,7 +46,8 @@ describe("current trip cost", () => {
     const lift = costOf(live).items.find(item => item.key.startsWith("lift_ticket"));
 
     expect(costOf(live).representative).toBeGreaterThan(1);
-    expect(lift).toMatchObject({ referenceSeason: "2025-2026", confidence: "estimated" });
+    expect(lift).toMatchObject({ representative: 110000, confidence: "confirmed" });
+    expect(lift?.referenceSeason).toBeUndefined();
     expect(live.selectedRecommendation).toMatchObject({ score: 1 });
   });
 

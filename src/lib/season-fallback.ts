@@ -1,7 +1,9 @@
 import { CURRENT_SEASON, UPCOMING_SEASON, UPCOMING_SEASON_END, UPCOMING_SEASON_START } from "@/lib/constants";
 import type { PriceRule, RentalPriceRule } from "@/lib/types";
 
-// 26/27 공식 가격이 아직 없는 항목은 25/26 가격을 "참고가"로 쓴다.
+// 26/27 공식 가격이 아직 없는 항목은 25/26 가격을 "참고가"로 쓸 수 있게
+// 데이터에 표시해 둔다. 다만 2026-12-16부터 트립 비용 추정은 26/27 방문일에
+// 참고가를 합산하지 않는다(공식 가격 기본값·가격 미확인 정책, docs/product/pricing.md).
 // 같은 리조트(렌탈은 렌탈샵)에 26/27 규칙이 하나라도 등록되면 그 항목의 25/26 규칙은 `upcomingFallback: false`가 되어
 // 폴백을 멈추고 26/27 규칙만 쓴다. 가격은 계산 시점마다 규칙에서 구하므로, 26/27 규칙이 추가되면
 // 트립 가격도 다시 계산할 때 자동으로 바뀐다. (표시는 src/data/prices.ts 끝에서 규칙에 붙인다.)
@@ -29,6 +31,20 @@ export function previousSeasonDate(date: string) {
 
 export function canUseAsReference(rule: SeasonRule) {
   return rule.season === CURRENT_SEASON && rule.upcomingFallback === true;
+}
+
+// 화면·선택지에 보여 주는 확정 기준: 26/27 시즌 규칙 중 공식 확인(confirmed) 또는
+// 전화 확인(phone_confirmed)만. estimated/unavailable 26/27 라인과 25/26 규칙은
+// 데이터로는 남기되 표시·선택 단계에서 제외한다. (2026-12-16 확정-전용 정책)
+export function isConfirmedUpcomingRule(rule: Pick<PriceRule | RentalPriceRule, "season" | "confidence">) {
+  return rule.season === UPCOMING_SEASON && (rule.confidence === "confirmed" || rule.confidence === "phone_confirmed");
+}
+
+// 26/27 방문일에 고른 규칙이 26/27 확정 규칙이 아니면 가격을 매길 수 없다.
+// 25/26 방문일에는 그 시즌 규칙이 직접 가격이다. 26/27 규칙 중 estimated인
+// 것(예: 펀박스 리프트권)이나 25/26 규칙은 26/27 방문일에 가격 미확인으로 둔다.
+export function isPricableForDate(rule: Pick<PriceRule | RentalPriceRule, "season" | "confidence">, date: string) {
+  return !isUpcomingSeasonDate(date) || isConfirmedUpcomingRule(rule);
 }
 
 // 규칙이 방문일에 직접 맞지 않을 때, 25/26 참고가로 쓸 수 있으면 비교에 쓸 25/26 날짜를 돌려준다.

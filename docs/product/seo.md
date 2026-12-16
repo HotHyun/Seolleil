@@ -21,8 +21,8 @@
 ## 스키장 가이드 (롱테일 랜딩)
 
 - `/guides`(허브)와 `/guides/[resortId]/{lift-prices|rental-shops|shuttle}`는 정적 데이터에서 자동 생성한다. 로직은 `src/lib/guides.ts`.
-- **데이터가 있는 조합만** 만든다(`generateStaticParams` + `dynamicParams=false`). 내용이 빈 페이지는 만들지 않고 sitemap에도 넣지 않는다.
-- 가격은 시즌·확인 상태(`ConfidenceBadge`)·출처·확인일을 함께 보여주며 25/26은 참고가 배너로 구분한다. 확정되지 않은 가격을 확정처럼 쓰지 않는다.
+- **데이터가 있는 조합만** 만든다(`generateStaticParams` + `dynamicParams=false`). 내용이 빈 페이지는 만들지 않고 sitemap에도 넣지 않는다. 단, 셔틀은 확정 노선이 없어도 보류·없음 상태를 보여 주는 페이지를 만든다.
+- 가격은 26/27 확정 가격만 보여주며 시즌·확인 상태(`ConfidenceBadge`)·출처·확인일을 함께 표시한다. 25/26·미확인 가격은 표시하지 않는다. 확정되지 않은 가격을 확정처럼 쓰지 않는다.
 - 각 페이지는 title/description/canonical/OG, `BreadcrumbList`+`FAQPage` JSON-LD를 갖는다. FAQ 답변은 데이터에서 생성하므로 가격이 바뀌면 같이 바뀐다.
 - 내부 링크: 스키장 상세 페이지 하단, 푸터, 허브, 가이드 간 교차 링크. CTA는 `/plan?resortId=…&ref=guide`.
 - 새 스키장·주제를 추가하면 `guideTopics`와 `guideCopy`/`buildFaq`를 함께 고친다.

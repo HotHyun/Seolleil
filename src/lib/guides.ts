@@ -1,9 +1,11 @@
 import { priceRules, rentalPriceRules } from "@/data/prices";
 import { getResortLiftGuide } from "@/data/lift-discounts";
 import { getRentalShopsForResort, getResort, resorts } from "@/data/resorts";
-import { getSkiShuttleRoutes } from "@/data/ski-shuttles";
-import { CURRENT_SEASON, UPCOMING_SEASON, timeSlotLabels } from "@/lib/constants";
-import type { DayType, PriceConfidence, SkiResort, SkiShuttleRoute } from "@/lib/types";
+import { getSkiShuttleCoverage, getSkiShuttleRoutes, isConfirmedShuttleRoute, type SkiShuttleCoverage } from "@/data/ski-shuttles";
+import { UPCOMING_SEASON, timeSlotLabels } from "@/lib/constants";
+import { isConfirmedUpcomingRule } from "@/lib/season-fallback";
+import { isSeparateRentalSum } from "@/lib/rental-comparison";
+import type { DayType, PriceConfidence, RentalPriceRule, SkiResort, SkiShuttleRoute } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 
 export const guideTopics = ["lift-prices", "rental-prices", "rental-shops", "shuttle"] as const;
@@ -51,8 +53,10 @@ export type LiftGuideRow = {
 };
 
 export function getLiftGuideRows(resortId: string): LiftGuideRow[] {
+  // 확정-전용: 26/27 시즌에 확인된 리프트권만 보여 준다. 25/26 행과
+  // estimated/unavailable 26/27 라인은 데이터에 남기되 화면에서 제외한다.
   return priceRules
-    .filter((rule) => rule.resortId === resortId && rule.itemType === "lift_ticket")
+    .filter((rule) => rule.resortId === resortId && rule.itemType === "lift_ticket" && isConfirmedUpcomingRule(rule))
     .map((rule) => ({
       id: rule.id,
       season: rule.season,
@@ -66,10 +70,58 @@ export function getLiftGuideRows(resortId: string): LiftGuideRow[] {
       sourceUrl: rule.sourceUrl ?? rule.bookingUrl,
       checkedAt: rule.lastCheckedAt
     }))
-    .sort((a, b) => {
-      const seasonOrder = (season: string) => (season === UPCOMING_SEASON ? 0 : season === CURRENT_SEASON ? 1 : 2);
-      return seasonOrder(a.season) - seasonOrder(b.season) || (a.price ?? Infinity) - (b.price ?? Infinity);
-    });
+    .sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+}
+
+export type ShopPriceLineKind = "equipment" | "clothing" | "package" | "lift_package";
+
+/** 샵별 가격 내역 한 줄. 26/27 시즌 확정(confirmed/phone_confirmed) 규칙만 쓴다. */
+export type ShopPriceLine = {
+  kind: ShopPriceLineKind;
+  /** 화면 표시명: 장비 시작가 / 의류 시작가 / 장비+의류 패키지 / 리프트 포함 패키지 */
+  kindLabel: string;
+  label: string;
+  price: number;
+  listPrice?: number;
+  confidence: PriceConfidence;
+};
+
+export const shopPriceLineKindLabels: Record<ShopPriceLineKind, string> = {
+  equipment: "장비 시작가",
+  clothing: "의류 시작가",
+  package: "장비+의류 패키지",
+  lift_package: "리프트 포함 패키지"
+};
+
+const priceLineKindByItemType: Record<string, ShopPriceLineKind> = {
+  equipment: "equipment",
+  clothing: "clothing",
+  equipment_clothing_package: "package",
+  lift_equipment_package: "lift_package"
+};
+
+function cheapestPricedRule(rules: RentalPriceRule[]) {
+  const priced = rules.filter((rule) => (rule.representativePrice ?? rule.priceMin) !== undefined);
+  if (!priced.length) return undefined;
+  return priced.reduce((min, rule) => ((rule.representativePrice ?? rule.priceMin ?? Infinity) < (min.representativePrice ?? min.priceMin ?? Infinity) ? rule : min));
+}
+
+/** 샵의 26/27 확정 가격 내역. 장비·의류·(실제)장비+의류 패키지·리프트 포함 패키지 순. */
+export function getShopPriceLines(shopId: string): ShopPriceLine[] {
+  const confirmed = rentalPriceRules.filter((rule) => rule.rentalShopId === shopId && isConfirmedUpcomingRule(rule));
+  const lines: ShopPriceLine[] = [];
+  for (const itemType of ["equipment", "clothing", "equipment_clothing_package", "lift_equipment_package"] as const) {
+    // 장비+의류 패키지는 실제 묶음상품만: "별도 대여 합산" 규칙은 장비·의류
+    // 따로 빌린 합계라 패키지 상품이 아니므로 내역에 넣지 않는다.
+    const candidates = itemType === "equipment_clothing_package"
+      ? confirmed.filter((rule) => rule.itemType === itemType && !isSeparateRentalSum(rule))
+      : confirmed.filter((rule) => rule.itemType === itemType);
+    const best = cheapestPricedRule(candidates);
+    if (!best) continue;
+    const kind = priceLineKindByItemType[itemType];
+    lines.push({ kind, kindLabel: shopPriceLineKindLabels[kind], label: best.label, price: best.representativePrice ?? best.priceMin!, listPrice: best.listPrice, confidence: best.confidence });
+  }
+  return lines;
 }
 
 export type RentalGuideRow = {
@@ -84,9 +136,13 @@ export type RentalGuideRow = {
   priceLabel?: string;
   listPrice?: number;
   confidence?: PriceConfidence;
-  /** 시작가가 속한 시즌. 26/27 규칙이 없어 25/26 규칙에서 가져온 경우 "2025-2026"이다. */
+  /** 시작가가 속한 시즌. 확정-전용 정책 이후 항상 "2026-2027"이다. */
   season?: string;
   seasonLabel?: string;
+  /** 26/27 확정 가격 내역. 비어 있으면 가이드 목록에서 제외된다. */
+  prices: ShopPriceLine[];
+  distanceMinutes?: number;
+  recommendationTags?: string[];
   needsRecheck: boolean;
   url?: string;
   mapUrl?: string;
@@ -110,27 +166,22 @@ export function isRentalShopOnHold(shop: { recommendationTags?: string[] }): boo
   return shop.recommendationTags?.includes("확인대기") ?? false;
 }
 
-/** 샵의 장비·패키지 시작가. 26/27 규칙이 있으면 지난 시즌 가격은 섞지 않는다.
- * 26/27 규칙이 없어 25/26 규칙에서 가져온 경우 season이 "2025-2026"이라
- * 지난 시즌 참고가라는 것을 표시할 수 있다. */
+/** 샵의 장비·패키지 시작가. 26/27 시즌 확정(confirmed/phone_confirmed) 규칙만 본다.
+ * 확정 가격 라인이 하나도 없으면 undefined — 25/26 가격으로 폴백하지 않는다.
+ * 단품 없이 리프트 포함 묶음상품만 파는 업체는 묶음상품 시작가를 보여 준다(상품명으로 구분된다). */
 export function getShopStartingPrice(shopId: string) {
-  const shopRules = rentalPriceRules.filter((rule) => rule.rentalShopId === shopId && (rule.representativePrice ?? rule.priceMin) !== undefined);
-  const rentalOnly = shopRules.filter((rule) => rule.itemType === "equipment" || rule.itemType === "equipment_clothing_package");
-  // 단품 없이 리프트 포함 묶음상품만 파는 업체는 묶음상품 시작가를 보여 준다(상품명으로 구분된다).
-  const priced = rentalOnly.length ? rentalOnly : shopRules.filter((rule) => rule.itemType === "lift_equipment_package");
-  const upcoming = priced.filter((rule) => rule.season === UPCOMING_SEASON);
-  const rules = upcoming.length ? upcoming : priced;
-  if (!rules.length) return undefined;
-  const best = rules.reduce((min, rule) => ((rule.representativePrice ?? rule.priceMin ?? Infinity) < (min.representativePrice ?? min.priceMin ?? Infinity) ? rule : min));
-  const confidence = rules.reduce<PriceConfidence>((worst, rule) => (confidenceRank[rule.confidence] > confidenceRank[worst] ? rule.confidence : worst), "confirmed");
-  const season = rules[0]?.season ?? CURRENT_SEASON;
-  return { price: best.representativePrice ?? best.priceMin, listPrice: best.listPrice, label: best.label, confidence, season, seasonLabel: seasonLabel(season) };
+  const lines = getShopPriceLines(shopId);
+  if (!lines.length) return undefined;
+  const best = lines.reduce((min, line) => (line.price < min.price ? line : min));
+  const confidence = lines.reduce<PriceConfidence>((worst, line) => (confidenceRank[line.confidence] > confidenceRank[worst] ? line.confidence : worst), "confirmed");
+  return { price: best.price, listPrice: best.listPrice, label: best.label, confidence, season: UPCOMING_SEASON, seasonLabel: seasonLabel(UPCOMING_SEASON) };
 }
 
 export function getRentalGuideRows(resortId: string): RentalGuideRow[] {
   return getRentalShopsForResort(resortId)
     .map((shop) => {
-      const price = getShopStartingPrice(shop.id);
+      const prices = getShopPriceLines(shop.id);
+      const price = prices.length ? getShopStartingPrice(shop.id) : undefined;
       return {
         id: shop.id,
         name: shop.name,
@@ -145,12 +196,18 @@ export function getRentalGuideRows(resortId: string): RentalGuideRow[] {
         confidence: price?.confidence,
         season: price?.season,
         seasonLabel: price?.seasonLabel,
+        prices,
+        distanceMinutes: shop.distanceMinutes,
+        recommendationTags: shop.recommendationTags,
         needsRecheck: shop.dataStatus === "historical_needs_recheck" || isRentalShopOnHold(shop),
         url: shop.url,
         mapUrl: shop.mapLinks?.kakao ?? shop.mapLinks?.naver
       };
     })
-    .sort((a, b) => Number(a.fromPrice === undefined) - Number(b.fromPrice === undefined) || Number(a.needsRecheck) - Number(b.needsRecheck) || a.name.localeCompare(b.name, "ko"));
+    // 26/27 확정 가격 라인이 하나도 없는 샵은 가이드 목록에서 제외한다.
+    // (25/26만 있거나 가격이 없거나 estimated만 있는 샵. 데이터는 유지된다.)
+    .filter((row) => row.prices.length > 0)
+    .sort((a, b) => (a.fromPrice ?? Infinity) - (b.fromPrice ?? Infinity) || Number(a.needsRecheck) - Number(b.needsRecheck) || a.name.localeCompare(b.name, "ko"));
 }
 
 export type ShuttleGuideRow = {
@@ -178,23 +235,37 @@ export function shuttleFareLabel(route: SkiShuttleRoute) {
 }
 
 export function getShuttleGuideRows(resortId: string): ShuttleGuideRow[] {
-  return getSkiShuttleRoutes(resortId).map((route) => ({
-    id: route.id,
-    name: route.name,
-    operator: route.operator,
-    region: route.region,
-    season: route.season,
-    fare: shuttleFareLabel(route),
-    note: route.operationNote,
-    phone: route.operatorPhone
-  }));
+  // 확정-전용: 26/27 시즌 확정 노선만 보여 준다. getSkiShuttleRoutes가 이미
+  // 26/27 시즌으로 좁히고, 여기서 확정 상태가 아닌 노선을 한 번 더 거른다.
+  return getSkiShuttleRoutes(resortId)
+    .filter(isConfirmedShuttleRoute)
+    .map((route) => ({
+      id: route.id,
+      name: route.name,
+      operator: route.operator,
+      region: route.region,
+      season: route.season,
+      fare: shuttleFareLabel(route),
+      note: route.operationNote,
+      phone: route.operatorPhone
+    }));
+}
+
+/** 셔틀 가이드 상태(보류/없음 표시용). 노선이 없어도 페이지가 있도록 쓴다. */
+export function getShuttleGuideCoverage(resortId: string): SkiShuttleCoverage | undefined {
+  const resort = getResort(resortId);
+  if (!resort) return undefined;
+  return getSkiShuttleCoverage(resort, getSkiShuttleRoutes(resortId));
 }
 
 export function hasGuideContent(resortId: string, topic: GuideTopic) {
   if (topic === "lift-prices") return getLiftGuideRows(resortId).length > 0;
   if (topic === "rental-prices") return Boolean(getResortLiftGuide(resortId)?.rental);
   if (topic === "rental-shops") return getRentalGuideRows(resortId).length > 0;
-  return getShuttleGuideRows(resortId).length > 0;
+  // 셔틀은 노선이 없어도 보류/없음 상태를 보여 주는 페이지가 있다.
+  if (getShuttleGuideRows(resortId).length > 0) return true;
+  const coverage = getShuttleGuideCoverage(resortId);
+  return coverage?.status === "on_hold" || coverage?.status === "no_affiliate_service";
 }
 
 export function getGuideParams() {

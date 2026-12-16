@@ -97,6 +97,27 @@ describe("pricing", () => {
     expect(options[0].options.length).toBeGreaterThan(0);
   });
 
+  it("limits trip rental selection to shops with confirmed 26/27 prices", () => {
+    const expectedGroups: Record<string, number> = {
+      konjiam: 12, jisan: 6, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
+      high1: 9, wellihilli: 5, oakvalley: 3, alpensia: 3, o2: 2, muju: 5, edenvalley: 4
+    };
+    let total = 0;
+    for (const resort of resorts) {
+      const groups = getRentalOptionsForResort(resort.id);
+      expect(groups.length).toBe(expectedGroups[resort.id]);
+      total += groups.length;
+      for (const group of groups) {
+        expect(group.options.length).toBeGreaterThan(0);
+        for (const option of group.options) {
+          expect(option.season).toBe("2026-2027");
+          expect(["confirmed", "phone_confirmed"]).toContain(option.confidence);
+        }
+      }
+    }
+    expect(total).toBe(81);
+  });
+
   it("uses date-specific lift rules before all-day fallback rules", () => {
     const weekday = estimateTripCost(konjiam, tripInput({ visitDate: "2026-01-14", liftTicketTimeSlot: "4h" }));
     const weekend = estimateTripCost(konjiam, tripInput({ visitDate: "2026-01-17", liftTicketTimeSlot: "4h" }));
@@ -105,7 +126,7 @@ describe("pricing", () => {
     expect(weekend.items.find((item) => item.key === "lift_ticket")?.representative).toBe(192000);
   });
 
-  it("uses 25/26 prices as labelled reference prices on 26/27 dates without published prices", () => {
+  it("does not use 25/26 reference prices on 26/27 dates; unselected rental defaults to the official price", () => {
     const high1 = resorts.find((resort) => resort.id === "high1")!;
     const liftOption = rentalPriceRules.find(rule => rule.id === "high1-myski-lift-peak-7h")!;
     const jisan = resorts.find((resort) => resort.id === "jisan")!;
@@ -131,8 +152,13 @@ describe("pricing", () => {
     expect(resolveLiftPrice("konjiam", "4h", "2027-01-14")).toMatchObject({ adultPrice: 81000 });
     expect(estimate.items.find(item => item.key === "lift_ticket")).toMatchObject({ representative: 192000, confidence: "confirmed" });
     expect(estimate.items.find(item => item.key === "lift_ticket")?.label).not.toContain("25/26 참고가");
-    expect(referenceRentalEstimate.items.find(item => item.key === "rental")).toMatchObject({ confidence: "estimated" });
-    expect(selectedLiftEstimate.items.find(item => item.key === "lift_ticket")).toMatchObject({ confidence: "estimated" });
+    // 곤지암 미선택 렌탈은 공식 별도 대여 합산 주말 67,000원 × 2명이다.
+    expect(estimate.items.find(item => item.key === "rental")).toMatchObject({ representative: 134000, confidence: "confirmed" });
+    // 25/26 규칙을 고른 옛 선택은 가격 미확인이다. 공식 가격으로 대체하지 않는다.
+    expect(referenceRentalEstimate.items.find(item => item.key === "rental")).toMatchObject({ confidence: "unavailable" });
+    expect(referenceRentalEstimate.items.find(item => item.key === "rental")?.representative).toBeUndefined();
+    // 25/26 샵 리프트권을 고른 옛 선택은 공식 리프트권으로 계산한다.
+    expect(selectedLiftEstimate.items.find(item => item.key === "lift_ticket")).toMatchObject({ representative: 176000, confidence: "confirmed" });
     expect(liftTicketSavings(liftOption, "2027-01-16")).not.toBeNull();
     expect(resolveLiftPrice("konjiam", "4h", "2027-12-16")).toBeUndefined();
   });
@@ -185,15 +211,60 @@ describe("pricing", () => {
       peopleCount: 1
     }));
 
-    // 기본 추정은 가장 싼 확인 가격이다. 평일은 V스키(장비 10,000원 + 의류 15,000원), 주말은 코코넛 예약가(12,900원 + 14,900원).
+    // 기본 추정은 공식 가격이다. 평일은 공식 별도 대여 합산 64,000원, 주말은 67,000원.
     expect(weekday.items.find(item => item.key === "rental")).toMatchObject({
-      label: "장비·의류 별도 대여 합산 4시간 월~목",
-      representative: 25000,
-      note: expect.stringContaining("묶음상품이 아니라")
+      label: "장비·의류 별도 대여 합산 (4h)",
+      representative: 64000,
+      note: expect.stringContaining("묶음상품이 아니다")
     });
-    expect(weekend.items.find(item => item.key === "rental")).toMatchObject({ representative: 27800 });
+    expect(weekend.items.find(item => item.key === "rental")).toMatchObject({ representative: 67000 });
     const official = estimateTripCost(konjiam, tripInput({ visitDate: "2026-12-26", liftTicketTimeSlot: "4h", peopleCount: 1 }), "konjiam-official-rental-separate-sum-4h-weekend-26-27");
     expect(official.items.find(item => item.key === "rental")).toMatchObject({ representative: 67000, note: expect.stringContaining("공식 묶음상품이 아니다") });
+  });
+
+  it("defaults unselected rental to the official price instead of the cheapest shop price", () => {
+    const yongpyong = resorts.find((resort) => resort.id === "yongpyong")!;
+    const estimate = estimateTripCost(yongpyong, tripInput({ visitDate: "2026-12-19", liftTicketTimeSlot: "4h", peopleCount: 2 }));
+
+    // 용평 2026-12-19(토) 2명: 공식 리프트 4시간 79,000원 + 공식 장비·의류 합산 77,000원.
+    // 예전 기본값은 가장 싼 샵(비버네 40,000원)이었다.
+    expect(estimate.items.find(item => item.key === "lift_ticket")).toMatchObject({ representative: 158000, confidence: "confirmed" });
+    expect(estimate.items.find(item => item.key === "rental")).toMatchObject({ representative: 154000, confidence: "confirmed", sourceName: "모나용평 26/27시즌 장비·의류 렌탈 요금" });
+  });
+
+  it("marks rental unavailable and excludes it from the total when the resort has no official rental price", () => {
+    const jisan = resorts.find((resort) => resort.id === "jisan")!;
+    const estimate = estimateTripCost(jisan, tripInput({ visitDate: "2027-01-16", liftTicketTimeSlot: "4h", peopleCount: 2 }));
+
+    const rental = estimate.items.find(item => item.key === "rental");
+    const lift = estimate.items.find(item => item.key === "lift_ticket");
+    const transport = estimate.items.find(item => item.key === "transport");
+    expect(rental).toMatchObject({ confidence: "unavailable" });
+    expect(rental?.representative).toBeUndefined();
+    expect(estimate.representative).toBe((lift?.representative ?? 0) + (transport?.representative ?? 0));
+  });
+
+  it("defaults equipment-only rental to the official equipment price", () => {
+    const vivaldi = resorts.find((resort) => resort.id === "vivaldi")!;
+    const estimate = estimateTripCost(vivaldi, tripInput({ visitDate: "2026-12-23", liftTicketTimeSlot: "5h", peopleCount: 1, ownsClothing: true }));
+
+    // 비발디 공식 장비 5시간 주중 34,000원. 공식 의류 가격은 없다.
+    expect(estimate.items.find(item => item.key === "rental")).toMatchObject({ representative: 34000, confidence: "confirmed" });
+  });
+
+  it("marks clothing unavailable when the resort sells no official clothing rental", () => {
+    const vivaldi = resorts.find((resort) => resort.id === "vivaldi")!;
+    const estimate = estimateTripCost(vivaldi, tripInput({ visitDate: "2026-12-23", liftTicketTimeSlot: "5h", peopleCount: 1, ownsEquipment: true, ownsClothing: false, priorities: ["beginner", "close", "cheap"] }));
+
+    expect(estimate.items.find(item => item.key === "rental")).toMatchObject({ confidence: "unavailable" });
+  });
+
+  it("combines official equipment and clothing prices when the resort has no official package", () => {
+    const wellihilli = resorts.find((resort) => resort.id === "wellihilli")!;
+    const estimate = estimateTripCost(wellihilli, tripInput({ visitDate: "2026-12-23", liftTicketTimeSlot: "4h", peopleCount: 1 }));
+
+    // 웰리힐리 공식 패키지 규칙은 없어 장비 35,000원 + 의류 25,000원을 합친다.
+    expect(estimate.items.find(item => item.key === "rental")).toMatchObject({ representative: 60000, confidence: "confirmed" });
   });
 
   it("charges V스키 weekend equipment prices from Friday", () => {
@@ -434,8 +505,11 @@ describe("lift and equipment packages", () => {
       transportLegs: []
     };
     const estimate = estimateTripCost(jisan, input, undefined, undefined, undefined, plan);
-    expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 0 });
-    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 126000, referenceSeason: "2025-2026" });
+    // 25/26 묶음상품은 26/27 방문일에 가격을 매길 수 없어 리프트권은 공식
+    // 가격으로, 렌탈은 가격 미확인으로 계산한다.
+    expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 154000 });
+    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ confidence: "unavailable" });
+    expect(estimate.items.find((item) => item.key === "rental")?.representative).toBeUndefined();
   });
 });
 

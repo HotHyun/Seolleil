@@ -9,7 +9,7 @@ import { LiftPriceBoard } from "@/components/lift-price-board";
 import { RentalPriceBoard } from "@/components/rental-price-board";
 import { ConfidenceBadge } from "@/components/confidence-badge";
 import { ListPrice } from "@/components/list-price";
-import { PriceContextBanner } from "@/components/price-context-banner";
+import { NoAffiliateShuttleNotice } from "@/components/shuttle-coverage";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { getResort } from "@/data/resorts";
@@ -19,6 +19,7 @@ import {
   getGuideTopicNote,
   getLiftGuideRows,
   getRentalGuideRows,
+  getShuttleGuideCoverage,
   getShuttleGuideRows,
   guideTopicLabels,
   guideTopicsForResort,
@@ -59,9 +60,16 @@ function guideCopy(resortName: string, topic: GuideTopic, count: number, resortI
   }
   if (topic === "rental-shops") {
     return {
-      title: `${resortName} 주변 렌탈샵 ${count}곳 비교 - 장비·의류 가격 | 설레일`,
-      description: `${resortName} 주변 스키·보드 렌탈샵 ${count}곳의 장비·의류 렌탈 가능 여부, 시작 가격, 픽업과 리프트권 판매 정보를 비교하세요.`,
+      title: `${resortName} 주변 렌탈샵 ${count}곳 비교 - 장비·의류·패키지 26/27 확정가 | 설레일`,
+      description: `${resortName} 주변 스키·보드 렌탈샵 ${count}곳의 26/27 시즌 확정 가격을 장비·의류·리프트 포함 패키지 시작가로 비교하세요.`,
       heading: `${resortName} 주변 렌탈샵 비교`
+    };
+  }
+  if (count === 0) {
+    return {
+      title: `${resortName} 스키버스·셔틀 운행 현황 | 설레일`,
+      description: `${resortName} 26/27 시즌 스키버스·셔틀 운행 현황을 확인하세요. 확정된 노선이 있으면 요금과 함께 안내합니다.`,
+      heading: `${resortName} 스키버스·셔틀`
     };
   }
   return {
@@ -109,7 +117,7 @@ function buildFaq(resortId: string, resortName: string, topic: GuideTopic): Faq[
       const cards = guide.discounts.filter((discount) => discount.highlight && discount.rates.lift);
       if (cards.length) faq.push({ question: `${resortName} 리프트권 할인은 어떤 게 있나요?`, answer: `${cards.map((discount) => `${discount.title} ${discount.rates.lift}%`).join(", ")} 할인이 공식 요금 안내에 있습니다. 대상과 적용 조건은 페이지의 할인 안내를 확인하세요.` });
     }
-    faq.push({ question: "표시된 가격은 확정 가격인가요?", answer: "'확인됨'은 공식 판매처에서 확인한 가격이고, 그 외는 전년 가격이나 전화 확인 등을 바탕으로 한 참고값입니다. 할인가는 공식 할인율로 계산한 참고값이며, 새 시즌 가격이 게시되면 갱신합니다." });
+    faq.push({ question: "표시된 가격은 확정 가격인가요?", answer: "이 페이지의 가격은 26/27 시즌 공식 판매처에서 확인한 확정 가격만 보여줍니다. 전화로 확인한 가격도 함께 표시합니다. 26/27 시즌에 확인되지 않은 가격은 표시하지 않습니다. 할인가는 공식 할인율로 계산한 값이며, 예약 전 공식 판매처에서 다시 확인하세요." });
     return faq;
   }
   if (topic === "rental-prices") {
@@ -126,17 +134,25 @@ function buildFaq(resortId: string, resortName: string, topic: GuideTopic): Faq[
   }
   if (topic === "rental-shops") {
     const rows = getRentalGuideRows(resortId);
-    const priced = rows.filter((row) => row.fromPrice !== undefined);
     const clothing = rows.filter((row) => row.clothing).length;
-    const cheapest = priced.reduce<(typeof priced)[number] | undefined>((min, row) => (!min || (row.fromPrice ?? Infinity) < (min.fromPrice ?? Infinity) ? row : min), undefined);
-    const faq: Faq[] = [{ question: `${resortName} 주변에 렌탈샵은 몇 곳인가요?`, answer: `설레일에 등록된 렌탈샵은 ${rows.length}곳이며, 이 중 가격이 확인된 곳은 ${priced.length}곳입니다.` }];
-    if (cheapest) faq.push({ question: `${resortName} 장비 렌탈 시작 가격은 얼마인가요?`, answer: `가격이 등록된 곳 중 ${cheapest.name}의 ${cheapest.priceLabel ?? "장비 렌탈"}이 ${formatCurrency(cheapest.fromPrice)}부터입니다. 시즌과 요일에 따라 달라질 수 있습니다.` });
+    const equipmentLines = rows.flatMap((row) => row.prices.filter((line) => line.kind === "equipment").map((line) => ({ shop: row.name, ...line })));
+    const cheapestEquipment = equipmentLines.reduce<typeof equipmentLines[number] | undefined>((min, line) => (!min || line.price < min.price ? line : min), undefined);
+    const faq: Faq[] = [{ question: `${resortName} 주변에 렌탈샵은 몇 곳인가요?`, answer: `설레일에 등록된 렌탈샵 중 26/27 시즌 확정 가격이 확인된 곳은 ${rows.length}곳입니다. 각 샵의 장비·의류·리프트 포함 패키지 시작가를 표로 비교할 수 있어요.` }];
+    if (cheapestEquipment) faq.push({ question: `${resortName} 장비 렌탈 시작 가격은 얼마인가요?`, answer: `장비 렌탈 시작가는 ${cheapestEquipment.shop}의 ${cheapestEquipment.label} ${formatCurrency(cheapestEquipment.price)}부터입니다. 시즌과 요일에 따라 달라질 수 있습니다.` });
     faq.push({ question: "의류 렌탈도 가능한가요?", answer: `의류 렌탈이 가능한 곳은 ${clothing}곳으로 표시되어 있습니다. 각 업체의 재고와 사이즈는 예약 전에 확인하세요.` });
+    faq.push({ question: "목록에 없는 렌탈샵이 있나요?", answer: "26/27 시즌 가격이 아직 확인되지 않은 곳은 목록에서 제외했어요. 확인되는 대로 추가할게요." });
     return faq;
   }
   const rows = getShuttleGuideRows(resortId);
+  if (!rows.length) {
+    const coverage = getShuttleGuideCoverage(resortId);
+    return [
+      { question: `${resortName}으로 가는 스키버스는 운행하나요?`, answer: coverage?.status === "on_hold" ? `${resortName}은 26/27 시즌 스키버스 운행 시간표와 요금이 아직 확인되지 않았어요. 지난 시즌에는 제휴 셔틀이 있었지만, 이번 시즌 공지가 나오면 반영할게요.` : `${resortName}은 26/27 시즌에 확인된 제휴 스키버스·셔틀이 없어요. 시외·고속버스 등 다른 교통편을 확인해 주세요.` },
+      { question: "셔틀 요금과 운행 시간은 어디서 확인하나요?", answer: "확정된 노선이 있으면 요금을 노선별로 표시하고 있어요. 운행 일정과 예약 마감은 운영사에 따라 바뀌므로 예약 전 운영사 안내에서 확인하세요." }
+    ];
+  }
   return [
-    { question: `${resortName}으로 가는 스키버스는 몇 개 노선인가요?`, answer: `설레일에는 ${rows.length}개 노선이 등록되어 있습니다. 운영사와 지역에 따라 탑승 장소와 운행 조건이 다릅니다.` },
+    { question: `${resortName}으로 가는 스키버스는 몇 개 노선인가요?`, answer: `설레일에는 26/27 시즌 확정 노선 ${rows.length}개가 등록되어 있습니다. 운영사와 지역에 따라 탑승 장소와 운행 조건이 다릅니다.` },
     { question: "셔틀 요금과 운행 시간은 어디서 확인하나요?", answer: "요금은 노선별로 표시하고 있으며, 운행 일정과 예약 마감은 운영사에 따라 바뀌므로 예약 전 운영사 안내에서 확인하세요." }
   ];
 }
@@ -190,7 +206,7 @@ export default async function GuidePage({ params }: PageProps) {
 
       <div className="mt-6 max-w-3xl space-y-4">
         {topicNote ? <p className="rounded-2xl border border-amber-500/40 bg-amber-500/[0.07] p-4 text-sm leading-6 text-amber-900 dark:text-amber-100" data-testid="guide-topic-note">{topicNote}</p> : null}
-        {topic === "rental-shops" ? <PriceContextBanner /> : null}
+        {topic === "rental-shops" ? <p className="rounded-2xl border bg-card p-4 text-sm leading-6 text-muted-foreground">아래 가격은 26/27 시즌에 확인된 확정 가격만 보여줘요. 26/27 가격이 아직 확인되지 않은 샵은 목록에서 제외했어요.</p> : null}
         <AffiliateNotice />
       </div>
 
@@ -198,7 +214,7 @@ export default async function GuidePage({ params }: PageProps) {
         {topic === "lift-prices" ? <LiftPriceBoard resortId={resortId} /> : null}
         {topic === "rental-prices" ? <RentalPriceBoard resortId={resortId} /> : null}
         {topic === "rental-shops" ? <RentalList resortId={resortId} /> : null}
-        {topic === "shuttle" ? <ShuttleList resortId={resortId} /> : null}
+        {topic === "shuttle" ? <ShuttleSection resortId={resortId} /> : null}
       </section>
 
       <section className="mt-12 max-w-3xl" aria-labelledby="guide-faq-title">
@@ -253,19 +269,22 @@ function RentalList({ resortId }: { resortId: string }) {
               <h2 className="font-semibold">{row.name}</h2>
               {row.address ? <p className="mt-1 text-xs text-muted-foreground">{row.address}</p> : null}
             </div>
-            <div className="shrink-0 text-right">
-              <p className="text-lg font-semibold tabular-nums">{row.fromPrice !== undefined ? `${formatCurrency(row.fromPrice)}~` : "가격 확인 필요"}</p>
-              <ListPrice amount={row.listPrice} price={row.fromPrice} className="block" />
-              {row.seasonLabel ? <p className="text-xs text-muted-foreground">{row.seasonLabel} 기준</p> : null}
-              {row.priceLabel ? <p className="text-xs text-muted-foreground">{row.priceLabel}</p> : null}
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+              {row.confidence ? <ConfidenceBadge confidence={row.confidence} /> : null}
+              {row.seasonLabel ? <span className="text-xs text-muted-foreground">{row.seasonLabel} 기준</span> : null}
             </div>
           </div>
+          <dl className="mt-3 divide-y rounded-lg border bg-muted/30">
+            {row.prices.map((line) => (
+              <div key={line.kind} className="flex items-baseline justify-between gap-3 px-3 py-2">
+                <dt className="min-w-0 text-sm"><span className="font-semibold">{line.kindLabel}</span> <span className="text-xs text-muted-foreground">{line.label}</span></dt>
+                <dd className="shrink-0 text-right text-sm"><span className="font-semibold tabular-nums">{formatCurrency(line.price)}~</span> <ListPrice amount={line.listPrice} price={line.price} className="block text-xs" /></dd>
+              </div>
+            ))}
+          </dl>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium">
-            {row.equipment ? <span className="rounded-md bg-muted px-2 py-1">장비 렌탈</span> : null}
-            {row.clothing ? <span className="rounded-md bg-muted px-2 py-1">의류 렌탈</span> : null}
             {row.pickup ? <span className="rounded-md bg-muted px-2 py-1">픽업</span> : null}
             {row.liftTickets ? <span className="rounded-md bg-muted px-2 py-1">리프트권 판매</span> : null}
-            {row.confidence ? <ConfidenceBadge confidence={row.confidence} /> : null}
             {row.needsRecheck ? <span className="rounded-md border border-dashed px-2 py-1">정보 재확인 필요</span> : null}
           </div>
           <div className="mt-2 flex flex-wrap gap-x-4">
@@ -276,6 +295,15 @@ function RentalList({ resortId }: { resortId: string }) {
       ))}
     </ul>
   );
+}
+
+function ShuttleSection({ resortId }: { resortId: string }) {
+  const rows = getShuttleGuideRows(resortId);
+  if (!rows.length) {
+    const coverage = getShuttleGuideCoverage(resortId);
+    return coverage ? <NoAffiliateShuttleNotice coverage={coverage} /> : null;
+  }
+  return <ShuttleList resortId={resortId} />;
 }
 
 function ShuttleList({ resortId }: { resortId: string }) {

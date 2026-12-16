@@ -50,14 +50,21 @@ describe("trip cost summary", () => {
     expect(summary.total).toBe(160_000);
   });
 
-  it("warns about missing prices first and reference prices second", () => {
+  it("warns about missing prices first, reference prices second, estimates third", () => {
     expect(getCostWarning([
       { key: "lift_ticket", label: "리프트권", confidence: "unavailable" },
       { key: "rental", label: "렌탈", confidence: "estimated", referenceSeason: "2025-2026" }
     ]).kind).toBe("unavailable");
     expect(getCostWarning([
       { key: "rental", label: "렌탈", confidence: "estimated", referenceSeason: "2025-2026" }
-    ])).toEqual({ kind: "reference", unavailableLabels: [], referenceLabels: ["렌탈"] });
+    ])).toEqual({ kind: "reference", unavailableLabels: [], referenceLabels: ["렌탈"], estimatedLabels: [] });
+    expect(getCostWarning([
+      { key: "transport", label: "교통비", confidence: "estimated" }
+    ])).toEqual({ kind: "estimated", unavailableLabels: [], referenceLabels: [], estimatedLabels: ["교통비"] });
+    expect(getCostWarning([
+      { key: "rental", label: "렌탈", confidence: "estimated", referenceSeason: "2025-2026" },
+      { key: "transport", label: "교통비", confidence: "estimated" }
+    ]).kind).toBe("reference");
     expect(getCostWarning([
       { key: "lift_ticket", label: "리프트권", confidence: "confirmed" }
     ]).kind).toBeNull();

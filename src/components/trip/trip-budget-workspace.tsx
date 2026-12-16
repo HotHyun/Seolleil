@@ -13,7 +13,7 @@ import { Field, Input } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { announceTripCostPreview } from "@/components/trip/trip-cost-events";
-import { summarizeBudget } from "@/lib/trip-cost-summary";
+import { getCostWarning, summarizeBudget } from "@/lib/trip-cost-summary";
 import { calculateTripBudget, type TripBudgetState, type TripExpenseCategory } from "@/lib/trip-budget";
 import type { CostEstimate } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
@@ -173,6 +173,13 @@ function BudgetHero({ totals, summary, splitCount, onSplitChange }: { totals: Re
     ...(totals.extrasTotal > 0 ? [{ key: "extras", label: "추가 비용", amount: totals.extrasTotal, confidence: "confirmed" as const }] : [])
   ];
   const sum = rows.reduce((acc, row) => acc + row.amount, 0);
+  // 총액이 확정가가 아닐 때 배지를 띄운다. 가격이 아예 없는 항목, 25/26 참고가
+  // 항목뿐 아니라 추정치 항목도 포함한다. 사용자가 금액을 직접 확정(덮어쓰기)한
+  // 항목은 calculateTripBudget에서 confidence가 "confirmed"가 되어 배지
+  // 대상에서 빠진다. 즉 이 배지는 가격 데이터의 불확실성을 알리는 것이고,
+  // summary의 확정/예상 금액(사용자 확정 여부)과는 다른 기준이다.
+  const costWarning = getCostWarning(totals.items);
+  const costWarningLabel = costWarning.kind === "unavailable" ? "일부 가격 미확인" : costWarning.kind === "reference" ? "참고가 포함" : costWarning.kind === "estimated" ? "예상 금액 포함" : null;
   return (
     <section aria-label="비용 요약" data-testid="budget-hero" className="rounded-2xl bg-foreground p-5 text-background">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
@@ -182,8 +189,13 @@ function BudgetHero({ totals, summary, splitCount, onSplitChange }: { totals: Re
       <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1"><ConfidenceDot confidence="confirmed" />확정 {formatCurrency(summary.confirmedAmount)}</span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1"><ConfidenceDot confidence="estimated" />예상 {formatCurrency(summary.estimatedAmount)}</span>
-        {summary.hasUnavailablePrice ? <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/25 px-2.5 py-1 text-amber-100" role="status"><TriangleAlert aria-hidden="true" className="h-3.5 w-3.5" />일부 가격 미확인</span> : summary.referenceAmount > 0 ? <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/25 px-2.5 py-1 text-amber-100" role="status"><TriangleAlert aria-hidden="true" className="h-3.5 w-3.5" />참고가 포함</span> : null}
+        {costWarningLabel ? <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/25 px-2.5 py-1 text-amber-100" role="status"><TriangleAlert aria-hidden="true" className="h-3.5 w-3.5" />{costWarningLabel}</span> : null}
       </div>
+      {costWarning.kind ? <p className="mt-3 text-xs font-medium leading-5 opacity-80">
+        {costWarning.unavailableLabels.length ? `${costWarning.unavailableLabels.join(" · ")} 가격을 확인하지 못해 합계에서 빠져 있어요. 실제 총액은 더 클 수 있어요. ` : ""}
+        {costWarning.referenceLabels.length ? `${costWarning.referenceLabels.join(" · ")}은(는) 25/26 가격을 참고가로 합산했어요. ` : ""}
+        {costWarning.estimatedLabels.length ? `${costWarning.estimatedLabels.join(" · ")}은(는) 추정치로 합산했어요. 실제 금액과 다를 수 있어요.` : ""}
+      </p> : null}
       {sum > 0 ? <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-background/15" role="img" aria-label={rows.map(row => `${row.label} ${formatCurrency(row.amount)}`).join(", ")}>
         {rows.filter(row => row.amount > 0).map((row, index) => <span key={row.key} className={segmentColors[index % segmentColors.length]} style={{ width: `${(row.amount / sum) * 100}%` }} />)}
       </div> : null}

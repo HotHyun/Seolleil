@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getRentalOptionsForResort } from "@/lib/pricing";
-import { filterFullSetEquipmentRules, getShopSlotAvailability, isFullSetEquipmentOption } from "@/lib/rental-slots";
+import { accessoryAddonByKind, accessoryIdsForDay, filterFullSetEquipmentRules, getShopSlotAvailability, isFullSetEquipmentOption } from "@/lib/rental-slots";
 import type { RentalPriceRule } from "@/lib/types";
 
 function rule(id: string, itemType: RentalPriceRule["itemType"], price: number, extra: Partial<RentalPriceRule> = {}): RentalPriceRule {
@@ -78,5 +78,63 @@ describe("getShopSlotAvailability with real data", () => {
       expect(byKind.get("goggles")).toBeNull();
       expect(byKind.get("protective_gear")).toBeNull();
     }
+  });
+});
+
+describe("accessoryAddonByKind with real data", () => {
+  const skiZone = () => getRentalOptionsForResort("yongpyong").find((item) => item.shop.id === "yongpyong-ski-zone")!;
+
+  it("adds the cheapest confirmed accessory price per kind per day", () => {
+    const rows = accessoryAddonByKind(skiZone().options, [{ date: "2026-12-19", timeSlot: "4h" }], ["helmet", "goggles", "protective_gear"]);
+    expect(rows).toEqual([
+      { kind: "helmet", label: "헬멧", amount: 5_000 },
+      { kind: "goggles", label: "고글", amount: 5_000 },
+      { kind: "protective_gear", label: "보호대", amount: 5_000 }
+    ]);
+  });
+
+  it("sums the add-on across ski days", () => {
+    const rows = accessoryAddonByKind(
+      skiZone().options,
+      [
+        { date: "2026-12-19", timeSlot: "4h" },
+        { date: "2026-12-20", timeSlot: "4h" }
+      ],
+      ["helmet", "goggles", "protective_gear"]
+    );
+    expect(rows.reduce((sum, row) => sum + row.amount, 0)).toBe(30_000);
+  });
+
+  it("exposes the cheapest rule id for the shop pick prefill", () => {
+    const slots = getShopSlotAvailability(skiZone().options);
+    const helmet = slots.find((slot) => slot.kind === "helmet")!;
+    expect(helmet.cheapestPrice).toBe(5_000);
+    expect(helmet.ruleId).not.toBeNull();
+    const rule = skiZone().options.find((option) => option.id === helmet.ruleId);
+    expect(rule?.itemType).toBe("helmet");
+    expect(rule?.representativePrice ?? rule?.priceMin).toBe(5_000);
+  });
+});
+
+describe("accessoryIdsForDay", () => {
+  const day4h = { date: "2026-12-19", timeSlot: "4h" as const };
+  const dayNight = { date: "2026-12-19", timeSlot: "night" as const };
+  const rules = [
+    rule("helmet-all", "helmet", 5_000, { label: "일반 헬멧", timeSlot: "all" }),
+    rule("helmet-4h", "helmet", 4_000, { label: "헬멧 4시간", timeSlot: "4h" }),
+    rule("goggles", "goggles", 5_000, { label: "일반 고글", timeSlot: "all" }),
+    rule("set", "equipment", 15_000, { label: "일반 스키 4시간", timeSlot: "4h" })
+  ];
+
+  it("keeps ids that apply to the day", () => {
+    expect(accessoryIdsForDay(rules, ["helmet-4h", "goggles"], day4h)).toEqual(["helmet-4h", "goggles"]);
+  });
+
+  it("falls back to the cheapest applicable rule of the same kind", () => {
+    expect(accessoryIdsForDay(rules, ["helmet-4h"], dayNight)).toEqual(["helmet-all"]);
+  });
+
+  it("drops non-accessory and unknown ids", () => {
+    expect(accessoryIdsForDay(rules, ["set", "missing", "goggles"], day4h)).toEqual(["goggles"]);
   });
 });

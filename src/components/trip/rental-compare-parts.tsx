@@ -1,7 +1,8 @@
+import { Check } from "lucide-react";
 import { ConfidenceDot } from "@/components/confidence-badge";
 import { ListPrice } from "@/components/list-price";
 import type { MissingPart, ShopComparison } from "@/lib/rental-shop-comparison";
-import { getShopSlotAvailability } from "@/lib/rental-slots";
+import { getShopSlotAvailability, type AccessorySlotKind } from "@/lib/rental-slots";
 import type { RentalPriceRule } from "@/lib/types";
 import { cn, formatCurrency } from "@/lib/utils";
 
@@ -38,9 +39,16 @@ function breakdownRows(result: ShopComparison, needs: { equipment: boolean; clot
 }
 
 // 샵 하나의 리프트권·장비·의류 가격과 예상 총액, 공식 대비 절약액을 보여 준다. 지도 카드와 확인 시트가 함께 쓴다.
-export function ShopPriceBreakdown({ result, people, needs }: { result: ShopComparison; people: number; needs: { equipment: boolean; clothing: boolean } }) {
-  const rows = breakdownRows(result, needs);
+// accessoryRows가 있으면 고른 추가 슬롯(헬멧·고글·보호대) 금액을 1인 기준으로
+// 행에 더하고 예상 총액에도 반영한다. 절약액은 리프트권·장비·의류 기본 구성
+// 기준이라 그대로 둔다(공식 구성에는 추가 슬롯이 없다).
+export type AccessoryBreakdownRow = { key: string; label: string; amount: number };
+
+export function ShopPriceBreakdown({ result, people, needs, accessoryRows }: { result: ShopComparison; people: number; needs: { equipment: boolean; clothing: boolean }; accessoryRows?: AccessoryBreakdownRow[] }) {
+  const rows: Row[] = [...breakdownRows(result, needs), ...(accessoryRows ?? []).map((row) => ({ key: row.key, label: row.label, amount: row.amount as number | null, listAmount: undefined }))];
   const headline = savingsHeadline(result);
+  const accessoryPerPerson = (accessoryRows ?? []).reduce((sum, row) => sum + row.amount, 0);
+  const accessoryTotal = accessoryPerPerson * people;
   return <div>
     <ul className="divide-y rounded-xl border text-sm">
       {rows.map(row => <li key={row.key} className="flex items-center justify-between gap-3 px-3 py-2">
@@ -53,8 +61,8 @@ export function ShopPriceBreakdown({ result, people, needs }: { result: ShopComp
     </ul>
     <p className="mt-1 text-right text-xs text-muted-foreground">1인 기준{result.reference ? " · 25/26 참고가 포함" : ""}</p>
     {result.complete ? <div className="mt-1 rounded-xl bg-muted/60 p-3">
-      <p className="flex items-baseline justify-between gap-3"><span className="text-sm font-semibold">예상 총액</span><span className="flex items-center gap-1.5 text-xl font-semibold tabular-nums"><ConfidenceDot confidence={result.confidence} />{formatCurrency(result.total!)}</span></p>
-      <p className="mt-0.5 text-right text-xs text-muted-foreground">{people}명 · 1인 {formatCurrency(result.perPerson!)}</p>
+      <p className="flex items-baseline justify-between gap-3"><span className="text-sm font-semibold">예상 총액</span><span className="flex items-center gap-1.5 text-xl font-semibold tabular-nums"><ConfidenceDot confidence={result.confidence} />{formatCurrency(result.total! + accessoryTotal)}</span></p>
+      <p className="mt-0.5 text-right text-xs text-muted-foreground">{people}명 · 1인 {formatCurrency(result.perPerson! + accessoryPerPerson)}{accessoryTotal > 0 ? " · 추가 슬롯 포함" : ""}</p>
       <p className={cn("mt-2 text-sm font-semibold", headline.tone === "good" && "text-emerald-700 dark:text-emerald-300", headline.tone === "warn" && "text-amber-700 dark:text-amber-300", headline.tone === "muted" && "text-muted-foreground")}>
         {headline.text}
         {result.savings && result.savings.perPerson > 0 && people > 1 ? <span className="font-normal text-muted-foreground"> · {people}명 {formatCurrency(result.savings.total)} 절약</span> : null}
@@ -64,16 +72,27 @@ export function ShopPriceBreakdown({ result, people, needs }: { result: ShopComp
   </div>;
 }
 
-// 샵의 추가 슬롯(헬멧·고글·보호대)에 확정 가격이 있는지 보여 준다.
-// 장비·의류 시작가는 ShopPriceBreakdown에 이미 나오므로 여기서는 추가 슬롯만 다룬다.
-export function AccessorySlotAvailability({ options }: { options: RentalPriceRule[] }) {
+// 샵의 추가 슬롯(헬멧·고글·보호대)을 그 자리에서 고르는 토글. 확정 가격이 있는
+// 슬롯만 토글로 보여주고, 없는 슬롯은 "가격 미확인"으로 표시한다. 장비·의류
+// 선택은 날짜별 대화상자에 그대로 둔다.
+export function AccessorySlotPicker({ options, selected, onToggle }: { options: RentalPriceRule[]; selected: AccessorySlotKind[]; onToggle: (kind: AccessorySlotKind) => void }) {
   const slots = getShopSlotAvailability(options).filter((slot) => slot.kind !== "equipment" && slot.kind !== "clothing");
+  if (slots.every((slot) => slot.cheapestPrice === null)) {
+    return <p className="text-xs leading-5 text-muted-foreground">이 샵은 헬멧·고글·보호대 확정 가격이 없어요.</p>;
+  }
   return <div>
-    <p className="mb-1.5 text-xs font-semibold text-muted-foreground">추가 슬롯</p>
-    <ul className="flex flex-wrap gap-1.5">
-      {slots.map((slot) => <li key={slot.kind} className={cn("rounded-md px-2 py-1 text-xs font-medium", slot.cheapestPrice !== null ? "bg-muted" : "border border-dashed text-muted-foreground")}>
-        {slot.label} {slot.cheapestPrice !== null ? `${formatCurrency(slot.cheapestPrice)}~` : "가격 미확인"}
-      </li>)}
-    </ul>
+    <p className="mb-1.5 text-xs font-semibold text-muted-foreground">추가로 빌릴 것</p>
+    <div className="flex flex-wrap gap-1.5">
+      {slots.map((slot) => {
+        if (slot.cheapestPrice === null) {
+          return <span key={slot.kind} className="rounded-md border border-dashed px-2 py-1 text-xs font-medium text-muted-foreground">{slot.label} 가격 미확인</span>;
+        }
+        const kind = slot.kind as AccessorySlotKind;
+        const checked = selected.includes(kind);
+        return <button key={slot.kind} type="button" aria-pressed={checked} onClick={() => onToggle(kind)} className={cn("inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", checked ? "border-foreground/20 bg-muted/60 text-primary" : "bg-card hover:bg-muted")}>
+          {checked ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : null}{slot.label} {formatCurrency(slot.cheapestPrice)}~
+        </button>;
+      })}
+    </div>
   </div>;
 }

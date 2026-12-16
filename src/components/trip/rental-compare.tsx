@@ -4,20 +4,25 @@ import { useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { RentalMapPicker, type RentalMapFilter, type RentalMapGroup } from "@/components/trip/rental-map-picker";
 import { formatSummaryDate } from "@/components/trip/day-summary-panel";
-import { ShopPriceBreakdown, AccessorySlotAvailability } from "@/components/trip/rental-compare-parts";
+import { AccessorySlotPicker, ShopPriceBreakdown, type AccessoryBreakdownRow } from "@/components/trip/rental-compare-parts";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { timeSlotLabels } from "@/lib/constants";
 import { getSellableLiftSlots, isLiftSlotNotSold } from "@/lib/pricing";
 import { isVerifiedRentalShop } from "@/lib/rental-comparison";
 import { compareRentalShops } from "@/lib/rental-shop-comparison";
+import { accessoryAddonByKind, accessorySlotKinds, getShopSlotAvailability, type AccessorySlotKind } from "@/lib/rental-slots";
 import type { SkiDayPlan } from "@/lib/trip-ski-plan";
-import type { RideType } from "@/lib/types";
+import type { RentalPriceRule, RideType } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 
 type Access = { name: string; value: string };
 
 // 첫 질문 "어디서 빌리고 리프트권을 살까요?"에 답하는 지도. 핀에는 예상 총액이, 카드에는 리프트권·장비·의류 가격과 공식 대비 절약액이 나온다.
+function accessoryRowsFor(options: RentalPriceRule[], days: SkiDayPlan[], kinds: AccessorySlotKind[]): AccessoryBreakdownRow[] {
+  return accessoryAddonByKind(options, days, kinds).map((row) => ({ key: `accessory-${row.kind}`, label: `${row.label} 추가`, amount: row.amount }));
+}
+
 export function RentalCompare({ resortId, groups, days, peopleCount, rideType, ownsEquipment, ownsClothing, savedShopId, canEdit, access, save, onEditSchedule }: {
   resortId: string;
   groups: RentalMapGroup[];
@@ -59,7 +64,38 @@ export function RentalCompare({ resortId, groups, days, peopleCount, rideType, o
   const chosenShop = savedShopId ? groupById.get(savedShopId)?.shop : undefined;
   const confirmShop = confirmId ? groupById.get(confirmId)?.shop : undefined;
   const confirmResult = confirmId ? resultById.get(confirmId) : undefined;
-  const confirmOptions = confirmId ? groupById.get(confirmId)?.options ?? [] : [];
+  const confirmOptions = useMemo(() => (confirmId ? groupById.get(confirmId)?.options ?? [] : []), [confirmId, groupById]);
+
+  // 샵 카드·확인 시트에서 고른 추가 슬롯 종류. 샵을 바꾸면 그 샵 기준으로
+  // 다시 정한다. 이미 정한 샵을 다시 고르면 첫 날짜에 저장된 추가 슬롯을
+  // 그대로 불러와, 날짜별 대화상자에서 고른 구성이 날아가지 않게 한다.
+  const kindsSavedForShop = (shopId: string | null): AccessorySlotKind[] => {
+    if (!shopId || shopId !== savedShopId) return [];
+    const group = groupById.get(shopId);
+    if (!group) return [];
+    const kinds = new Set<AccessorySlotKind>();
+    for (const id of days[0]?.accessoryOptionIds ?? []) {
+      const option = group.options.find((item) => item.id === id);
+      if (option && (accessorySlotKinds as readonly string[]).includes(option.itemType)) kinds.add(option.itemType as AccessorySlotKind);
+    }
+    return [...kinds];
+  };
+  const [accessoryKinds, setAccessoryKinds] = useState<AccessorySlotKind[]>(() => kindsSavedForShop(savedShopId));
+  const handleSelect = (id: string | null) => {
+    setSelectedId(id);
+    if (id !== selectedId) setAccessoryKinds(kindsSavedForShop(id));
+  };
+  const toggleAccessory = (kind: AccessorySlotKind) =>
+    setAccessoryKinds((current) => (current.includes(kind) ? current.filter((item) => item !== kind) : [...current, kind]));
+
+  const selectedOptions = useMemo(() => (selectedId ? groupById.get(selectedId)?.options ?? [] : []), [selectedId, groupById]);
+  const selectedAccessoryRows = useMemo(() => accessoryRowsFor(selectedOptions, days, accessoryKinds), [selectedOptions, days, accessoryKinds]);
+  const confirmAccessoryRows = useMemo(() => accessoryRowsFor(confirmOptions, days, accessoryKinds), [confirmOptions, days, accessoryKinds]);
+  // 샵 확정 때 날짜별로 미리 채울 추가 슬롯 규칙 id. 종류별 가장 싼 확정 규칙이다.
+  const accessoryRuleIds = useMemo(() => {
+    const availability = getShopSlotAvailability(selectedOptions);
+    return accessoryKinds.flatMap((kind) => availability.find((slot) => slot.kind === kind)?.ruleId ?? []);
+  }, [selectedOptions, accessoryKinds]);
 
   async function confirm() {
     if (!confirmId || pending) return;
@@ -68,8 +104,9 @@ export function RentalCompare({ resortId, groups, days, peopleCount, rideType, o
     data.set(access.name, access.value);
     data.set("decision", "rental_shop_plan");
     data.set("selectedRentalShopId", confirmId);
+    data.set("accessoryOptionIds", JSON.stringify(accessoryRuleIds));
     try {
-      if (await save(data)) { setConfirmId(null); setSelectedId(null); }
+      if (await save(data)) { setConfirmId(null); setSelectedId(null); setAccessoryKinds([]); }
     } finally { setPending(false); }
   }
 
@@ -90,7 +127,7 @@ export function RentalCompare({ resortId, groups, days, peopleCount, rideType, o
       {canEdit && onEditSchedule ? <Button type="button" variant="secondary" className="h-10 shrink-0 px-3 text-xs" onClick={onEditSchedule}>스키 일정 수정</Button> : null}
     </div> : null}
 
-    <RentalMapPicker resortId={resortId} groups={visibleGroups} results={resultById} people={peopleCount} needs={needs} savedShopId={savedShopId} selectedId={selectedId} onSelect={setSelectedId} filter={filter} onFilter={setFilter} canEdit={canEdit} onPick={setConfirmId} unpricedToggle={unpricedCount ? { count: unpricedCount, active: showUnpriced, onToggle: () => setShowUnpriced(value => !value) } : undefined} />
+    <RentalMapPicker resortId={resortId} groups={visibleGroups} results={resultById} people={peopleCount} needs={needs} savedShopId={savedShopId} selectedId={selectedId} onSelect={handleSelect} filter={filter} onFilter={setFilter} canEdit={canEdit} onPick={setConfirmId} accessoryKinds={accessoryKinds} onToggleAccessory={toggleAccessory} accessoryRows={selectedAccessoryRows} unpricedToggle={unpricedCount ? { count: unpricedCount, active: showUnpriced, onToggle: () => setShowUnpriced(value => !value) } : undefined} />
 
     <p className="text-xs leading-5 text-muted-foreground">
       {peopleCount}명 · {days.length}일 · 리프트권{needs.equipment ? " + 장비" : ""}{needs.clothing ? " + 의류" : ""} 렌탈 기준이에요.{" "}
@@ -103,7 +140,7 @@ export function RentalCompare({ resortId, groups, days, peopleCount, rideType, o
       <DrawerContent className="lg:mx-auto lg:max-w-xl">
         <DrawerTitle className="text-lg font-semibold">{confirmShop?.name}으로 계속 진행할까요?</DrawerTitle>
         <DrawerDescription className="mb-4 mt-1 text-sm leading-6 text-muted-foreground">모든 스키 날짜에 가장 저렴한 기본 구성이 채워져요. 날짜별로 바꾸고 싶으면 아래 <strong className="font-semibold">날짜별 확정 현황</strong>에서 수정할 수 있어요.</DrawerDescription>
-        {confirmResult ? <div className="space-y-3"><ShopPriceBreakdown result={confirmResult} people={peopleCount} needs={needs} /><AccessorySlotAvailability options={confirmOptions} /></div> : null}
+        {confirmResult ? <div className="space-y-3"><ShopPriceBreakdown result={confirmResult} people={peopleCount} needs={needs} accessoryRows={confirmAccessoryRows} /><AccessorySlotPicker options={confirmOptions} selected={accessoryKinds} onToggle={toggleAccessory} /></div> : null}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button type="button" variant="secondary" className="h-11" onClick={() => setConfirmId(null)} disabled={pending}>다른 샵 더 보기</Button>
           <Button type="button" className="h-11" onClick={confirm} isLoading={pending} loadingText="적용 중…">이 샵으로 진행</Button>

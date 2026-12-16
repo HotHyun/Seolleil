@@ -1,4 +1,5 @@
-import type { RentalPriceRule, RideType } from "@/lib/types";
+import type { RentalPriceRule, RideType, TimeSlot } from "@/lib/types";
+import { optionAppliesToDay } from "@/lib/trip-ski-plan";
 
 /**
  * 트립 렌탈 슬롯. 한 샵 안에서만 담는다(샵을 섞지 않는다).
@@ -52,6 +53,8 @@ export type ShopSlotAvailability = {
   /** 해당 슬롯의 확정 규칙 중 가장 싼 1인 가격. 확정 가격이 없으면 null. */
   cheapestPrice: number | null;
   ruleLabel: string | null;
+  /** 가장 싼 확정 규칙의 id. 확정 가격이 없으면 null. 샵 확정 때 미리 채울 때 쓴다. */
+  ruleId: string | null;
 };
 
 /**
@@ -75,7 +78,70 @@ export function getShopSlotAvailability(options: RentalPriceRule[]): ShopSlotAva
       kind,
       label: rentalSlotKindLabels[kind],
       cheapestPrice: best ? (best.representativePrice ?? best.priceMin ?? null) : null,
-      ruleLabel: best?.label ?? null
+      ruleLabel: best?.label ?? null,
+      ruleId: best?.id ?? null
     };
   });
+}
+
+/** 추가 슬롯 종류. */
+export type AccessorySlotKind = (typeof accessorySlotKinds)[number];
+
+const accessoryPriceOf = (rule: RentalPriceRule) => rule.representativePrice ?? rule.priceMin ?? 0;
+
+/**
+ * 그 날짜에 쓸 수 있는 가장 싼 추가 슬롯 규칙. 날짜 조건에 맞는 규칙이
+ * 없으면 null. 샵 선택 화면의 총액과 샵 확정 때 미리 채울 규칙을 정할 때 쓴다.
+ */
+export function cheapestAccessoryRuleForDay(
+  options: RentalPriceRule[],
+  kind: AccessorySlotKind,
+  day: { date: string; timeSlot: TimeSlot }
+): RentalPriceRule | null {
+  return options
+    .filter((rule) => rule.itemType === kind && accessoryPriceOf(rule) > 0 && optionAppliesToDay(rule, day))
+    .sort((left, right) => accessoryPriceOf(left) - accessoryPriceOf(right))[0] ?? null;
+}
+
+/** 고른 추가 슬롯 종류들의 1인 추가 금액을 날짜별로 합산해 종류별로 낸다. */
+export function accessoryAddonByKind(
+  options: RentalPriceRule[],
+  days: Array<{ date: string; timeSlot: TimeSlot }>,
+  kinds: AccessorySlotKind[]
+): Array<{ kind: AccessorySlotKind; label: string; amount: number }> {
+  return kinds
+    .map((kind) => ({
+      kind,
+      label: rentalSlotKindLabels[kind],
+      amount: days.reduce((sum, day) => {
+        const rule = cheapestAccessoryRuleForDay(options, kind, day);
+        return sum + (rule ? accessoryPriceOf(rule) : 0);
+      }, 0)
+    }))
+    .filter((row) => row.amount > 0);
+}
+
+/**
+ * 샵 확정 때 고른 추가 슬롯 규칙 id들을 날짜에 맞게 옮긴다. 같은 규칙이 그
+ * 날짜에 쓸 수 있으면 그대로 쓰고, 아니면 같은 종류 중 그 날짜에 쓸 수 있는
+ * 가장 싼 규칙으로 바꾸고, 없으면 그 날짜에서는 뺀다.
+ */
+export function accessoryIdsForDay(
+  options: RentalPriceRule[],
+  selectedIds: string[],
+  day: { date: string; timeSlot: TimeSlot }
+): string[] {
+  const byId = new Map(options.map((option) => [option.id, option]));
+  const out: string[] = [];
+  for (const id of selectedIds) {
+    const source = byId.get(id);
+    if (!source || !(accessorySlotKinds as readonly string[]).includes(source.itemType)) continue;
+    if (optionAppliesToDay(source, day)) {
+      out.push(source.id);
+      continue;
+    }
+    const fallback = cheapestAccessoryRuleForDay(options, source.itemType as AccessorySlotKind, day);
+    if (fallback) out.push(fallback.id);
+  }
+  return [...new Set(out)];
 }

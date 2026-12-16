@@ -2,7 +2,7 @@
 
 ## 색인 범위
 
-- 색인: `/`, `/resorts`, `/resorts/[id]`, `/guides`, `/guides/[resortId]/[topic]`, `/privacy`, `/terms`.
+- 색인: `/`, `/resorts`, `/resorts/[id]`, `/guides`, `/guides/[resortId]/[topic]`, `/ski-trip/[slug]`, `/privacy`, `/terms`.
 - 비색인: `/trips`, `/share`, `/invite`, `/my-trips`, `/login`, `/forgot-password`, `/verify-email`, `/auth`, `/admin`, `/api`, `/plan`, `/recommendations`.
 - 경로 목록의 단일 출처는 `src/lib/seo-paths.ts`(`privatePathPrefixes`)이며 `robots.txt`(Disallow)와 `next.config.ts`의 `X-Robots-Tag: noindex`가 함께 사용한다. 공유·편집·초대 토큰 URL이 검색에 노출되지 않게 하는 것이 목적이다.
 
@@ -16,6 +16,7 @@
 ## 사람이 해야 하는 것
 
 - Google Search Console, 네이버 서치어드바이저에 `seolleil.com` 등록과 `https://seolleil.com/sitemap.xml` 제출.
+- 예전 주소 `ski.hothyun.com`이 Search Console에 등록돼 있으면 "주소 변경"으로 `seolleil.com` 이전을 알린다.
 - 카카오톡 공유 미리보기는 카카오 공유 디버거로 캐시를 갱신한다.
 
 ## 스키장 가이드 (롱테일 랜딩)
@@ -26,3 +27,11 @@
 - 각 페이지는 title/description/canonical/OG, `BreadcrumbList`+`FAQPage` JSON-LD를 갖는다. FAQ 답변은 데이터에서 생성하므로 가격이 바뀌면 같이 바뀐다.
 - 내부 링크: 스키장 상세 페이지 하단, 푸터, 허브, 가이드 간 교차 링크. CTA는 `/plan?resortId=…&ref=guide`.
 - 새 스키장·주제를 추가하면 `guideTopics`와 `guideCopy`/`buildFaq`를 함께 고친다.
+
+## 여행 계획 가이드 (중간 검색어 랜딩)
+
+- "스키 여행 계획", "1박 2일 스키 여행 비용"처럼 스키장을 정하기 전 검색어는 `/ski-trip/{planning|cost|near-seoul|beginner|packing-list}`가 받는다. `/plan`은 입력 폼이라 계속 비색인으로 두고, 이 페이지들이 `/plan`으로 연결한다.
+- 문구·데이터·FAQ는 `src/lib/trip-guides.ts`, 화면은 `src/app/ski-trip/[slug]/page.tsx`에 있다. 금액은 26/27 확정 리프트권과 공식 렌탈만 쓰고, 확인되지 않은 렌탈은 합계를 만들지 않는다.
+- 비용 기준일(`weekendDates`, `weekdayDates`)은 1월 중순으로 고정한다. 시즌이 바뀌면 함께 고친다.
+- 초보 추천 순서는 내부 평가(`beginnerScore`)이며 공식 순위가 아니라고 화면에 밝힌다.
+- 내부 링크: 홈, `/guides`, `/resorts`, 푸터, 가이드 간 교차 링크. `/resorts` 하단 비교 목록은 모든 스키장 상세로 연결한다.

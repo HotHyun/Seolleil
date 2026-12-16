@@ -31,6 +31,7 @@ export function CinematicHero({ resorts }: { resorts: PickerResort[] }) {
       <div className="page-shell relative flex flex-col py-8 lg:min-h-[min(680px,calc(100svh-4rem))] lg:justify-center lg:py-16">
         <div className="max-w-[560px]">
           <h1 className="hero-reveal break-keep text-balance text-4xl font-semibold leading-[1.2] sm:text-5xl">
+            <span className="mb-3 block text-base font-medium leading-normal text-primary sm:text-lg">국내 스키 여행 계획·비용 비교</span>
             스키장은 정했죠?<br />나머지는 여기서 끝내요
           </h1>
           <p className="hero-reveal hero-delay-1 mt-4 break-keep text-pretty text-base leading-7 text-muted-foreground sm:text-lg">

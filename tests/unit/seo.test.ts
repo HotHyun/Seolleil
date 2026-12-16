@@ -4,6 +4,7 @@ import sitemap from "@/app/sitemap";
 import { jsonLd, privatePathPrefixes } from "@/lib/seo";
 import { resorts } from "@/data/resorts";
 import { getGuidePaths } from "@/lib/guides";
+import { getTripGuidePaths } from "@/lib/trip-guides";
 
 describe("seo", () => {
   it("sitemap lists only public pages and every resort", () => {
@@ -17,6 +18,11 @@ describe("seo", () => {
     expect(urls).toContain("/guides");
     expect(getGuidePaths().length).toBeGreaterThan(0);
     expect(urls).toEqual(expect.arrayContaining(getGuidePaths()));
+  });
+
+  it("sitemap lists every trip-planning guide", () => {
+    const urls = sitemap().map((entry) => new URL(entry.url).pathname);
+    expect(urls).toEqual(expect.arrayContaining(getTripGuidePaths()));
   });
 
   it("robots allows the site, blocks private paths and points to the sitemap", () => {

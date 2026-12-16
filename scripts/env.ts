@@ -137,6 +137,15 @@ export function validateRequiredVars(
   for (const name of ["FIREBASE_PROJECT_ID", "NEXT_PUBLIC_FIREBASE_PROJECT_ID"] as const) {
     if (process.env[name] !== expected) throw mismatchError(name, env);
   }
+  // Umami: development에서는 웹사이트 ID가 비어 있어야 한다. wrangler.jsonc의
+  // development vars는 빈 값인데, .env.local에 남은 prod ID가 먼저 로드되면
+  // dev 트래픽이 prod 웹사이트로 섞인다. 조용히 오염되지 않게 여기서 막는다.
+  if (env === "development" && !isPlaceholder(process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID)) {
+    throw new Error(
+      `NEXT_PUBLIC_UMAMI_WEBSITE_ID must be empty for "development" (dev traffic must not pollute production analytics). ` +
+        `Check ${ENV_FILE_ORDER[env].join(", ")} — a production ID left over in .env.local is the usual cause. Values are never printed here.`
+    );
+  }
   if (process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN !== `${expected}.firebaseapp.com`) {
     throw mismatchError("NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN", env);
   }

@@ -26,7 +26,7 @@ function setEnv(env: "development" | "production") {
 }
 
 afterEach(() => {
-  for (const name of [...PUBLIC_VARS, "FIREBASE_SERVICE_ACCOUNT_JSON", "FIREBASE_SHARE_TOKEN_KEY"]) delete process.env[name];
+  for (const name of [...PUBLIC_VARS, "FIREBASE_SERVICE_ACCOUNT_JSON", "FIREBASE_SHARE_TOKEN_KEY", "NEXT_PUBLIC_UMAMI_WEBSITE_ID"]) delete process.env[name];
 });
 
 describe("env split", () => {
@@ -128,5 +128,21 @@ describe("env split", () => {
       "FIREBASE_SERVICE_ACCOUNT_JSON",
       "FIREBASE_SHARE_TOKEN_KEY"
     ]);
+  });
+
+  it("rejects a production Umami website ID in development", () => {
+    setEnv("development");
+    // wrangler.jsonc development vars는 빈 값이다. .env.local에 남은 prod ID가
+    // 먼저 로드되면 dev 트래픽이 prod 웹사이트로 섞이므로 여기서 막는다.
+    process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID = "2c429146-5854-4245-b6d5-88aa9e7d32c5";
+    expect(() => validateRequiredVars("development")).toThrow(
+      "NEXT_PUBLIC_UMAMI_WEBSITE_ID must be empty"
+    );
+    delete process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
+    expect(() => validateRequiredVars("development")).not.toThrow();
+
+    setEnv("production");
+    process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID = "2c429146-5854-4245-b6d5-88aa9e7d32c5";
+    expect(() => validateRequiredVars("production")).not.toThrow();
   });
 });

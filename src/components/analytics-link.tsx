@@ -3,14 +3,7 @@
 import * as React from "react";
 import { recordExternalLinkClickAction } from "@/app/actions";
 import { resolveOutboundLink } from "@/lib/affiliate";
-
-declare global {
-  interface Window {
-    umami?: {
-      track: (eventName: string, eventData?: Record<string, unknown>) => void;
-    };
-  }
-}
+import { trackUmami } from "@/lib/umami-track";
 
 type AnalyticsLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
   eventName: string;
@@ -40,7 +33,7 @@ export function AnalyticsLink({
       rel={finalRel}
       data-affiliate={outbound?.affiliate ? "true" : undefined}
       onClick={(event) => {
-        window.umami?.track(eventName, trackedData);
+        trackUmami(eventName, trackedData);
         // 서버가 받는 이벤트는 external_link_click뿐이다. 내부 이동 CTA에서 서버 액션을 보내면
         // 페이지 이동과 겹쳐 요청이 취소되며 Safari에서 "Load failed" 미처리 오류가 난다.
         if (eventName === "external_link_click") {

@@ -383,7 +383,7 @@ describe("ski shuttle data", () => {
     // 제휴 셔틀이 있었지만 26/27 운행 공지가 확인되지 않았다.
     expect(getSkiShuttleCoverage({ id: "jisan", shuttleUrl: "https://example.com", lastCheckedAt: "2026-07-17" }, getSkiShuttleRoutes("jisan", "26/27"))).toMatchObject({ status: "on_hold", confirmedRouteCount: 0, recheckRouteCount: 0, lastCheckedAt: "2026-12-15" });
     expect(getSkiShuttleCoverage({ id: "muju", shuttleUrl: "https://example.com", lastCheckedAt: "2026-07-17" }, getSkiShuttleRoutes("muju", "26/27"))).toMatchObject({ status: "confirmed_schedule", confirmedRouteCount: 2, recheckRouteCount: 0 });
-    expect(getSkiShuttleCoverage({ id: "konjiam", shuttleUrl: "https://example.com", lastCheckedAt: "2026-05-13" }, [])).toMatchObject({ status: "no_affiliate_service", confirmedRouteCount: 0, recheckRouteCount: 0, lastCheckedAt: "2026-08-10" });
+    expect(getSkiShuttleCoverage({ id: "konjiam", shuttleUrl: "https://example.com", lastCheckedAt: "2026-05-13" }, [])).toMatchObject({ status: "no_affiliate_service", confirmedRouteCount: 0, recheckRouteCount: 0, lastCheckedAt: "2026-12-15" });
     // 재확인 상태는 현재 시즌 노선 중 일부가 아직 확정 상태가 아닐 때다.
     expect(getSkiShuttleCoverage({ id: "high1", shuttleUrl: "https://example.com", lastCheckedAt: "2026-08-10" }, [{ ...high1Routes[0], dataStatus: "route_only" }])).toMatchObject({ status: "needs_recheck", confirmedRouteCount: 0, recheckRouteCount: 1 });
   });

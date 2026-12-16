@@ -796,8 +796,16 @@ const phoenixReturnRoutes2627: SkiShuttleRoute[] = [
 // live page than the 25/26 records (extra stops added, e.g. 동대문·건대 on the
 // night Sinchon line, 여의도 21:10 → 21:15 on the overnight Mokdong line).
 // One new morning route: 외국인 전용 홍대 07:30 → 명동 롯데호텔 08:00 → CALT 08:30.
-// Fares still booking-only; busline (16:30) and rideus (17:00) disagree on the
-// booking deadline and on max passengers — left as a check item, not in code.
+// Fares confirmed 2026-12-16 on the operator booking site
+// https://vivabus.co.kr/sono/ ("요금안내", one-way basis): Seoul + 성남·하남·
+// 구리·의정부 adult 10,000 / child 8,000; other Gyeonggi/Incheon adult 11,000 /
+// child 9,000; on-site payment +1,000. All 32 domestic routes board in Seoul
+// except the Nowon·Guri line (구리 is in the 10,000 band), so every route here
+// is adult 10,000 / round-trip 20,000 — round-trip verified in the booking flow
+// (2026-12-19 Hongdae 06:30 one-way 10,000 to checkout, no login; round-trip
+// search showed adult 20,000, no round-trip discount). busline (16:30) and
+// rideus (17:00) disagree on the booking deadline and on max passengers —
+// left as a check item, not in code.
 // Foreign: 대명투어 — https://vivabus.net/, timetable
 // https://vivabus.net/en/vivabus/page/vivaldi-timetable. Times match 25/26;
 // two late-morning routes run 2026-12-05 ~ 2027-02-21 only, the 13:00 Hongdae
@@ -810,8 +818,10 @@ const vdDomesticBookingUrl = "https://www.busline.co.kr/page/vivaldipark";
 const vdDomesticSourceUrl = "https://vivaldipark.rideus.net/vivaldipark/page/1";
 const vdDomesticPeriod = "시즌 날짜 미표기 · 2026-12-15 현재 시간표 기준";
 const vdDomesticFare: NonNullable<SkiShuttleRoute["fare"]> = {
-  type: "unknown",
-  note: "국내 노선 요금은 예약 화면에서 확인 · 26/27 라벨 미표기 (2026-12-15 확인)"
+  type: "single_ride",
+  oneWayAdult: 10000,
+  roundTripAdult: 20000,
+  note: "대인 편도 10,000원·왕복 20,000원 · 소인 편도 8,000원 · 현장결제 +1,000원 · 26/27 라벨 미표기 (2026-12-16 vivabus.co.kr/sono 요금안내·예약 화면 확인)"
 };
 const vdForeignBookingUrl = "https://vivabus.net/";
 const vdForeignSourceUrl = "https://vivabus.net/en/vivabus/page/vivaldi-timetable";

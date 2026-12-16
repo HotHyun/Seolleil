@@ -103,6 +103,13 @@ export function getGuideTopicNote(resortId: string, topic: GuideTopic): string |
   return undefined;
 }
 
+// 라이브 가격표와 값이 달라 HotHyun 확인 대기 중인 샵. "확인대기" 태그가 보류의
+// 표시다. 태그가 4번째 이후라 카드에서 잘릴 수 있으니, 보류 여부는 태그 목록이
+// 아니라 이 함수로 따로 확인한다.
+export function isRentalShopOnHold(shop: { recommendationTags?: string[] }): boolean {
+  return shop.recommendationTags?.includes("확인대기") ?? false;
+}
+
 /** 샵의 장비·패키지 시작가. 26/27 규칙이 있으면 지난 시즌 가격은 섞지 않는다.
  * 26/27 규칙이 없어 25/26 규칙에서 가져온 경우 season이 "2025-2026"이라
  * 지난 시즌 참고가라는 것을 표시할 수 있다. */
@@ -138,7 +145,7 @@ export function getRentalGuideRows(resortId: string): RentalGuideRow[] {
         confidence: price?.confidence,
         season: price?.season,
         seasonLabel: price?.seasonLabel,
-        needsRecheck: shop.dataStatus === "historical_needs_recheck",
+        needsRecheck: shop.dataStatus === "historical_needs_recheck" || isRentalShopOnHold(shop),
         url: shop.url,
         mapUrl: shop.mapLinks?.kakao ?? shop.mapLinks?.naver
       };

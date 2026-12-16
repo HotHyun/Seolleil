@@ -374,7 +374,11 @@ describe("ski shuttle data", () => {
 
   it("summarizes confirmed, recheck, and no-service coverage explicitly", () => {
     const high1Routes = getSkiShuttleRoutes("high1", "26/27");
-    expect(getSkiShuttleCoverage({ id: "high1", shuttleUrl: "https://example.com", lastCheckedAt: "2026-08-10" }, high1Routes)).toMatchObject({ status: "confirmed_schedule", confirmedRouteCount: 16, recheckRouteCount: 0 });
+    expect(getSkiShuttleCoverage({ id: "high1", shuttleUrl: "https://example.com", lastCheckedAt: "2026-08-10" }, high1Routes)).toMatchObject({ status: "confirmed_schedule", confirmedRouteCount: 16, recheckRouteCount: 0, totalRouteCount: 16 });
+    // 배지 숫자는 가는 편 노선만 세고 전체 노선 수와는 다르다. 알펜시아와
+    // 비발디는 가는 편이 우연히 둘 다 21개이고 전체는 33개·40개다.
+    expect(getSkiShuttleCoverage({ id: "alpensia", shuttleUrl: "https://example.com", lastCheckedAt: "2026-08-10" }, getSkiShuttleRoutes("alpensia", "26/27"))).toMatchObject({ status: "confirmed_schedule", confirmedRouteCount: 21, recheckRouteCount: 0, totalRouteCount: 33 });
+    expect(getSkiShuttleCoverage({ id: "vivaldi", shuttleUrl: "https://example.com", lastCheckedAt: "2026-08-10" }, getSkiShuttleRoutes("vivaldi", "26/27"))).toMatchObject({ status: "confirmed_schedule", confirmedRouteCount: 21, recheckRouteCount: 0, totalRouteCount: 40 });
     // 26/27 노선이 아직 확인되지 않은 리조트는 보류 상태다. 지산은 25/26에
     // 제휴 셔틀이 있었지만 26/27 운행 공지가 확인되지 않았다.
     expect(getSkiShuttleCoverage({ id: "jisan", shuttleUrl: "https://example.com", lastCheckedAt: "2026-07-17" }, getSkiShuttleRoutes("jisan", "26/27"))).toMatchObject({ status: "on_hold", confirmedRouteCount: 0, recheckRouteCount: 0, lastCheckedAt: "2026-12-15" });

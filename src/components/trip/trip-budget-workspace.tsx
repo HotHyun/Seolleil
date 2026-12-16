@@ -4,7 +4,7 @@ import { ConfidenceDot } from "@/components/confidence-badge";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Plus, ReceiptText, Trash2, Users } from "lucide-react";
+import { ArrowUpRight, Plus, ReceiptText, Trash2, TriangleAlert, Users } from "lucide-react";
 import { updateTripBudgetSafeAction } from "@/app/actions";
 import { showActionResult } from "@/components/action-result-toast";
 import { Button } from "@/components/ui/button";
@@ -182,6 +182,7 @@ function BudgetHero({ totals, summary, splitCount, onSplitChange }: { totals: Re
       <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1"><ConfidenceDot confidence="confirmed" />확정 {formatCurrency(summary.confirmedAmount)}</span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1"><ConfidenceDot confidence="estimated" />예상 {formatCurrency(summary.estimatedAmount)}</span>
+        {summary.hasUnavailablePrice ? <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/25 px-2.5 py-1 text-amber-100" role="status"><TriangleAlert aria-hidden="true" className="h-3.5 w-3.5" />일부 가격 미확인</span> : summary.referenceAmount > 0 ? <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/25 px-2.5 py-1 text-amber-100" role="status"><TriangleAlert aria-hidden="true" className="h-3.5 w-3.5" />참고가 포함</span> : null}
       </div>
       {sum > 0 ? <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-background/15" role="img" aria-label={rows.map(row => `${row.label} ${formatCurrency(row.amount)}`).join(", ")}>
         {rows.filter(row => row.amount > 0).map((row, index) => <span key={row.key} className={segmentColors[index % segmentColors.length]} style={{ width: `${(row.amount / sum) * 100}%` }} />)}

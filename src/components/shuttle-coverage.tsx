@@ -6,16 +6,29 @@ import type { SkiShuttleCoverage } from "@/data/ski-shuttles";
 import type { SkiShuttleRoute } from "@/lib/types";
 
 export function ResortShuttleCoverage({ resortName, routes, coverage }: { resortName: string; routes: SkiShuttleRoute[]; coverage: SkiShuttleCoverage }) {
+  // 배지의 "확정 시간표 N"은 가는 편 노선만 센 수다. 귀가 전용 노선까지
+  // 합치면 전체 노선 수가 달라지므로(예: 알펜시아 가는 편 21개, 전체 33개),
+  // 안내 문구에서 가는 편 수와 귀가편 수를 구분해 적는다. 시즌은 하드코딩하지
+  // 않고 coverage.season을 쓴다.
+  const outboundTotal = coverage.confirmedRouteCount + coverage.recheckRouteCount;
+  const returnTotal = coverage.totalRouteCount - outboundTotal;
+  const coverageNote = coverage.status === "confirmed_schedule"
+    ? `아래는 ${coverage.season} 확정 시간표예요. 가는 편 ${outboundTotal}개 노선을 보여줘요.${returnTotal > 0 ? ` 귀가편 노선 ${returnTotal}개는 트립 만들기의 교통 단계에서 고를 수 있어요.` : ""}`
+    : coverage.status === "needs_recheck"
+      ? `아래는 ${coverage.season} 기준이에요. 가는 편 ${outboundTotal}개 노선 중 시간·요금 재확인 중인 노선이 있어요. 운영사가 공지하면 반영할게요.`
+      : undefined;
   return <Card data-testid="shuttle-coverage">
-    <CardHeader><div className="flex items-start justify-between gap-3"><div><p className="text-xs font-semibold text-primary">SKI SHUTTLE · {coverage.season}</p><CardTitle className="mt-2">차 없이 {resortName} 가는 법</CardTitle><CoverageLegend coverage={coverage} />{routes.length > 0 ? <p className="mt-3 text-xs leading-5 text-muted-foreground">26/27 셔틀 운행 시간표와 요금은 운영사가 공지하면 반영합니다. 아래는 {coverage.season} 기준이며, 26/27 날짜 비용에는 참고가로 합산됩니다.</p> : null}</div><BusFront className="h-6 w-6 shrink-0 text-primary" /></div></CardHeader>
+    <CardHeader><div className="flex items-start justify-between gap-3"><div><p className="text-xs font-semibold text-primary">SKI SHUTTLE · {coverage.season}</p><CardTitle className="mt-2">차 없이 {resortName} 가는 법</CardTitle><CoverageLegend coverage={coverage} />{routes.length > 0 && coverageNote ? <p className="mt-3 text-xs leading-5 text-muted-foreground">{coverageNote}</p> : null}</div><BusFront className="h-6 w-6 shrink-0 text-primary" /></div></CardHeader>
     <CardContent>{routes.length > 0 ? <ShuttleRouteExplorer routes={routes} destinationName={resortName} /> : <NoAffiliateShuttleNotice coverage={coverage} />}</CardContent>
   </Card>;
 }
 
 export function CoverageLegend({ coverage }: { coverage: SkiShuttleCoverage }) {
+  // 배지 숫자는 가는 편 노선만 센다. 귀가 전용 노선까지 합친 전체 노선 수와
+  // 달라 보일 수 있어(알펜시아 가는 편 21개, 전체 33개) "가는 편"을 밝힌다.
   return <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
-    {coverage.confirmedRouteCount > 0 ? <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-800 dark:text-emerald-200"><CircleCheck className="h-4 w-4" />확정 시간표 {coverage.confirmedRouteCount}</span> : null}
-    {coverage.recheckRouteCount > 0 ? <span className="inline-flex items-center gap-2 rounded-full bg-muted/60 px-3 py-1 text-foreground"><RotateCcw className="h-4 w-4" />시간 재확인 {coverage.recheckRouteCount}</span> : null}
+    {coverage.confirmedRouteCount > 0 ? <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-800 dark:text-emerald-200"><CircleCheck className="h-4 w-4" />가는 편 확정 시간표 {coverage.confirmedRouteCount}개 노선</span> : null}
+    {coverage.recheckRouteCount > 0 ? <span className="inline-flex items-center gap-2 rounded-full bg-muted/60 px-3 py-1 text-foreground"><RotateCcw className="h-4 w-4" />가는 편 시간 재확인 {coverage.recheckRouteCount}개 노선</span> : null}
     {coverage.status === "on_hold" ? <span className="inline-flex items-center gap-2 rounded-full bg-amber-500/15 px-3 py-1 text-amber-800 dark:text-amber-200"><Clock className="h-4 w-4" />{coverage.season} 운행 확인 중</span> : null}
     {coverage.status === "no_affiliate_service" ? <span className="inline-flex items-center gap-2 rounded-full bg-slate-500/15 px-3 py-1 text-slate-700 dark:text-slate-200"><Ban className="h-4 w-4" />운행 없음</span> : null}
   </div>;

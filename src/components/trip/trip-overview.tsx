@@ -9,6 +9,7 @@ import { rentalPriceRules } from "@/data/prices";
 import { getRentalShopsForResort, getResort } from "@/data/resorts";
 import { getSkiShuttleRoutes, isConfirmedShuttleRoute } from "@/data/ski-shuttles";
 import { computeCurrentTripCost, type CostableTrip } from "@/lib/trip-current-cost";
+import { getCostWarning } from "@/lib/trip-cost-summary";
 import type { CostEstimate, CostItem } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 
@@ -27,9 +28,9 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
   const displayCost = currentCost ?? cost;
   const priceChanged =
     cost && currentCost && Math.abs(currentCost.representative - cost.representative) >= 1000;
-  const usesReferencePrice = Boolean(displayCost?.items.some(item => item.referenceSeason));
-  // 가격이 없어 합계에 0원으로 들어간 항목. 총액이 완성된 금액처럼 보이지 않게 총액 옆에 알린다.
-  const unconfirmedItems = displayCost?.items.filter(item => item.confidence === "unavailable") ?? [];
+  // 총액이 확정가가 아닐 때 총액 옆에 알린다. 가격이 아예 없어 합계에서 빠진
+  // 항목만 보던 기존 조건은 25/26 참고가로 합산한 항목을 세지 않았다.
+  const costWarning = getCostWarning(displayCost?.items ?? []);
   const rentalShop = rentalOption?.rentalShopId
     ? getRentalShopsForResort(trip.resortId).find((shop) => shop.id === rentalOption.rentalShopId)
     : undefined;
@@ -46,9 +47,9 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
             <div className="rounded-lg border bg-white/7 p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="text-xs font-semibold text-muted-foreground">예상 총액</div>
-                {unconfirmedItems.length ? (
+                {costWarning.kind ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:text-amber-200" role="status">
-                    <TriangleAlert aria-hidden="true" className="h-3.5 w-3.5" /> 일부 가격 미확인
+                    <TriangleAlert aria-hidden="true" className="h-3.5 w-3.5" /> {costWarning.kind === "unavailable" ? "일부 가격 미확인" : "참고가 포함"}
                   </span>
                 ) : null}
               </div>
@@ -58,14 +59,10 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
               <div className="mt-1 text-xs font-semibold text-muted-foreground">
                 대표 {formatCurrency(displayCost.representative)} · {confidenceMeta[displayCost.confidence].label}
               </div>
-              {unconfirmedItems.length ? (
+              {costWarning.kind ? (
                 <div className="mt-2 rounded-md bg-amber-500/10 px-3 py-2 text-xs font-semibold leading-5 text-foreground">
-                  {unconfirmedItems.map(item => item.label).join(" · ")} 가격을 확인하지 못해 합계에서 빠져 있어요. 실제 총액은 더 클 수 있어요.
-                </div>
-              ) : null}
-              {usesReferencePrice ? (
-                <div className="mt-2 rounded-md bg-muted/60 px-3 py-2 text-xs font-semibold text-foreground">
-                  26/27 공식 가격이 아직 없는 항목은 25/26 가격을 참고가로 합산했어요. 공식 가격이 게시되면 이 트립 금액도 자동으로 바뀌어요.
+                  {costWarning.unavailableLabels.length ? <p>{costWarning.unavailableLabels.join(" · ")} 가격을 확인하지 못해 합계에서 빠져 있어요. 실제 총액은 더 클 수 있어요.</p> : null}
+                  {costWarning.referenceLabels.length ? <p>{costWarning.referenceLabels.join(" · ")}은(는) 25/26 가격을 참고가로 합산했어요. 공식 가격이 게시되면 이 트립 금액도 자동으로 바뀌어요.</p> : null}
                 </div>
               ) : null}
               {priceChanged && cost && currentCost ? (

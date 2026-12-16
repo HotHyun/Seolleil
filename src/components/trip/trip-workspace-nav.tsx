@@ -185,7 +185,10 @@ function ButtonLike({ onClick, collapsed }: { onClick: () => void; collapsed: bo
 }
 
 function TripCostBar({ summary, href, active, onNavigate }: { summary: TripCostSummary; href: string; active: boolean; onNavigate: (href: string) => void }) {
-  const unconfirmedShare = summary.total > 0 ? Math.round(summary.estimatedAmount / summary.total * 100) : 0;
+  // "참고가"는 25/26 참고가로 합산한 금액의 비중이다. 확정하지 않은 금액 전체를
+  // 참고가로 부르던 기존 표기는 26/27 확정가까지 참고가로 보이게 했다.
+  const referenceShare = summary.total > 0 && summary.referenceAmount > 0 ? Math.round(summary.referenceAmount / summary.total * 100) : 0;
+  const estimatedShare = summary.total > 0 && summary.unconfirmedAmount > 0 ? Math.round(summary.unconfirmedAmount / summary.total * 100) : 0;
   return (
     <Link href={href} scroll={false} onClick={() => onNavigate(href)} aria-current={active ? "page" : undefined} aria-label="비용·정산으로 이동" data-testid="trip-cost-bar" style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }} className="fixed left-4 right-24 z-30 flex min-h-14 items-center justify-between gap-3 rounded-xl border bg-card px-4 py-2 shadow-lg outline-none transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring lg:sticky lg:top-16 lg:left-auto lg:right-auto lg:bottom-auto lg:min-h-12 lg:rounded-none lg:bg-card/95 lg:backdrop-blur lg:border-x-0 lg:border-t-0 lg:px-5 lg:shadow-none">
       <span className="min-w-0">
@@ -195,7 +198,7 @@ function TripCostBar({ summary, href, active, onNavigate }: { summary: TripCostS
       <span className="shrink-0 text-right">
         <span className="block text-xs text-muted-foreground">{summary.splitCount}명 기준 1인</span>
         <span className="block text-sm font-semibold tabular-nums">{formatCurrency(summary.perPerson)}</span>
-        {unconfirmedShare > 0 ? <span className="block text-xs text-muted-foreground">참고가 {unconfirmedShare}%</span> : <span className="block text-xs text-muted-foreground">모두 확정</span>}
+        {summary.hasUnavailablePrice ? <span className="block text-xs font-semibold text-amber-600 dark:text-amber-400">일부 가격 미확인</span> : referenceShare > 0 ? <span className="block text-xs text-muted-foreground">참고가 {referenceShare}%</span> : estimatedShare > 0 ? <span className="block text-xs text-muted-foreground">예상 {estimatedShare}%</span> : <span className="block text-xs text-muted-foreground">모두 확정</span>}
       </span>
     </Link>
   );

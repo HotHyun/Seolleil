@@ -27,4 +27,10 @@ describe("trip budget", () => {
     expect(result.items.find(item => item.key === "lodging")).toMatchObject({ amount: 240_000, overridden: true });
     expect(result.total).toBe(400_000);
   });
+
+  it("keeps the reference season on items so totals can tell reference prices apart", () => {
+    const result = calculateTripBudget({ ...cost, items: [...(cost.items ?? []), { key: "rental", label: "렌탈", representative: 40_000, confidence: "estimated", referenceSeason: "2025-2026" }] }, { overrides: {}, extras: [] }, 2);
+    expect(result.items.find(item => item.key === "rental")).toMatchObject({ referenceSeason: "2025-2026" });
+    expect(result.items.find(item => item.key === "lift_ticket")).toMatchObject({ referenceSeason: undefined });
+  });
 });

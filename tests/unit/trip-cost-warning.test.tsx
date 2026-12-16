@@ -66,15 +66,17 @@ describe("cost warning wording", () => {
 });
 
 describe("cost warning on the overview screen", () => {
-  it("shows the badge in the trip cost bar (visible on every view, including overview)", () => {
+  it("shows no warning in the trip cost bar for a car trip now that transport is excluded", () => {
     const summary = summarizeBudget(liveCost(), { overrides: {}, extras: [] }, 2);
-    expect(summary.costWarning.kind).toBe("estimated");
+    expect(summary.costWarning.kind).toBeNull();
+    expect(summary.total).toBe(238_000);
     const html = renderToStaticMarkup(
       <TripWorkspaceNav basePath="/trips/abc" activeView="overview" tasks={[]} costSummary={summary}>{null}</TripWorkspaceNav>
     );
     expect(html).toContain("지금까지 예상 총액");
-    expect(html).toContain("₩313,182");
-    expect(html).toContain("예상 금액 포함");
+    expect(html).toContain("₩238,000");
+    expect(html).toContain("모두 확정");
+    expect(html).not.toContain("예상 금액 포함");
   });
 
   it("shows '모두 확정' in the cost bar when every price is confirmed", () => {
@@ -92,8 +94,38 @@ describe("cost warning on the overview screen", () => {
   });
 
   it("shows the badge and explanation in the dashboard on the overview screen", () => {
+    // 대중교통인데 셔틀 노선을 고르지 않은 트립: 교통비가 미확인이라 배지가 뜬다.
+    const date = new Date("2026-12-19T00:00:00Z");
+    const transit = { ...liveTrip(), transportType: "public_transit" as const, skiPlan: parseTripSkiPlan(null, { visitDate: date, endDate: date, liftTicketTimeSlot: "4h", transportType: "public_transit" }) };
+    const transitCost = (withCurrentCost(transit).selectedRecommendation as { cost: CostEstimate }).cost;
+    const warning = getCostWarning(transitCost.items ?? []);
+    expect(warning.kind).toBe("unavailable");
+    const html = renderToStaticMarkup(createElement(TripDashboard, {
+      trip: {
+        resortId: transit.resortId,
+        skiPlan: transit.skiPlan,
+        selectedRentalOptionId: null,
+        selectedLiftTicketOptionId: null,
+        selectedRentalShopId: null,
+        liftTicketTimeSlot: "4h",
+        transportType: "public_transit",
+        shuttleRouteId: null,
+        shuttleStopId: null,
+        lodgingName: null,
+        lodgingUrl: null,
+        tasks: []
+      },
+      basePath: "/trips/abc",
+      costWarning: warning
+    }));
+    expect(html).toContain("일부 가격 미확인");
+    expect(html).toContain("대중교통 교통비");
+  });
+
+  it("shows no warning in the dashboard for the live car trip", () => {
     const trip = liveTrip();
     const warning = getCostWarning(liveCost().items ?? []);
+    expect(warning.kind).toBeNull();
     const html = renderToStaticMarkup(createElement(TripDashboard, {
       trip: {
         resortId: trip.resortId,
@@ -112,14 +144,14 @@ describe("cost warning on the overview screen", () => {
       basePath: "/trips/abc",
       costWarning: warning
     }));
-    expect(html).toContain("예상 금액 포함");
-    expect(html).toContain("자차 예상 교통비는 추정치로 합산했어요");
+    expect(html).not.toContain("예상 금액 포함");
+    expect(html).not.toContain("일부 가격 미확인");
   });
 
-  it("carries the warning through summarizeTripCost, the source of the nav bar", () => {
+  it("carries the zero transport cost through summarizeTripCost, the source of the nav bar", () => {
     const summary = summarizeTripCost({ ...liveTrip(), budgetData: { overrides: {}, extras: [] }, splitCount: 2 });
-    expect(summary?.costWarning.kind).toBe("estimated");
-    expect(summary?.total).toBe(313_182);
+    expect(summary?.costWarning.kind).toBeNull();
+    expect(summary?.total).toBe(238_000);
   });
 });
 
@@ -130,14 +162,16 @@ describe("cost allocation is the same on both screens", () => {
     const byKey = new Map(budget.items.map(item => [item.key, item.amount]));
     expect(byKey.get("lift_ticket")).toBe(158_000);
     expect(byKey.get("rental")).toBe(80_000);
-    expect(byKey.get("transport")).toBe(75_182);
-    expect(budget.total).toBe(313_182);
+    // 자차 교통비는 0원 확정으로 합산된다. 참고 추정치는 합계에 안 들어간다.
+    expect(byKey.get("transport")).toBe(0);
+    expect(budget.total).toBe(238_000);
     // 두 화면 모두 같은 현재 가격 계산 결과를 쓰므로 배분이 갈릴 수 없다.
     // 스냅샷이 아닌 현재 가격으로 다시 계산한 항목과 정산 항목이 일치한다.
     expect(cost.items?.map(item => [item.key, item.representative ?? item.min ?? 0])).toEqual([
       ["lift_ticket", 158_000],
       ["rental", 80_000],
-      ["transport", 75_182]
+      ["transport", 0]
     ]);
+    expect(cost.items?.find(item => item.key === "transport")?.referenceAmount).toBe(75_182);
   });
 });

@@ -215,22 +215,21 @@ export function estimateTransportCost(resort: SkiResort, input: TripInput, shutt
   }
 
   if (transportType === "public_transit") {
-    const onePerson = 22000;
-    const total = onePerson * input.peopleCount;
+    // 셔틀 노선을 고르지 않았거나, 고른 노선의 요금이 미표기면 대중교통
+    // 비용은 추정하지 않는다. 교통 단계에서 셔틀 노선을 고르면 확정
+    // 요금으로 정산한다. 금액이 없어 합계에서 빠지고 "일부 가격 미확인"으로 뜬다.
     return {
       key: "transport",
-      label: "대중교통 예상 비용",
-      representative: total,
-      min: total,
-      max: Math.round(total * 1.15),
-      confidence: "estimated",
-      note: "버스·기차·제휴 셔틀의 실제 요금은 노선과 예약처에서 확인해 주세요."
+      label: "대중교통 교통비",
+      confidence: "unavailable",
+      note: shuttleRoute ? "선택한 셔틀 노선의 요금이 공개되지 않아 정산에 포함하지 않았어요. 요금을 확인하거나 실제 금액을 직접 입력해 주세요." : "셔틀 노선을 선택하면 확정 요금으로 정산해요. 교통 단계에서 노선을 골라 주세요."
     };
   }
 
-  const departure = departureLocations.find((location) => location.id === input.departureLocation);
-  const distance = departure?.distances[resort.id];
-  if (!distance) {
+  // 자차 이동 비용은 정산에 포함하지 않는다. 왕복 거리·연비·유가·통행료
+  // 기준 추정치는 참고 금액(referenceAmount)으로만 싣고, 합산은 0원이다.
+  const carReference = estimateOwnCarReference(resort, input);
+  if (!carReference) {
     return {
       key: "transport",
       label: "교통비",
@@ -239,25 +238,44 @@ export function estimateTransportCost(resort: SkiResort, input: TripInput, shutt
     };
   }
 
+  return {
+    key: "transport",
+    label: "자차 교통비",
+    representative: 0,
+    min: 0,
+    max: 0,
+    confidence: "confirmed",
+    referenceAmount: carReference.amount,
+    note: "자차 이동 비용은 정산에 포함하지 않아요. 기름값·통행료·주차비는 추가 비용으로 직접 입력할 수 있어요."
+  };
+}
+
+// 자차 왕복 이동 비용의 참고 추정치. 정산 합산에는 쓰지 않고 교통 탭과
+// 정산 화면에서 "자차 예상 비용" 참고 정보로만 보여준다.
+export function estimateOwnCarReference(resort: SkiResort, input: TripInput): { amount: number; distanceKm: number; note: string } | null {
+  return estimateOwnCarReferenceForDeparture(resort, input.departureLocation);
+}
+
+export function estimateOwnCarReferenceForDeparture(resort: SkiResort, departureLocation: string): { amount: number; distanceKm: number; note: string } | null {
+  const departure = departureLocations.find((location) => location.id === departureLocation);
+  const distance = departure?.distances[resort.id];
+  if (!distance) return null;
+
   const fuelEfficiency = 11;
   const fuelPrice = 1700;
   const toll = distance.km > 120 ? 18000 : distance.km > 80 ? 12000 : 7000;
-  const cost = Math.round(((distance.km * 2) / fuelEfficiency) * fuelPrice + toll);
+  const amount = Math.round(((distance.km * 2) / fuelEfficiency) * fuelPrice + toll);
   return {
-    key: "transport",
-    label: "자차 예상 교통비",
-    representative: cost,
-    min: Math.round(cost * 0.9),
-    max: Math.round(cost * 1.15),
-    confidence: "estimated",
-    note: "왕복거리, 평균 연비, 유가, 통행료 추정 기준"
+    amount,
+    distanceKm: distance.km,
+    note: `왕복 ${distance.km * 2}km, 평균 연비 ${fuelEfficiency}km/L, 유가 ${fuelPrice.toLocaleString("ko-KR")}원/L, 통행료 추정 기준`
   };
 }
 
 // 저장된 트립의 셔틀 노선은 현 시즌(26/27) 것을 먼저 찾고, 없으면 지난 시즌
 // (25/26) 노선까지 뒤져 본다. 시즌이 바뀌어도 예전 트립의 교통비 계산이
-// generic 추정치로 떨어지지 않게 한다.
-function findShuttleRoute(resortId: string, routeId: string | null | undefined): SkiShuttleRoute | undefined {
+// generic 추정치로 떨어지지 않게 한다. 레거시 경로(트립 재계산)에서도 쓴다.
+export function findShuttleRoute(resortId: string, routeId: string | null | undefined): SkiShuttleRoute | undefined {
   if (!routeId) return undefined;
   const routes = getAllSkiShuttleRoutes(resortId);
   return routes.find(route => route.id === routeId && route.season === CURRENT_SHUTTLE_SEASON)
@@ -321,11 +339,26 @@ function estimateTransportLegCost(resort: SkiResort, input: TripInput, leg: Trip
         const total = oneWay * input.peopleCount;
         return { key: `transport:${leg.direction}`, label: `${leg.date} · ${route.name}`, representative: total, min: total, max: total, confidence: stop?.oneWayFareAdult !== undefined || fare.oneWayAdult !== undefined || fare.type === "free" ? "confirmed" : "estimated", sourceName: route.operator, sourceUrl: route.sourceUrl, bookingUrl: route.bookingUrl };
       }
+      // 노선은 있지만 요금이 미표기면 합산하지 않고 미확인으로 표시한다.
+      return { key: `transport:${leg.direction}`, label: `${leg.date} · ${route.name}`, confidence: "unavailable", sourceName: route.operator, sourceUrl: route.sourceUrl, bookingUrl: route.bookingUrl, note: "요금 미표기 — 확정 요금을 확인한 뒤 정산에 반영해 주세요." };
+    }
+    if (route) {
+      // fare 자체가 없는 노선도 요금 미표기로 취급한다.
+      return { key: `transport:${leg.direction}`, label: `${leg.date} · ${route.name}`, confidence: "unavailable", sourceName: route.operator, sourceUrl: route.sourceUrl, bookingUrl: route.bookingUrl, note: "요금 미표기 — 확정 요금을 확인한 뒤 정산에 반영해 주세요." };
     }
   }
   const roundTrip = estimateTransportCost(resort, { ...input, transportType });
   const half = (value?: number) => value === undefined ? undefined : Math.round(value / 2);
-  return { ...roundTrip, key: `transport:${leg.direction}`, label: `${leg.date} · ${leg.direction === "outbound" ? "가는 길" : "돌아오는 길"}`, representative: half(roundTrip.representative), min: half(roundTrip.min), max: half(roundTrip.max), confidence: "estimated" };
+  const legLabel = `${leg.date} · ${leg.direction === "outbound" ? "가는 길" : "돌아오는 길"}`;
+  if (transportType === "car") {
+    // 자차 구간은 0원 확정이다. 왕복 참고 추정치는 구간별로 절반씩 싣는다.
+    return { key: `transport:${leg.direction}`, label: legLabel, representative: 0, min: 0, max: 0, confidence: "confirmed", referenceAmount: half(roundTrip.referenceAmount), note: "자차 이동 비용은 정산에 포함하지 않아요." };
+  }
+  if (roundTrip.confidence === "unavailable") {
+    // 대중교통 노선 미선택 등: 추정치로 대체하지 않고 미확인으로 표시한다.
+    return { ...roundTrip, key: `transport:${leg.direction}`, label: legLabel };
+  }
+  return { ...roundTrip, key: `transport:${leg.direction}`, label: legLabel, representative: half(roundTrip.representative), min: half(roundTrip.min), max: half(roundTrip.max), confidence: "estimated" };
 }
 
 export function estimateTripCost(
@@ -551,6 +584,10 @@ function aggregatePlanItems(key: string, label: string, values: CostItem[]): Cos
     max: hasMax ? values.reduce((sum, item) => sum + (item.max ?? item.representative ?? 0), 0) : undefined,
     confidence: combineConfidence(values),
     referenceSeason: values.find(item => item.referenceSeason)?.referenceSeason,
+    // 구간별 자차 참고 추정치(합산 제외)를 합쳐서 싣는다.
+    referenceAmount: values.some(item => item.referenceAmount !== undefined)
+      ? values.reduce((sum, item) => sum + (item.referenceAmount ?? 0), 0)
+      : undefined,
     note: values.some(item => item.referenceSeason)
       ? "날짜별 이용 시간과 주중·주말 가격 조건을 합산한 금액입니다. 일부 날짜는 25/26 참고가입니다."
       : "날짜별 이용 시간과 주중·주말 가격 조건을 합산한 금액입니다."

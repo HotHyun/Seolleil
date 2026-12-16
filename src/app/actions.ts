@@ -9,7 +9,7 @@ import { departureLocations, getRentalShopsForResort, getResort } from "@/data/r
 import { getShuttleStopsForDirection, getSkiShuttleRoutes, routeSupportsShuttleDirection } from "@/data/ski-shuttles";
 import { estimateTripCost, getRentalOptionsForResort } from "@/lib/pricing";
 import { pickShopDay } from "@/lib/rental-shop-comparison";
-import { filterFullSetEquipmentRules, isFullSetEquipmentOption } from "@/lib/rental-slots";
+import { accessoryIdsForDay, filterFullSetEquipmentRules, isFullSetEquipmentOption } from "@/lib/rental-slots";
 import { isLegacyTransportType, normalizeTransportType } from "@/lib/transport";
 import { buildRequiredTasks, getRecommendations } from "@/lib/recommendation";
 import { sellableLiftSlot } from "@/lib/lift-slots";
@@ -637,6 +637,14 @@ export async function updateTripDecisionSafeAction(formData: FormData) {
       const needsEquipment = !trip.ownsEquipment;
       const needsClothing = !trip.ownsClothing;
       const picks = new Map(trip.skiPlan.days.map(day => [day.date, pickShopDay(group, day, { rideType: trip.rideType, needsEquipment, needsClothing })]));
+      // 샵 카드·확인 시트에서 고른 추가 슬롯을 날짜별로 미리 채운다. 직접 요청으로
+      // 들어온 id는 이 샵의 헬멧·고글·보호대 확정 규칙인지 확인하고, 날짜 조건에
+      // 안 맞으면 같은 종류의 다른 확정 규칙으로 바꾼다.
+      const rawAccessories = JSON.parse(String(formData.get("accessoryOptionIds") ?? "[]")) as unknown[];
+      const pickedAccessoryIds = rawAccessories.slice(0, 8).map(String).filter(id => {
+        const option = group.options.find(item => item.id === id);
+        return option && ["helmet", "goggles", "protective_gear"].includes(option.itemType);
+      });
       const skiPlan: TripSkiPlan = {
         ...trip.skiPlan,
         days: trip.skiPlan.days.map(day => {
@@ -647,7 +655,7 @@ export async function updateTripDecisionSafeAction(formData: FormData) {
             equipmentOptionId: pick.equipmentOptionId,
             clothingOptionId: pick.clothingOptionId,
             packageOptionId: pick.packageOptionId,
-            accessoryOptionIds: day.rentalShopId === group.shop.id ? day.accessoryOptionIds : [],
+            accessoryOptionIds: accessoryIdsForDay(group.options, pickedAccessoryIds, day),
             liftTicketOptionId: pick.liftTicketOptionId
           };
         })

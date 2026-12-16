@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ExternalLink, List, LoaderCircle, MapPin, Store } from "lucide-react";
 import { StatusBadge } from "@/components/status-badge";
 import { createMap, createPin, resortPin, useKakaoMapSdk, usePlacePoints } from "@/components/trip/kakao-place-map";
-import { ShopPriceBreakdown, AccessorySlotAvailability } from "@/components/trip/rental-compare-parts";
+import { ShopPriceBreakdown, AccessorySlotPicker, type AccessoryBreakdownRow } from "@/components/trip/rental-compare-parts";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { getResortMapPoint } from "@/data/resort-map";
@@ -12,6 +12,7 @@ import { labelKakaoMapLinks } from "@/lib/kakao-map-a11y";
 import { groupOverlappingPins } from "@/lib/map-pins";
 import { isVerifiedRentalShop } from "@/lib/rental-comparison";
 import type { ShopComparison } from "@/lib/rental-shop-comparison";
+import type { AccessorySlotKind } from "@/lib/rental-slots";
 import type { RentalPriceRule, RentalShop } from "@/lib/types";
 import { cn, formatCurrency } from "@/lib/utils";
 
@@ -27,7 +28,7 @@ type Needs = { equipment: boolean; clothing: boolean };
 const filters: Array<[RentalMapFilter, string]> = [["all", "전체"], ["verified", "가격 확인"], ["pickup", "픽업"], ["clothing", "의류"], ["lift", "리프트권"]];
 
 // 렌탈샵 핀마다 예상 총액을 표시하고, 핀을 누르면 리프트권·장비·의류 가격과 총액을 카드로 보여 주는 지도.
-export function RentalMapPicker({ resortId, groups, results, people, needs, savedShopId, selectedId, onSelect, filter, onFilter, canEdit, onPick, unpricedToggle }: {
+export function RentalMapPicker({ resortId, groups, results, people, needs, savedShopId, selectedId, onSelect, filter, onFilter, canEdit, onPick, accessoryKinds, onToggleAccessory, accessoryRows, unpricedToggle }: {
   resortId: string;
   groups: RentalMapGroup[];
   results: Map<string, ShopComparison>;
@@ -40,6 +41,10 @@ export function RentalMapPicker({ resortId, groups, results, people, needs, save
   onFilter: (filter: RentalMapFilter) => void;
   canEdit: boolean;
   onPick: (shopId: string) => void;
+  // 고른 샵에서 추가로 빌릴 슬롯 종류. 카드·확인 시트가 같은 상태를 쓴다.
+  accessoryKinds: AccessorySlotKind[];
+  onToggleAccessory: (kind: AccessorySlotKind) => void;
+  accessoryRows: AccessoryBreakdownRow[];
   // 가격을 확인하지 못한 샵은 기본으로 숨기고, 원하면 지도에 함께 보이게 하는 칩.
   unpricedToggle?: { count: number; active: boolean; onToggle: () => void };
 }) {
@@ -125,7 +130,7 @@ export function RentalMapPicker({ resortId, groups, results, people, needs, save
   }, [points, selectedId]);
 
   const mapAvailable = state !== "unavailable" && state !== "error";
-  const card = selected ? <SelectedShopCard shop={selected.shop} options={selected.options} result={results.get(selected.shop.id)} people={people} needs={needs} saved={selected.shop.id === savedShopId} canEdit={canEdit} onPick={() => onPick(selected.shop.id)} onClose={() => onSelect(null)} />
+  const card = selected ? <SelectedShopCard shop={selected.shop} options={selected.options} result={results.get(selected.shop.id)} people={people} needs={needs} saved={selected.shop.id === savedShopId} canEdit={canEdit} onPick={() => onPick(selected.shop.id)} onClose={() => onSelect(null)} accessoryKinds={accessoryKinds} onToggleAccessory={onToggleAccessory} accessoryRows={accessoryRows} />
     : <p className="rounded-2xl border bg-card/95 px-4 py-3 text-sm font-medium shadow-lg"><MapPin aria-hidden="true" className="mr-2 inline h-4 w-4 text-primary" />{groups.length ? "핀을 눌러 렌탈샵의 예상 총액을 확인하세요" : "조건에 맞는 렌탈샵이 없어요. 필터를 바꿔 보세요."}</p>;
 
   return <>
@@ -160,7 +165,7 @@ export function RentalMapPicker({ resortId, groups, results, people, needs, save
   </>;
 }
 
-function SelectedShopCard({ shop, options, result, people, needs, saved, canEdit, onPick, onClose }: { shop: RentalShop; options: RentalPriceRule[]; result?: ShopComparison; people: number; needs: Needs; saved: boolean; canEdit: boolean; onPick: () => void; onClose: () => void }) {
+function SelectedShopCard({ shop, options, result, people, needs, saved, canEdit, onPick, onClose, accessoryKinds, onToggleAccessory, accessoryRows }: { shop: RentalShop; options: RentalPriceRule[]; result?: ShopComparison; people: number; needs: Needs; saved: boolean; canEdit: boolean; onPick: () => void; onClose: () => void; accessoryKinds: AccessorySlotKind[]; onToggleAccessory: (kind: AccessorySlotKind) => void; accessoryRows: AccessoryBreakdownRow[] }) {
   const mapUrl = shop.mapLinks?.kakao ?? shop.mapLinks?.naver;
   return <div className="max-h-[56svh] overflow-y-auto rounded-2xl border bg-card p-3.5 shadow-lg" role="region" aria-label={`${shop.name} 가격 카드`}>
     <div className="flex items-start justify-between gap-3">
@@ -179,7 +184,7 @@ function SelectedShopCard({ shop, options, result, people, needs, saved, canEdit
       {shop.clothingRentalAvailable ? <StatusBadge>의류</StatusBadge> : null}
       {shop.liftTicketSalesAvailable ? <StatusBadge>리프트권</StatusBadge> : null}
     </div>
-    {result ? <div className="mt-3 space-y-3"><ShopPriceBreakdown result={result} people={people} needs={needs} /><AccessorySlotAvailability options={options} /></div> : <div className="mt-3"><AccessorySlotAvailability options={options} /></div>}
+    {result ? <div className="mt-3 space-y-3"><ShopPriceBreakdown result={result} people={people} needs={needs} accessoryRows={accessoryRows} /><AccessorySlotPicker options={options} selected={accessoryKinds} onToggle={onToggleAccessory} /></div> : <div className="mt-3"><AccessorySlotPicker options={options} selected={accessoryKinds} onToggle={onToggleAccessory} /></div>}
     <div className="mt-3 flex gap-2">
       {canEdit ? <Button type="button" className="h-11 flex-1" onClick={onPick}><Store aria-hidden="true" className="h-4 w-4" />{saved ? "이 구성으로 다시 채우기" : "이 샵으로 정하기"}</Button> : null}
       {mapUrl ? <a href={mapUrl} target="_blank" rel="noreferrer" aria-label={`${shop.name} 외부 지도 열기`}><Button type="button" variant="secondary" className="h-11 px-3"><ExternalLink aria-hidden="true" className="h-4 w-4" /><span className="sr-only sm:not-sr-only">지도</span></Button></a> : null}

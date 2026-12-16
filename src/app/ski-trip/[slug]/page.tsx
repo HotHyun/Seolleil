@@ -11,7 +11,7 @@ import { getResortStory } from "@/data/resort-content";
 import { hasGuideContent } from "@/lib/guides";
 import { operationNotice, operationStatusLabel } from "@/lib/operation-status";
 import { absoluteUrl, jsonLd, ogImagePath } from "@/lib/seo";
-import { getBeginnerRows, getNearSeoulRows, getTripCostRows, getTripGuideFaq, isTripGuideSlug, tripGuides, tripGuideSlugs, type TripGuideSlug } from "@/lib/trip-guides";
+import { getBeginnerRows, getNearSeoulRows, getTripCostRows, getTripGuideFaq, isTripGuideSlug, tripGuides, tripGuideSlugs, type TripCostRow, type TripGuideSlug } from "@/lib/trip-guides";
 import { formatCurrency } from "@/lib/utils";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -136,7 +136,8 @@ function CostBody() {
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>성인 1인이 이틀 동안 리프트권을 한 장씩 사고, 공식 장비·의류를 매일 빌리는 경우입니다.</li>
           <li>26/27 시즌 1월 중순의 확정 정상가 기준이며, 할인과 성수기 요금은 반영하지 않았습니다.</li>
-          <li>숙박비, 교통비, 식비, 강습비는 들어 있지 않습니다. 렌탈이 &ldquo;미확인&rdquo;이면 리프트권 금액만 보여줍니다.</li>
+          <li>숙박비, 교통비, 식비, 강습비는 들어 있지 않습니다. </li>
+          <li>&ldquo;의류 별도&rdquo;는 공식 의류 요금이 확인되지 않아 리프트권과 장비만 더한 금액, &ldquo;렌탈 별도&rdquo;는 리프트권만 더한 금액입니다.</li>
         </ul>
       </section>
       <h2 className="mt-10 text-xl font-semibold">스키장별 1박 2일 1인 비용</h2>
@@ -152,10 +153,10 @@ function CostBody() {
                   <Link href={`/resorts/${resort.id}`} className="hover:text-primary">{resort.name}</Link>
                   {resort.operationStatus !== "operating" ? <span className="mt-1 block text-xs font-normal text-muted-foreground">{operationStatusLabel(resort.operationStatus)}</span> : null}
                 </th>
-                <td className="px-4 py-3 font-semibold">{weekend.total !== undefined ? formatCurrency(weekend.total) : "렌탈 별도"}</td>
-                <td className="px-4 py-3">{weekday.total !== undefined ? formatCurrency(weekday.total) : "렌탈 별도"}</td>
+                <td className="px-4 py-3 font-semibold"><StayTotal cost={weekend} /></td>
+                <td className="px-4 py-3"><StayTotal cost={weekday} /></td>
                 <td className="px-4 py-3">{formatCurrency(weekend.lift)}<span className="block text-xs text-muted-foreground">{slotLabel} 기준</span></td>
-                <td className="px-4 py-3">{weekend.rental !== undefined ? formatCurrency(weekend.rental) : <RentalFallback resortId={resort.id} />}</td>
+                <td className="px-4 py-3">{weekend.rental !== undefined ? formatCurrency(weekend.rental) : <RentalFallback resortId={resort.id} equipment={weekend.equipment} />}</td>
               </tr>
             ))}
           </tbody>
@@ -173,9 +174,14 @@ function CostBody() {
   );
 }
 
-function RentalFallback({ resortId }: { resortId: string }) {
+function StayTotal({ cost }: { cost: TripCostRow["weekend"] }) {
+  if (cost.total !== undefined) return <>{formatCurrency(cost.total)}</>;
+  return <>{formatCurrency(cost.lift + (cost.equipment ?? 0))}<span className="block text-xs font-normal text-muted-foreground">{cost.equipment !== undefined ? "의류 별도" : "렌탈 별도"}</span></>;
+}
+
+function RentalFallback({ resortId, equipment }: { resortId: string; equipment?: number }) {
   const topic = (["rental-prices", "rental-shops"] as const).find((item) => hasGuideContent(resortId, item));
-  return <>미확인{topic ? <Link href={`/guides/${resortId}/${topic}`} className={`block text-xs ${textLink}`}>렌탈 가격 보기</Link> : null}</>;
+  return <>{equipment !== undefined ? <>{formatCurrency(equipment)}<span className="block text-xs text-muted-foreground">장비만 · 의류 미확인</span></> : "26/27 공식 요금 미확인"}{topic ? <Link href={`/guides/${resortId}/${topic}`} className={`block text-xs ${textLink}`}>렌탈 가격 보기</Link> : null}</>;
 }
 
 const compareNote = "이동 시간은 실시간 교통을 반영하지 않은 자차 추정치이고, 리프트권은 26/27 시즌 1월 중순 확정 정상가입니다.";

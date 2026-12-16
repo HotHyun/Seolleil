@@ -5,6 +5,7 @@ import { getSkiShuttleCoverage, getSkiShuttleRoutes, isConfirmedShuttleRoute, ty
 import { UPCOMING_SEASON, timeSlotLabels } from "@/lib/constants";
 import { isConfirmedUpcomingRule } from "@/lib/season-fallback";
 import { isSeparateRentalSum } from "@/lib/rental-comparison";
+import { filterFullSetEquipmentRules } from "@/lib/rental-slots";
 import type { DayType, PriceConfidence, RentalPriceRule, SkiResort, SkiShuttleRoute } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 
@@ -106,6 +107,14 @@ function cheapestPricedRule(rules: RentalPriceRule[]) {
   return priced.reduce((min, rule) => ((rule.representativePrice ?? rule.priceMin ?? Infinity) < (min.representativePrice ?? min.priceMin ?? Infinity) ? rule : min));
 }
 
+/**
+ * 장비·의류 시작가는 풀세트 기준이다. 단품 판별 신호는
+ * `filterFullSetEquipmentRules`(`src/lib/rental-slots.ts`)와 같다.
+ */
+function cheapestFullSetRule(rules: RentalPriceRule[]) {
+  return cheapestPricedRule(filterFullSetEquipmentRules(rules));
+}
+
 /** 샵의 26/27 확정 가격 내역. 장비·의류·(실제)장비+의류 패키지·리프트 포함 패키지 순. */
 export function getShopPriceLines(shopId: string): ShopPriceLine[] {
   const confirmed = rentalPriceRules.filter((rule) => rule.rentalShopId === shopId && isConfirmedUpcomingRule(rule));
@@ -116,12 +125,26 @@ export function getShopPriceLines(shopId: string): ShopPriceLine[] {
     const candidates = itemType === "equipment_clothing_package"
       ? confirmed.filter((rule) => rule.itemType === itemType && !isSeparateRentalSum(rule))
       : confirmed.filter((rule) => rule.itemType === itemType);
-    const best = cheapestPricedRule(candidates);
+    // 장비·의류는 풀세트 시작가만 쓴다. 단품 규칙이 최솟값으로 잡히면
+    // "장비 5,000원~"처럼 풀세트 가격을 잘못 보여주게 된다.
+    const best = itemType === "equipment" || itemType === "clothing"
+      ? cheapestFullSetRule(candidates)
+      : cheapestPricedRule(candidates);
     if (!best) continue;
     const kind = priceLineKindByItemType[itemType];
     lines.push({ kind, kindLabel: shopPriceLineKindLabels[kind], label: best.label, price: best.representativePrice ?? best.priceMin!, listPrice: best.listPrice, confidence: best.confidence });
   }
   return lines;
+}
+
+/** 해당 리조트 가이드 행 중 지정한 가격 내역 종류가 하나라도 있는지. */
+export function resortHasPriceLineKind(resortId: string, kinds: ShopPriceLineKind[]): boolean {
+  return getRentalGuideRows(resortId).some((row) => row.prices.some((line) => kinds.includes(line.kind)));
+}
+
+/** 해당 리조트에서 지정한 가격 내역이 있는 샵 수. FAQ 개수 기준이다. */
+export function countShopsWithPriceLineKind(resortId: string, kind: ShopPriceLineKind): number {
+  return getRentalGuideRows(resortId).filter((row) => row.prices.some((line) => line.kind === kind)).length;
 }
 
 export type RentalGuideRow = {

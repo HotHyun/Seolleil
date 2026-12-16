@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { RentalMapPicker, type RentalMapFilter, type RentalMapGroup } from "@/components/trip/rental-map-picker";
 import { formatSummaryDate } from "@/components/trip/day-summary-panel";
-import { ShopPriceBreakdown } from "@/components/trip/rental-compare-parts";
+import { ShopPriceBreakdown, AccessorySlotAvailability } from "@/components/trip/rental-compare-parts";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { timeSlotLabels } from "@/lib/constants";
@@ -59,6 +59,7 @@ export function RentalCompare({ resortId, groups, days, peopleCount, rideType, o
   const chosenShop = savedShopId ? groupById.get(savedShopId)?.shop : undefined;
   const confirmShop = confirmId ? groupById.get(confirmId)?.shop : undefined;
   const confirmResult = confirmId ? resultById.get(confirmId) : undefined;
+  const confirmOptions = confirmId ? groupById.get(confirmId)?.options ?? [] : [];
 
   async function confirm() {
     if (!confirmId || pending) return;
@@ -102,7 +103,7 @@ export function RentalCompare({ resortId, groups, days, peopleCount, rideType, o
       <DrawerContent className="lg:mx-auto lg:max-w-xl">
         <DrawerTitle className="text-lg font-semibold">{confirmShop?.name}으로 계속 진행할까요?</DrawerTitle>
         <DrawerDescription className="mb-4 mt-1 text-sm leading-6 text-muted-foreground">모든 스키 날짜에 가장 저렴한 기본 구성이 채워져요. 날짜별로 바꾸고 싶으면 아래 <strong className="font-semibold">날짜별 확정 현황</strong>에서 수정할 수 있어요.</DrawerDescription>
-        {confirmResult ? <ShopPriceBreakdown result={confirmResult} people={peopleCount} needs={needs} /> : null}
+        {confirmResult ? <div className="space-y-3"><ShopPriceBreakdown result={confirmResult} people={peopleCount} needs={needs} /><AccessorySlotAvailability options={confirmOptions} /></div> : null}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button type="button" variant="secondary" className="h-11" onClick={() => setConfirmId(null)} disabled={pending}>다른 샵 더 보기</Button>
           <Button type="button" className="h-11" onClick={confirm} isLoading={pending} loadingText="적용 중…">이 샵으로 진행</Button>

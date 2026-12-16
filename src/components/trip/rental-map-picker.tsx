@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ExternalLink, List, LoaderCircle, MapPin, Store } from "lucide-react";
 import { StatusBadge } from "@/components/status-badge";
 import { createMap, createPin, resortPin, useKakaoMapSdk, usePlacePoints } from "@/components/trip/kakao-place-map";
-import { ShopPriceBreakdown } from "@/components/trip/rental-compare-parts";
+import { ShopPriceBreakdown, AccessorySlotAvailability } from "@/components/trip/rental-compare-parts";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { getResortMapPoint } from "@/data/resort-map";
@@ -125,7 +125,7 @@ export function RentalMapPicker({ resortId, groups, results, people, needs, save
   }, [points, selectedId]);
 
   const mapAvailable = state !== "unavailable" && state !== "error";
-  const card = selected ? <SelectedShopCard shop={selected.shop} result={results.get(selected.shop.id)} people={people} needs={needs} saved={selected.shop.id === savedShopId} canEdit={canEdit} onPick={() => onPick(selected.shop.id)} onClose={() => onSelect(null)} />
+  const card = selected ? <SelectedShopCard shop={selected.shop} options={selected.options} result={results.get(selected.shop.id)} people={people} needs={needs} saved={selected.shop.id === savedShopId} canEdit={canEdit} onPick={() => onPick(selected.shop.id)} onClose={() => onSelect(null)} />
     : <p className="rounded-2xl border bg-card/95 px-4 py-3 text-sm font-medium shadow-lg"><MapPin aria-hidden="true" className="mr-2 inline h-4 w-4 text-primary" />{groups.length ? "핀을 눌러 렌탈샵의 예상 총액을 확인하세요" : "조건에 맞는 렌탈샵이 없어요. 필터를 바꿔 보세요."}</p>;
 
   return <>
@@ -160,7 +160,7 @@ export function RentalMapPicker({ resortId, groups, results, people, needs, save
   </>;
 }
 
-function SelectedShopCard({ shop, result, people, needs, saved, canEdit, onPick, onClose }: { shop: RentalShop; result?: ShopComparison; people: number; needs: Needs; saved: boolean; canEdit: boolean; onPick: () => void; onClose: () => void }) {
+function SelectedShopCard({ shop, options, result, people, needs, saved, canEdit, onPick, onClose }: { shop: RentalShop; options: RentalPriceRule[]; result?: ShopComparison; people: number; needs: Needs; saved: boolean; canEdit: boolean; onPick: () => void; onClose: () => void }) {
   const mapUrl = shop.mapLinks?.kakao ?? shop.mapLinks?.naver;
   return <div className="max-h-[56svh] overflow-y-auto rounded-2xl border bg-card p-3.5 shadow-lg" role="region" aria-label={`${shop.name} 가격 카드`}>
     <div className="flex items-start justify-between gap-3">
@@ -179,7 +179,7 @@ function SelectedShopCard({ shop, result, people, needs, saved, canEdit, onPick,
       {shop.clothingRentalAvailable ? <StatusBadge>의류</StatusBadge> : null}
       {shop.liftTicketSalesAvailable ? <StatusBadge>리프트권</StatusBadge> : null}
     </div>
-    {result ? <div className="mt-3"><ShopPriceBreakdown result={result} people={people} needs={needs} /></div> : null}
+    {result ? <div className="mt-3 space-y-3"><ShopPriceBreakdown result={result} people={people} needs={needs} /><AccessorySlotAvailability options={options} /></div> : <div className="mt-3"><AccessorySlotAvailability options={options} /></div>}
     <div className="mt-3 flex gap-2">
       {canEdit ? <Button type="button" className="h-11 flex-1" onClick={onPick}><Store aria-hidden="true" className="h-4 w-4" />{saved ? "이 구성으로 다시 채우기" : "이 샵으로 정하기"}</Button> : null}
       {mapUrl ? <a href={mapUrl} target="_blank" rel="noreferrer" aria-label={`${shop.name} 외부 지도 열기`}><Button type="button" variant="secondary" className="h-11 px-3"><ExternalLink aria-hidden="true" className="h-4 w-4" /><span className="sr-only sm:not-sr-only">지도</span></Button></a> : null}

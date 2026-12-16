@@ -38,6 +38,17 @@ describe("pickShopDay", () => {
     expect(pickShopDay(cheap, day, context)).toMatchObject({ equipment: 25_000, clothing: 15_000, bundle: 0 });
   });
 
+  it("never picks a single item as the equipment slot even when it is the cheapest", () => {
+    const group = { shop: shop("ski-zone"), options: [
+      rule("ski-zone", "equipment", 15_000, { id: "ski-zone-full-4h", label: "일반 스키(통부츠) 4시간" }),
+      rule("ski-zone", "equipment", 5_000, { id: "ski-zone-poles", label: "스키폴", timeSlot: "all" }),
+      rule("ski-zone", "equipment", 15_000, { id: "ski-zone-boots", label: "스키 버클부츠", timeSlot: "all" }),
+      rule("ski-zone", "clothing", 20_000)
+    ] };
+    const pick = pickShopDay(group, day, context);
+    expect(pick).toMatchObject({ equipment: 15_000, clothing: 20_000, rental: 35_000, equipmentOptionId: "ski-zone-full-4h" });
+  });
+
   it("shows an equal-priced separate sum as equipment and clothing with their list prices", () => {
     const group = { shop: shop("listed"), options: [
       rule("listed", "equipment", 15_000, { listPrice: 50_000 }),

@@ -12,7 +12,8 @@ import { getSkiShuttleRoutes, isConfirmedShuttleRoute } from "@/data/ski-shuttle
 import { computeCurrentTripCost, type CostableTrip } from "@/lib/trip-current-cost";
 import { isPricableForDate } from "@/lib/season-fallback";
 import { getCostWarning } from "@/lib/trip-cost-summary";
-import type { CostEstimate, CostItem } from "@/lib/types";
+import { optionAppliesToDay, rentalOptionIds } from "@/lib/trip-ski-plan";
+import type { CostEstimate, CostItem, RentalPriceRule } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 
 type TripOverviewData = CostableTrip;
@@ -29,6 +30,24 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
   const rentalOptionPricable = rentalOption
     ? isPricableForDate(rentalOption, trip.visitDate.toISOString().slice(0, 10))
     : false;
+  // 날짜별 렌탈 슬롯 구성이 있으면 개요 카드는 단일 옵션이 아니라 슬롯 구성을
+  // 보여준다. 첫 스키 날짜 기준이며, 날짜마다 샵이 다르면 안내한다.
+  const firstRentalDay = trip.skiPlan?.days.find((day) => day.rentalShopId);
+  const slotShop = firstRentalDay
+    ? getRentalShopsForResort(trip.resortId).find((shop) => shop.id === firstRentalDay.rentalShopId)
+    : undefined;
+  const slotOptionIds = firstRentalDay ? rentalOptionIds(firstRentalDay) : [];
+  const slotOptions = slotOptionIds
+    .map((id) => rentalPriceRules.find((rule) => rule.id === id))
+    .filter((rule): rule is RentalPriceRule => Boolean(rule));
+  const slotOptionsPricable = Boolean(firstRentalDay)
+    && slotOptions.length === slotOptionIds.length
+    && slotOptions.every((rule) => isPricableForDate(rule, firstRentalDay!.date) && optionAppliesToDay(rule, firstRentalDay!));
+  const rentalDiffersByDay = Boolean(firstRentalDay)
+    && trip.skiPlan.days.some((day) => day.rentalShopId !== firstRentalDay!.rentalShopId);
+  const rentalShop = slotShop ?? (rentalOption?.rentalShopId
+    ? getRentalShopsForResort(trip.resortId).find((shop) => shop.id === rentalOption.rentalShopId)
+    : undefined);
   const shuttleRoute = trip.shuttleRouteId ? getSkiShuttleRoutes(trip.resortId).find(route => route.id === trip.shuttleRouteId) : undefined;
   const shuttleStop = shuttleRoute?.stops.find(stop => stop.id === trip.shuttleStopId);
   const currentCost = computeCurrentTripCost(trip);
@@ -39,9 +58,6 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
   // 총액이 확정가가 아닐 때 총액 옆에 알린다. 가격이 아예 없어 합계에서 빠진
   // 항목만 보던 기존 조건은 25/26 참고가로 합산한 항목을 세지 않았다.
   const costWarning = getCostWarning(displayCost?.items ?? []);
-  const rentalShop = rentalOption?.rentalShopId
-    ? getRentalShopsForResort(trip.resortId).find((shop) => shop.id === rentalOption.rentalShopId)
-    : undefined;
 
   return (
     <Card>
@@ -80,7 +96,44 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
           <p className="text-sm text-muted-foreground">생성 당시 비용 스냅샷이 없습니다.</p>
         )}
 
-        {rentalOption ? (
+        {firstRentalDay && slotShop ? (
+          <div className="rounded-lg border bg-white/7 p-4">
+            <div className="text-xs font-semibold text-muted-foreground">선택한 렌탈</div>
+            <div className="mt-1 font-semibold">{slotShop.name}</div>
+            {slotOptions.length ? (
+              slotOptionsPricable ? (
+                <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+                  {slotOptions.map((rule) => (
+                    <li key={rule.id} className="flex justify-between gap-3">
+                      <span>{rule.label}</span>
+                      <span className="shrink-0 font-semibold text-foreground">{formatCurrency(rule.representativePrice ?? rule.priceMin ?? 0)} · 1인</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <>
+                  <div className="mt-1 text-sm text-muted-foreground">{slotOptions.map((rule) => rule.label).join(" · ") || "선택한 렌탈 상품"}</div>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">확정 가격을 확인할 수 없어요. 26/27 확정 가격으로 렌탈 옵션을 다시 선택해주세요.</p>
+                </>
+              )
+            ) : (
+              <p className="mt-1 text-sm text-muted-foreground">렌탈샵만 정했어요. 날짜별 확정 현황에서 빌릴 상품을 고르세요.</p>
+            )}
+            {rentalDiffersByDay ? <p className="mt-2 text-xs text-muted-foreground">날짜마다 샵·상품이 다를 수 있어요. 날짜별 확정 현황에서 확인하세요.</p> : null}
+            {slotOptions[0]?.sourceUrl ? (
+              <AnalyticsLink
+                href={slotOptions[0].sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                eventName="external_link_click"
+                eventData={{ type: "selected_rental", resortId: trip.resortId }}
+                className="mt-3 inline-flex text-sm font-semibold text-primary"
+              >
+                렌탈샵 출처 보기 <ExternalLink className="ml-1 h-4 w-4" />
+              </AnalyticsLink>
+            ) : null}
+          </div>
+        ) : rentalOption ? (
           <div className="rounded-lg border bg-white/7 p-4">
             <div className="text-xs font-semibold text-muted-foreground">선택한 렌탈 옵션</div>
             <div className="mt-1 font-semibold">{rentalShop?.name ?? rentalOption.sourceName}</div>

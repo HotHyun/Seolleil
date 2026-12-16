@@ -9,6 +9,7 @@ import { departureLocations, getRentalShopsForResort, getResort } from "@/data/r
 import { getShuttleStopsForDirection, getSkiShuttleRoutes, routeSupportsShuttleDirection } from "@/data/ski-shuttles";
 import { estimateTripCost, getRentalOptionsForResort } from "@/lib/pricing";
 import { pickShopDay } from "@/lib/rental-shop-comparison";
+import { filterFullSetEquipmentRules, isFullSetEquipmentOption } from "@/lib/rental-slots";
 import { isLegacyTransportType, normalizeTransportType } from "@/lib/transport";
 import { buildRequiredTasks, getRecommendations } from "@/lib/recommendation";
 import { sellableLiftSlot } from "@/lib/lift-slots";
@@ -568,6 +569,11 @@ export async function updateTripDecisionSafeAction(formData: FormData) {
         if (option.itemType === "equipment" && option.rideType !== "all" && trip.rideType !== "both" && option.rideType !== trip.rideType) {
           throw new AppError("INVALID_INPUT", "스키·보드 종목에 맞는 장비를 선택해 주세요.");
         }
+        // 장비 슬롯은 풀세트만: 단품(스키폴·단품 부츠)은 화면 선택지에
+        // 뜨지 않지만, 직접 요청으로도 저장되지 않게 서버에서 한 번 더 막는다.
+        if (option.itemType === "equipment" && !isFullSetEquipmentOption(group.options, option.id, trip.rideType)) {
+          throw new AppError("INVALID_INPUT", "장비 슬롯에는 풀세트 장비만 고를 수 있어요.");
+        }
         return option.id;
       };
       const packageOptionId = optionFor("packageOptionId", ["equipment_clothing_package", "lift_equipment_package"]);
@@ -589,12 +595,15 @@ export async function updateTripDecisionSafeAction(formData: FormData) {
         const source = optionById.get(sourceId);
         if (!source) return null;
         if (optionAppliesToDay(source, target)) return source.id;
-        return group.options.find(candidate =>
+        const candidates = group.options.filter(candidate =>
           candidate.itemType === source.itemType
           && candidate.rideType === source.rideType
           && candidate.ageGroup === source.ageGroup
-          && optionAppliesToDay(candidate, target)
-        )?.id ?? null;
+        );
+        // 장비는 다른 날짜로 옮길 때도 풀세트만 고른다. 단품은 시간권
+        // 없이 "all"이라 날짜 조건에 맞아도 장비 슬롯에 들어가지 않게 한다.
+        const pool = source.itemType === "equipment" ? filterFullSetEquipmentRules(candidates) : candidates;
+        return pool.find(candidate => optionAppliesToDay(candidate, target))?.id ?? null;
       };
       const skiPlan: TripSkiPlan = {
         ...trip.skiPlan,

@@ -475,6 +475,9 @@ export const yongpyongShopUpdates2627: Record<string, ShopUpdate> = {
   },
   "yongpyong-kk-2016256650": verifiedShop(checkedAt)("뽀드득 공식 홈페이지의 26/27 렌탈 및 리프트 요금표를 반영했습니다. 리프트 특별가는 이용 1일 전까지 예약 조건입니다.", {
     url: "https://bboski.co.kr/", sourceUrl: ppodeudeokLiftSource, phone: "033-336-9884", liftTicketSalesAvailable: true,
+    // 발견 당시(카카오 목록) 의류 대여 여부가 미확인이어서 false였지만,
+    // 26/27 요금표에 프리미엄 의류 4시간 20,000원 확정가가 있어 의류 대여함으로 정정한다.
+    clothingRentalAvailable: true,
     recommendationTags: ["26/27확인", "리프트할인", "예약할인", "의류"]
   }),
   "yongpyong-drsnow": {

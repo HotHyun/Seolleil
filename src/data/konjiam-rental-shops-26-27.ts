@@ -122,12 +122,13 @@ const shopRates: ShopRates[] = [
     shopId: "konjiam-vski",
     sourceName: "V스키 요금 안내",
     sourceUrl: "https://xn--699ap5ss7g3teyrgw7l.kr/price-gallery",
-    verificationNote: "업체 요금 안내 이미지의 렌탈 요금표 기준(2026-12-14 재확인). 같은 페이지의 본문 표는 주말 구분이 없고 일부 값이 달라 이미지 표를 따랐다. 보호구는 헬멧/보호대 묶음 표기(4시간 5,000원·6시간 10,000원)라 보호대를 4시간 5,000원·6시간 10,000원으로 둔다. 주말 장비 요금과 '금요일은 주말' 안내는 2026-12-14 본문 표에서 보이지 않아 2026-11-30 이미지 표 값을 유지한다.",
+    checkedAt: "2026-12-16",
+    verificationNote: "업체 요금 안내 이미지의 렌탈 요금표 기준(2026-12-14 재확인). 같은 페이지의 본문 표는 주말 구분이 없고 일부 값이 달라 이미지 표를 따랐다. 보호구는 헬멧/보호대 묶음 표기(4시간 5,000원·6시간 10,000원)라 보호대를 4시간 5,000원·6시간 10,000원으로 둔다. 주말 장비 요금과 '금요일은 주말' 안내는 2026-12-14 본문 표에서 보이지 않아 2026-11-30 이미지 표 값을 유지한다. 2026-12-16 라이브 재확인: 헬멧 6시간 10,000원(4시간 5,000원 유지)으로 수정. 장비·의류·고글·보호대·리프트·얼리버드는 코드 값과 일치. 주말 장비 요금과 '금요일은 주말' 안내는 본문 표에 없어 여전히 확인 불가.",
     equipment: { short: 10000, long: 15000 },
     weekendEquipment: { short: 15000, long: 20000 },
     fridayAsWeekend: true,
     clothing: { short: 15000, long: 20000 },
-    helmet: flat(5000),
+    helmet: { short: 5000, long: 10000 },
     goggles: flat(10000),
     protective: { short: 5000, long: 10000 },
     lift: {
@@ -235,7 +236,7 @@ export const konjiamShopUpdates2627: Record<string, ShopUpdate> = {
     phone: "031-763-2990 / 010-3745-7743", pickupAvailable: true, sourceUrl: "https://w-ski.com/19", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "픽업", "리프트할인"]
   }),
   "konjiam-vski": verified("26/27 장비·의류·보호구 요금 확인. 리프트권은 25/26 참고가. 픽업은 장비 3개 이상 또는 대중교통 2인 이상 렌탈 조건.", {
-    url: "https://xn--699ap5ss7g3teyrgw7l.kr/", sourceUrl: "https://xn--699ap5ss7g3teyrgw7l.kr/price-gallery", phone: "031-769-9997", pickupAvailable: true, recommendationTags: ["26/27확인", "조건부픽업", "리프트할인"]
+    url: "https://xn--699ap5ss7g3teyrgw7l.kr/", sourceUrl: "https://xn--699ap5ss7g3teyrgw7l.kr/price-gallery", phone: "031-769-9997", pickupAvailable: true, recommendationTags: ["26/27확인", "조건부픽업", "리프트할인"], lastCheckedAt: "2026-12-16"
   }),
   "konjiam-youthski": verified("장비·의류·보호장구 요금 확인.", {
     lastCheckedAt: recheckedAt, recommendationTags: ["26/27확인", "리조트인근", "특수장비"]

@@ -1,5 +1,6 @@
 import { seasonOpenings, type SeasonOpening } from "@/data/season-openings";
 import { getResort } from "@/data/resorts";
+import type { SkiResort } from "@/lib/types";
 
 const weekdayNames = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -49,4 +50,21 @@ export function getNotYetOpenResorts(visitDate: string, openings: SeasonOpening[
       const resort = getResort(item.resortId);
       return resort ? [{ resortId: item.resortId, name: resort.name, openDate: item.openDate, status: item.status }] : [];
     });
+}
+
+const undecidedOpeningLeadDays = 14;
+
+/** 개장일이 미정인데 방문일이 2주 안이라 그때 열려 있을지 알 수 없는 스키장인지. */
+export function isOpeningTooUncertain(resort: SkiResort, visitDate: string, today: string = todayKst()) {
+  if (resort.operationStatus !== "season_pending" || getSeasonOpening(resort.id)) return false;
+  const earliest = new Date(`${today}T00:00:00Z`);
+  earliest.setUTCDate(earliest.getUTCDate() + undecidedOpeningLeadDays);
+  return visitDate < earliest.toISOString().slice(0, 10);
+}
+
+/** 아직 열지 않은 스키장에 붙이는 개장 안내. 운영 중이면 undefined. */
+export function openingLabel(resort: SkiResort, openings: SeasonOpening[] = seasonOpenings) {
+  if (resort.operationStatus !== "season_pending") return undefined;
+  const opening = getSeasonOpening(resort.id, openings);
+  return opening ? `${formatOpenDate(opening.openDate)} 개장 예정` : "개장일 미정";
 }

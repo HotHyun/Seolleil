@@ -33,6 +33,6 @@ describe("trip planning feature flow", () => {
 
     const recommendations = getRecommendations(tripInput());
 
-    expect(recommendations.every((item) => item.resort.operationStatus === "operating")).toBe(true);
+    expect(recommendations.every((item) => ["operating", "season_pending"].includes(item.resort.operationStatus))).toBe(true);
   });
 });

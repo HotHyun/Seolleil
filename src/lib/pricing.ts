@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/utils";
 import { departureLocations, getRentalShopsForResort } from "@/data/resorts";
 import { priceRules, rentalPriceRules } from "@/data/prices";
 import { getAllSkiShuttleRoutes, getSkiShuttleRoutes } from "@/data/ski-shuttles";
@@ -638,6 +639,21 @@ function aggregatePlanItems(key: string, label: string, values: CostItem[]): Cos
       ? "날짜별 이용 시간과 주중·주말 가격 조건을 합산한 금액입니다. 일부 날짜는 25/26 참고가입니다."
       : "날짜별 이용 시간과 주중·주말 가격 조건을 합산한 금액입니다."
   };
+}
+
+export function hasCostAmount(item: CostItem) {
+  return item.representative !== undefined || item.min !== undefined || item.max !== undefined;
+}
+
+/** 금액을 몰라 합계에서 빠진 항목. 하나라도 있으면 합계는 총액이 아니다. */
+export function unpricedCostItems(estimate: CostEstimate) {
+  return estimate.items.filter((item) => !hasCostAmount(item));
+}
+
+/** 빠진 항목이 있으면 합계를 총액처럼 보이지 않게 쓴다. 아는 금액이 없으면 ₩0 대신 가격 미공개. */
+export function costTotalLabel(estimate: CostEstimate, amount = formatCurrency(estimate.representative)) {
+  if (!unpricedCostItems(estimate).length) return amount;
+  return estimate.max > 0 ? `확인 항목 ${amount}` : "가격 미공개";
 }
 
 export function getRentalOptionsForResort(resortId: string) {

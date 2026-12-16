@@ -38,7 +38,7 @@ type OperationStatus =
 
 ## 추천 대상 정책
 
-- 기본 추천 대상은 `operating` 상태의 스키장으로 제한한다.
+- 추천 대상은 `operating`과 `season_pending` 상태의 스키장이다. `season_pending`은 방문 날짜가 등록된 개장일 이후일 때만 포함하고 `개장 예정` 날짜를 표시한다. 개장일이 등록되지 않았으면 방문일이 오늘부터 14일 이상 남았을 때만 포함하고 `개장일 미정`을 표시한다.
 - 비시즌에는 `season_pending` 상태의 스키장을 "시즌 오픈 예정" 섹션에 표시할 수 있다.
 - `temporarily_closed`, `closed`, `unknown` 상태는 추천 대상에서 제외한다.
 

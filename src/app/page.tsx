@@ -7,6 +7,7 @@ import { HeroQuickForm } from "@/components/ui/hero-quick-form";
 import { TripResultPreviewCard, type SampleRow } from "@/components/ui/trip-result-preview-card";
 import { seasonResearchRecords } from "@/data/season-research";
 import { rentalShops, resorts } from "@/data/resorts";
+import { costTotalLabel } from "@/lib/pricing";
 import { getRecommendations } from "@/lib/recommendation";
 import { absoluteUrl, jsonLd, siteDescription } from "@/lib/seo";
 import { formatCurrency, formatMinutes } from "@/lib/utils";
@@ -38,14 +39,14 @@ function buildSample(): { rows: SampleRow[]; label: string } {
       transportType: "car",
       priorities: ["beginner", "close", "rental"],
       liftTicketTimeSlot: "4h"
-    }).slice(0, 3);
+    }).filter((item) => item.resort.operationStatus === "operating").slice(0, 3);
     if (recommendations.length < 3) throw new Error("not enough recommendations");
     return {
       rows: recommendations.map((item) => ({
         id: item.resort.id,
         name: item.resort.name,
         time: formatMinutes(item.travelMinutes),
-        cost: `${formatCurrency(item.cost.min)}~${formatCurrency(item.cost.max)}`,
+        cost: costTotalLabel(item.cost, `${formatCurrency(item.cost.min)}~${formatCurrency(item.cost.max)}`),
         confidence: item.cost.confidence
       })),
       label: `강남 출발 · 2명 · ${visitDate.slice(5).replace("-", "/")}(토)`

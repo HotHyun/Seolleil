@@ -1,13 +1,14 @@
 import { departureLocations, resorts } from "@/data/resorts";
-import { estimateTripCost, getRentalOptionsForResort } from "@/lib/pricing";
+import { estimateTripCost, getRentalOptionsForResort, unpricedCostItems } from "@/lib/pricing";
 import type {
+  CostEstimate,
   Priority,
   Recommendation,
   RecommendationCategory,
   SkiResort,
   TripInput
 } from "@/lib/types";
-import { isBeforeOpening } from "@/lib/season-open";
+import { isBeforeOpening, isOpeningTooUncertain } from "@/lib/season-open";
 import { normalizeTransportType } from "@/lib/transport";
 
 const priorityWeight = [3, 2, 1];
@@ -17,12 +18,18 @@ function normalizeLowerIsBetter(value: number, min: number, max: number) {
   return Math.max(0, Math.min(100, 100 - ((value - min) / (max - min)) * 100));
 }
 
-function priorityScore(resort: SkiResort, priority: Priority, costRep: number, accessScore: number) {
+// 리프트·렌탈 금액이 빠진 합계는 실제보다 낮아 다른 스키장과 가격을 비교할 수 없다.
+// 대중교통비는 노선을 고르기 전이면 모든 스키장에서 비어 있으므로 따지지 않는다.
+function comparableCost(cost: CostEstimate) {
+  return unpricedCostItems(cost).some((item) => item.key !== "transport") ? undefined : cost.representative;
+}
+
+function priorityScore(resort: SkiResort, priority: Priority, cost: CostEstimate, accessScore: number) {
   switch (priority) {
     case "close":
       return accessScore;
     case "cheap":
-      return normalizeLowerIsBetter(costRep, 90000, 420000);
+      return normalizeLowerIsBetter(comparableCost(cost) ?? Infinity, 90000, 420000);
     case "beginner":
       return resort.beginnerScore;
     case "night":
@@ -40,9 +47,11 @@ function priorityScore(resort: SkiResort, priority: Priority, costRep: number, a
 
 function hardFilter(resort: SkiResort, input: TripInput) {
   const transportType = normalizeTransportType(input.transportType);
-  if (resort.operationStatus !== "operating") return false;
+  // 개장 예정인 곳은 방문 날짜로 판단한다. 개장일을 모르면 방문일이 2주 이상 남았을 때만 남긴다.
+  if (resort.operationStatus !== "operating" && resort.operationStatus !== "season_pending") return false;
   // 방문 날짜가 개장일보다 이르면 이용할 수 없으므로 추천에서 뺀다.
   if (isBeforeOpening(resort.id, input.visitDate)) return false;
+  if (isOpeningTooUncertain(resort, input.visitDate)) return false;
   if (input.priorities.includes("night") && !resort.nightSkiAvailable) return false;
   if (transportType === "public_transit" && resort.transportScore < 45) {
     return false;
@@ -83,7 +92,7 @@ export function getRecommendations(input: TripInput): Recommendation[] {
         ? normalizeLowerIsBetter(distance.minutes, shortestTravelTime, longestTravelTime)
         : resort.accessScore;
       const weighted = input.priorities.reduce((sum, priority, index) => {
-        return sum + priorityScore(resort, priority, cost.representative, accessScore) * (priorityWeight[index] ?? 1);
+        return sum + priorityScore(resort, priority, cost, accessScore) * (priorityWeight[index] ?? 1);
       }, 0);
       const base =
         accessScore * 0.12 +
@@ -111,8 +120,8 @@ export function getRecommendations(input: TripInput): Recommendation[] {
       if (b.score !== a.score) return b.score - a.score;
       const first = input.priorities[0];
       const firstDelta =
-        priorityScore(b.resort, first, b.cost.representative, b.accessScore) -
-        priorityScore(a.resort, first, a.cost.representative, a.accessScore);
+        priorityScore(b.resort, first, b.cost, b.accessScore) -
+        priorityScore(a.resort, first, a.cost, a.accessScore);
       if (firstDelta !== 0) return firstDelta;
       return (a.travelMinutes ?? 999) - (b.travelMinutes ?? 999);
     })
@@ -136,7 +145,7 @@ function topThree(recommendations: Recommendation[]) {
 
 export function getCategoryRecommendations(input: TripInput): RecommendationCategory[] {
   const recs = getRecommendations(input);
-  const byCost = [...recs].sort((a, b) => a.cost.representative - b.cost.representative);
+  const byCost = recs.filter((item) => comparableCost(item.cost) !== undefined).sort((a, b) => a.cost.representative - b.cost.representative);
   const byAccess = [...recs].sort((a, b) => (a.travelMinutes ?? 999) - (b.travelMinutes ?? 999));
   const byBeginner = [...recs].sort((a, b) => b.resort.beginnerScore - a.resort.beginnerScore);
   const byRental = [...recs].sort(

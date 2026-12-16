@@ -14,11 +14,12 @@ import { CreateTripSubmit } from "@/components/trip/create-trip-submit";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { SelectField } from "@/components/ui/select-field";
-import { estimateTripCost, getRentalOptionsForResort, resolveLiftPrice } from "@/lib/pricing";
+import { costTotalLabel, estimateTripCost, getRentalOptionsForResort, hasCostAmount, resolveLiftPrice, unpricedCostItems } from "@/lib/pricing";
 import { getRecommendations } from "@/lib/recommendation";
 import { optionAppliesToDay } from "@/lib/trip-ski-plan";
 import { departureLocations } from "@/data/departure-locations";
-import { defaultVisitDate, formatOpenDate, getNotYetOpenResorts } from "@/lib/season-open";
+import { resorts } from "@/data/resorts";
+import { defaultVisitDate, formatOpenDate, getNotYetOpenResorts, isOpeningTooUncertain, openingLabel } from "@/lib/season-open";
 import { normalizeTransportType } from "@/lib/transport";
 import { useFirebaseSession } from "@/components/auth/firebase-session-sync";
 import type { CostEstimate, CostItem, Priority, RentalPriceRule, RentalShop, SkiResort, TimeSlot, TripDuration, TripInput } from "@/lib/types";
@@ -40,6 +41,7 @@ function RecommendationsContent() {
   const usingDefaults = searchParams.size === 0;
   const usingDefaultDate = !params.visitDate;
   const notYetOpen = useMemo(() => getNotYetOpenResorts(input.visitDate), [input.visitDate]);
+  const openingUndecided = resorts.filter((resort) => isOpeningTooUncertain(resort, input.visitDate));
   const departureLabel = departureLocations.find((location) => location.id === input.departureLocation)?.label ?? "서울 강남";
   const { isAuthenticated } = useFirebaseSession();
 
@@ -67,6 +69,12 @@ function RecommendationsContent() {
           <p className="flex items-start gap-2 text-sm text-muted-foreground" role="note">
             <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
             개장 전이라 제외했어요: {notYetOpen.map((item) => `${item.name} ${formatOpenDate(item.openDate)} ${item.status === "official" ? "개장" : "개장 예정"}`).join(", ")}. 개장일은 날씨에 따라 바뀔 수 있어요.
+          </p>
+        ) : null}
+        {openingUndecided.length ? (
+          <p className="flex items-start gap-2 text-sm text-muted-foreground" role="note">
+            <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+            개장일이 정해지지 않아 제외했어요: {openingUndecided.map((resort) => resort.name).join(", ")}
           </p>
         ) : null}
         <PriceContextBanner compact />
@@ -98,6 +106,7 @@ function RecommendationsContent() {
                     <div className="min-w-0">
                       <p className={index === 0 ? "text-xs font-medium text-primary" : "text-xs font-medium text-muted-foreground"}>추천 {index + 1}순위</p>
                       <h2 className="mt-1 text-xl font-semibold md:text-2xl">{recommendation.resort.name}</h2>
+                      <OpeningBadge resort={recommendation.resort} />
                       <p className="mt-1 text-sm text-muted-foreground">{[recommendation.resort.region, ...recommendation.resort.tags.slice(0, 3)].join(" · ")}</p>
                     </div>
                   </div>
@@ -142,8 +151,12 @@ function RecommendationsContent() {
                   <input type="hidden" name="selectedRentalOptionId" value="skip" />
                   <div>
                     <p className="flex items-center gap-2 text-xs text-muted-foreground">예상 총액 · {input.peopleCount}명 <span className="inline-flex items-center gap-1 pl-2"><ConfidenceDot confidence={recommendation.cost.confidence} />{confidenceMeta[recommendation.cost.confidence].label}</span></p>
-                    <p className="mt-1 text-3xl font-semibold tabular-nums">{formatCurrency(recommendation.cost.representative)}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">범위 {formatCurrency(recommendation.cost.min)}~{formatCurrency(recommendation.cost.max)} · 리프트·렌탈·교통</p>
+                    <p className="mt-1 text-3xl font-semibold tabular-nums">{costTotalLabel(recommendation.cost)}</p>
+                    {unpricedCostItems(recommendation.cost).length ? (
+                      <p className="mt-1 text-xs text-muted-foreground">합계에서 빠진 항목: {unpricedCostItems(recommendation.cost).map((item) => item.label).join(", ")}</p>
+                    ) : (
+                      <p className="mt-1 text-xs text-muted-foreground">범위 {costRange(recommendation.cost)} · 리프트·렌탈·교통</p>
+                    )}
                   </div>
                   <LiftPromoNote resortId={recommendation.resort.id} timeSlot={input.liftTicketTimeSlot} visitDate={input.visitDate} />
                   <CreateTripSubmit isAuthenticated={isAuthenticated} />
@@ -160,7 +173,8 @@ function RecommendationsContent() {
               <summary className="flex min-h-14 cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                 <span className="w-4 text-sm tabular-nums text-muted-foreground">{index + 1}</span>
                 <span className="min-w-0 flex-1 basis-40"><span className="block truncate text-lg font-semibold">{recommendation.resort.name}</span><span className="block text-sm text-muted-foreground">{recommendation.resort.region} · 이동 {formatMinutes(recommendation.travelMinutes)}</span></span>
-                <span className="text-sm font-medium tabular-nums">{formatCurrency(recommendation.cost.min)}~{formatCurrency(recommendation.cost.max)}</span>
+                <OpeningBadge resort={recommendation.resort} />
+                <span className="text-sm font-medium tabular-nums">{costTotalLabel(recommendation.cost, costRange(recommendation.cost))}</span>
                 <ConfidenceBadge confidence={recommendation.cost.confidence} />
                 <span className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-primary group-open:hidden">자세히 <ChevronDown aria-hidden="true" className="h-4 w-4" /></span>
                 <span className="ml-auto hidden text-sm font-medium text-muted-foreground group-open:inline">접기</span>
@@ -376,25 +390,25 @@ function getNeededRentalItemType(input: TripInput): RentalPriceRule["itemType"] 
   return null;
 }
 
-function hasCostAmount(item: CostItem) {
-  return item.representative !== undefined || item.min !== undefined || item.max !== undefined;
-}
-
 function hasCompleteCost(estimate: CostEstimate) {
   return estimate.items.length > 0 && estimate.items.every(hasCostAmount);
 }
 
-function scenarioTotalLabel(estimate: CostEstimate) {
-  const prefix = hasCompleteCost(estimate) ? "" : "확인 항목 ";
-  return `${prefix}${formatCurrency(estimate.representative)}`;
+function costRange(estimate: CostEstimate) {
+  return `${formatCurrency(estimate.min)}~${formatCurrency(estimate.max)}`;
+}
+
+function OpeningBadge({ resort }: { resort: SkiResort }) {
+  const label = openingLabel(resort);
+  return label ? <StatusBadge tone="warn">{label}</StatusBadge> : null;
 }
 
 // 공식·주변 시나리오 중 가격을 계산할 수 있는 쪽만 보여준다. 없는 쪽은
 // "가격 미확인" 배지 대신 아예 안 띄운다.
 function ScenarioTotals({ official, external }: { official?: RentalCostScenario; external?: RentalCostScenario }) {
   const parts = [
-    official ? `공식 ${scenarioTotalLabel(official.estimate)}` : null,
-    external ? `주변 ${scenarioTotalLabel(external.estimate)}` : null
+    official ? `공식 ${costTotalLabel(official.estimate)}` : null,
+    external ? `주변 ${costTotalLabel(external.estimate)}` : null
   ].filter((part): part is string => Boolean(part));
   if (!parts.length) return null;
   return <>{parts.join(" · ")}</>;
@@ -416,7 +430,7 @@ function RecommendationComparison({ recommendations }: { recommendations: Return
           <thead className="text-xs text-muted-foreground"><tr><th className="sticky left-0 z-10 bg-card px-5 py-3 font-medium">기준</th>{recommendations.map((item, index) => <th key={item.resort.id} className={`px-4 py-3 text-sm font-semibold text-foreground ${index === 0 ? "bg-primary/5" : ""}`}>{item.resort.name}</th>)}</tr></thead>
           <tbody className="divide-y">
             <ComparisonRow label="예상 이동" values={recommendations.map((item) => formatMinutes(item.travelMinutes))} />
-            <ComparisonRow label="예상 총액" strong values={recommendations.map((item) => `${formatCurrency(item.cost.min)}~${formatCurrency(item.cost.max)}`)} />
+            <ComparisonRow label="예상 총액" strong values={recommendations.map((item) => costTotalLabel(item.cost, costRange(item.cost)))} />
             <ComparisonRow label="가격 신뢰도" values={recommendations.map((item) => <ConfidenceBadge key={item.resort.id} confidence={item.cost.confidence} />)} />
             <ComparisonRow label="렌탈 후보" values={recommendations.map((item) => `${item.rentalShops.length}곳`)} />
             <ComparisonRow label="추천 이유" values={recommendations.map((item) => item.reasons[0] ?? "조건 확인 필요")} />

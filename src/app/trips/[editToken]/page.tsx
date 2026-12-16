@@ -61,10 +61,11 @@ export default async function TripEditPage({
   const lodgingOptions = getNearbyLodgingsForResort(trip.resortId);
   const rentalOptions = rentalGroups.flatMap(({ shop, options }) => options.filter(option => option.itemType !== "lift_ticket" && option.itemType !== "lift_equipment_package").map(option => ({ value: option.id, label: `${shop.name} · ${option.label}` })));
   const shareUrl = shareToken ? `/share/${shareToken}` : undefined;
+  const costSummary = summarizeTripCost(trip);
 
   return (
     <main className="min-h-[calc(100svh-4rem)] py-3 sm:py-4 lg:py-0">
-      <TripWorkspaceNav costSummary={summarizeTripCost(trip)} basePath={`/trips/${editToken}`} activeView={activeView} tasks={trip.tasks}>
+      <TripWorkspaceNav costSummary={costSummary} basePath={`/trips/${editToken}`} activeView={activeView} tasks={trip.tasks}>
       <div className="space-y-4">
       {activeView === "overview" ? <div className="flex gap-3 rounded-lg border bg-muted/60 p-3 text-sm">
         <ShieldAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
@@ -81,7 +82,7 @@ export default async function TripEditPage({
             title={<TripIdentityEditor tripId={trip.id} editToken={editToken} name={getTripDisplayName(trip)} canEdit />}
             actions={<TripManagementMenu trip={trip} editToken={editToken} shareUrl={shareUrl} sharePermission={sharePermission} canManageSharing={false} />}
           /> : null}
-          {activeView === "overview" ? <TripDashboard trip={trip} basePath={`/trips/${editToken}`} /> : null}
+          {activeView === "overview" ? <TripDashboard trip={trip} basePath={`/trips/${editToken}`} costWarning={costSummary?.costWarning ?? null} /> : null}
           {activeView === "overview" && !trip.userId ? (
           <Card>
             <CardHeader>

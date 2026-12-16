@@ -15,6 +15,9 @@ export type TripCostSummary = {
   unconfirmedAmount: number;
   // 합계에서 빠진 가격 미확인 항목이 있는지.
   hasUnavailablePrice: boolean;
+  // 총액 옆 경고 배지의 판단. 개요 화면의 총액 바와 대시보드 배너도
+  // 정산 화면과 같은 기준으로 보여주기 위해 요약에 함께 싣는다.
+  costWarning: TripCostWarning;
 };
 
 // 총액 옆 경고 배지의 판단. "일부 가격 미확인"은 가격이 아예 없어 합계에서
@@ -52,7 +55,10 @@ export function summarizeBudget(cost: Parameters<typeof calculateTripBudget>[0],
   const referenceAmount = totals.items.filter(item => !item.overridden && item.referenceSeason).reduce((sum, item) => sum + item.amount, 0);
   const unconfirmedAmount = totals.items.filter(item => !item.overridden && (item.confidence === "estimated" || item.confidence === "unavailable")).reduce((sum, item) => sum + item.amount, 0);
   const hasUnavailablePrice = totals.items.some(item => !item.overridden && item.confidence === "unavailable");
-  return { total: totals.total, perPerson: totals.perPerson, splitCount: totals.splitCount, confirmedAmount: totals.total - estimatedAmount, estimatedAmount, referenceAmount, unconfirmedAmount, hasUnavailablePrice };
+  // 사용자가 금액을 직접 확정(덮어쓰기)한 항목은 배지 대상에서 뺀다.
+  // 다른 요약 필드(referenceAmount·unconfirmedAmount)와 같은 기준이다.
+  const costWarning = getCostWarning(totals.items.filter(item => !item.overridden));
+  return { total: totals.total, perPerson: totals.perPerson, splitCount: totals.splitCount, confirmedAmount: totals.total - estimatedAmount, estimatedAmount, referenceAmount, unconfirmedAmount, hasUnavailablePrice, costWarning };
 }
 
 // 트립 전역 비용 바에 쓰는 현재 예상 총액. 현재 가격 데이터와 저장된 확정 금액을 합산한다.

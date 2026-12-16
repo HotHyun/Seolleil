@@ -16,6 +16,7 @@ import { liftSlotOptions, sellableLiftSlot } from "@/lib/lift-slots";
 import { resolveLiftPrice } from "@/lib/pricing";
 import type { TimeSlot } from "@/lib/types";
 import { cn, formatCurrency } from "@/lib/utils";
+import { instrumentalParticle, objectParticle } from "@/lib/korean-particles";
 import { normalizeTransportType } from "@/lib/transport";
 import { currentPathWithSearch, readPendingTripDraft } from "@/lib/pending-trip-draft";
 
@@ -338,7 +339,7 @@ export function TripBuilderForm({
                   />
                   {liftSlotReplaced ? (
                     <p className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm font-medium leading-6 text-foreground" role="status" data-testid="lift-slot-replaced-notice">
-                      선택한 날짜에는 {timeSlotLabels[preferredLiftSlot]}을(를) 판매하지 않아 {timeSlotLabels[liftSlot]}(으)로 바꿨어요. 아래에서 다른 시간권을 고를 수 있어요.
+                      선택한 날짜에는 {timeSlotLabels[preferredLiftSlot]}{objectParticle(timeSlotLabels[preferredLiftSlot])} 판매하지 않아 {timeSlotLabels[liftSlot]}{instrumentalParticle(timeSlotLabels[liftSlot])} 바꿨어요. 아래에서 다른 시간권을 고를 수 있어요.
                     </p>
                   ) : null}
                   <p className="mt-1 text-sm leading-6 text-muted-foreground">

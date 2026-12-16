@@ -13,7 +13,13 @@ const cost: CostEstimate = {
 describe("trip cost summary", () => {
   it("splits the total into reference and user-confirmed amounts", () => {
     const summary = summarizeBudget(cost, { overrides: { lift_ticket: 90_000 }, extras: [{ id: "meal", category: "meal", title: "저녁", amount: 10_000 }] }, 2);
-    expect(summary).toEqual({ total: 160_000, perPerson: 80_000, splitCount: 2, confirmedAmount: 100_000, estimatedAmount: 60_000, referenceAmount: 0, unconfirmedAmount: 60_000, hasUnavailablePrice: false });
+    expect(summary).toEqual({ total: 160_000, perPerson: 80_000, splitCount: 2, confirmedAmount: 100_000, estimatedAmount: 60_000, referenceAmount: 0, unconfirmedAmount: 60_000, hasUnavailablePrice: false, costWarning: { kind: "estimated", unavailableLabels: [], referenceLabels: [], estimatedLabels: ["교통비"] } });
+  });
+
+  it("drops the warning for an item the user confirmed by overriding its amount", () => {
+    const summary = summarizeBudget(cost, { overrides: { transport: 55_000 }, extras: [] }, 2);
+    expect(summary.costWarning.kind).toBeNull();
+    expect(summary.unconfirmedAmount).toBe(0);
   });
 
   it("treats everything as unconfirmed before the user confirms anything", () => {

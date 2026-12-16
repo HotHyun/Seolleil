@@ -1,5 +1,6 @@
 import { ConfidenceBadge, confidenceMeta } from "@/components/confidence-badge";
-import { ExternalLink, MapPinned, TriangleAlert } from "lucide-react";
+import { ExternalLink, MapPinned } from "lucide-react";
+import { CostWarningBadge, CostWarningNote } from "@/components/trip/cost-warning";
 import { AnalyticsLink } from "@/components/analytics-link";
 import { PriceContextBanner } from "@/components/price-context-banner";
 import { StatusBadge } from "@/components/status-badge";
@@ -47,11 +48,7 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
             <div className="rounded-lg border bg-white/7 p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="text-xs font-semibold text-muted-foreground">예상 총액</div>
-                {costWarning.kind ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:text-amber-200" role="status">
-                    <TriangleAlert aria-hidden="true" className="h-3.5 w-3.5" /> {costWarning.kind === "unavailable" ? "일부 가격 미확인" : costWarning.kind === "reference" ? "참고가 포함" : "예상 금액 포함"}
-                  </span>
-                ) : null}
+                <CostWarningBadge warning={costWarning} />
               </div>
               <div className="mt-1 text-2xl font-semibold">
                 {formatCurrency(displayCost.min)} ~ {formatCurrency(displayCost.max)}
@@ -59,13 +56,7 @@ export function TripCostAndBooking({ trip }: { trip: TripOverviewData }) {
               <div className="mt-1 text-xs font-semibold text-muted-foreground">
                 대표 {formatCurrency(displayCost.representative)} · {confidenceMeta[displayCost.confidence].label}
               </div>
-              {costWarning.kind ? (
-                <div className="mt-2 rounded-md bg-amber-500/10 px-3 py-2 text-xs font-semibold leading-5 text-foreground">
-                  {costWarning.unavailableLabels.length ? <p>{costWarning.unavailableLabels.join(" · ")} 가격을 확인하지 못해 합계에서 빠져 있어요. 실제 총액은 더 클 수 있어요.</p> : null}
-                  {costWarning.referenceLabels.length ? <p>{costWarning.referenceLabels.join(" · ")}은(는) 25/26 가격을 참고가로 합산했어요. 공식 가격이 게시되면 이 트립 금액도 자동으로 바뀌어요.</p> : null}
-                  {costWarning.estimatedLabels.length ? <p>{costWarning.estimatedLabels.join(" · ")}은(는) 추정치로 합산했어요. 실제 금액과 다를 수 있으니 예약 전에 다시 확인해 주세요.</p> : null}
-                </div>
-              ) : null}
+              {costWarning.kind ? <div className="mt-2"><CostWarningNote warning={costWarning} /></div> : null}
               {priceChanged && cost && currentCost ? (
                 <div className="mt-2 rounded-md bg-muted/60 px-3 py-2 text-xs font-semibold text-foreground">
                   가격이 업데이트됐어요. 저장 당시 대표 {formatCurrency(cost.representative)} → 지금 대표 {formatCurrency(currentCost.representative)}

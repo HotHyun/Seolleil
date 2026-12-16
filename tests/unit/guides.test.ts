@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { resorts } from "@/data/resorts";
 import {
+  countShopsWithPriceLineKind,
   getGuideParams,
   getLiftGuideRows,
   getRentalGuideRows,
+  getShopPriceLines,
   getShopStartingPrice,
   getShuttleGuideRows,
   guideTopics,
   hasGuideContent,
   isGuideTopic,
+  resortHasPriceLineKind,
   seasonLabel,
   shuttleFareLabel
 } from "@/lib/guides";
@@ -62,6 +65,37 @@ describe("guides", () => {
       }
     }
     expect(total).toBe(81);
+  });
+
+  it("uses full-set prices for equipment starting prices, not single items", () => {
+    // 용평스키존: 스키폴(단품, 5,000원)이 아니라 풀세트 일반 스키 4시간이 시작가다.
+    const skiZone = getRentalGuideRows("yongpyong").find((row) => row.id === "yongpyong-ski-zone");
+    const equipment = skiZone?.prices.find((line) => line.kind === "equipment");
+    expect(equipment?.price).toBe(15000);
+    expect(equipment?.label).toBe("일반 스키(통부츠) 4시간");
+    expect(skiZone?.fromPrice).toBe(15000);
+    // 시간권 구분이 없는 풀세트 요금표 샵은 그대로 둔다.
+    expect(getShopStartingPrice("jisan-boss")?.price).toBe(10000);
+    expect(getShopStartingPrice("muju-skilife")?.price).toBe(15000);
+    expect(getShopStartingPrice("edenvalley-modooski")?.price).toBe(10000);
+    expect(getShopStartingPrice("elysian-star")?.price).toBe(10000);
+  });
+
+  it("counts shops by price line kind for copy and FAQ", () => {
+    expect(resortHasPriceLineKind("yongpyong", ["lift_package"])).toBe(false);
+    expect(resortHasPriceLineKind("vivaldi", ["lift_package"])).toBe(true);
+    expect(resortHasPriceLineKind("high1", ["lift_package"])).toBe(true);
+    expect(resortHasPriceLineKind("konjiam", ["package"])).toBe(true);
+    expect(resortHasPriceLineKind("konjiam", ["lift_package"])).toBe(false);
+    // FAQ 의류 개수는 가격 행 기준이다: 용평 9곳, 하이원 8곳(공식 렌탈은 의류 확정가 없음).
+    expect(countShopsWithPriceLineKind("yongpyong", "clothing")).toBe(9);
+    expect(countShopsWithPriceLineKind("high1", "clothing")).toBe(8);
+    expect(getShopPriceLines("yongpyong-ski-zone").map((line) => line.kind)).toEqual(["equipment", "clothing"]);
+    // 용평 뽀드득: 발견 당시 의류 플래그가 false였지만 26/27 의류 확정가가
+    // 있어 플래그를 정정했다. 플래그와 가격 행이 일치한다.
+    const ppodeudeok = getRentalGuideRows("yongpyong").find((row) => row.id === "yongpyong-kk-2016256650");
+    expect(ppodeudeok?.clothing).toBe(true);
+    expect(ppodeudeok?.prices.some((line) => line.kind === "clothing")).toBe(true);
   });
 
   it("keeps a lift-package-only shop with its package line and no 25/26 fallback", () => {

@@ -9,6 +9,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { liftTicketSavings } from "@/lib/pricing";
 import { isSeparateRentalSum } from "@/lib/rental-comparison";
+import { filterFullSetEquipmentRules } from "@/lib/rental-slots";
 import { ruleForDate } from "@/lib/season-fallback";
 import { optionAppliesToDay, rentalPriceAvailability, tripDayTypeLabel, type SkiDayPlan } from "@/lib/trip-ski-plan";
 import type { RentalPriceRule, RentalShop, RideType } from "@/lib/types";
@@ -27,14 +28,19 @@ export function DailyRentalChoices({ shop, options, day, peopleCount, rideType, 
   canEdit: boolean;
 }) {
   const available = useMemo(() => options.filter(option => optionAppliesToDay(option, day)), [day, options]);
+  // 장비 슬롯은 풀세트만: 단품(스키폴·단품 부츠)이 선택지에 뜨지 않게,
+  // 날짜 조건을 보기 전에 샵의 장비 규칙(종목별)에서 풀세트만 남긴다.
+  const fullSetEquipmentIds = useMemo(() => new Set(filterFullSetEquipmentRules(
+    options.filter(option => option.itemType === "equipment" && (option.rideType === "all" || rideType === "both" || option.rideType === rideType))
+  ).map(option => option.id)), [options, rideType]);
   const grouped = useMemo(() => ({
-    equipment: available.filter(option => option.itemType === "equipment" && (option.rideType === "all" || rideType === "both" || option.rideType === rideType)),
+    equipment: available.filter(option => option.itemType === "equipment" && fullSetEquipmentIds.has(option.id) && (option.rideType === "all" || rideType === "both" || option.rideType === rideType)),
     clothing: available.filter(option => option.itemType === "clothing"),
     packages: available.filter(option => option.itemType === "equipment_clothing_package" || option.itemType === "lift_equipment_package"),
     accessories: available.filter(option => ["helmet", "goggles", "protective_gear"].includes(option.itemType)),
     // 25/26 참고가 할인권은 이름과 신뢰도에 참고가를 표시한다.
     liftOptions: available.filter(option => option.itemType === "lift_ticket").map(option => ruleForDate(option, day.date))
-  }), [available, day.date, rideType]);
+  }), [available, day.date, fullSetEquipmentIds, rideType]);
   const { equipment, clothing, packages, accessories, liftOptions } = grouped;
   const usesSeparateRentalSum = packages.some(isSeparateRentalSum);
   const officialShop = shop.id.endsWith("official-rental");
@@ -118,7 +124,7 @@ export function DailyRentalChoices({ shop, options, day, peopleCount, rideType, 
             {checked ? <Check className="h-4 w-4" /> : null}{option.label} · <ConfidenceDot confidence={option.confidence} className="mx-0.5" />{priceLabel(option)}<ListPrice amount={option.listPrice} price={priceOf(option)} />
           </button>;
         })}</div>
-      </div> : null}
+      </div> : <p className="text-xs leading-5 text-muted-foreground">이 샵은 헬멧·고글·보호대 확정 가격이 없어요. 장비·의류만 여기서 고를 수 있어요.</p>}
       <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg bg-muted/60 px-3 text-sm font-semibold">
         <input name="applyToAllDays" type="checkbox" value="true" className="h-4 w-4 accent-primary" />
         <span><span className="block">다른 스키 날짜에도 적용</span><span className="block text-xs font-normal text-muted-foreground">같은 샵·품목에서 각 날짜의 이용 시간에 맞는 상품을 적용합니다.</span></span>

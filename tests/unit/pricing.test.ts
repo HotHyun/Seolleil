@@ -511,6 +511,46 @@ describe("lift and equipment packages", () => {
     expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ confidence: "unavailable" });
     expect(estimate.items.find((item) => item.key === "rental")?.representative).toBeUndefined();
   });
+
+  it("counts a confirmed 26/27 lift package once: lift 0, rental is package plus clothing", () => {
+    const high1 = resorts.find((resort) => resort.id === "high1")!;
+    const input = tripInput({ visitDate: "2026-12-23", peopleCount: 1 });
+    const plan: TripSkiPlan = {
+      version: SKI_PLAN_VERSION,
+      days: [{ ...createEmptySkiDay("2026-12-23", "4h"), rentalShopId: "high1-ski-no1", packageOptionId: "high1-ski-no1-lift-package-4h-weekday-peak-26-27", clothingOptionId: "high1-ski-no1-clothing-4h-26-27" }],
+      lodgingNights: [],
+      transportLegs: []
+    };
+    const estimate = estimateTripCost(high1, input, undefined, undefined, undefined, plan);
+    // 묶음 63,000원 + 의류 22,000원 = 85,000원. 공식 4시간권 73,000원을
+    // 따로 더하면 이중 계산이 된다.
+    expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 0 });
+    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 85_000, confidence: "confirmed" });
+  });
+
+  it("sums the slot selections of one shop: equipment, clothing, helmet, goggles, protective gear", () => {
+    const yongpyong = resorts.find((resort) => resort.id === "yongpyong")!;
+    const input = tripInput({ visitDate: "2026-12-19", peopleCount: 2 });
+    const plan: TripSkiPlan = {
+      version: SKI_PLAN_VERSION,
+      days: [{ ...createEmptySkiDay("2026-12-19", "4h"),
+        rentalShopId: "yongpyong-ski-zone",
+        equipmentOptionId: "yongpyong-ski-zone-ski-tong-boots-4h-26-27",
+        clothingOptionId: "yongpyong-ski-zone-clothing-standard-4h-26-27",
+        accessoryOptionIds: [
+          "yongpyong-ski-zone-helmet-all-26-27",
+          "yongpyong-ski-zone-goggles-all-26-27",
+          "yongpyong-ski-zone-protective-all-26-27"
+        ] }],
+      lodgingNights: [],
+      transportLegs: []
+    };
+    const estimate = estimateTripCost(yongpyong, input, undefined, undefined, undefined, plan);
+    // 1인 장비 15,000 + 의류 20,000 + 헬멧 5,000 + 고글 5,000 + 보호대 5,000 = 50,000원, 2인 100,000원.
+    // 스키존 규칙은 전화 확인(phone_confirmed)이다.
+    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 100_000, confidence: "phone_confirmed" });
+    expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 158_000 });
+  });
 });
 
 describe("Jisan weekend lift prices", () => {

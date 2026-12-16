@@ -14,6 +14,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { getResort } from "@/data/resorts";
 import {
+  countShopsWithPriceLineKind,
   getGuideParams,
   dayTypeLabels,
   getGuideTopicNote,
@@ -25,6 +26,7 @@ import {
   guideTopicsForResort,
   hasGuideContent,
   isGuideTopic,
+  resortHasPriceLineKind,
   type GuideTopic
 } from "@/lib/guides";
 import { instrumentalParticle, topicParticle } from "@/lib/korean-particles";
@@ -61,9 +63,12 @@ function guideCopy(resortName: string, topic: GuideTopic, count: number, resortI
     };
   }
   if (topic === "rental-shops") {
+    // 리프트 포함 패키지 가격 행이 있는 리조트에만 패키지 비교를 약속한다.
+    // 없는 리조트(용평 등)는 장비·의류 시작가 비교로만 적는다.
+    const hasLiftPackage = resortHasPriceLineKind(resortId, ["lift_package"]);
     return {
-      title: `${resortName} 주변 렌탈샵 ${count}곳 비교 - 장비·의류·패키지 26/27 확정가 | 설레일`,
-      description: `${resortName} 주변 스키·보드 렌탈샵 ${count}곳의 26/27 시즌 확정 가격을 장비·의류·리프트 포함 패키지 시작가로 비교하세요.`,
+      title: `${resortName} 주변 렌탈샵 ${count}곳 비교 - 장비·의류${hasLiftPackage ? "·패키지" : ""} 26/27 확정가 | 설레일`,
+      description: `${resortName} 주변 스키·보드 렌탈샵 ${count}곳의 26/27 시즌 확정 가격을 장비·의류${hasLiftPackage ? "·리프트 포함 패키지" : ""} 시작가로 비교하세요.`,
       heading: `${resortName} 주변 렌탈샵 비교`
     };
   }
@@ -136,10 +141,14 @@ function buildFaq(resortId: string, resortName: string, topic: GuideTopic): Faq[
   }
   if (topic === "rental-shops") {
     const rows = getRentalGuideRows(resortId);
-    const clothing = rows.filter((row) => row.clothing).length;
+    // 의류 개수는 "의류 가능" 플래그가 아니라 확정 의류 가격 행이 있는 샵 수다.
+    // 플래그와 가격 행이 어긋나는 샵이 있다(용평 뽀드득은 플래그가 false인데
+    // 의류 확정가가 있고, 하이원 공식 렌탈은 플래그가 true인데 의류 확정가가 없다).
+    const clothing = countShopsWithPriceLineKind(resortId, "clothing");
     const equipmentLines = rows.flatMap((row) => row.prices.filter((line) => line.kind === "equipment").map((line) => ({ shop: row.name, ...line })));
     const cheapestEquipment = equipmentLines.reduce<typeof equipmentLines[number] | undefined>((min, line) => (!min || line.price < min.price ? line : min), undefined);
-    const faq: Faq[] = [{ question: `${resortName} 주변에 렌탈샵은 몇 곳인가요?`, answer: `설레일에 등록된 렌탈샵 중 26/27 시즌 확정 가격이 확인된 곳은 ${rows.length}곳입니다. 각 샵의 장비·의류·리프트 포함 패키지 시작가를 표로 비교할 수 있어요.` }];
+    const hasLiftPackage = resortHasPriceLineKind(resortId, ["lift_package"]);
+    const faq: Faq[] = [{ question: `${resortName} 주변에 렌탈샵은 몇 곳인가요?`, answer: `설레일에 등록된 렌탈샵 중 26/27 시즌 확정 가격이 확인된 곳은 ${rows.length}곳입니다. 각 샵의 장비·의류${hasLiftPackage ? "·리프트 포함 패키지" : ""} 시작가를 표로 비교할 수 있어요.` }];
     if (cheapestEquipment) faq.push({ question: `${resortName} 장비 렌탈 시작 가격은 얼마인가요?`, answer: `장비 렌탈 시작가는 ${cheapestEquipment.shop}의 ${cheapestEquipment.label} ${formatCurrency(cheapestEquipment.price)}부터입니다. 시즌과 요일에 따라 달라질 수 있습니다.` });
     faq.push({ question: "의류 렌탈도 가능한가요?", answer: `의류 렌탈이 가능한 곳은 ${clothing}곳으로 표시되어 있습니다. 각 업체의 재고와 사이즈는 예약 전에 확인하세요.` });
     faq.push({ question: "목록에 없는 렌탈샵이 있나요?", answer: "26/27 시즌 가격이 아직 확인되지 않은 곳은 목록에서 제외했어요. 확인되는 대로 추가할게요." });

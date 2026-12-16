@@ -1,5 +1,6 @@
 import { resolveLiftPrice } from "@/lib/pricing";
 import { isSeparateRentalSum } from "@/lib/rental-comparison";
+import { filterFullSetEquipmentRules } from "@/lib/rental-slots";
 import { ruleForDate } from "@/lib/season-fallback";
 import { optionAppliesToDay, type SkiDayPlan } from "@/lib/trip-ski-plan";
 import type { PriceConfidence, RentalPriceRule, RentalShop, RideType } from "@/lib/types";
@@ -121,7 +122,16 @@ export function pickShopDay(group: ComparisonGroup, day: ComparisonDay, context:
   let reference = false;
   const track = (option: RentalPriceRule) => { confidences.push(option.confidence); if (option.referenceSeason !== undefined) reference = true; };
 
-  const equipment = cheapest(applicable.filter(option => option.itemType === "equipment" && rideTypeMatches(option, context.rideType)));
+  // 장비 슬롯은 풀세트만: 단품(스키폴·단품 부츠)이 가장 싸다고 골라지지
+  // 않게, 날짜 조건을 보기 전에 샵의 장비 규칙에서 풀세트만 남긴다.
+  const fullSetEquipment = filterFullSetEquipmentRules(
+    group.options.filter((option) => option.itemType === "equipment" && rideTypeMatches(option, context.rideType))
+  );
+  const equipment = cheapest(
+    fullSetEquipment
+      .filter((option) => option.ageGroup !== "child" && optionAppliesToDay(option, day))
+      .map((option) => ruleForDate(option, day.date))
+  );
   const clothing = cheapest(applicable.filter(option => option.itemType === "clothing"));
   const bundle = cheapest(applicable.filter(option => option.itemType === "equipment_clothing_package"));
 

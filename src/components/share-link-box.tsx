@@ -3,6 +3,7 @@
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { trackUmami } from "@/lib/umami-track";
 
 export function ShareLinkBox({ sharePath, permission = "read" }: { sharePath?: string; permission?: "read" | "edit" }) {
   const shareUrl =
@@ -24,7 +25,7 @@ export function ShareLinkBox({ sharePath, permission = "read" }: { sharePath?: s
           if (!shareUrl) return;
           try {
             await navigator.clipboard.writeText(shareUrl);
-            window.umami?.track("share_link_copy");
+            trackUmami("share_link_copy");
             toast.success("공유 링크를 복사했어요.");
           } catch {
             toast.error("링크를 복사하지 못했어요. 다시 시도해 주세요.");

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AnalyticsLink } from "@/components/analytics-link";
 import { confidenceMeta } from "@/components/confidence-badge";
 import type { PriceConfidence } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ export function TripResultPreviewCard({ rows, label, className }: { rows: Sample
       <ol className="mt-4 divide-y border-y border-dashed">
         {rows.map((row, index) => (
           <li key={row.id}>
-            <Link href={`/resorts/${row.id}`} className="grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-3 py-3 transition-colors hover:text-primary">
+            <AnalyticsLink href={`/resorts/${row.id}`} eventName="home_resorts_click" eventData={{ resortId: row.id }} className="grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-3 py-3 transition-colors hover:text-primary">
               <span className="text-xs tabular-nums text-muted-foreground">{index + 1}</span>
               <span className="min-w-0">
                 <span className={cn("block truncate text-sm", index === 0 ? "font-semibold" : "font-medium")}>{row.name}</span>
@@ -27,7 +27,7 @@ export function TripResultPreviewCard({ rows, label, className }: { rows: Sample
                 </span>
               </span>
               <span className={cn("text-right text-sm tabular-nums", index === 0 ? "font-semibold text-primary" : "font-medium")}>{row.cost}</span>
-            </Link>
+            </AnalyticsLink>
           </li>
         ))}
       </ol>

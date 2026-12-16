@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import { CheckCircle2, Link2, LogIn, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { clearPendingTripDraft, currentPathWithSearch, readPendingTripDraft, savePendingTripDraft } from "@/lib/pending-trip-draft";
+import { trackUmami } from "@/lib/umami-track";
 import {
   Dialog,
   DialogClose,
@@ -15,10 +16,6 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog";
-
-declare global {
-  interface Window { umami?: { track: (eventName: string, eventData?: Record<string, unknown>) => void } }
-}
 
 export function CreateTripSubmit({
   isAuthenticated,
@@ -69,7 +66,7 @@ export function CreateTripSubmit({
             <div><p className="font-semibold">입력한 설정을 그대로 불러왔어요.</p><p className="mt-0.5 text-xs text-muted-foreground">내용을 확인한 뒤 트립을 만들어 주세요.</p></div>
           </div>
         ) : null}
-        <Button type="submit" className={className} isLoading={loading} loadingText="트립 만드는 중…" onClick={() => { window.umami?.track("trip_create_submit", { authenticated: true }); clearPendingTripDraft(); }}>
+        <Button type="submit" className={className} isLoading={loading} loadingText="트립 만드는 중…" onClick={() => { trackUmami("trip_create_submit", { authenticated: true }); clearPendingTripDraft(); }}>
           {label}
         </Button>
       </div>
@@ -77,14 +74,14 @@ export function CreateTripSubmit({
   }
 
   function submitAnonymousTrip() {
-    window.umami?.track("trip_create_submit", { authenticated: false });
+    trackUmami("trip_create_submit", { authenticated: false });
     wrapperRef.current?.closest("form")?.requestSubmit();
   }
 
   function continueWithLogin() {
     const form = wrapperRef.current?.closest("form");
     if (form) savePendingTripDraft(form);
-    window.umami?.track("trip_create_login_continue");
+    trackUmami("trip_create_login_continue");
   }
 
   return (

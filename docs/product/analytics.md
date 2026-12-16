@@ -18,6 +18,13 @@ MVP에서는 Umami와 Firestore 제품 이벤트를 함께 사용한다.
 - 설레일 앱에는 Umami tracking script를 삽입한다.
 - Umami 저장소와 Firestore 제품 데이터는 운영·백업 경계를 분리한다.
 
+### 전송 보장과 환경 분리
+
+- 모든 커스텀 이벤트는 `src/lib/umami-track.ts`의 `trackUmami`로 보낸다. Umami 스크립트는 `afterInteractive`+`defer`로 늦게 로드되므로, 스크립트가 아직 없으면 최대 10초까지 기다렸다가 한 번만 전송하고 같은 이벤트를 중복으로 쌓지 않는다. 직접 진입(공유 링크·검색 유입)의 페이지뷰 이벤트가 버려지지 않게 한다.
+- 스크립트에는 `data-domains="seolleil.com"`을 둔다. prod 웹사이트 ID가 dev 빌드에 섞여 들어간 경우에도 dev/localhost/workers.dev 호스트에서는 전송 자체를 막는다.
+- `before-send`는 `/share/<토큰>`, `/trips/<토큰>`, `/my-trips/<ID>`를 `[REDACTED]`로 마스킹하고, `/verify-email`·`/reset-password`·`/invite/accept`·`/auth/action`은 쿼리를 지운다. 마스킹 동작은 `tests/unit/umami-masking.test.ts`가 layout의 실제 정의에서 검증한다.
+- `scripts/env.ts`는 development에서 `NEXT_PUBLIC_UMAMI_WEBSITE_ID`가 비어 있지 않으면 검증·빌드를 실패시킨다. wrangler.jsonc development vars는 빈 값이지만 `.env.local`의 prod ID가 먼저 로드되면 dev 트래픽이 prod로 섞이기 때문이다.
+
 ### Firestore 이벤트
 
 제품 핵심 이벤트는 앱 DB에 저장한다. 트립·체크리스트 상태 변화를 Umami 이벤트만으로 복원하기 어려워 내부 리포트 기반을 별도로 보관한다.
@@ -30,14 +37,13 @@ MVP에서는 Umami와 Firestore 제품 이벤트를 함께 사용한다.
 
 ## 추적할 Umami 이벤트
 
-- `home_primary_cta_click`, `home_final_cta_click`, `home_closing_cta_click`, `home_resorts_click`: 홈 CTA.
+- `home_primary_cta_click`, `home_final_cta_click`, `home_closing_cta_click`, `home_resorts_click`(`resortId`): 홈 CTA. `home_resorts_click`은 홈 추천 결과 예시 카드의 스키장별 링크(`/resorts/<id>`) 클릭이다.
 - `trip_form_start`: 조건 입력 화면 진입. `/plan?ref=share`로 들어오면 `ref=share`가 붙어 공유 페이지 유입을 구분한다(`ref`는 소문자·밑줄 20자 이내만 허용).
 - `trip_create_submit`, `trip_create_login_continue`: 트립 생성 시도·로그인 이어가기.
 - `recommendation_view`, `resort_detail_view`, `resort_map_open`.
 - `share_link_copy`: 소유자가 공유 링크를 복사.
 - `share_page_view`(`permission=view|edit`): 공유 링크로 들어온 방문. 공유 경로의 토큰은 Umami `before-send`에서 마스킹한다.
-- `share_cta_click`(`permission`): 공유 페이지의 "나도 스키 트립 만들기" 클릭.
-- `checklist_*`: 체크리스트 상태·항목 변경.
+- `share_cta_click`(`permission`): 공유 페이지의 "나도 스키 트립 만들기" 클릭.- `checklist_*`: 체크리스트 상태·항목 변경.
 - `guide_view`(`resortId`, `topic`), `guide_cta_click`: 가이드 페이지 조회와 트립 만들기 클릭. `/plan?ref=guide`로 이어져 `trip_form_start(ref=guide)`로 구분한다.
 - `external_link_click`: `type`, `resortId`와 제휴 속성(`provider`, `category`, `affiliate`).
 

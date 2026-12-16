@@ -63,13 +63,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <script
                 dangerouslySetInnerHTML={{
                   __html:
-                    "window.umamiBeforeSend=function(t,p){try{var m=function(u){if(!u)return u;var s=String(u).split('?')[0].split('#')[0];return s.replace(/^(https?:\\/\\/[^/]+)?\\/(share|trips)\\/[^/]+/,'$1/$2/[REDACTED]').replace(/^(https?:\\/\\/[^/]+)?\\/(verify-email|reset-password|invite\\/accept|auth\\/action).*/,'$1/$2')};p.url=m(p.url);p.referrer=m(p.referrer)}catch(e){}return p};"
+                    "window.umamiBeforeSend=function(t,p){try{var m=function(u){if(!u)return u;var s=String(u).split('?')[0].split('#')[0];return s.replace(/^(https?:\\/\\/[^/]+)?\\/(share|trips|my-trips)\\/[^/]+/,'$1/$2/[REDACTED]').replace(/^(https?:\\/\\/[^/]+)?\\/(verify-email|reset-password|invite\\/accept|auth\\/action).*/,'$1/$2')};p.url=m(p.url);p.referrer=m(p.referrer)}catch(e){}return p};"
                 }}
               />
               <Script
                 defer
                 src={umamiScript}
                 data-website-id={umamiId}
+                // prod ID가 dev 빌드에 섞여 들어간 경우에도 dev/localhost/
+                // workers.dev 호스트에서는 전송 자체를 막는다.
+                data-domains="seolleil.com"
                 data-before-send="umamiBeforeSend"
                 strategy="afterInteractive"
               />

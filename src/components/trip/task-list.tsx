@@ -16,11 +16,8 @@ import { Input } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { isTaskComplete } from "@/lib/checklist";
 import { showActionResult } from "@/components/action-result-toast";
+import { trackUmami } from "@/lib/umami-track";
 import { useRouter } from "next/navigation";
-
-declare global {
-  interface Window { umami?: { track: (eventName: string, eventData?: Record<string, unknown>) => void } }
-}
 
 type Task = {
   id: string;
@@ -150,7 +147,7 @@ export function TaskList({ tasks, editToken, tripId, shareToken, basePath }: { t
               <div key={task.id} ref={element => { if (element) taskRefs.current.set(task.id, element); else taskRefs.current.delete(task.id); }} data-task-id={task.id} tabIndex={-1} className="p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-4">
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1 truncate font-semibold">{task.title}</div>
-                <form action={async (formData) => { const result = await updateTaskStatusSafeAction(formData); showActionResult(result); if (!result.ok) router.refresh(); }} onSubmit={() => window.umami?.track("checklist_status_change")}>
+                <form action={async (formData) => { const result = await updateTaskStatusSafeAction(formData); showActionResult(result); if (!result.ok) router.refresh(); }} onSubmit={() => trackUmami("checklist_status_change")}>
                   <AccessFields editToken={editToken} tripId={tripId} shareToken={shareToken} />
                   <input type="hidden" name="background" value="1" />
                   <input type="hidden" name="taskId" value={task.id} />
@@ -162,7 +159,7 @@ export function TaskList({ tasks, editToken, tripId, shareToken, basePath }: { t
                   <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     {task.memo ? "메모 편집" : "메모 추가"}<ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
                   </summary>
-                  <form action={async (formData) => { const result = await updateTaskDetailsSafeAction(formData); showActionResult(result); if (result.ok) { const title = String(formData.get("title")); const memo = String(formData.get("memo")); setVisibleTasks(current => current.map(item => item.id === task.id ? { ...item, title, memo } : item)); } }} onSubmit={() => window.umami?.track("checklist_details_update")} className={task.isDefault ? "mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2" : "mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"}>
+                  <form action={async (formData) => { const result = await updateTaskDetailsSafeAction(formData); showActionResult(result); if (result.ok) { const title = String(formData.get("title")); const memo = String(formData.get("memo")); setVisibleTasks(current => current.map(item => item.id === task.id ? { ...item, title, memo } : item)); } }} onSubmit={() => trackUmami("checklist_details_update")} className={task.isDefault ? "mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2" : "mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"}>
                     <AccessFields editToken={editToken} tripId={tripId} shareToken={shareToken} />
                     <input type="hidden" name="background" value="1" />
                     <input type="hidden" name="taskId" value={task.id} />
@@ -180,7 +177,7 @@ export function TaskList({ tasks, editToken, tripId, shareToken, basePath }: { t
         </details>
       ))}
       {showIncompleteOnly && groupEntries.length === 0 ? <div className="glass-panel rounded-xl p-5 text-center"><p className="font-semibold">남은 체크 항목이 없습니다.</p><p className="mt-1 text-sm text-muted-foreground">모든 준비 항목을 확인했어요.</p></div> : null}
-      <form ref={addTaskFormRef} action={async data => { const result = await addTaskSafeAction(data); showActionResult(result); if (result.ok) { addTaskFormRef.current?.reset(); router.refresh(); } }} onSubmit={() => window.umami?.track("checklist_item_add")} className="glass-panel grid gap-2 rounded-xl p-4 sm:grid-cols-[1fr_auto]">
+      <form ref={addTaskFormRef} action={async data => { const result = await addTaskSafeAction(data); showActionResult(result); if (result.ok) { addTaskFormRef.current?.reset(); router.refresh(); } }} onSubmit={() => trackUmami("checklist_item_add")} className="glass-panel grid gap-2 rounded-xl p-4 sm:grid-cols-[1fr_auto]">
         <AccessFields editToken={editToken} tripId={tripId} shareToken={shareToken} />
         <Input name="title" placeholder="직접 체크 항목 추가…" aria-label="새 체크 항목 이름" />
         <SubmitButton className="shrink-0" pendingText="추가 중…">

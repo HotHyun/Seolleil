@@ -88,9 +88,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   설레일
                 </span>
               </Link>
-              <nav className="flex shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground sm:gap-3">
-                <Link href="/resorts" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2 transition-colors hover:text-foreground sm:px-0">
+              <nav className="flex shrink-0 items-center text-sm font-medium text-muted-foreground sm:gap-3">
+                <Link href="/resorts" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-1 transition-colors hover:text-foreground sm:px-0">
                   스키장
+                </Link>
+                {/* 360px보다 좁은 화면은 자리가 없어 푸터 링크로 대신한다. */}
+                <Link href="/guides" className="mr-1 hidden min-h-11 items-center whitespace-nowrap rounded-md px-1 transition-colors hover:text-foreground min-[360px]:inline-flex sm:mr-0 sm:px-0">
+                  가이드
                 </Link>
                 <Link href="/plan" aria-label="여행 시작" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-primary px-3 text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4">
                   <span className="sm:hidden">시작</span>

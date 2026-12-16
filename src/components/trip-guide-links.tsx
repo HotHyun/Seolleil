@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { tripGuides, tripGuideSlugs, type TripGuideSlug } from "@/lib/trip-guides";
 
-export function TripGuideLinks({ exclude }: { exclude?: TripGuideSlug }) {
+export function TripGuideLinks({ slugs = tripGuideSlugs }: { slugs?: readonly TripGuideSlug[] }) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {tripGuideSlugs.filter((slug) => slug !== exclude).map((slug) => (
+      {slugs.map((slug) => (
         <li key={slug}>
           <Link href={`/ski-trip/${slug}`} className="block h-full rounded-xl border bg-card p-4 transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <span className="font-semibold">{tripGuides[slug].label}</span>

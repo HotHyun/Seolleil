@@ -149,6 +149,17 @@ export function getNearSeoulRows() {
     .sort((a, b) => (a.minutes ?? Infinity) - (b.minutes ?? Infinity));
 }
 
+/** 스키장 페이지 하단 링크. 당일치기·초보 가이드는 그 목록에 실제로 나오는 스키장에만 건다. */
+export function tripGuideSlugsForResort(resortId: string): TripGuideSlug[] {
+  const includes = (rows: ResortCompareRow[]) => rows.some((row) => row.resort.id === resortId);
+  return [
+    "cost",
+    ...(includes(getNearSeoulRows()) ? ["near-seoul" as const] : []),
+    ...(includes(getBeginnerRows()) ? ["beginner" as const] : []),
+    "packing-list"
+  ];
+}
+
 export function getBeginnerRows() {
   return getResortCompareRows()
     .sort((a, b) => b.resort.beginnerScore - a.resort.beginnerScore)

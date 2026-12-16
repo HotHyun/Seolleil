@@ -11,6 +11,7 @@ import { ConfidenceBadge } from "@/components/confidence-badge";
 import { ListPrice } from "@/components/list-price";
 import { NoAffiliateShuttleNotice } from "@/components/shuttle-coverage";
 import { StatusBadge } from "@/components/status-badge";
+import { TripGuideLinks } from "@/components/trip-guide-links";
 import { Button } from "@/components/ui/button";
 import { getResort } from "@/data/resorts";
 import {
@@ -35,7 +36,7 @@ import { getResortLiftGuide } from "@/data/lift-discounts";
 import { getLiftGuideForBoard, getLiftPriceBoard } from "@/lib/lift-price-board";
 import { timeSlotLabels } from "@/lib/constants";
 import type { DayType, TimeSlot } from "@/lib/types";
-import { getDriveTimes } from "@/lib/trip-guides";
+import { getDriveTimes, tripGuideSlugsForResort } from "@/lib/trip-guides";
 import { formatCurrency, formatMinutes } from "@/lib/utils";
 
 type PageProps = { params: Promise<{ resortId: string; topic: string }> };
@@ -256,6 +257,11 @@ export default async function GuidePage({ params }: PageProps) {
             ))}
           </p>
         ) : null}
+      </section>
+
+      <section className="mt-12" aria-labelledby="guide-trip-guides">
+        <h2 id="guide-trip-guides" className="mb-4 text-xl font-semibold">스키 여행 준비 가이드</h2>
+        <TripGuideLinks slugs={tripGuideSlugsForResort(resortId)} />
       </section>
     </main>
   );

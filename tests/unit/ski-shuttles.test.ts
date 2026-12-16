@@ -92,7 +92,7 @@ describe("ski shuttle data", () => {
     expect(routes.find(route => route.id === "vivaldi-domestic-sinchon-early-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["06:10", "06:30", "06:40", "06:50", "07:05"]);
     expect(routes.find(route => route.id === "vivaldi-domestic-sinchon-night-26-27")?.stops.map(stop => stop.departureTime)).toEqual(["19:00", "19:30", "19:50", "20:20"]);
     expect(routes.find(route => route.id === "vivaldi-domestic-foreign-hongdae-morning-26-27")?.stops.map(stop => stop.name)).toEqual(["홍대입구역", "명동 롯데호텔", "CALT"]);
-    expect(routes.find(route => route.id === "vivaldi-domestic-sinchon-early-26-27")).toMatchObject({ fare: { type: "unknown" } });
+    expect(routes.find(route => route.id === "vivaldi-domestic-sinchon-early-26-27")).toMatchObject({ fare: { type: "single_ride", oneWayAdult: 10000, roundTripAdult: 20000 } });
     expect(routes.find(route => route.id === "vivaldi-foreign-hongdae-0630-26-27")).toMatchObject({ fare: { type: "single_ride", oneWayAdult: 10000, roundTripAdult: 20000 } });
     expect(routes.find(route => route.id === "vivaldi-foreign-hongdae-0900-26-27")?.service?.period).toBe("2026-12-05 ~ 2027-02-21");
     expect(routes.find(route => route.id === "vivaldi-foreign-return-1300-hongdae-26-27")?.service?.period).toBe("2026-12-25 ~ 2027-02-06");

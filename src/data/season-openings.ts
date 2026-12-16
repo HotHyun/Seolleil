@@ -21,5 +21,5 @@ export const seasonOpenings: SeasonOpening[] = [
   { resortId: "alpensia", openDate: "2026-11-28", status: "official", source: "알펜시아 공식 공지 '26/27 동계시즌 스키장 운영 일정 안내'(2026-11-27)", checkedAt: "2026-11-29" },
   { resortId: "elysian", openDate: "2026-11-28", status: "official", source: "엘리시안 강촌 공식 공지 '26/27 동계시즌 스키장 오픈 안내'(2026-11-25)", checkedAt: "2026-11-29" },
   { resortId: "wellihilli", openDate: "2026-12-04", status: "official", source: "웰리힐리파크 공식 공지 '26/27 웰리힐리 스노우파크 오픈 안내'(2026-11-26, 12/4 09:00)", checkedAt: "2026-11-29" },
-  { resortId: "oakvalley", openDate: "2026-12-11", status: "official", source: "오크밸리 26/27 시즌권 안내의 스키장 개장일", checkedAt: "2026-11-19" }
+  { resortId: "oakvalley", openDate: "2026-12-24", status: "target", source: "오크밸리 공식 공지(2026-12-14) 12/24 개장 목표, 눈놀이동산 12/25 — 날씨·제설에 따라 변경 가능", checkedAt: "2026-12-16" }
 ];

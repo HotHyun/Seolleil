@@ -1,0 +1,168 @@
+// 26/27 시즌 스키장별 운영 현황 스냅샷. 운영표 페이지(/guides/operations)의 데이터 출처.
+// - "실시간"이 아니라 마지막 확인 날짜 기준 스냅샷이다. 크롤링하지 않는다.
+//   이 파일의 값을 갱신하고 재배포하면 표도 함께 갱신된다.
+// - 확정된 값만 넣는다. 확인되지 않은 값은 openSlopes null / nightStatus "pending"으로 두고
+//   표에는 "확인 중"으로 표시한다. 숫자를 지어내지 않는다.
+// - 오픈 슬로프 수: 2026-12-15 공식 현황판·공지 기준 (12/20 개장 현황 릴스 확인과 동일).
+//   엘리시안은 prices.ts 12/14 메모(래빗 1면)와 릴스 12/15 확인(판다+래빗 2면)이 달라
+//   최신 전용 확인(12/15, 공식 슬로프 현황판 12/12–13)을 따랐다. 12/18 아침 재확인에서 다시 볼 것.
+// - 운영·야간 상태: 2026-12-17 크리스마스 운영 확인 기준
+//   (workspace/goals/seolleil/hidden_files/christmas-1225-check-2026-12-17.md).
+// - 야간 상태는 "당일 야간 운영 여부" 기준이다. resorts.ts의 nightSkiAvailable(시설 유무)과
+//   다르다. 휴장·미개장 리조트는 야간도 미운영이다.
+// - 운영 상태(operationStatus) 자체는 resorts.ts에서 가져오고, 이 파일은 슬로프 수와
+//   야간 운영 여부만 보완한다.
+
+export type NightOperationStatus = "operating" | "daytime_only" | "pending" | "not_operating";
+
+export const nightOperationLabels: Record<NightOperationStatus, string> = {
+  operating: "야간 운영",
+  daytime_only: "주간만",
+  pending: "확인 중",
+  not_operating: "미운영"
+};
+
+export type ResortOperation = {
+  resortId: string;
+  /** 현재 오픈한 슬로프 수. 확인되지 않았으면 null(표에 "확인 중"). 미개장·휴장은 0. */
+  openSlopes: number | null;
+  /** 오픈 슬로프 부가 설명. 예: "발라드 1면" */
+  openSlopesNote?: string;
+  nightStatus: NightOperationStatus;
+  /** 야간 운영 시간대 (operating일 때만). 예: "18:00–22:00" */
+  nightHours?: string;
+  /** 야간 관련 부가 설명. 예: "12/25부터 심야 23:40까지" */
+  nightNote?: string;
+  /** 운영 상태 부가 설명. 예: "12/24 개장 목표" */
+  note?: string;
+  /** 값의 출처. */
+  source: string;
+};
+
+/** 운영·야간 상태 마지막 확인일. */
+export const resortOperationsCheckedAt = "2026-12-17";
+/** 오픈 슬로프 수 마지막 확인일. */
+export const resortSlopesCheckedAt = "2026-12-15";
+
+export const resortOperations: ResortOperation[] = [
+  {
+    resortId: "konjiam",
+    openSlopes: 0,
+    nightStatus: "not_operating",
+    note: "미개장 — 개장일 미정 (12/9 공지: 기온 상승·겨울 장마로 지연)",
+    source: "곤지암리조트 공식 공지(2026-12-09) + 12/17 운영 확인"
+  },
+  {
+    resortId: "jisan",
+    openSlopes: 0,
+    nightStatus: "not_operating",
+    note: "미개장 — 개장일 미발표",
+    source: "지산 포레스트 리조트 공식 안내 + 12/17 운영 확인"
+  },
+  {
+    resortId: "vivaldi",
+    openSlopes: 1,
+    openSlopesNote: "발라드 1면",
+    nightStatus: "daytime_only",
+    nightNote: "주간만 운영 (09:00–17:30), 야간·심야 미운영",
+    source: "비발디파크 공식 일일 운영표 (2026-12-16 확인)"
+  },
+  {
+    resortId: "elysian",
+    openSlopes: 2,
+    openSlopesNote: "판다·래빗",
+    nightStatus: "pending",
+    nightNote: "야간은 드래곤 슬로프 개방 후 — 12/25 야간 여부 미확인",
+    source: "엘리시안 강촌 공식 슬로프 현황판 (2026-12-12–13) + 12/17 운영 확인"
+  },
+  {
+    resortId: "phoenix",
+    openSlopes: 4,
+    nightStatus: "operating",
+    nightHours: "18:00–22:00",
+    nightNote: "심야 12/25부터 금·토 23:40까지 (호크1·펭귄)",
+    source: "휘닉스 스노우파크 공식 12월 운영계획 + 야간 재개 공지(2026-12-11)"
+  },
+  {
+    resortId: "yongpyong",
+    openSlopes: 4,
+    openSlopesNote: "옐로·핑크·뉴레드·레드",
+    nightStatus: "operating",
+    nightHours: "18:00–22:00",
+    nightNote: "12/4부터 야간 운영",
+    source: "모나용평 공식 슬로프 현황판 (2026-12-14)"
+  },
+  {
+    resortId: "high1",
+    openSlopes: 2,
+    openSlopesNote: "제우스 3-1·아테나 3",
+    nightStatus: "operating",
+    nightHours: "18:00–22:00",
+    nightNote: "12/12–2/28 야간 운영",
+    source: "하이원리조트 공식 공지 (2026-12-07)"
+  },
+  {
+    resortId: "wellihilli",
+    openSlopes: 1,
+    openSlopesNote: "델타(D1)",
+    nightStatus: "operating",
+    nightHours: "18:30–22:00",
+    source: "웰리힐리파크 공식 공지 (2026-12-12)"
+  },
+  {
+    resortId: "oakvalley",
+    openSlopes: 0,
+    nightStatus: "pending",
+    note: "12/24(목) 개장 목표 — 날씨·제설에 따라 변경 가능",
+    nightNote: "야간 시작일 안내 충돌 (요금표 12/24 vs 운영 안내 12/25)",
+    source: "오크밸리 공식 개장 공지(2026-12-14) + 12/17 운영 확인"
+  },
+  {
+    resortId: "alpensia",
+    openSlopes: 1,
+    openSlopesNote: "알파",
+    nightStatus: "operating",
+    nightHours: "18:30–21:30",
+    nightNote: "12/19부터 야간 운영",
+    source: "알펜시아리조트 공식 안내"
+  },
+  {
+    resortId: "o2",
+    openSlopes: 2,
+    openSlopesNote: "드림1·글로리2",
+    nightStatus: "operating",
+    nightHours: "18:00–21:30",
+    nightNote: "금·토·공휴일 전날만 야간 운영 (12/18부터)",
+    source: "오투리조트 공식 요금표·안내"
+  },
+  {
+    resortId: "muju",
+    openSlopes: 0,
+    nightStatus: "not_operating",
+    note: "임시 휴장 중 (12/6부터, 별도 공지 시까지) — 재개일 미정",
+    source: "무주덕유산리조트 공식 휴장 공지(2026-12-06) + 12/17 운영 확인"
+  },
+  {
+    resortId: "edenvalley",
+    openSlopes: 0,
+    nightStatus: "not_operating",
+    note: "미개장 — 12월 중순 예정이나 날짜 미발표",
+    source: "에덴밸리리조트 공식 안내 + 12/15 운영 확인"
+  }
+];
+
+/** 날짜가 있는 운영 안내. 크리스마스 이후에는 새 안내로 교체하거나 삭제한다. */
+export const christmasOperationsNotice = {
+  date: "2026-12-25",
+  dateLabel: "2026년 12월 25일(금) 크리스마스",
+  checkedAt: "2026-12-17",
+  operatingCount: 9,
+  closedCount: 4,
+  points: [
+    "13곳 중 9곳 운영, 4곳 미운영 — 무주(임시 휴장), 곤지암·지산·에덴밸리(미개장)는 크리스마스 당일 문을 닫아요.",
+    "휘닉스 심야 운영은 12/25(금)부터 금·토 23:40까지.",
+    "오투는 12/25(금) 야간 운영 (18:00–21:30).",
+    "비발디는 주간만 운영 (09:00–17:30), 야간·심야 없음.",
+    "오크밸리는 12/24(목) 개장 목표 — 날씨·제설에 따라 변경 가능."
+  ]
+};

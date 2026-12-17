@@ -1,4 +1,5 @@
 import { priceRules, rentalPriceRules } from "@/data/prices";
+import { christmasOperationsNotice, resortOperations } from "@/data/resort-operations";
 import { departureLocations, rentalShops, resorts } from "@/data/resorts";
 import { seasonResearchRecords } from "@/data/season-research";
 import { getAllSkiShuttleRoutes, isConfirmedShuttleRoute, routeSupportsShuttleDirection, skiShuttleRoutes } from "@/data/ski-shuttles";
@@ -15,7 +16,7 @@ import type { PriceConfidence, PriceRule, RentalPriceRule, SeasonResearchRecord,
 
 export type ValidationIssue = {
   severity: "error" | "warning";
-  scope: "resort" | "rental_shop" | "price_rule" | "rental_price_rule" | "shuttle_route" | "season_research" | "departure" | "season";
+  scope: "resort" | "rental_shop" | "price_rule" | "rental_price_rule" | "shuttle_route" | "season_research" | "departure" | "season" | "resort_operation";
   id: string;
   message: string;
 };
@@ -347,6 +348,67 @@ export function validateStaticData(): ValidationIssue[] {
     severity: "error",
     id: "all",
     message: "season research records must be unique by resort, season, and category"
+  });
+
+  // 운영표 데이터: 13곳 전부를 한 번씩, 확정된 값만.
+  const operationIds = resortOperations.map((operation) => operation.resortId);
+  pushIf(issues, hasDuplicate(operationIds), {
+    scope: "resort_operation",
+    severity: "error",
+    id: "all",
+    message: "resort operation entries must be unique by resort"
+  });
+  for (const resort of resorts) {
+    pushIf(issues, !operationIds.includes(resort.id), {
+      scope: "resort_operation",
+      severity: "error",
+      id: resort.id,
+      message: "every resort must have an operations entry"
+    });
+  }
+  for (const operation of resortOperations) {
+    pushIf(issues, !resortIdSet.has(operation.resortId), {
+      scope: "resort_operation",
+      severity: "error",
+      id: operation.resortId,
+      message: "operations entry must reference a known resort"
+    });
+    pushIf(issues, operation.openSlopes !== null && (!Number.isInteger(operation.openSlopes) || operation.openSlopes < 0), {
+      scope: "resort_operation",
+      severity: "error",
+      id: operation.resortId,
+      message: "openSlopes must be null (unconfirmed) or a non-negative integer"
+    });
+    pushIf(issues, !["operating", "daytime_only", "pending", "not_operating"].includes(operation.nightStatus), {
+      scope: "resort_operation",
+      severity: "error",
+      id: operation.resortId,
+      message: "nightStatus must be operating, daytime_only, pending, or not_operating"
+    });
+    pushIf(issues, operation.nightStatus === "operating" && !operation.nightHours, {
+      scope: "resort_operation",
+      severity: "error",
+      id: operation.resortId,
+      message: "operating night status must include nightHours"
+    });
+    pushIf(issues, !operation.source, {
+      scope: "resort_operation",
+      severity: "error",
+      id: operation.resortId,
+      message: "operations entry must record its source"
+    });
+  }
+  pushIf(issues, !isDateString(christmasOperationsNotice.date) || !isDateString(christmasOperationsNotice.checkedAt), {
+    scope: "resort_operation",
+    severity: "error",
+    id: "christmas-notice",
+    message: "christmas notice date and checkedAt must be YYYY-MM-DD"
+  });
+  pushIf(issues, christmasOperationsNotice.operatingCount + christmasOperationsNotice.closedCount !== resorts.length, {
+    scope: "resort_operation",
+    severity: "error",
+    id: "christmas-notice",
+    message: "christmas notice operating + closed counts must equal the resort count"
   });
 
   for (const resort of resorts) {

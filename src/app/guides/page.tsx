@@ -39,6 +39,13 @@ export default function GuidesPage() {
         <h2 id="trip-guides" className="mb-4 text-xl font-semibold">스키 여행 계획 세우기</h2>
         <TripGuideLinks />
       </section>
+      <section className="mt-10" aria-labelledby="operations-table">
+        <h2 id="operations-table" className="mb-4 text-xl font-semibold">스키장 운영 현황표</h2>
+        <div className="max-w-3xl rounded-2xl border bg-card p-5">
+          <p className="text-sm leading-6 text-muted-foreground">13곳의 운영 상태, 오픈 슬로프 수, 야간 운영 여부를 한 표로 확인하세요. 마지막 확인 날짜 기준이며, 출발 전 각 리조트 공식 운영 현황에서 당일 운영 여부를 확인해 주세요.</p>
+          <p className="mt-3"><Link href="/guides/operations" className="font-medium text-primary underline-offset-4 hover:underline">운영 현황표 보기 →</Link></p>
+        </div>
+      </section>
       <h2 className="mt-12 text-xl font-semibold">스키장별 가격과 교통</h2>
       <dl className="mt-4 grid max-w-4xl gap-4 text-sm leading-6 text-muted-foreground sm:grid-cols-3">
         <div><dt className="font-semibold text-foreground">리프트권</dt><dd>시간권과 요일별 정상가, 공식 할인을 비교합니다.</dd></div>

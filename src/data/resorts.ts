@@ -12,7 +12,7 @@ import { edenvalleyAddedRentalShops, edenvalleyShopUpdates2627 } from "@/data/ed
 import { alpensiaAddedRentalShops, alpensiaShopUpdates2627 } from "@/data/alpensia-rental-shops-26-27";
 import { oakvalleyShopUpdates2627 } from "@/data/oakvalley-rental-shops-26-27";
 import type { RentalShop, SkiResort } from "@/lib/types";
-import { rentalLocationRecords } from "@/data/rental-locations";
+import { rentalLocationRecords, type RentalLocationRecord } from "@/data/rental-locations";
 import { verifiedRentalShops2526 } from "@/data/verified-rental-shops-25-26";
 import { discoveredRentalShops } from "@/data/discovered-rental-shops";
 
@@ -585,7 +585,7 @@ export const rentalShops: RentalShop[] = [
   },
   ...[
     ["high1-high-and-high", "하이앤하이", "https://place.map.kakao.com/11824386", "12,000원~"],
-    ["high1-seolleim", "설래임 렌탈샵", "", "12,000원~"],
+    ["high1-seolleim", "설래임 렌탈샵", "http://www.xn--hj2b14p69e.kr/", "12,000원~"],
     ["high1-wolnam", "월남스키", "https://place.map.kakao.com/12624780", "12,000원~"],
     ["high1-sereno", "쎄레노", "https://place.map.kakao.com/336790624", "12,000원~"],
     ["high1-seven-ski", "세븐스키", "https://www.tripinfo.co.kr/info.html?content_id=506800&content_type_id=28", "가격 미확인"]
@@ -821,15 +821,20 @@ const verifiedLegacyRentalShopIds = new Set([
 
 for (const shop of rentalShops) {
   Object.assign(shop, konjiamShopUpdates2627[shop.id], jisanShopUpdates2627[shop.id], vivaldiShopUpdates2627[shop.id], high1ShopUpdates2627[shop.id], yongpyongShopUpdates2627[shop.id], wellihilliShopUpdates2627[shop.id], phoenixShopUpdates2627[shop.id], elysianShopUpdates2627[shop.id], mujuShopUpdates2627[shop.id], o2ShopUpdates2627[shop.id], edenvalleyShopUpdates2627[shop.id], alpensiaShopUpdates2627[shop.id], oakvalleyShopUpdates2627[shop.id]);
-  const location = rentalLocationRecords[shop.id as keyof typeof rentalLocationRecords];
+  const location: RentalLocationRecord | undefined = rentalLocationRecords[shop.id as keyof typeof rentalLocationRecords];
   if (location) {
     shop.latitude = location.latitude;
     shop.longitude = location.longitude;
     shop.kakaoPlaceId = location.kakaoPlaceId;
+    shop.naverPlaceId = location.naverPlaceId;
     shop.locationSource = location.locationSource;
     shop.locationCheckedAt = location.locationCheckedAt;
     shop.address = location.address;
-    shop.mapLinks = { ...shop.mapLinks, kakao: location.kakaoMapUrl };
+    shop.mapLinks = {
+      ...shop.mapLinks,
+      ...(location.kakaoMapUrl ? { kakao: location.kakaoMapUrl } : {}),
+      ...(location.naverMapUrl ? { naver: location.naverMapUrl } : {}),
+    };
   }
   if (!shop.dataStatus) {
     shop.dataStatus = verifiedLegacyRentalShopIds.has(shop.id) ? "verified_25_26" : "listed_25_26";

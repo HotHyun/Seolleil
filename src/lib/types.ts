@@ -173,6 +173,7 @@ export type RentalShop = {
   latitude?: number;
   longitude?: number;
   kakaoPlaceId?: string;
+  naverPlaceId?: string;
   locationSource?: "verified_coordinates" | "address_geocoding" | "place_search";
   locationCheckedAt?: string;
   phone?: string;

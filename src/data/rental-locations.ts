@@ -1,11 +1,12 @@
 import type { RentalShop } from "@/lib/types";
 
-export type RentalLocationRecord = Pick<RentalShop, "latitude" | "longitude" | "kakaoPlaceId" | "locationSource" | "locationCheckedAt"> & {
-  kakaoMapUrl: string;
+export type RentalLocationRecord = Pick<RentalShop, "latitude" | "longitude" | "kakaoPlaceId" | "naverPlaceId" | "locationSource" | "locationCheckedAt"> & {
+  kakaoMapUrl?: string;
+  naverMapUrl?: string;
   address: string;
 };
 
-// Generated from Kakao Places candidates. Re-run pnpm data:locations after reviewing reports/rental-location-candidates.json.
+// Generated from Kakao Places candidates and manually verified Naver places (see scripts/generate-rental-location-data.ts manualNaverPlaces). Re-run pnpm data:locations after reviewing reports/rental-location-candidates.json.
 export const rentalLocationRecords = {
   "konjiam-brothers": {
     "latitude": 37.3345021838233,
@@ -681,6 +682,15 @@ export const rentalLocationRecords = {
     "address": "강원특별자치도 정선군 고한읍 고한로 39",
     "locationSource": "place_search",
     "locationCheckedAt": "2026-11-19"
+  },
+  "high1-seolleim": {
+    "latitude": 37.2071625,
+    "longitude": 128.844448,
+    "naverPlaceId": "12442892",
+    "naverMapUrl": "https://map.naver.com/p/entry/place/12442892",
+    "address": "강원특별자치도 정선군 고한읍 고한리 120-4",
+    "locationSource": "place_search",
+    "locationCheckedAt": "2026-12-17"
   },
   "high1-seven-ski": {
     "latitude": 37.20957255162565,

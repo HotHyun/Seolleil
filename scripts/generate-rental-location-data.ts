@@ -39,6 +39,12 @@ const manualPlaces = {
   "phoenix-baekya": { id: "22017290", name: "휘닉스파크 렌탈샵 백야", address: "강원특별자치도 평창군 봉평면 태기로 523", x: 128.35343298471693, y: 37.56392297730669 }
 } as const;
 
+// 네이버 지도 장소로만 확인되는 업체. 카카오 장소가 없어 Naver Place ID와 좌표를 직접 적는다.
+// 설래임: 네이버 장소 "하이원렌탈샵 설래임스키샵"(12442892), 지번 고한리 120-4, 좌표는 m.place.naver.com 장소 데이터의 coordinate(x 128.844448, y 37.2071625), 2026-12-17 확인.
+const manualNaverPlaces = {
+  "high1-seolleim": { id: "12442892", name: "하이원렌탈샵 설래임스키샵", address: "강원특별자치도 정선군 고한읍 고한리 120-4", x: 128.844448, y: 37.2071625 }
+} as const;
+
 async function main() {
 const report = JSON.parse(await readFile("reports/rental-location-candidates.json", "utf8")) as { generatedAt: string; results: AuditItem[] };
 const accepted = report.results.filter((item) => item.best && (["verified", "review"].includes(item.confidence) || manuallyAccepted.has(item.shopId)));
@@ -54,6 +60,15 @@ const manualRecords = Object.fromEntries(Object.entries(manualPlaces).map(([shop
   locationSource: "place_search",
   locationCheckedAt: "2026-11-19"
 }]));
+const manualNaverRecords = Object.fromEntries(Object.entries(manualNaverPlaces).map(([shopId, place]) => [shopId, {
+  latitude: place.y,
+  longitude: place.x,
+  naverPlaceId: place.id,
+  naverMapUrl: `https://map.naver.com/p/entry/place/${place.id}`,
+  address: place.address,
+  locationSource: "place_search",
+  locationCheckedAt: "2026-12-17"
+}]));
 const records = Object.fromEntries([...accepted.map((item) => [item.shopId, {
   latitude: Number(item.best!.y),
   longitude: Number(item.best!.x),
@@ -62,9 +77,9 @@ const records = Object.fromEntries([...accepted.map((item) => [item.shopId, {
   address: item.best!.road_address_name || item.best!.address_name,
   locationSource: "place_search",
   locationCheckedAt: "2026-07-16"
-}]), ...Object.entries(manualRecords)]);
+}]), ...Object.entries(manualRecords), ...Object.entries(manualNaverRecords)]);
 
-const dataSource = `import type { RentalShop } from "@/lib/types";\n\nexport type RentalLocationRecord = Pick<RentalShop, "latitude" | "longitude" | "kakaoPlaceId" | "locationSource" | "locationCheckedAt"> & {\n  kakaoMapUrl: string;\n  address: string;\n};\n\n// Generated from Kakao Places candidates. Re-run pnpm data:locations after reviewing reports/rental-location-candidates.json.\nexport const rentalLocationRecords = ${JSON.stringify(records, null, 2)} as const satisfies Record<string, RentalLocationRecord>;\n`;
+const dataSource = `import type { RentalShop } from "@/lib/types";\n\nexport type RentalLocationRecord = Pick<RentalShop, "latitude" | "longitude" | "kakaoPlaceId" | "naverPlaceId" | "locationSource" | "locationCheckedAt"> & {\n  kakaoMapUrl?: string;\n  naverMapUrl?: string;\n  address: string;\n};\n\n// Generated from Kakao Places candidates and manually verified Naver places (see scripts/generate-rental-location-data.ts manualNaverPlaces). Re-run pnpm data:locations after reviewing reports/rental-location-candidates.json.\nexport const rentalLocationRecords = ${JSON.stringify(records, null, 2)} as const satisfies Record<string, RentalLocationRecord>;\n`;
 
 const grouped = unresolved.reduce<Partial<Record<AuditItem["confidence"], AuditItem[]>>>((groups, item) => {
   (groups[item.confidence] ??= []).push(item);

@@ -1,10 +1,11 @@
 import { buildShopRentalRules, flat, verifiedShop, type LiftPackage, type ShopLift, type ShopRates, type ShopUpdate } from "@/data/rental-shop-rates";
 import type { RentalPriceRule, TimeSlot } from "@/lib/types";
 
-// 하이원 외부 렌탈샵 26/27 요금(2026-12-09 확인). 조사 기록: docs/product/high1-26-27-rental-survey.md
+// 하이원 외부 렌탈샵 26/27 요금(2026-12-09 확인, 2026-12-13 추가 확인, 2026-12-17 추가 확인). 조사 기록: docs/product/high1-26-27-rental-survey.md
 // 공식 리프트 판매 시간권은 3·4·7시간과 종일권이다. 샵의 장비 요금은 3~4시간 / 5~7시간 / 종일 세 단계다.
 
 const checkedAt = "2026-12-09";
+const checkedAt1217 = "2026-12-17";
 
 // 하이원 시즌 구분. 준성수기는 개장~12/17과 2/22~폐장 두 구간이고 성수기는 12/18~2/21이다.
 const peakFrom = "2026-12-18";
@@ -16,15 +17,29 @@ const seasonEnd = "2027-03-31";
 type OffRows = Array<[TimeSlot, number, number]>;
 type PeakRows = Array<[TimeSlot, number]>;
 
-const seasonalLifts = (offFrom: string, off: OffRows, peak: PeakRows, memo: string, sourceUrl?: string): ShopLift[] => {
+const seasonalLiftsRange = (
+  offFrom: string,
+  off1To: string,
+  peakFrom: string,
+  peakTo: string,
+  off2From: string,
+  off: OffRows,
+  peak: PeakRows,
+  memo: string,
+  sourceUrl?: string
+): ShopLift[] => {
+  const shortDate = (date: string) => date.slice(5).replace("-", "/");
   const offPrices = off.map(([timeSlot, weekday, weekend]) => ({ timeSlot, weekday, weekend }));
   const peakPrices = peak.map(([timeSlot, price]) => ({ timeSlot, weekday: price, weekend: price }));
   return [
-    { sourceUrl, memo, period: { key: "off1", label: `준성수기 ${offFrom.slice(5).replace("-", "/")}~12/17`, validFrom: offFrom, validTo: offFirstTo }, prices: offPrices },
-    { sourceUrl, memo, period: { key: "peak", label: "성수기 12/18~2/21", validFrom: peakFrom, validTo: peakTo }, prices: peakPrices },
-    { sourceUrl, memo, period: { key: "off2", label: "준성수기 2/22~폐장", validFrom: offSecondFrom, validTo: seasonEnd }, prices: offPrices }
+    { sourceUrl, memo, period: { key: "off1", label: `준성수기 ${shortDate(offFrom)}~${shortDate(off1To)}`, validFrom: offFrom, validTo: off1To }, prices: offPrices },
+    { sourceUrl, memo, period: { key: "peak", label: `성수기 ${shortDate(peakFrom)}~${shortDate(peakTo)}`, validFrom: peakFrom, validTo: peakTo }, prices: peakPrices },
+    { sourceUrl, memo, period: { key: "off2", label: `준성수기 ${shortDate(off2From)}~폐장`, validFrom: off2From, validTo: seasonEnd }, prices: offPrices }
   ];
 };
+
+const seasonalLifts = (offFrom: string, off: OffRows, peak: PeakRows, memo: string, sourceUrl?: string): ShopLift[] =>
+  seasonalLiftsRange(offFrom, offFirstTo, peakFrom, peakTo, offSecondFrom, off, peak, memo, sourceUrl);
 
 const seasonalPackages = (offFrom: string, includesClothing: boolean, off: OffRows, peak: PeakRows, memo: string): LiftPackage[] => {
   const prefix = includesClothing ? "clothing-" : "";
@@ -322,6 +337,275 @@ const shopRates: ShopRates[] = [
     goggles: { short: 5000 },
     protective: { short: 5000 },
     memo: "의류 단일권 20,000원(종일 기준)."
+  },
+  {
+    shopId: "high1-donggang-explorer",
+    sourceName: "동강탐험대 하이원스키렌탈샵 26/27 요금",
+    sourceUrl: "https://www.hioneski.co.kr/",
+    verificationNote: "업체 '2026-27 스키 시즌' 리프트·렌탈 요금표 기준(2026-12-17 확인). 준성수기는 개장일(11/24)~12/17·2/22~폐장, 성수기는 12/18~2/21. 리프트 7시간 정상가는 86,000원으로 적혀 있어 공식 88,000원과 다르다.",
+    checkedAt: checkedAt1217,
+    hours: { short: "3~4시간", long: "5~7시간" },
+    equipment: { short: 15000, long: 20000 },
+    clothing: flat(15000),
+    helmet: flat(5000),
+    goggles: flat(5000),
+    protective: flat(5000),
+    lift: seasonalLifts(
+      "2026-11-24",
+      [["3h", 33000, 40000], ["4h", 37000, 44000], ["7h", 43000, 52000], ["full_day", 56000, 67000]],
+      [["3h", 42000], ["4h", 47000], ["7h", 56000], ["full_day", 72000]],
+      "리프트권 최대 할인가(발권 대행료 포함). 사이트가 7시간 정상가를 86,000원으로 적어(공식 88,000원) 7시간 값에 차이가 있을 수 있다. 정상가 차액이 생길 수 있다고 안내한다."
+    ),
+    memo: "일반의류 1일 기준. 고급의류 20,000원, 신상의류 30,000원. 바이저 헬멧 15,000원. 리프트+장비 패키지는 따로 사는 값보다 비싸 넣지 않았다(준성수기 주중 3시간 51,300원 vs 리프트 33,000원+장비 15,000원). 의류는 현장 도착 후 현장 결제, 고글·헬멧·보호대 렌탈과 장갑은 현장 구매."
+  },
+  {
+    shopId: "high1-donggang-explorer",
+    sourceName: "동강탐험대 하이원스키렌탈샵 26/27 요금",
+    sourceUrl: "https://www.hioneski.co.kr/",
+    verificationNote: "업체 렌탈 요금표 기준(2026-12-17 확인).",
+    checkedAt: checkedAt1217,
+    slots: fullDaySlots,
+    hours: fullDayHours,
+    equipment: { short: 25000 },
+    clothing: { short: 15000 },
+    helmet: { short: 5000 },
+    goggles: { short: 5000 },
+    protective: { short: 5000 },
+    memo: "일반의류 1일 기준."
+  },
+  {
+    shopId: "high1-wolnam",
+    sourceName: "월남스키 26/27 요금",
+    sourceUrl: "https://place.map.kakao.com/12624780",
+    verificationNote: "자체 사이트가 없어 HotHyun이 수집한 업체 26/27 요금표 스크린샷(2026-12-17) 기준. 준성수기 11/27~12/17·2/22~폐장, 성수기 12/18~2/21.",
+    checkedAt: checkedAt1217,
+    hours: { short: "3~4시간", long: "5~7시간" },
+    equipment: { short: 15000, long: 20000 },
+    clothing: flat(15000),
+    helmet: flat(5000),
+    goggles: flat(5000),
+    protective: flat(5000),
+    lift: seasonalLifts("2026-11-27", commonOff, commonPeak, "월남스키 예약 고객에게 제공하는 리프트 제휴가."),
+    memo: "일반의류 기준. 고급의류 20,000원, 최고급의류 30,000원. 바이저 헬멧 15,000원. 장갑·모자는 대여 품목이 아니다. 당일 패키지 상품은 예약 필수(예약금 30,000원)."
+  },
+  {
+    shopId: "high1-wolnam",
+    sourceName: "월남스키 26/27 요금",
+    sourceUrl: "https://place.map.kakao.com/12624780",
+    verificationNote: "업체 요금표 스크린샷 기준(2026-12-17 확인).",
+    checkedAt: checkedAt1217,
+    slots: fullDaySlots,
+    hours: fullDayHours,
+    equipment: { short: 25000 },
+    clothing: { short: 15000 },
+    helmet: { short: 5000 },
+    goggles: { short: 5000 },
+    protective: { short: 5000 },
+    memo: "일반의류 기준."
+  },
+  {
+    shopId: "high1-myski",
+    sourceName: "마이스키 전체 대여 요금표",
+    sourceUrl: "https://high1myski.com/",
+    verificationNote: "업체 '마이스키 전체 대여 요금표'와 '마이스키 하이원 리프트 요금표' 기준(2026-12-17 확인). 성수기 12/18~2/21, 준성수기 11/27~12/17·2/22~폐장. 소인권 폐지.",
+    checkedAt: checkedAt1217,
+    hours: { short: "3~4시간", long: "5~7시간" },
+    equipment: { short: 15000, long: 20000 },
+    clothing: flat(15000),
+    goggles: flat(5000),
+    protective: flat(5000),
+    lift: seasonalLifts("2026-11-27", commonOff, commonPeak, "마이스키 리프트 제휴가(성수기 35%·준성수기 주중 50%·주말 40% 할인)."),
+    memo: "의류는 고급 15,000원 기준. 프리미엄의류 25,000원, 스페셜의류 40,000원. 프리미엄장비(스키·숏스키·인라인) 3~4시간 20,000원·7시간 30,000원·종일 40,000원, 최상급장비(회전스키·해머데크·알파인보드) 30,000·40,000·50,000원. 바이저 헬멧 15,000원(일반 헬멧 가격 미표기), 고글 대여 5,000원."
+  },
+  {
+    shopId: "high1-myski",
+    sourceName: "마이스키 전체 대여 요금표",
+    sourceUrl: "https://high1myski.com/",
+    verificationNote: "업체 대여 요금표 기준(2026-12-17 확인).",
+    checkedAt: checkedAt1217,
+    slots: fullDaySlots,
+    hours: fullDayHours,
+    equipment: { short: 25000 },
+    clothing: { short: 15000 },
+    goggles: { short: 5000 },
+    protective: { short: 5000 },
+    memo: "고급의류 기준. 프리미엄장비 종일 40,000원, 최상급장비 종일 50,000원."
+  },
+  {
+    shopId: "high1-kk-1221061846",
+    sourceName: "스타스키샵 이용 요금 안내",
+    sourceUrl: "https://place.map.kakao.com/1221061846",
+    verificationNote: "자체 사이트가 없어 HotHyun이 수집한 업체 이용 요금 안내 스크린샷(2026-12-17) 기준. 성수기 12/19~2/21. 준성수기 시작일은 표에 없어 다른 샵과 같은 11/27로 적었다.",
+    checkedAt: checkedAt1217,
+    hours: shortLongHours,
+    equipment: { short: 15000, long: 20000 },
+    clothing: flat(20000),
+    helmet: flat(5000),
+    goggles: flat(5000),
+    protective: flat(5000),
+    lift: seasonalLiftsRange(
+      "2026-11-27", "2026-12-18", "2026-12-19", "2027-02-21", "2027-02-22",
+      commonOff, commonPeak,
+      "스타스키샵 리프트 제휴가. 성수기는 12/19부터다."
+    ),
+    memo: "의류는 상의 10,000원+하의 10,000원(시간 구분 없음). 해머데크·인라인스키·슬레드독 3~4시간 30,000원·5~7시간 35,000원·13시간 40,000원. 바이저 헬멧 15,000원. 종일은 13시간권."
+  },
+  {
+    shopId: "high1-kk-1221061846",
+    sourceName: "스타스키샵 이용 요금 안내",
+    sourceUrl: "https://place.map.kakao.com/1221061846",
+    verificationNote: "업체 이용 요금 안내 스크린샷 기준(2026-12-17 확인).",
+    checkedAt: checkedAt1217,
+    slots: fullDaySlots,
+    hours: fullDayHours,
+    equipment: { short: 25000 },
+    clothing: { short: 20000 },
+    helmet: { short: 5000 },
+    goggles: { short: 5000 },
+    protective: { short: 5000 },
+    memo: "의류는 상의+하의 20,000원. 종일은 13시간권."
+  },
+  {
+    shopId: "high1-sereno",
+    sourceName: "쎄레노 스키샵 장비·리프트 요금",
+    sourceUrl: "https://place.map.kakao.com/336790624",
+    verificationNote: "자체 사이트가 없어 HotHyun이 수집한 업체 요금표 스크린샷(2026-12-17) 기준. 준성수기 11/27~12/17·2/22~폐장, 성수기 12/18~2/21. 리프트 7시간 정상가는 86,000원으로 적혀 있어 공식 88,000원과 다르다.",
+    checkedAt: checkedAt1217,
+    hours: { short: "3~4시간", long: "5~7시간" },
+    equipment: { short: 15000, long: 20000 },
+    clothing: flat(15000),
+    lift: seasonalLifts("2026-11-27", commonOff, commonPeak, "쎄레노 리프트 제휴가. 사이트가 7시간 정상가를 86,000원으로 적어(공식 88,000원) 7시간 값에 차이가 있을 수 있다."),
+    memo: "일반의류 하루 기준. 고급의류 20,000원, 최고급의류 30,000원. 보호장구 가격은 요금표에 없어 반영하지 않았다."
+  },
+  {
+    shopId: "high1-sereno",
+    sourceName: "쎄레노 스키샵 장비·리프트 요금",
+    sourceUrl: "https://place.map.kakao.com/336790624",
+    verificationNote: "업체 요금표 스크린샷 기준(2026-12-17 확인).",
+    checkedAt: checkedAt1217,
+    slots: fullDaySlots,
+    hours: fullDayHours,
+    equipment: { short: 25000 },
+    clothing: { short: 15000 },
+    memo: "일반의류 하루 기준."
+  },
+  {
+    shopId: "high1-kk-1240262483",
+    sourceName: "베스트스키 리프트·장비·의류 요금",
+    sourceUrl: "https://place.map.kakao.com/1240262483",
+    verificationNote: "자체 사이트가 없어 HotHyun이 수집한 업체 요금표 스크린샷(2026-12-17) 기준. 성수기 12/20~2/22, 준성수기 11/27~12/17·2/22~폐장 — 샵 표가 성수기 종료일과 준성수기 시작일을 모두 2/22로 적어 2/22는 성수기가로 적용했다.",
+    checkedAt: checkedAt1217,
+    hours: shortLongHours,
+    equipment: { short: 15000, long: 20000 },
+    clothing: flat(15000),
+    helmet: flat(5000),
+    goggles: flat(5000),
+    protective: flat(5000),
+    lift: seasonalLiftsRange(
+      "2026-11-27", "2026-12-19", "2026-12-20", "2027-02-22", "2027-02-23",
+      commonOff, commonPeak,
+      "베스트스키 리프트 제휴가. 성수기는 12/20~2/22다."
+    ),
+    memo: "일반의류 종일 기준. 고급의류 20,000원, 신상·프리미엄의류 30,000원. 고급장비(숏스키·인라인) 3~4시간 20,000원·7시간 30,000원·종일 40,000원. 바이저 헬멧 15,000원."
+  },
+  {
+    shopId: "high1-kk-1240262483",
+    sourceName: "베스트스키 리프트·장비·의류 요금",
+    sourceUrl: "https://place.map.kakao.com/1240262483",
+    verificationNote: "업체 요금표 스크린샷 기준(2026-12-17 확인).",
+    checkedAt: checkedAt1217,
+    slots: fullDaySlots,
+    hours: fullDayHours,
+    equipment: { short: 25000 },
+    clothing: { short: 15000 },
+    helmet: { short: 5000 },
+    goggles: { short: 5000 },
+    protective: { short: 5000 },
+    memo: "일반의류 종일 기준. 고급장비 종일 40,000원."
+  },
+  {
+    shopId: "high1-winter-world",
+    sourceName: "겨울세상 장비·리프트 요금",
+    sourceUrl: "http://www.겨울세상.com/",
+    verificationNote: "업체 요금소개 페이지 스크린샷(2026-12-17) 기준. 성수기 12/18~2/21, 준성수기 11/27~12/17·2/22~폐장. 요금표에 의류·보호장구 가격이 없어 넣지 않았다.",
+    checkedAt: checkedAt1217,
+    hours: { short: "3~4시간", long: "5~7시간" },
+    equipment: { short: 15000, long: 20000 },
+    lift: seasonalLifts("2026-11-27", commonOff, commonPeak, "겨울세상 예약 고객에게 제공하는 리프트 제휴가."),
+    memo: "샵 요금표의 '하이원 요금' 장비 열(대인 26,000/소인 20,000원 등)은 공식가(28,000/38,000/54,000원, 소인 구분 없음)와 달라 공식가로 쓰지 않았다. Step-on 3~4시간 30,000원·5~7시간 40,000원·종일 50,000원. 의류·보호장구 가격은 요금표에 없어 반영하지 않았다."
+  },
+  {
+    shopId: "high1-winter-world",
+    sourceName: "겨울세상 장비·리프트 요금",
+    sourceUrl: "http://www.겨울세상.com/",
+    verificationNote: "업체 요금소개 페이지 스크린샷 기준(2026-12-17 확인).",
+    checkedAt: checkedAt1217,
+    slots: fullDaySlots,
+    hours: fullDayHours,
+    equipment: { short: 25000 },
+    memo: "Step-on 종일 50,000원."
+  },
+  {
+    shopId: "high1-noonnara",
+    sourceName: "눈의나라 리프트·장비·의류 요금",
+    sourceUrl: "https://www.noonnara.com/",
+    verificationNote: "업체 요금 이미지(2026-12-17 수집) 기준. 성수기 12/18~2/21, 준성수기 11/27~12/17·2/22~폐장. 대인·소인 동일가. 장갑·바라클라바·넥워머·양말·레깅스는 구매용품이라 넣지 않았다.",
+    checkedAt: checkedAt1217,
+    hours: shortLongHours,
+    equipment: { short: 15000, long: 20000 },
+    clothing: flat(20000),
+    helmet: flat(5000),
+    goggles: flat(5000),
+    protective: flat(5000),
+    lift: seasonalLifts("2026-11-27", commonOff, commonPeak, "눈의나라 리프트 제휴가."),
+    memo: "의류는 성인 고급복 20,000원 기준(1일). 아동복 15,000원, (이월)최고급복 25,000원, (신상)최고급복 30,000원. 고급장비 3~4시간 19,000원·7시간 28,000원·종일 37,000원, 인라인 일반 20,000·30,000·40,000원·고급 28,000·38,000·48,000원, 숏스키 고급 19,000·28,000·37,000원, 해머 30,000·40,000·50,000원. 보호대는 세트 5,000원·낱개 3,000원. 바이저 헬멧 15,000원."
+  },
+  {
+    shopId: "high1-noonnara",
+    sourceName: "눈의나라 리프트·장비·의류 요금",
+    sourceUrl: "https://www.noonnara.com/",
+    verificationNote: "업체 요금 이미지 기준(2026-12-17 확인).",
+    checkedAt: checkedAt1217,
+    slots: fullDaySlots,
+    hours: fullDayHours,
+    equipment: { short: 25000 },
+    clothing: { short: 20000 },
+    helmet: { short: 5000 },
+    goggles: { short: 5000 },
+    protective: { short: 5000 },
+    memo: "성인 고급복 20,000원 기준. 고급장비 종일 37,000원."
+  },
+  {
+    shopId: "high1-seolleim",
+    sourceName: "설래임 리프트·장비·의류 요금",
+    sourceUrl: "http://www.xn--hj2b14p69e.kr/",
+    verificationNote: "업체 요금안내 페이지 스크린샷(2026-12-17) 기준. 성수기 12/18~2/21, 준성수기 개장일(11/24)~12/17·2/22~폐장. 리프트 7시간 정상가는 86,000원으로 적혀 있어 공식 88,000원과 다르다. 모든 할인 요금은 현금가 기준. 사이트는 http만 열리고 https는 응답이 없다(2026-12-17 확인).",
+    checkedAt: checkedAt1217,
+    hours: shortLongHours,
+    equipment: { short: 15000, long: 20000 },
+    clothing: flat(15000),
+    helmet: flat(5000),
+    protective: flat(5000),
+    lift: seasonalLifts(
+      "2026-11-24",
+      commonOff, commonPeak,
+      "설래임 리프트 제휴가. 사이트가 7시간 정상가를 86,000원으로 적어(공식 88,000원) 7시간 값에 차이가 있을 수 있다."
+    ),
+    memo: "일반의류 당일 기준. 고급의류 20,000원, 최고급의류 30,000원. 고급장비 3~4시간 20,000원·7시간 25,000원·종일 30,000원, 인라인스키·해머보드 30,000·35,000·40,000원, 월드컵데모스키 50,000·70,000·90,000원. 모든 할인 요금은 현금가 기준, 단체할인은 별도 문의."
+  },
+  {
+    shopId: "high1-seolleim",
+    sourceName: "설래임 리프트·장비·의류 요금",
+    sourceUrl: "http://www.xn--hj2b14p69e.kr/",
+    verificationNote: "업체 요금안내 페이지 스크린샷 기준(2026-12-17 확인). 사이트는 http만 열린다.",
+    checkedAt: checkedAt1217,
+    slots: fullDaySlots,
+    hours: fullDayHours,
+    equipment: { short: 25000 },
+    clothing: { short: 15000 },
+    helmet: { short: 5000 },
+    protective: { short: 5000 },
+    memo: "일반의류 당일 기준. 고급장비 종일 30,000원."
   }
 ];
 
@@ -334,6 +618,7 @@ export const high1ShopRentalRules2627: RentalPriceRule[] = buildShopRentalRules(
 
 const verified = verifiedShop(checkedAt);
 const verified1213 = verifiedShop("2026-12-13");
+const verified1217 = verifiedShop("2026-12-17");
 
 export const high1ShopUpdates2627: Record<string, ShopUpdate> = {
   "high1-official-rental": verified("공식 26/27 스키·보드 대여 요금 확인(2026-11-26). 4시간 28,000원·7시간 38,000원·종일 54,000원, 헬멧 무료. 의류 렌탈 가격은 공식 페이지에 없어요.", {
@@ -362,5 +647,32 @@ export const high1ShopUpdates2627: Record<string, ShopUpdate> = {
   }),
   "high1-gamja": verified1213("26/27 장비·의류·보호구와 시즌별 리프트 할인 가격 확인. 홈 팝업의 리프트 50% 할인 문구와 리프트 탭 기간이 달라 할인 시작일은 확인이 필요하다. 픽업 여부는 업체 페이지에서 확인되지 않았다.", {
     url: "https://high1top.com/", sourceUrl: "https://high1top.com/15", address: "강원특별자치도 정선군 고한읍 고한로 36", phone: "010-4047-2176 / 033-591-1588", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"]
+  }),
+  "high1-donggang-explorer": verified1217("26/27 장비·의류·보호구와 시즌별 리프트 할인 가격 확인. 레포투유와 같은 동강 계열 제휴가(1544-3414 공유)지만 대표·주소·현장 전화가 다른 별도 매장이다.", {
+    sourceUrl: "https://www.hioneski.co.kr/", phone: "033-592-7200 / 1544-3414 / 010-9265-8272", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"]
+  }),
+  "high1-wolnam": verified1217("26/27 장비·의류·보호구와 시즌별 리프트 할인 가격 확인. 자체 사이트가 없어 요금표 스크린샷으로 확인했다.", {
+    sourceUrl: "https://place.map.kakao.com/12624780", phone: "010-3862-9665 / 010-6370-9665", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"]
+  }),
+  "high1-myski": verified1217("26/27 장비·의류·보호구와 시즌별 리프트 할인 가격 확인. 25/26 값은 이번 확인으로 대체됐다.", {
+    url: "https://high1myski.com/", sourceUrl: "https://high1myski.com/", phone: "033-591-0175", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"]
+  }),
+  "high1-kk-1221061846": verified1217("26/27 장비·의류·보호구와 시즌별 리프트 할인 가격 확인. 성수기는 12/19부터다. 카카오 등록 전화(033-590-1111)와 요금표 고객센터(033-591-8844)가 달라 요금표 번호를 썼다.", {
+    sourceUrl: "https://place.map.kakao.com/1221061846", phone: "070-8885-8844 / 033-591-8844 / 010-5556-8844", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"]
+  }),
+  "high1-sereno": verified1217("26/27 장비·의류와 시즌별 리프트 할인 가격 확인. 보호장구 가격은 요금표에 없어 반영하지 않았다.", {
+    sourceUrl: "https://place.map.kakao.com/336790624", phone: "010-5716-1369 / 010-5691-1369", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"]
+  }),
+  "high1-kk-1240262483": verified1217("26/27 장비·의류·보호구와 시즌별 리프트 할인 가격 확인. 성수기는 12/20~2/22다.", {
+    name: "베스트스키샵", sourceUrl: "https://place.map.kakao.com/1240262483", phone: "033-592-8874", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"]
+  }),
+  "high1-winter-world": verified1217("26/27 장비와 시즌별 리프트 할인 가격 확인. 요금표에 의류·보호장구 가격이 없어 반영하지 않았다.", {
+    url: "http://www.겨울세상.com/", sourceUrl: "http://www.겨울세상.com/", phone: "033-591-7794 / 010-2371-7464", clothingRentalAvailable: false, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "리프트할인"]
+  }),
+  "high1-noonnara": verified1217("26/27 장비·의류·보호구와 시즌별 리프트 할인 가격 확인.", {
+    url: "https://www.noonnara.com/", sourceUrl: "https://www.noonnara.com/", phone: "033-591-1221 / 010-4926-7100", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"]
+  }),
+  "high1-seolleim": verified1217("26/27 장비·의류·보호구와 시즌별 리프트 할인 가격 확인. 주소는 HotHyun 확인(2026-12-17) 및 네이버 장소 기준 고한리 120-4이다. 도로명 주소 고한로 47 경빌딩 1층과 같은 건물이다. 좌표는 네이버 장소(12442892) 기준 37.2071625, 128.844448이다.", {
+    url: "http://www.xn--hj2b14p69e.kr/", sourceUrl: "http://www.xn--hj2b14p69e.kr/", phone: "033-591-4609", address: "강원특별자치도 정선군 고한읍 고한리 120-4", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"]
   })
 };

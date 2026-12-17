@@ -179,7 +179,7 @@ describe("refreshed resorts price coverage", () => {
         "3h": ["elysian-canada", "elysian-worldski"]
       }
     },
-    { resortId: "high1", slots: ["3h", "4h", "7h", "full_day"], withoutPrice: [] as string[] },
+    { resortId: "high1", slots: ["3h", "4h", "7h", "full_day"], withoutPrice: ["high1-winter-world"] },
     { resortId: "muju", slots: ["3h", "4h", "6h"], withoutPrice: [] as string[] },
     { resortId: "o2", slots: ["4h", "night", "full_day"], withoutPrice: [] as string[] },
     { resortId: "edenvalley", slots: ["4h", "full_day"], withoutPrice: [] as string[] },

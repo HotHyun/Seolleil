@@ -142,9 +142,44 @@ export function shopPriceBasis(line: Pick<ShopPriceLine, "label">): string {
   return line.label.replace(/^(스키 장비 렌탈|의류 세트 렌탈)\s*/, "") || "시간 미표기";
 }
 
+/** 렌탈샵 리프트권 비교 기준. 리프트권을 파는 샵이 모두 다루는 시간권이다. */
+export const shopLiftSlot = "4h" as const;
+
+export type ShopLiftPrice = {
+  /** 기간마다 요금이 다르면 min과 max가 다르다. */
+  weekday?: { min: number; max: number };
+  weekend?: { min: number; max: number };
+  /** "렌탈 예약 시"처럼 할인가를 받는 조건 */
+  condition?: string;
+};
+
+/** 샵이 파는 4시간 리프트권의 26/27 확정 할인가. */
+export function getShopLiftPrice(shopId: string): ShopLiftPrice | undefined {
+  const rules = rentalPriceRules.filter((rule) => rule.rentalShopId === shopId && rule.itemType === "lift_ticket" && rule.timeSlot === shopLiftSlot && rule.representativePrice !== undefined && isConfirmedUpcomingRule(rule));
+  // 조건 없이 살 수 있는 가격이 있으면 그 가격으로 비교한다.
+  const open = rules.filter((rule) => !rule.requiresFullRental);
+  const compared = open.length ? open : rules;
+  if (!compared.length) return undefined;
+  const range = (dayType: "weekday" | "weekend") => {
+    const prices = compared.filter((rule) => rule.dayType === dayType).map((rule) => rule.representativePrice!);
+    return prices.length ? { min: Math.min(...prices), max: Math.max(...prices) } : undefined;
+  };
+  return { weekday: range("weekday"), weekend: range("weekend"), condition: compared[0].label.match(/\(([^()]* 시)\)/)?.[1] };
+}
+
+/** 리프트권 최저가. 기간별 요금이 섞이면 같은 조건의 비교가 아니므로 강조하지 않는다. */
+export function lowestLiftPriceToHighlight(rows: RentalGuideRow[], day: "weekday" | "weekend"): number | undefined {
+  const ranges = rows.flatMap((row) => row.lift?.[day] ?? []);
+  return ranges.some((range) => range.min !== range.max) ? undefined : lowestUnlessCommon(ranges.map((range) => range.min));
+}
+
 /** 강조할 최저가. 절반 넘는 샵이 같은 값이면 구분이 되지 않으므로 강조하지 않는다. */
 export function lowestPriceToHighlight(rows: RentalGuideRow[], kind: ShopPriceLineKind): number | undefined {
   const prices = rows.flatMap((row) => row.prices.filter((line) => line.kind === kind).map((line) => line.price));
+  return lowestUnlessCommon(prices);
+}
+
+function lowestUnlessCommon(prices: number[]): number | undefined {
   if (prices.length < 2) return undefined;
   const min = Math.min(...prices);
   return prices.filter((price) => price === min).length * 2 <= prices.length ? min : undefined;
@@ -177,6 +212,7 @@ export type RentalGuideRow = {
   seasonLabel?: string;
   /** 26/27 확정 가격 내역. 비어 있으면 가이드 목록에서 제외된다. */
   prices: ShopPriceLine[];
+  lift?: ShopLiftPrice;
   distanceMinutes?: number;
   recommendationTags?: string[];
   needsRecheck: boolean;
@@ -233,6 +269,7 @@ export function getRentalGuideRows(resortId: string): RentalGuideRow[] {
         season: price?.season,
         seasonLabel: price?.seasonLabel,
         prices,
+        lift: getShopLiftPrice(shop.id),
         distanceMinutes: shop.distanceMinutes,
         recommendationTags: shop.recommendationTags,
         needsRecheck: shop.dataStatus === "historical_needs_recheck" || isRentalShopOnHold(shop),

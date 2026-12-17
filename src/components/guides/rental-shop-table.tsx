@@ -2,7 +2,8 @@ import { ChevronDown, ExternalLink } from "lucide-react";
 import { AnalyticsLink } from "@/components/analytics-link";
 import { ConfidenceBadge, confidenceOrder } from "@/components/confidence-badge";
 import { ListPrice } from "@/components/list-price";
-import { getRentalGuideRows, lowestPriceToHighlight, shopPriceBasis, type RentalGuideRow, type ShopPriceLine, type ShopPriceLineKind } from "@/lib/guides";
+import { getRentalGuideRows, lowestLiftPriceToHighlight, lowestPriceToHighlight, shopLiftSlot, shopPriceBasis, type RentalGuideRow, type ShopPriceLine, type ShopPriceLineKind } from "@/lib/guides";
+import { getLiftGuideForBoard, getLiftPriceBoard, slotLabelFor } from "@/lib/lift-price-board";
 import { cn, formatCurrency } from "@/lib/utils";
 
 const shortKindLabels: Record<ShopPriceLineKind, string> = { equipment: "장비", clothing: "의류", package: "장비+의류", lift_package: "리프트 포함" };
@@ -23,8 +24,33 @@ function PriceLine({ line, lowest, showKind = false }: { line: ShopPriceLine; lo
   );
 }
 
+const liftDays = [["weekday", "주중"], ["weekend", "주말"]] as const;
+
+type LowestLift = Record<"weekday" | "weekend", number | undefined>;
+
+function LiftPrice({ row, lowest }: { row: RentalGuideRow; lowest: LowestLift }) {
+  if (!row.lift) return <span className="text-xs leading-5 text-muted-foreground">{row.liftTickets ? "판매 · 할인가 미확인" : "-"}</span>;
+  return (
+    <span className="block">
+      {liftDays.map(([day, label]) => {
+        const range = row.lift?.[day];
+        if (!range) return null;
+        const isLowest = lowest[day] === range.min;
+        return (
+          <span key={day} className="block whitespace-nowrap">
+            <span className="mr-1.5 text-xs text-muted-foreground">{label}</span>
+            <span className={cn("font-semibold tabular-nums", isLowest && "text-primary")}>{formatCurrency(range.min)}{range.max > range.min ? `~${range.max.toLocaleString("ko-KR")}` : ""}</span>
+            {isLowest ? <span className="ml-1.5 text-xs font-semibold text-primary">최저</span> : null}
+          </span>
+        );
+      })}
+      {row.lift.condition ? <span className="block text-xs leading-5 text-muted-foreground">{row.lift.condition}</span> : null}
+    </span>
+  );
+}
+
 function ShopFlags({ row }: { row: RentalGuideRow }) {
-  const services = [row.pickup ? "픽업" : undefined, row.liftTickets ? "리프트권 판매" : undefined].filter(Boolean);
+  const services = [row.pickup ? "픽업" : undefined, row.liftTickets && !row.lift ? "리프트권 판매" : undefined].filter(Boolean);
   return <span className="text-xs leading-5 text-muted-foreground">{services.length ? services.join(" · ") : "-"}</span>;
 }
 
@@ -57,6 +83,13 @@ export function RentalShopTable({ resortId }: { resortId: string }) {
   const rows = getRentalGuideRows(resortId);
   const lowest: Lowest = Object.fromEntries(highlightKinds.map((kind) => [kind, lowestPriceToHighlight(rows, kind)]));
   const hasPackage = rows.some((row) => row.prices.some((line) => line.kind === "package" || line.kind === "lift_package"));
+  const hasLift = rows.some((row) => row.lift);
+  const lowestLift: LowestLift = { weekday: lowestLiftPriceToHighlight(rows, "weekday"), weekend: lowestLiftPriceToHighlight(rows, "weekend") };
+  const liftVaries = rows.some((row) => liftDays.some(([day]) => row.lift?.[day] && row.lift[day].min !== row.lift[day].max));
+  const board = getLiftPriceBoard(resortId);
+  const liftLabel = `리프트권 ${board ? slotLabelFor(getLiftGuideForBoard(resortId, board), shopLiftSlot) : "4시간권"}`;
+  const listCells = board?.rows.find((row) => row.slot === shopLiftSlot)?.cells;
+  const listPrices = ([["all", ""], ["weekday", "주중 "], ["weekend", "주말 "]] as const).flatMap(([day, label]) => listCells?.[day] ? [`${label}${formatCurrency(listCells[day].price)}`] : []);
   const bases = new Set(rows.flatMap((row) => row.prices.filter((line) => line.kind === "equipment").map(shopPriceBasis)));
   const confidences = confidenceOrder.filter((level) => rows.some((row) => row.confidence === level));
   const linesOf = (row: RentalGuideRow, kinds: ShopPriceLineKind[]) => row.prices.filter((line) => kinds.includes(line.kind));
@@ -68,6 +101,7 @@ export function RentalShopTable({ resortId }: { resortId: string }) {
         {confidences.map((level) => <ConfidenceBadge key={level} confidence={level} />)}
       </div>
       <p className="mb-3 text-sm leading-6 text-muted-foreground">{bases.size > 1 ? "샵마다 대여 시간과 요일 기준이 달라요. 가격 아래 적힌 기준을 함께 비교하세요. " : ""}26/27 가격이 아직 확인되지 않은 샵은 제외했어요.</p>
+      {hasLift ? <p className="mb-3 text-sm leading-6 text-muted-foreground"><strong className="font-semibold text-foreground">{liftLabel}</strong>은 샵에서 파는 1인 할인가예요.{listPrices.length ? ` 정상가는 ${listPrices.join(" · ")}이에요.` : ""}{liftVaries ? " 이용 시기에 따라 요금이 다르면 범위로 적었어요." : ""}</p> : null}
 
       <div className="hidden overflow-x-auto rounded-xl border bg-card md:block">
         <table className="w-full text-sm">
@@ -78,6 +112,7 @@ export function RentalShopTable({ resortId }: { resortId: string }) {
               <th scope="col" className="px-4 py-2.5 font-medium">장비</th>
               <th scope="col" className="px-4 py-2.5 font-medium">의류</th>
               {hasPackage ? <th scope="col" className="px-4 py-2.5 font-medium">패키지</th> : null}
+              {hasLift ? <th scope="col" className="px-4 py-2.5 font-medium">{liftLabel}</th> : null}
               <th scope="col" className="px-4 py-2.5 font-medium">부가 서비스</th>
               <th scope="col" className="px-4 py-2.5 font-medium">링크</th>
             </tr>
@@ -97,6 +132,7 @@ export function RentalShopTable({ resortId }: { resortId: string }) {
                     </td>
                   );
                 })}
+                {hasLift ? <td className="px-4 py-3"><LiftPrice row={row} lowest={lowestLift} /></td> : null}
                 <td className="px-4 py-3"><ShopFlags row={row} /></td>
                 <td className="px-4 py-1.5"><ShopLinks row={row} resortId={resortId} /></td>
               </tr>
@@ -116,6 +152,7 @@ export function RentalShopTable({ resortId }: { resortId: string }) {
                 </span>
                 <span className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                   {row.prices.map((line) => <PriceLine key={line.kind} line={line} lowest={lowest} showKind />)}
+                  {row.lift ? <span className="block"><span className="block text-xs text-muted-foreground">{liftLabel}</span><LiftPrice row={row} lowest={lowestLift} /></span> : null}
                 </span>
               </summary>
               <div className="px-4 pb-3">

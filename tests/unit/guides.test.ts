@@ -44,7 +44,7 @@ describe("guides", () => {
   it("lists only shops with confirmed 26/27 prices, with a per-item price breakdown", () => {
     const expectedCounts: Record<string, number> = {
       konjiam: 12, jisan: 6, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
-      high1: 9, wellihilli: 5, oakvalley: 3, alpensia: 3, o2: 2, muju: 5, edenvalley: 4
+      high1: 18, wellihilli: 5, oakvalley: 3, alpensia: 3, o2: 2, muju: 5, edenvalley: 4
     };
     let total = 0;
     for (const resort of resorts) {
@@ -64,7 +64,7 @@ describe("guides", () => {
         }
       }
     }
-    expect(total).toBe(81);
+    expect(total).toBe(90);
   });
 
   it("uses full-set prices for equipment starting prices, not single items", () => {
@@ -87,9 +87,9 @@ describe("guides", () => {
     expect(resortHasPriceLineKind("high1", ["lift_package"])).toBe(true);
     expect(resortHasPriceLineKind("konjiam", ["package"])).toBe(true);
     expect(resortHasPriceLineKind("konjiam", ["lift_package"])).toBe(false);
-    // FAQ 의류 개수는 가격 행 기준이다: 용평 9곳, 하이원 8곳(공식 렌탈은 의류 확정가 없음).
+    // FAQ 의류 개수는 가격 행 기준이다: 용평 9곳, 하이원 16곳(공식 렌탈은 의류 확정가 없음).
     expect(countShopsWithPriceLineKind("yongpyong", "clothing")).toBe(9);
-    expect(countShopsWithPriceLineKind("high1", "clothing")).toBe(8);
+    expect(countShopsWithPriceLineKind("high1", "clothing")).toBe(16);
     expect(getShopPriceLines("yongpyong-ski-zone").map((line) => line.kind)).toEqual(["equipment", "clothing"]);
     // 용평 뽀드득: 발견 당시 의류 플래그가 false였지만 26/27 의류 확정가가
     // 있어 플래그를 정정했다. 플래그와 가격 행이 일치한다.

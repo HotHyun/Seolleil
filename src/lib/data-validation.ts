@@ -545,7 +545,13 @@ export function validateStaticData(): ValidationIssue[] {
       id: shop.id,
       message: "Kakao Place ID requires a Kakao map URL"
     });
-    pushIf(issues, !hasLatitude || !shop.kakaoPlaceId, {
+    pushIf(issues, Boolean(shop.naverPlaceId) && !isUrl(shop.mapLinks?.naver), {
+      scope: "rental_shop",
+      severity: "error",
+      id: shop.id,
+      message: "Naver Place ID requires a Naver map URL"
+    });
+    pushIf(issues, !hasLatitude || (!shop.kakaoPlaceId && !shop.naverPlaceId), {
       scope: "rental_shop",
       severity: "warning",
       id: shop.id,

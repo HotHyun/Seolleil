@@ -12,8 +12,8 @@ describe("static data validation", () => {
   it("separates verified High1 data from listing-only candidates", () => {
     const shops = getRentalShopsForResort("high1");
     expect(shops.some((shop) => shop.id === "high1-myski" && shop.pickupAvailable)).toBe(true);
-    // 공식 렌탈이 26/27 확인으로 넘어가 25/26 확인 업체는 2곳만 남았다.
-    expect(shops.filter((shop) => shop.dataStatus === "verified_25_26").length).toBe(2);
+    // 마이스키가 26/27 확인으로 넘어가 25/26 확인 업체는 포시즌 1곳만 남았다.
+    expect(shops.filter((shop) => shop.dataStatus === "verified_25_26").length).toBe(1);
     expect(rentalPriceRules.some((rule) => rule.id === "high1-myski-lift-peak-7h" && rule.representativePrice === 53000)).toBe(true);
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "high1-repo4u" && rule.season === "2026-2027")).toBe(true);
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "high1-four-season" && rule.representativePrice === 12000)).toBe(true);
@@ -221,11 +221,11 @@ describe("static data validation", () => {
 
   it("keeps the High1 external shop 26/27 rules by season and slot", () => {
     const shops = getRentalShopsForResort("high1");
-    const verifiedIds = ["high1-ski-no1", "high1-kk-8619810", "high1-seven-ski", "high1-high-and-high", "high1-kk-1274154187", "high1-repo4u"];
+    const verifiedIds = ["high1-ski-no1", "high1-kk-8619810", "high1-seven-ski", "high1-high-and-high", "high1-kk-1274154187", "high1-repo4u", "high1-donggang-explorer", "high1-wolnam", "high1-myski", "high1-kk-1221061846", "high1-sereno", "high1-kk-1240262483", "high1-winter-world", "high1-noonnara", "high1-seolleim"];
     expect(verifiedIds.every((id) => shops.some((shop) => shop.id === id && shop.dataStatus === "verified_26_27"))).toBe(true);
     // 사이트를 확인하지 못한 업체와 25/26 값만 있는 업체는 그대로 둔다.
-    expect(shops.some((shop) => shop.id === "high1-myski" && shop.dataStatus === "verified_25_26")).toBe(true);
-    expect(shops.some((shop) => shop.id === "high1-kk-1240262483" && shop.dataStatus === "listed_25_26")).toBe(true);
+    expect(shops.some((shop) => shop.id === "high1-myski" && shop.dataStatus === "verified_26_27")).toBe(true);
+    expect(shops.some((shop) => shop.id === "high1-kk-1240262483" && shop.dataStatus === "verified_26_27")).toBe(true);
     const rule = (id: string) => rentalPriceRules.find((item) => item.id === id);
     expect(rule("high1-kk-8619810-equipment-ski-3h-26-27")).toMatchObject({ representativePrice: 15000 });
     expect(rule("high1-kk-8619810-equipment-ski-7h-26-27")).toMatchObject({ representativePrice: 20000 });
@@ -233,7 +233,22 @@ describe("static data validation", () => {
     expect(rule("high1-kk-8619810-lift-3h-weekday-off1-26-27")).toMatchObject({ representativePrice: 33000, validFrom: "2026-11-27", validTo: "2026-12-17" });
     expect(rule("high1-kk-8619810-lift-3h-weekend-off1-26-27")).toMatchObject({ representativePrice: 40000 });
     expect(rule("high1-kk-8619810-lift-full_day-weekend-peak-26-27")).toMatchObject({ representativePrice: 72000, validFrom: "2026-12-18", validTo: "2027-02-21" });
+    // 2026-12-17 추가 확인분: 동강탐험대는 레포투유와 같은 제휴가지만 7시간 준성수기(43,000/52,000원)가 일반 공통가와 다르다.
+    expect(rule("high1-donggang-explorer-lift-7h-weekday-off1-26-27")).toMatchObject({ representativePrice: 43000, validFrom: "2026-11-24", validTo: "2026-12-17" });
+    expect(rule("high1-donggang-explorer-lift-7h-weekend-off1-26-27")).toMatchObject({ representativePrice: 52000 });
+    // 스타스키샵 성수기는 12/19부터, 베스트스키샵 성수기는 12/20~2/22다.
+    expect(rule("high1-kk-1221061846-lift-3h-weekday-peak-26-27")).toMatchObject({ representativePrice: 43000, validFrom: "2026-12-19", validTo: "2027-02-21" });
+    expect(rule("high1-kk-1240262483-lift-3h-weekday-peak-26-27")).toMatchObject({ representativePrice: 43000, validFrom: "2026-12-20", validTo: "2027-02-22" });
+    expect(rule("high1-myski-equipment-ski-3h-26-27")).toMatchObject({ representativePrice: 15000 });
     expect(rule("high1-kk-8619810-lift-7h-weekday-off2-26-27")).toMatchObject({ representativePrice: 44000, validFrom: "2027-02-22" });
+    // 설래임 위치는 카카오 장소가 없어 네이버 장소(12442892) 기준으로 넣었다.
+    expect(shops.find((shop) => shop.id === "high1-seolleim")).toMatchObject({
+      latitude: 37.2071625,
+      longitude: 128.844448,
+      naverPlaceId: "12442892",
+      address: "강원특별자치도 정선군 고한읍 고한리 120-4",
+    });
+    expect(shops.find((shop) => shop.id === "high1-seolleim")?.mapLinks?.naver).toContain("place/12442892");
     expect(rule("high1-ski-no1-clothing-4h-26-27")).toMatchObject({ representativePrice: 22000 });
     expect(rule("high1-ski-no1-lift-package-4h-weekend-off1-26-27")).toMatchObject({ representativePrice: 59000, includesClothing: false });
     expect(rule("high1-ski-no1-lift-package-full_day-weekday-clothing-peak-26-27")).toMatchObject({ representativePrice: 117000, includesClothing: true });
@@ -683,11 +698,20 @@ describe("static data validation", () => {
     ])).toMatchObject({ status: "unavailable", progressPercent: 100 });
   });
 
-  it("keeps verified rental coordinates and exact Kakao place links together", () => {
+  it("keeps verified rental coordinates and exact place links together", () => {
     const located = rentalShops.filter((shop) => shop.latitude !== undefined && shop.longitude !== undefined);
     expect(located.length).toBeGreaterThanOrEqual(80);
-    expect(located.every((shop) => shop.kakaoPlaceId && ["2026-07-16", "2026-11-19", "2026-11-30", "2026-12-12", "2026-12-14"].includes(shop.locationCheckedAt ?? ""))).toBe(true);
-    expect(located.every((shop) => shop.mapLinks?.kakao === `https://place.map.kakao.com/${shop.kakaoPlaceId}`)).toBe(true);
+    const kakaoCheckedAt = ["2026-07-16", "2026-11-19", "2026-11-30", "2026-12-12", "2026-12-14"];
+    // 좌표가 있는 샵은 카카오 장소나 네이버 장소 중 하나로 확인돼야 한다. 설래임은 카카오 장소가 없어 네이버 장소(12442892)로 확인했다.
+    expect(located.every((shop) =>
+      (shop.kakaoPlaceId && kakaoCheckedAt.includes(shop.locationCheckedAt ?? "")) ||
+      (shop.naverPlaceId && shop.locationCheckedAt === "2026-12-17")
+    )).toBe(true);
+    expect(located.every((shop) =>
+      shop.kakaoPlaceId
+        ? shop.mapLinks?.kakao === `https://place.map.kakao.com/${shop.kakaoPlaceId}`
+        : shop.mapLinks?.naver === `https://map.naver.com/p/entry/place/${shop.naverPlaceId}`
+    )).toBe(true);
   });
 
   it("keeps Kakao-discovered rental shops and lodgings unique, located and listing-only", () => {

@@ -102,7 +102,7 @@ describe("pricing", () => {
   it("limits trip rental selection to shops with confirmed 26/27 prices", () => {
     const expectedGroups: Record<string, number> = {
       konjiam: 12, jisan: 6, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
-      high1: 9, wellihilli: 5, oakvalley: 3, alpensia: 3, o2: 2, muju: 5, edenvalley: 4
+      high1: 18, wellihilli: 5, oakvalley: 3, alpensia: 3, o2: 2, muju: 5, edenvalley: 4
     };
     let total = 0;
     for (const resort of resorts) {
@@ -117,7 +117,7 @@ describe("pricing", () => {
         }
       }
     }
-    expect(total).toBe(81);
+    expect(total).toBe(90);
   });
 
   it("uses date-specific lift rules before all-day fallback rules", () => {
@@ -161,7 +161,10 @@ describe("pricing", () => {
     expect(referenceRentalEstimate.items.find(item => item.key === "rental")?.representative).toBeUndefined();
     // 25/26 샵 리프트권을 고른 옛 선택은 공식 리프트권으로 계산한다.
     expect(selectedLiftEstimate.items.find(item => item.key === "lift_ticket")).toMatchObject({ representative: 176000, confidence: "confirmed" });
-    expect(liftTicketSavings(liftOption, "2027-01-16")).not.toBeNull();
+    // 마이스키에 26/27 규칙이 생겨 25/26 규칙의 폴백은 끝났다. 26/27 규칙(주말 성수기 7시간 57,000원)으로 계산한 절감액은 나온다.
+    expect(liftTicketSavings(liftOption, "2027-01-16")).toBeNull();
+    const newLiftOption = rentalPriceRules.find(rule => rule.id === "high1-myski-lift-7h-weekend-peak-26-27")!;
+    expect(liftTicketSavings(newLiftOption, "2027-01-16")).toMatchObject({ officialPrice: 88000, shopPrice: 57000, savedPerPerson: 31000 });
     expect(resolveLiftPrice("konjiam", "4h", "2027-12-16")).toBeUndefined();
   });
 

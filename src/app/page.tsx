@@ -9,6 +9,7 @@ import { seasonResearchRecords } from "@/data/season-research";
 import { rentalShops, resorts } from "@/data/resorts";
 import { costTotalLabel } from "@/lib/pricing";
 import { getRecommendations } from "@/lib/recommendation";
+import { nextSaturdayOnOrAfter, todayKst } from "@/lib/season-open";
 import { absoluteUrl, jsonLd, siteDescription } from "@/lib/seo";
 import { formatCurrency, formatMinutes } from "@/lib/utils";
 
@@ -22,10 +23,7 @@ const fallbackRows: SampleRow[] = [
 
 // Computed from the real recommendation engine at build time for a sample trip (2 people, same day, from Gangnam).
 function buildSample(): { rows: SampleRow[]; label: string } {
-  const date = new Date();
-  date.setDate(date.getDate() + 14);
-  while (date.getDay() !== 6) date.setDate(date.getDate() + 1);
-  const visitDate = date.toISOString().slice(0, 10);
+  const visitDate = nextSaturdayOnOrAfter(todayKst(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)));
   try {
     const recommendations = getRecommendations({
       visitDate,

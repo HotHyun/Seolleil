@@ -8,7 +8,7 @@ import { AffiliateNotice } from "@/components/affiliate-notice";
 import { LiftPriceBoard } from "@/components/lift-price-board";
 import { RentalPriceBoard } from "@/components/rental-price-board";
 import { RentalShopTable } from "@/components/guides/rental-shop-table";
-import { ShuttleRouteTable } from "@/components/guides/shuttle-route-table";
+import { ShuttleCourseList } from "@/components/guides/shuttle-course-list";
 import { NoAffiliateShuttleNotice } from "@/components/shuttle-coverage";
 import { StatusBadge } from "@/components/status-badge";
 import { TripGuideLinks } from "@/components/trip-guide-links";
@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { getResort } from "@/data/resorts";
 import {
   countShopsWithPriceLineKind,
+  countShuttleCourses,
   getGuideParams,
   dayTypeLabels,
   getGuideTopicNote,
@@ -32,6 +33,7 @@ import {
   type GuideTopic
 } from "@/lib/guides";
 import { instrumentalParticle, topicParticle } from "@/lib/korean-particles";
+import { operationStatusLabel, operationStatusTone } from "@/lib/operation-status";
 import { absoluteUrl, jsonLd, ogImagePath } from "@/lib/seo";
 import { getResortLiftGuide } from "@/data/lift-discounts";
 import { getLiftGuideForBoard, getLiftPriceBoard } from "@/lib/lift-price-board";
@@ -83,7 +85,7 @@ function guideCopy(resortName: string, topic: GuideTopic, count: number, resortI
   }
   return {
     title: `${resortName} 스키버스·셔틀 노선과 요금 | 설레일`,
-    description: `${resortName}${instrumentalParticle(resortName)} 가는 스키버스·셔틀 ${count}개 노선의 운영사, 요금, 운행 조건을 한눈에 확인하세요.`,
+    description: `${resortName}${instrumentalParticle(resortName)} 가는 스키버스·셔틀 ${count}개 노선의 정류장별 탑승 시간, 요금, 예약 방법을 한눈에 확인하세요.`,
     heading: `${resortName} 스키버스·셔틀`
   };
 }
@@ -92,7 +94,7 @@ function topicCount(resortId: string, topic: GuideTopic) {
   if (topic === "lift-prices") return getLiftGuideRows(resortId).length;
   if (topic === "rental-prices") return 1;
   if (topic === "rental-shops") return getRentalGuideRows(resortId).length;
-  return getShuttleGuideRows(resortId).length;
+  return countShuttleCourses(resortId);
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -168,7 +170,7 @@ function buildFaq(resortId: string, resortName: string, topic: GuideTopic): Faq[
     ];
   }
   return [
-    { question: `${resortName}${instrumentalParticle(resortName)} 가는 스키버스는 몇 개 노선인가요?`, answer: `설레일에는 26/27 시즌 확정 노선 ${rows.length}개가 등록되어 있습니다. 운영사와 지역에 따라 탑승 장소와 운행 조건이 다릅니다.` },
+    { question: `${resortName}${instrumentalParticle(resortName)} 가는 스키버스는 몇 개 노선인가요?`, answer: `설레일에는 26/27 시즌 확정 노선 ${countShuttleCourses(resortId)}개가 등록되어 있습니다. 같은 노선의 새벽·오전 등 시간대는 한 노선으로 세었습니다. 운영사와 지역에 따라 탑승 장소와 운행 조건이 다릅니다.` },
     { question: "셔틀 요금과 운행 시간은 어디서 확인하나요?", answer: "요금은 노선별로 표시하고 있으며, 운행 일정과 예약 마감은 운영사에 따라 바뀌므로 예약 전 운영사 안내에서 확인하세요." }
   ];
 }
@@ -213,7 +215,7 @@ export default async function GuidePage({ params }: PageProps) {
       </nav>
       <header className="mt-4 max-w-3xl">
         <div className="flex flex-wrap gap-2">
-          <StatusBadge tone={resort.operationStatus === "operating" ? "good" : "warn"}>{resort.operationStatus === "operating" ? "운영" : "운영 여부 확인 필요"}</StatusBadge>
+          <StatusBadge tone={operationStatusTone(resort.operationStatus)}>{operationStatusLabel(resort.operationStatus)}</StatusBadge>
           <StatusBadge>{resort.region}</StatusBadge>
         </div>
         <h1 className="mt-3 break-keep text-3xl font-semibold sm:text-4xl">{copy.heading}</h1>
@@ -287,7 +289,7 @@ function ShuttleSection({ resortId }: { resortId: string }) {
     );
   }
   const groups = getShuttleGuideGroups(resortId);
-  return <ShuttleRouteTable groups={groups} regions={[...new Set(groups.flatMap((group) => group.rows.flatMap((row) => row.regions)))]} />;
+  return <ShuttleCourseList groups={groups} resortId={resortId} />;
 }
 
 function ShuttleAlternatives({ resortId }: { resortId: string }) {

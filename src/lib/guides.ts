@@ -256,14 +256,32 @@ export type ShuttleGuideRow = {
   note: string;
   phone?: string;
   isReturn: boolean;
-  /** 가는 편은 첫 탑승지와 시각, 오는 편은 리조트 출발 시각 */
-  departure?: string;
+  stops: { name: string; time?: string }[];
+  /** 오는 편의 리조트 출발 시각 */
+  returnTime?: string;
+  returnInfo?: string;
   days?: string;
   period?: string;
+  bookingUrl: string;
+  bookingRequirement?: string;
 };
 
-export type ShuttleGuideGroup = Pick<ShuttleGuideRow, "id" | "operator" | "season" | "fare" | "phone" | "period"> & {
-  rows: (ShuttleGuideRow & { regions: string[] })[];
+export type ShuttleCourse = {
+  id: string;
+  /** 시간대 표현을 뺀 노선 이름. 새벽·오전 편이 한 노선으로 묶인다. */
+  name: string;
+  region: string;
+  isReturn: boolean;
+  departures: { id: string; band: string; time?: string; days?: string; note: string }[];
+  /** times는 departures와 같은 순서다. 서지 않는 편은 undefined. */
+  stops: { name: string; times: (string | undefined)[] }[];
+  returnInfo?: string;
+};
+
+export type ShuttleGuideGroup = Pick<ShuttleGuideRow, "id" | "operator" | "season" | "fare" | "phone" | "period" | "isReturn" | "bookingUrl" | "bookingRequirement"> & {
+  /** 링크가 온라인 예약 페이지인지. 아니면 운행 안내 페이지다. */
+  onlineBooking: boolean;
+  courses: ShuttleCourse[];
 };
 
 export function shuttleFareLabel(route: SkiShuttleRoute) {
@@ -286,8 +304,7 @@ export function getShuttleGuideRows(resortId: string): ShuttleGuideRow[] {
     .filter(isConfirmedShuttleRoute)
     .map((route) => {
       const isReturn = Boolean(route.directions?.includes("return") && !route.directions.includes("outbound"));
-      const firstStop = route.stops[0];
-      const returnTime = route.returnService?.departureTime;
+      const service = route.returnService;
       return {
         id: route.id,
         name: route.name,
@@ -298,37 +315,98 @@ export function getShuttleGuideRows(resortId: string): ShuttleGuideRow[] {
         note: route.operationNote,
         phone: route.operatorPhone,
         isReturn,
-        departure: isReturn ? (returnTime ? `리조트 ${returnTime}` : undefined) : firstStop ? [firstStop.name, firstStop.departureTime].filter(Boolean).join(" ") : undefined,
+        stops: route.stops.map((stop) => ({ name: stop.name, time: stop.departureTime })),
+        returnTime: service?.departureTime,
+        returnInfo: !service ? undefined : isReturn ? service.departureName : [service.departureName, service.note ?? (service.departureTime ? `${service.departureTime} 출발` : undefined)].filter(Boolean).join(" · "),
         days: route.service?.days,
-        period: route.service?.period
+        period: route.service?.period,
+        bookingUrl: route.bookingUrl,
+        bookingRequirement: route.service?.bookingRequirement
       };
     });
 }
 
-/** 운영사·요금·문의처·운행 기간이 같은 노선을 한 묶음으로 만든다. */
+const timeBandPattern = /새벽|오전|오후|저녁|야간|밤샘|심야/;
+
+/** "오전 신촌·건대선", "신촌선 새벽차", "13시 신촌행"에서 시간대 표현을 뺀 노선 이름. */
+export function shuttleCourseName(name: string): string {
+  return name
+    .replace(/\((오전|오후)\)/, "")
+    .replace(/\d{1,2}(:\d{2}|시( \d{1,2}분)?|회) /, "")
+    .replace(/(새벽|오전|오후|저녁|야간|밤샘|심야)차?/, "")
+    .replace(/\s+/g, " ")
+    .replace(/ 선$/, "선")
+    .trim();
+}
+
+function shuttleTimeBand(name: string, time?: string): string {
+  const named = name.match(timeBandPattern)?.[0];
+  if (named) return named;
+  if (!time) return "시간 미확인";
+  const hour = Number(time.slice(0, 2));
+  return hour < 7 ? "새벽" : hour < 12 ? "오전" : hour < 18 ? "오후" : "야간";
+}
+
+function buildShuttleCourse(name: string, rows: ShuttleGuideRow[]): ShuttleCourse {
+  // 정류장이 가장 많은 편의 순서를 기준으로, 다른 편에만 있는 정류장을 앞 정류장 뒤에 끼운다.
+  const names: string[] = [];
+  for (const row of [...rows].sort((a, b) => b.stops.length - a.stops.length)) {
+    let at = -1;
+    for (const stop of row.stops) {
+      const found = names.indexOf(stop.name);
+      if (found >= 0) at = found;
+      else names.splice(++at, 0, stop.name);
+    }
+  }
+  return {
+    id: rows[0].id,
+    name,
+    region: rows[0].region,
+    isReturn: rows[0].isReturn,
+    departures: rows.map((row) => ({
+      id: row.id,
+      band: shuttleTimeBand(row.name, row.isReturn ? row.returnTime : row.stops[0]?.time),
+      time: row.isReturn ? row.returnTime : row.stops[0]?.time,
+      days: row.days,
+      // 기간·운행일에 이미 적힌 문구는 메모에서 뺀다.
+      note: row.note.split(" · ").filter((part) => !row.period?.includes(part) && !row.days?.includes(part)).join(" · ")
+    })),
+    stops: names.map((stopName) => ({
+      name: stopName,
+      times: rows.map((row) => {
+        const stop = row.stops.find((item) => item.name === stopName);
+        return stop ? (row.isReturn ? "하차" : stop.time ?? "시간 미확인") : undefined;
+      })
+    })),
+    returnInfo: rows[0].returnInfo
+  };
+}
+
+/** 운영사·요금·예약 방법·운행 기간·방향이 같은 노선을 묶고, 그 안에서 시간대만 다른 편을 한 노선으로 합친다. */
 export function getShuttleGuideGroups(resortId: string): ShuttleGuideGroup[] {
   const groups = new Map<string, ShuttleGuideRow[]>();
   for (const row of getShuttleGuideRows(resortId)) {
-    const key = [row.operator, row.season, row.fare, row.phone, row.period].join("|");
+    const key = JSON.stringify([row.isReturn, row.operator, row.season, row.fare, row.phone, row.period, row.bookingUrl, row.bookingRequirement]);
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
   return [...groups.values()].map((rows) => {
-    const [first] = rows;
+    const { id, operator, season, fare, phone, period, isReturn, bookingUrl, bookingRequirement } = rows[0];
+    const courses = new Map<string, ShuttleGuideRow[]>();
+    for (const row of rows) {
+      const name = shuttleCourseName(row.name);
+      courses.set(name, [...(courses.get(name) ?? []), row]);
+    }
     return {
-      id: first.id,
-      operator: first.operator,
-      season: first.season,
-      fare: first.fare,
-      phone: first.phone,
-      period: first.period,
-      rows: rows.map((row) => ({
-        ...row,
-        // 기간·운행일에 이미 적힌 문구는 메모에서 뺀다.
-        note: row.note.split(" · ").filter((part) => !row.period?.includes(part) && !row.days?.includes(part)).join(" · "),
-        regions: row.region.split("·")
-      }))
+      id, operator, season, fare, phone, period, isReturn, bookingUrl, bookingRequirement,
+      onlineBooking: /홈페이지 사전 예약|까지 예약|일 전부터 예약|사전 구매/.test(bookingRequirement ?? ""),
+      courses: [...courses].map(([name, courseRows]) => buildShuttleCourse(name, courseRows))
     };
   });
+}
+
+/** 스키장으로 가는 노선 수. 시간대만 다른 편은 한 노선으로 센다. */
+export function countShuttleCourses(resortId: string): number {
+  return new Set(getShuttleGuideGroups(resortId).filter((group) => !group.isReturn).flatMap((group) => group.courses.map((course) => course.name))).size;
 }
 
 /** 셔틀 가이드 상태(보류/없음 표시용). 노선이 없어도 페이지가 있도록 쓴다. */

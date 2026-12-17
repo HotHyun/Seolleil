@@ -49,8 +49,8 @@ function LiftPrice({ row, lowest }: { row: RentalGuideRow; lowest: LowestLift })
   );
 }
 
-function ShopFlags({ row }: { row: RentalGuideRow }) {
-  const services = [row.pickup ? "픽업" : undefined, row.liftTickets && !row.lift ? "리프트권 판매" : undefined].filter(Boolean);
+function ShopFlags({ row, showLift }: { row: RentalGuideRow; showLift: boolean }) {
+  const services = [row.pickup ? "픽업" : undefined, showLift && row.liftTickets ? "리프트권 판매" : undefined].filter(Boolean);
   return <span className="text-xs leading-5 text-muted-foreground">{services.length ? services.join(" · ") : "-"}</span>;
 }
 
@@ -133,7 +133,7 @@ export function RentalShopTable({ resortId }: { resortId: string }) {
                   );
                 })}
                 {hasLift ? <td className="px-4 py-3"><LiftPrice row={row} lowest={lowestLift} /></td> : null}
-                <td className="px-4 py-3"><ShopFlags row={row} /></td>
+                <td className="px-4 py-3"><ShopFlags row={row} showLift={!hasLift} /></td>
                 <td className="px-4 py-1.5"><ShopLinks row={row} resortId={resortId} /></td>
               </tr>
             ))}
@@ -157,7 +157,7 @@ export function RentalShopTable({ resortId }: { resortId: string }) {
               </summary>
               <div className="px-4 pb-3">
                 {row.address ? <p className="text-xs leading-5 text-muted-foreground">{row.address}</p> : null}
-                <ShopFlags row={row} />
+                <ShopFlags row={row} showLift={!row.lift} />
                 <ShopLinks row={row} resortId={resortId} />
               </div>
             </details>

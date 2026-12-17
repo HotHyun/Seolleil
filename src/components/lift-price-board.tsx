@@ -3,7 +3,7 @@ import { ArrowRight, ExternalLink, Info, Tag } from "lucide-react";
 import { AnalyticsLink } from "@/components/analytics-link";
 import { ConfidenceBadge, ConfidenceDot } from "@/components/confidence-badge";
 import { liftPromotions } from "@/data/lift-promotions";
-import { buildDiscountCards, getLiftGuideForBoard, getLiftPriceBoard, slotLabelFor, type LiftPriceBoard as Board } from "@/lib/lift-price-board";
+import { buildDiscountCards, getLiftGuideForBoard, getLiftPriceBoard, periodRates, slotLabelFor, type DiscountCard, type LiftPriceBoard as Board } from "@/lib/lift-price-board";
 import { isPromotionOnSale } from "@/lib/lift-promotions";
 import { todayKst } from "@/lib/season-open";
 import type { DayType, PriceConfidence } from "@/lib/types";
@@ -66,46 +66,74 @@ function RateChip({ label, rate, note }: { label: string; rate?: number; note?: 
   return <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-medium">{label} <strong className="font-semibold text-primary">{rate}%</strong>{note ? <span className="text-muted-foreground">({note})</span> : null}</span>;
 }
 
-function DiscountCards({ board, guide }: { board: Board; guide: ResortLiftGuide }) {
-  const cards = buildDiscountCards(board, guide);
-  if (!cards.length) return null;
+type SlotPrice = { label?: string; price?: number; child?: number; confidence?: PriceConfidence };
+
+function PriceStack({ prices }: { prices: SlotPrice[] }) {
+  const shown = prices.filter((item) => item.price !== undefined);
+  if (!shown.length) return <span className="text-muted-foreground">-</span>;
+  return shown.map((item) => (
+    <span key={item.label ?? "all"} className="block whitespace-nowrap">
+      {item.label ? <span className="mr-1 text-xs font-normal text-muted-foreground">{item.label}</span> : null}
+      {item.confidence && item.confidence !== "confirmed" ? <ConfidenceDot confidence={item.confidence} className="mr-1" /> : null}
+      <span className="font-semibold">{formatCurrency(item.price!)}</span>
+      {item.child !== undefined ? <span className="block text-xs text-muted-foreground">소인 {formatCurrency(item.child)}</span> : null}
+    </span>
+  ));
+}
+
+// 정상가와 할인가를 시간권마다 한 줄에서 비교한다.
+function DiscountPriceTable({ board, guide, cards }: { board: Board; guide: ResortLiftGuide; cards: DiscountCard[] }) {
+  const columns = cards.flatMap(({ discount, periods }) => periods.map((period, index) => ({ discount, period, rate: index === 0 ? discount.rates.lift : discount.altRates?.lift, weekendRate: weekendRateOf(discount, index) })));
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {cards.map(({ discount, periods }) => (
-        <div key={discount.id} className="rounded-xl border bg-card p-4">
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-semibold">{discount.title}</h3>
-            {periods.length === 1 ? <span className="rounded-md bg-primary/10 px-2 py-0.5 text-sm font-semibold text-primary">리프트 {rateText(discount.rates.lift, discount.rates.weekend?.lift)}</span> : null}
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">{discount.target}</p>
-          {periods.map((period, index) => {
-            const rate = index === 0 ? discount.rates.lift : discount.altRates?.lift;
-            return (
-              <div key={period.label ?? "all"} className="mt-3">
-                {period.label ? <p className="flex items-baseline justify-between gap-2 text-xs"><span className="font-semibold">{period.label}<span className="ml-1.5 font-normal text-muted-foreground">{period.range}</span></span><span className="rounded-md bg-primary/10 px-1.5 py-0.5 font-semibold text-primary">리프트 {rateText(rate, weekendRateOf(discount, index))}</span></p> : null}
-                <ul className="mt-1.5 space-y-1.5 text-sm">
-                  {period.rows.map((row) => (
-                    <li key={row.slot} className="flex items-baseline justify-between gap-2">
-                      <span className="text-muted-foreground">{slotLabelFor(guide, row.slot)}</span>
-                      <span className="text-right font-semibold tabular-nums">
-                        {row.single !== undefined ? formatCurrency(row.single) : <>
-                          {row.weekday !== undefined ? <span><span className="mr-1 text-xs font-normal text-muted-foreground">주중</span>{formatCurrency(row.weekday)}</span> : null}
-                          {row.weekend !== undefined ? <span className="ml-2"><span className="mr-1 text-xs font-normal text-muted-foreground">주말</span>{formatCurrency(row.weekend)}</span> : null}
-                        </>}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-          {discount.weekdayOnly ? <p className="mt-2 text-xs text-muted-foreground">주중에만 적용돼요.</p> : null}
-          <ul className="mt-3 space-y-1 border-t pt-3 text-xs leading-5 text-muted-foreground">
-            {discount.notes.map((note) => <li key={note}>{note}</li>)}
-          </ul>
+    <div role="region" aria-label="리프트권 정상가와 할인가" tabIndex={0} className="overflow-x-auto rounded-xl border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <table className="w-full text-sm">
+        <caption className="sr-only">{board.seasonLabel} 리프트권 정상가와 할인가</caption>
+        <thead className="bg-muted text-right text-xs text-muted-foreground">
+          <tr className="align-top">
+            <th scope="col" className="sticky left-0 z-10 bg-muted px-3 py-2.5 text-left font-medium">시간권</th>
+            <th scope="col" className="px-3 py-2.5 font-medium">정상가</th>
+            {columns.map(({ discount, period, rate, weekendRate }) => (
+              <th key={`${discount.id}-${period.label ?? "all"}`} scope="col" className="min-w-28 px-3 py-2.5 font-medium">
+                <span className="block font-semibold text-foreground">{discount.title}</span>
+                {period.label ? <span className="block">{period.label} {period.range}</span> : null}
+                <span className="block font-semibold text-primary">{rateText(rate, weekendRate)}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {board.rows.map((row) => (
+            <tr key={row.slot} className="align-top">
+              <th scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-card px-3 py-3 text-left font-semibold">{slotLabelFor(guide, row.slot)}</th>
+              <td className="px-3 py-3 text-right tabular-nums">
+                <PriceStack prices={board.columns.map((column) => ({ label: column === "all" ? undefined : columnLabels[column], price: row.cells[column]?.price, child: row.cells[column]?.childPrice, confidence: row.cells[column]?.confidence }))} />
+              </td>
+              {columns.map(({ discount, period }) => {
+                const prices = period.rows.find((item) => item.slot === row.slot);
+                return (
+                  <td key={`${discount.id}-${period.label ?? "all"}`} className="px-3 py-3 text-right tabular-nums">
+                    <PriceStack prices={prices?.single !== undefined ? [{ price: prices.single }] : [{ label: "주중", price: prices?.weekday }, { label: "주말", price: prices?.weekend }]} />
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function DiscountConditions({ cards }: { cards: DiscountCard[] }) {
+  return (
+    <dl className="mt-3 space-y-2 text-xs leading-5 text-muted-foreground">
+      {cards.map(({ discount }) => (
+        <div key={discount.id}>
+          <dt className="font-semibold text-foreground">{discount.title} <span className="font-normal text-muted-foreground">{discount.target}</span></dt>
+          <dd>{[discount.weekdayOnly ? "주중에만 적용돼요." : undefined, ...discount.notes].filter(Boolean).join(" ")}</dd>
         </div>
       ))}
-    </div>
+    </dl>
   );
 }
 
@@ -121,7 +149,7 @@ function DiscountList({ discounts, title, guide }: { discounts: LiftDiscount[]; 
             <p className="font-semibold">{discount.title}</p>
             <p className="text-xs leading-5 text-muted-foreground">{discount.target}</p>
             <div className="mt-2 space-y-1.5">
-              {(guide.periods && discount.altRates ? [{ label: guide.periods[0].label, rates: discount.rates }, { label: guide.periods[1].label, rates: discount.altRates }] : [{ label: undefined, rates: discount.rates }]).map((period) => (
+              {periodRates(guide, discount).map((period) => (
                 <div key={period.label ?? "all"} className="flex flex-wrap items-center gap-1.5">
                   {period.label ? <span className="w-16 shrink-0 text-xs font-medium text-muted-foreground">{period.label}</span> : null}
                   {columns.map((column) => {
@@ -196,8 +224,9 @@ export function LiftPriceBoard({ resortId, variant = "full", guideHref }: { reso
   const source = guide ?? { sourceUrl: board.sourceUrl, sourceName: board.sourceName, lastCheckedAt: board.checkedAt };
   const meta = <span className="flex items-center gap-2 text-xs text-muted-foreground"><ConfidenceBadge confidence={confidence} />· 확인 {source.lastCheckedAt}</span>;
 
+  const cards = guide ? buildDiscountCards(board, guide) : [];
+
   if (variant === "compact") {
-    const cards = guide ? buildDiscountCards(board, guide) : [];
     return (
       <div className="space-y-3">
         {board.isReference ? <p className="flex items-start gap-2 rounded-lg border bg-muted/50 p-3 text-xs leading-5 text-muted-foreground"><Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />{board.seasonLabel} 가격을 참고가로 보여 줘요. 26/27 공식 가격이 게시되면 바뀌어요.</p> : null}
@@ -221,15 +250,11 @@ export function LiftPriceBoard({ resortId, variant = "full", guideHref }: { reso
       {board.isReference ? <p className="flex items-start gap-2 rounded-xl border bg-muted/50 p-4 text-sm leading-6 text-muted-foreground"><Info aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />26/27 공식 가격이 아직 게시되지 않아 {board.seasonLabel} 가격을 참고가로 보여 줘요. 공식 가격이 게시되면 바뀌어요.</p> : null}
 
       <section aria-label="정상가">
-        <Heading meta={meta}>{board.seasonLabel} 리프트권 정상가</Heading>
-        <PriceTable board={board} guide={guide} />
-        <p className="mt-2 text-xs leading-5 text-muted-foreground">대인 1인 요금이에요(소인 가격이 있으면 함께 표시).{guide?.discounts.length ? " 아래 할인가는 공식 할인율로 계산한 참고값이며, 실제 결제 금액은 판매처에서 확인하세요." : " 실제 결제 금액은 판매처에서 확인하세요."}</p>
+        <Heading meta={meta}>{board.seasonLabel} 리프트권 {cards.length ? "정상가와 할인가" : "정상가"}</Heading>
+        {guide && cards.length ? <DiscountPriceTable board={board} guide={guide} cards={cards} /> : <PriceTable board={board} guide={guide} />}
+        <p className="mt-2 text-xs leading-5 text-muted-foreground">대인 1인 요금이에요(소인 가격이 있으면 함께 표시).{guide?.discounts.length ? " 할인가는 공식 할인율로 계산한 참고값이며, 실제 결제 금액은 판매처에서 확인하세요." : " 실제 결제 금액은 판매처에서 확인하세요."}</p>
+        {cards.length ? <DiscountConditions cards={cards} /> : null}
       </section>
-
-      {guide && buildDiscountCards(board, guide).length ? <section aria-label="할인 적용 시 가격">
-        <Heading>할인받으면 얼마?</Heading>
-        <DiscountCards board={board} guide={guide} />
-      </section> : null}
 
       <ActivePromotions resortId={resortId} guide={guide} />
 

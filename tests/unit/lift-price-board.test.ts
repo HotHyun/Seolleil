@@ -24,6 +24,13 @@ describe("lift price board", () => {
     expect(byId.night.every((row) => row.weekend === undefined)).toBe(true);
   });
 
+  it("merges discount periods with the same rates and keeps different ones", () => {
+    const high1 = getLiftPriceBoard("high1")!;
+    expect(buildDiscountCards(high1, getLiftGuideForBoard("high1", high1)!).map((card) => card.periods.length)).toEqual([1]);
+    const yongpyong = getLiftPriceBoard("yongpyong")!;
+    expect(buildDiscountCards(yongpyong, getLiftGuideForBoard("yongpyong", yongpyong)!)[0].periods).toHaveLength(2);
+  });
+
   it("builds a board for every resort that has lift prices", () => {
     for (const resort of resorts) {
       const board = getLiftPriceBoard(resort.id);

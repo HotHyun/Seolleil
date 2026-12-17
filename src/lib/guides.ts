@@ -137,6 +137,19 @@ export function getShopPriceLines(shopId: string): ShopPriceLine[] {
   return lines;
 }
 
+/** 가격 옆에 붙이는 기준(시간·요일). 열 제목과 겹치는 상품명은 빼고, 남는 기준이 없으면 미표기로 알린다. */
+export function shopPriceBasis(line: Pick<ShopPriceLine, "label">): string {
+  return line.label.replace(/^(스키 장비 렌탈|의류 세트 렌탈)\s*/, "") || "시간 미표기";
+}
+
+/** 강조할 최저가. 절반 넘는 샵이 같은 값이면 구분이 되지 않으므로 강조하지 않는다. */
+export function lowestPriceToHighlight(rows: RentalGuideRow[], kind: ShopPriceLineKind): number | undefined {
+  const prices = rows.flatMap((row) => row.prices.filter((line) => line.kind === kind).map((line) => line.price));
+  if (prices.length < 2) return undefined;
+  const min = Math.min(...prices);
+  return prices.filter((price) => price === min).length * 2 <= prices.length ? min : undefined;
+}
+
 /** 해당 리조트 가이드 행 중 지정한 가격 내역 종류가 하나라도 있는지. */
 export function resortHasPriceLineKind(resortId: string, kinds: ShopPriceLineKind[]): boolean {
   return getRentalGuideRows(resortId).some((row) => row.prices.some((line) => kinds.includes(line.kind)));
@@ -242,6 +255,15 @@ export type ShuttleGuideRow = {
   fare: string;
   note: string;
   phone?: string;
+  isReturn: boolean;
+  /** 가는 편은 첫 탑승지와 시각, 오는 편은 리조트 출발 시각 */
+  departure?: string;
+  days?: string;
+  period?: string;
+};
+
+export type ShuttleGuideGroup = Pick<ShuttleGuideRow, "id" | "operator" | "season" | "fare" | "phone" | "period"> & {
+  rows: (ShuttleGuideRow & { regions: string[] })[];
 };
 
 export function shuttleFareLabel(route: SkiShuttleRoute) {
@@ -262,16 +284,51 @@ export function getShuttleGuideRows(resortId: string): ShuttleGuideRow[] {
   // 26/27 시즌으로 좁히고, 여기서 확정 상태가 아닌 노선을 한 번 더 거른다.
   return getSkiShuttleRoutes(resortId)
     .filter(isConfirmedShuttleRoute)
-    .map((route) => ({
-      id: route.id,
-      name: route.name,
-      operator: route.operator,
-      region: route.region,
-      season: route.season,
-      fare: shuttleFareLabel(route),
-      note: route.operationNote,
-      phone: route.operatorPhone
-    }));
+    .map((route) => {
+      const isReturn = Boolean(route.directions?.includes("return") && !route.directions.includes("outbound"));
+      const firstStop = route.stops[0];
+      const returnTime = route.returnService?.departureTime;
+      return {
+        id: route.id,
+        name: route.name,
+        operator: route.operator,
+        region: route.region,
+        season: route.season,
+        fare: shuttleFareLabel(route),
+        note: route.operationNote,
+        phone: route.operatorPhone,
+        isReturn,
+        departure: isReturn ? (returnTime ? `리조트 ${returnTime}` : undefined) : firstStop ? [firstStop.name, firstStop.departureTime].filter(Boolean).join(" ") : undefined,
+        days: route.service?.days,
+        period: route.service?.period
+      };
+    });
+}
+
+/** 운영사·요금·문의처·운행 기간이 같은 노선을 한 묶음으로 만든다. */
+export function getShuttleGuideGroups(resortId: string): ShuttleGuideGroup[] {
+  const groups = new Map<string, ShuttleGuideRow[]>();
+  for (const row of getShuttleGuideRows(resortId)) {
+    const key = [row.operator, row.season, row.fare, row.phone, row.period].join("|");
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+  return [...groups.values()].map((rows) => {
+    const [first] = rows;
+    return {
+      id: first.id,
+      operator: first.operator,
+      season: first.season,
+      fare: first.fare,
+      phone: first.phone,
+      period: first.period,
+      rows: rows.map((row) => ({
+        ...row,
+        // 기간·운행일에 이미 적힌 문구는 메모에서 뺀다.
+        note: row.note.split(" · ").filter((part) => !row.period?.includes(part) && !row.days?.includes(part)).join(" · "),
+        regions: row.region.split("·")
+      }))
+    };
+  });
 }
 
 /** 셔틀 가이드 상태(보류/없음 표시용). 노선이 없어도 페이지가 있도록 쓴다. */

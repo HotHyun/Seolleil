@@ -7,14 +7,18 @@ import {
   getRentalGuideRows,
   getShopPriceLines,
   getShopStartingPrice,
+  getShuttleGuideGroups,
   getShuttleGuideRows,
   guideTopics,
   hasGuideContent,
   isGuideTopic,
+  lowestPriceToHighlight,
   resortHasPriceLineKind,
   seasonLabel,
+  shopPriceBasis,
   shuttleFareLabel
 } from "@/lib/guides";
+import { getGuideSummaryRows } from "@/lib/guide-summary";
 
 describe("guides", () => {
   it("generates a page only for resort/topic pairs that have data", () => {
@@ -132,6 +136,38 @@ describe("guides", () => {
   it("describes shuttle fares and falls back when missing", () => {
     for (const resort of resorts) for (const row of getShuttleGuideRows(resort.id)) expect(row.fare.length).toBeGreaterThan(0);
     expect(shuttleFareLabel({ fare: undefined } as never)).toBe("요금 확인 필요");
+  });
+
+  it("shows the price basis and highlights a lowest price only when it stands out", () => {
+    expect(shopPriceBasis({ label: "스키 장비 렌탈 4시간 월~목" })).toBe("4시간 월~목");
+    expect(shopPriceBasis({ label: "스키 장비 렌탈" })).toBe("시간 미표기");
+    expect(shopPriceBasis({ label: "일반 스키(통부츠) 4시간" })).toBe("일반 스키(통부츠) 4시간");
+    const shops = (...prices: number[]) => prices.map((price) => ({ prices: [{ kind: "equipment", price }] })) as never;
+    expect(lowestPriceToHighlight(shops(10000, 15000, 20000), "equipment")).toBe(10000);
+    expect(lowestPriceToHighlight(shops(15000, 15000, 15000, 28000), "equipment")).toBeUndefined();
+    expect(lowestPriceToHighlight(shops(15000), "equipment")).toBeUndefined();
+  });
+
+  it("groups shuttle routes by shared operator, fare and phone without losing routes", () => {
+    for (const resort of resorts) {
+      const rows = getShuttleGuideRows(resort.id);
+      const groups = getShuttleGuideGroups(resort.id);
+      expect(groups.flatMap((group) => group.rows.map((row) => row.id)).sort()).toEqual(rows.map((row) => row.id).sort());
+      for (const group of groups) for (const row of group.rows) expect([row.operator, row.fare, row.phone, row.period]).toEqual([group.operator, group.fare, group.phone, group.period]);
+    }
+    expect(getShuttleGuideGroups("phoenix")).toHaveLength(1);
+    // "서울·경기" 노선은 두 지역 필터에 모두 잡힌다.
+    expect(getShuttleGuideGroups("elysian").flatMap((group) => group.rows).some((row) => row.regions.includes("서울") && row.regions.includes("경기"))).toBe(true);
+  });
+
+  it("summarizes every resort for the guide hub", () => {
+    const rows = getGuideSummaryRows();
+    expect(rows).toHaveLength(resorts.length);
+    const byId = Object.fromEntries(rows.map((row) => [row.resort.id, row]));
+    expect(byId.konjiam.lift?.prices).toEqual([{ label: "주중", price: 81000 }, { label: "주말", price: 96000 }]);
+    expect(byId.high1.lift?.prices).toEqual([{ label: undefined, price: 73000 }]);
+    expect(byId.high1.rental?.shopCount).toBe(getRentalGuideRows("high1").length);
+    expect(byId.vivaldi.shuttleLabel).toBe("40개 노선");
   });
 
   it("formats season labels and validates topics", () => {

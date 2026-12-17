@@ -70,13 +70,13 @@ export type PeriodBlock<Row> = { label?: string; range?: string; rows: Row[] };
 
 export type DiscountCard = {
   discount: LiftDiscount;
-  /** 기간별 할인율이 없으면 블록 하나, 있으면 기간마다 블록 하나 */
+  /** 기간별 할인가가 없거나 서로 같으면 블록 하나, 다르면 기간마다 블록 하나 */
   periods: PeriodBlock<{ slot: TimeSlot; weekday?: number; weekend?: number; single?: number }>[];
 };
 
 /** 할인율이 기간별로 다른 가이드면 기간 이름과 그 기간 할인율을, 아니면 하나짜리 기간을 돌려준다. */
-function periodRates(guide: ResortLiftGuide, discount: LiftDiscount) {
-  if (!guide.periods || !discount.altRates) return [{ label: undefined, range: undefined, rates: discount.rates }];
+export function periodRates(guide: ResortLiftGuide, discount: LiftDiscount) {
+  if (!guide.periods || !discount.altRates || JSON.stringify(discount.rates) === JSON.stringify(discount.altRates)) return [{ label: undefined, range: undefined, rates: discount.rates }];
   return [
     { label: guide.periods[0].label, range: guide.periods[0].range, rates: discount.rates },
     { label: guide.periods[1].label, range: guide.periods[1].range, rates: discount.altRates }

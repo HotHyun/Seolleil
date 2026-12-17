@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, BusFront, CalendarDays, ChevronDown, Clock3, ExternalLink, MapPin, Search, ShieldCheck, TicketCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FilterChip } from "@/components/ui/filter-chip";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { getShuttleRegions, getShuttleStopsForDirection, isConfirmedShuttleRoute, routeSupportsShuttleDirection, searchShuttleRoutes } from "@/data/ski-shuttles";
 import type { SkiShuttleRoute } from "@/lib/types";
@@ -40,14 +41,14 @@ export function ShuttleRouteExplorer({ routes, destinationName, direction = "out
             </DialogHeader>
             <div className="space-y-4 overflow-y-auto px-5 pb-5">
               <label className="relative block"><span className="sr-only">{direction === "outbound" ? "출발 도시 또는 탑승지 검색" : "귀가 도시 또는 하차지 검색"}</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input value={query} onChange={event => { setQuery(event.target.value); setSelectedId(null); }} placeholder={direction === "outbound" ? "예: 수원, 동래역, 전주" : "예: 대구, 광주, 사당역"} className="h-12 w-full rounded-xl border bg-background pl-10 pr-3 text-sm font-medium outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>
-              <div className="flex max-w-full gap-2 overflow-x-auto pb-1" aria-label="셔틀 권역 필터"><Filter active={region === "all"} onClick={() => { setRegion("all"); setSelectedId(null); }}>전국</Filter>{regions.map(item => <Filter key={item} active={region === item} onClick={() => { setRegion(item); setSelectedId(null); }}>{item}</Filter>)}</div>
+              <div className="flex max-w-full gap-2 overflow-x-auto pb-1" aria-label="셔틀 권역 필터"><FilterChip active={region === "all"} onClick={() => { setRegion("all"); setSelectedId(null); }}>전국</FilterChip>{regions.map(item => <FilterChip key={item} active={region === item} onClick={() => { setRegion(item); setSelectedId(null); }}>{item}</FilterChip>)}</div>
               {groupedRoutes.length ? <div className="space-y-5">{groupedRoutes.map(([groupRegion, regionRoutes]) => <section key={groupRegion}><h3 className="mb-2 text-sm font-semibold">{groupRegion} 출발</h3><div className="grid gap-2 sm:grid-cols-2">{regionRoutes.map(route => <RouteChoice key={route.id} route={route} direction={direction} selected={selectedId === route.id} onSelect={() => { setSelectedId(route.id); setRoutePickerOpen(false); }} />)}</div></section>)}</div> : <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">등록된 시즌 노선에서 찾지 못했어요. 다른 도시명이나 가까운 광역시를 검색해 보세요.</p>}
             </div>
           </DialogContent>
         </Dialog>
       </div> : <>
         <label className="relative mt-4 block"><span className="sr-only">{direction === "outbound" ? "출발 도시 또는 탑승지 검색" : "귀가 도시 또는 하차지 검색"}</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input value={query} onChange={event => { setQuery(event.target.value); setSelectedId(null); }} placeholder={direction === "outbound" ? "예: 수원, 동래역, 전주" : "예: 대구, 광주, 사당역"} className="h-12 w-full rounded-xl border bg-background pl-10 pr-3 text-sm font-medium outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>
-        <div className="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1" aria-label="셔틀 권역 필터"><Filter active={region === "all"} onClick={() => { setRegion("all"); setSelectedId(null); }}>전국</Filter>{regions.map(item => <Filter key={item} active={region === item} onClick={() => { setRegion(item); setSelectedId(null); }}>{item}</Filter>)}</div>
+        <div className="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1" aria-label="셔틀 권역 필터"><FilterChip active={region === "all"} onClick={() => { setRegion("all"); setSelectedId(null); }}>전국</FilterChip>{regions.map(item => <FilterChip key={item} active={region === item} onClick={() => { setRegion(item); setSelectedId(null); }}>{item}</FilterChip>)}</div>
       </>}
     </div>
 
@@ -92,4 +93,3 @@ function RouteTerms({ route, direction, selectedStop }: { route: SkiShuttleRoute
   return <div className="mt-4 grid gap-2 rounded-xl border bg-muted/25 p-3 text-xs sm:grid-cols-2"><Term icon={<TicketCheck />} label="요금" value={fareText} /><Term icon={<CalendarDays />} label="운행" value={[route.service?.period, route.service?.days].filter(Boolean).join(" · ") || route.operationNote} />{route.service?.reservationDeadline ? <Term icon={<Clock3 />} label="예약 마감" value={route.service.reservationDeadline} /> : null}{route.service?.minimumPassengers ? <Term icon={<Users />} label="최소 인원" value={`${route.service.minimumPassengers}명`} /> : null}{route.service?.bookingRequirement ? <div className="sm:col-span-2"><Term icon={<ShieldCheck />} label="예약 조건" value={route.service.bookingRequirement} /></div> : null}</div>;
 }
 function Term({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) { return <div className="flex items-start gap-2"><span className="mt-0.5 text-primary [&>svg]:h-4 [&>svg]:w-4">{icon}</span><p><span className="font-semibold">{label}</span><span className="ml-2 text-muted-foreground">{value}</span></p></div>; }
-function Filter({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) { return <button type="button" onClick={onClick} className={`h-9 shrink-0 rounded-full border px-3 text-xs font-semibold transition ${active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>{children}</button>; }

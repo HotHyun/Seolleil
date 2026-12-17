@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { AnalyticsLink } from "@/components/analytics-link";
 import { AnalyticsTrack } from "@/components/analytics-track";
 import { AffiliateNotice } from "@/components/affiliate-notice";
 import { LiftPriceBoard } from "@/components/lift-price-board";
 import { RentalPriceBoard } from "@/components/rental-price-board";
-import { ConfidenceBadge } from "@/components/confidence-badge";
-import { ListPrice } from "@/components/list-price";
+import { RentalShopTable } from "@/components/guides/rental-shop-table";
+import { ShuttleRouteTable } from "@/components/guides/shuttle-route-table";
 import { NoAffiliateShuttleNotice } from "@/components/shuttle-coverage";
 import { StatusBadge } from "@/components/status-badge";
 import { TripGuideLinks } from "@/components/trip-guide-links";
@@ -22,6 +22,7 @@ import {
   getLiftGuideRows,
   getRentalGuideRows,
   getShuttleGuideCoverage,
+  getShuttleGuideGroups,
   getShuttleGuideRows,
   guideTopicLabels,
   guideTopicsForResort,
@@ -37,7 +38,7 @@ import { getLiftGuideForBoard, getLiftPriceBoard } from "@/lib/lift-price-board"
 import { timeSlotLabels } from "@/lib/constants";
 import type { DayType, TimeSlot } from "@/lib/types";
 import { getDriveTimes, tripGuideSlugsForResort } from "@/lib/trip-guides";
-import { formatCurrency, formatMinutes } from "@/lib/utils";
+import { cn, formatCurrency, formatMinutes } from "@/lib/utils";
 
 type PageProps = { params: Promise<{ resortId: string; topic: string }> };
 
@@ -147,10 +148,13 @@ function buildFaq(resortId: string, resortName: string, topic: GuideTopic): Faq[
     // 의류 확정가가 있고, 하이원 공식 렌탈은 플래그가 true인데 의류 확정가가 없다).
     const clothing = countShopsWithPriceLineKind(resortId, "clothing");
     const equipmentLines = rows.flatMap((row) => row.prices.filter((line) => line.kind === "equipment").map((line) => ({ shop: row.name, ...line })));
-    const cheapestEquipment = equipmentLines.reduce<typeof equipmentLines[number] | undefined>((min, line) => (!min || line.price < min.price ? line : min), undefined);
+    const cheapestPrice = Math.min(...equipmentLines.map((line) => line.price));
+    const cheapestLines = equipmentLines.filter((line) => line.price === cheapestPrice);
     const hasLiftPackage = resortHasPriceLineKind(resortId, ["lift_package"]);
     const faq: Faq[] = [{ question: `${resortName} 주변에 렌탈샵은 몇 곳인가요?`, answer: `설레일에 등록된 렌탈샵 중 26/27 시즌 확정 가격이 확인된 곳은 ${rows.length}곳입니다. 각 샵의 장비·의류${hasLiftPackage ? "·리프트 포함 패키지" : ""} 시작가를 표로 비교할 수 있어요.` }];
-    if (cheapestEquipment) faq.push({ question: `${resortName} 장비 렌탈 시작 가격은 얼마인가요?`, answer: `장비 렌탈 시작가는 ${cheapestEquipment.shop}의 ${cheapestEquipment.label} ${formatCurrency(cheapestEquipment.price)}부터입니다. 시즌과 요일에 따라 달라질 수 있습니다.` });
+    if (cheapestLines.length) faq.push({ question: `${resortName} 장비 렌탈 시작 가격은 얼마인가요?`, answer: cheapestLines.length === 1
+      ? `장비 렌탈 시작가는 ${cheapestLines[0].shop}의 ${cheapestLines[0].label} ${formatCurrency(cheapestPrice)}부터입니다. 시즌과 요일에 따라 달라질 수 있습니다.`
+      : `장비 렌탈 시작가는 ${formatCurrency(cheapestPrice)}부터이고, ${cheapestLines.length}곳이 같은 가격입니다. 대여 시간과 요일 기준은 샵마다 다를 수 있으니 표에서 함께 확인하세요.` });
     faq.push({ question: "의류 렌탈도 가능한가요?", answer: `의류 렌탈이 가능한 곳은 ${clothing}곳으로 표시되어 있습니다. 각 업체의 재고와 사이즈는 예약 전에 확인하세요.` });
     faq.push({ question: "목록에 없는 렌탈샵이 있나요?", answer: "26/27 시즌 가격이 아직 확인되지 않은 곳은 목록에서 제외했어요. 확인되는 대로 추가할게요." });
     return faq;
@@ -212,20 +216,24 @@ export default async function GuidePage({ params }: PageProps) {
           <StatusBadge tone={resort.operationStatus === "operating" ? "good" : "warn"}>{resort.operationStatus === "operating" ? "운영" : "운영 여부 확인 필요"}</StatusBadge>
           <StatusBadge>{resort.region}</StatusBadge>
         </div>
-        <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">{copy.heading}</h1>
+        <h1 className="mt-3 break-keep text-3xl font-semibold sm:text-4xl">{copy.heading}</h1>
         <p className="mt-4 text-base leading-7 text-muted-foreground">{copy.description}</p>
       </header>
+      <nav aria-label={`${resort.name} 가이드 주제`} className="mt-6 flex flex-wrap gap-2">
+        {guideTopicsForResort(resort).map((item) => (
+          <Link key={item} href={`/guides/${resortId}/${item}`} aria-current={item === topic ? "page" : undefined} className={cn("inline-flex min-h-10 items-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", item === topic ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted")}>{guideTopicLabels[item]}</Link>
+        ))}
+      </nav>
 
       <div className="mt-6 max-w-3xl space-y-4">
         {topicNote ? <p className="rounded-2xl border border-amber-500/40 bg-amber-500/[0.07] p-4 text-sm leading-6 text-amber-900 dark:text-amber-100" data-testid="guide-topic-note">{topicNote}</p> : null}
-        {topic === "rental-shops" ? <p className="rounded-2xl border bg-card p-4 text-sm leading-6 text-muted-foreground">아래 가격은 26/27 시즌에 확인된 확정 가격만 보여줘요. 26/27 가격이 아직 확인되지 않은 샵은 목록에서 제외했어요.</p> : null}
         <AffiliateNotice />
       </div>
 
-      <section className="mt-8 max-w-4xl" aria-label={guideTopicLabels[topic]}>
+      <section className={topic === "rental-shops" ? "mt-8" : "mt-8 max-w-4xl"} aria-label={guideTopicLabels[topic]}>
         {topic === "lift-prices" ? <LiftPriceBoard resortId={resortId} /> : null}
         {topic === "rental-prices" ? <RentalPriceBoard resortId={resortId} /> : null}
-        {topic === "rental-shops" ? <RentalList resortId={resortId} /> : null}
+        {topic === "rental-shops" ? <RentalShopTable resortId={resortId} /> : null}
         {topic === "shuttle" ? <ShuttleSection resortId={resortId} /> : null}
       </section>
 
@@ -267,53 +275,6 @@ export default async function GuidePage({ params }: PageProps) {
   );
 }
 
-function ExternalLinkText({ href, label, resortId, type }: { href: string; label: string; resortId: string; type: string }) {
-  return (
-    <AnalyticsLink href={href} target="_blank" rel="noreferrer" eventName="external_link_click" eventData={{ type, resortId }} className="inline-flex min-h-9 items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline">
-      {label} <ExternalLink className="h-4 w-4" aria-hidden="true" />
-    </AnalyticsLink>
-  );
-}
-
-function RentalList({ resortId }: { resortId: string }) {
-  const rows = getRentalGuideRows(resortId);
-  return (
-    <ul className="grid gap-3">
-      {rows.map((row) => (
-        <li key={row.id} className="rounded-xl border bg-card p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="font-semibold">{row.name}</h2>
-              {row.address ? <p className="mt-1 text-xs text-muted-foreground">{row.address}</p> : null}
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-              {row.confidence ? <ConfidenceBadge confidence={row.confidence} /> : null}
-              {row.seasonLabel ? <span className="text-xs text-muted-foreground">{row.seasonLabel} 기준</span> : null}
-            </div>
-          </div>
-          <dl className="mt-3 divide-y rounded-lg border bg-muted/30">
-            {row.prices.map((line) => (
-              <div key={line.kind} className="flex items-baseline justify-between gap-3 px-3 py-2">
-                <dt className="min-w-0 text-sm"><span className="font-semibold">{line.kindLabel}</span> <span className="text-xs text-muted-foreground">{line.label}</span></dt>
-                <dd className="shrink-0 text-right text-sm"><span className="font-semibold tabular-nums">{formatCurrency(line.price)}~</span> <ListPrice amount={line.listPrice} price={line.price} className="block text-xs" /></dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium">
-            {row.pickup ? <span className="rounded-md bg-muted px-2 py-1">픽업</span> : null}
-            {row.liftTickets ? <span className="rounded-md bg-muted px-2 py-1">리프트권 판매</span> : null}
-            {row.needsRecheck ? <span className="rounded-md border border-dashed px-2 py-1">정보 재확인 필요</span> : null}
-          </div>
-          <div className="mt-2 flex flex-wrap gap-x-4">
-            {row.url ? <ExternalLinkText href={row.url} label="업체 페이지" resortId={resortId} type="guide_rental_site" /> : null}
-            {row.mapUrl ? <ExternalLinkText href={row.mapUrl} label="지도" resortId={resortId} type="guide_rental_map" /> : null}
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function ShuttleSection({ resortId }: { resortId: string }) {
   const rows = getShuttleGuideRows(resortId);
   if (!rows.length) {
@@ -325,7 +286,8 @@ function ShuttleSection({ resortId }: { resortId: string }) {
       </>
     );
   }
-  return <ShuttleList resortId={resortId} />;
+  const groups = getShuttleGuideGroups(resortId);
+  return <ShuttleRouteTable groups={groups} regions={[...new Set(groups.flatMap((group) => group.rows.flatMap((row) => row.regions)))]} />;
 }
 
 function ShuttleAlternatives({ resortId }: { resortId: string }) {
@@ -340,26 +302,5 @@ function ShuttleAlternatives({ resortId }: { resortId: string }) {
       </dl>
       <p className="mt-2 text-xs leading-5 text-muted-foreground">실시간 교통을 반영하지 않은 추정치예요. 출발 전 지도 앱에서 다시 확인하세요.</p>
     </section>
-  );
-}
-
-function ShuttleList({ resortId }: { resortId: string }) {
-  const rows = getShuttleGuideRows(resortId);
-  return (
-    <ul className="grid gap-3">
-      {rows.map((row) => (
-        <li key={row.id} className="rounded-xl border bg-card p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="font-semibold">{row.name}</h2>
-              <p className="mt-1 text-xs text-muted-foreground">{row.operator} · {row.region} · {row.season} 시즌</p>
-            </div>
-            <span className="shrink-0 text-right text-sm font-semibold">{row.fare}</span>
-          </div>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">{row.note}</p>
-          {row.phone ? <p className="mt-1 text-xs text-muted-foreground">문의 {row.phone}</p> : null}
-        </li>
-      ))}
-    </ul>
   );
 }

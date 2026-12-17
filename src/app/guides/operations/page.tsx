@@ -3,10 +3,9 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { StatusBadge } from "@/components/status-badge";
 import { christmasOperationsNotice, resortOperationsCheckedAt, resortSlopesCheckedAt } from "@/data/resort-operations";
-import { operationStatusLabel } from "@/lib/operation-status";
+import { operationStatusLabel, operationStatusTone } from "@/lib/operation-status";
 import { getOperationsRows, nightOperationLabel } from "@/lib/resort-operations";
 import { absoluteUrl, jsonLd, ogImagePath } from "@/lib/seo";
-import type { OperationStatus } from "@/lib/types";
 
 const title = "스키장 운영 현황표 - 13곳 개장·슬로프·야간 운영 | 설레일";
 const description = "국내 스키장 13곳의 운영 상태, 오픈 슬로프 수, 야간 운영 여부를 한 표로 확인하세요. 마지막 확인 날짜 기준이며, 출발 전 각 리조트 공식 운영 현황에서 당일 운영 여부를 확인해 주세요.";
@@ -18,12 +17,6 @@ export const metadata: Metadata = {
   openGraph: { type: "website", locale: "ko_KR", siteName: "설레일", url: "/guides/operations", title, description, images: [{ url: ogImagePath, width: 1200, height: 630, alt: "설레일 스키장 운영 현황표" }] },
   twitter: { card: "summary_large_image", title, description, images: [ogImagePath] }
 };
-
-function statusTone(status: OperationStatus): "good" | "warn" | "neutral" {
-  if (status === "operating") return "good";
-  if (status === "unknown") return "neutral";
-  return "warn";
-}
 
 function nightTone(status: string): "good" | "warn" | "neutral" {
   if (status === "operating") return "good";
@@ -71,11 +64,12 @@ export default function OperationsPage() {
 
       <section className="mt-10" aria-labelledby="operations-table">
         <h2 id="operations-table" className="sr-only">13곳 운영 현황</h2>
-        <div className="overflow-x-auto rounded-2xl border">
-          <table className="w-full min-w-[720px] border-collapse text-sm">
+        <p className="mb-2 text-xs text-muted-foreground sm:hidden">표를 옆으로 밀면 야간 운영과 공식 현황을 볼 수 있어요.</p>
+        <div role="region" aria-labelledby="operations-table" tabIndex={0} className="overflow-x-auto rounded-2xl border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <table className="w-full min-w-[640px] border-separate border-spacing-0 break-keep text-sm">
             <thead>
-              <tr className="border-b bg-muted/50 text-left">
-                <th scope="col" className="px-4 py-3 font-semibold">스키장</th>
+              <tr className="bg-muted text-left [&>th]:border-b">
+                <th scope="col" className="sticky left-0 z-10 border-r bg-muted px-4 py-3 font-semibold sm:border-r-0">스키장</th>
                 <th scope="col" className="px-4 py-3 font-semibold">운영 상태</th>
                 <th scope="col" className="px-4 py-3 font-semibold">오픈 슬로프</th>
                 <th scope="col" className="px-4 py-3 font-semibold">야간 운영</th>
@@ -84,14 +78,14 @@ export default function OperationsPage() {
             </thead>
             <tbody>
               {rows.map(({ resort, operation }) => (
-                <tr key={resort.id} className="border-b last:border-b-0">
-                  <td className="px-4 py-3">
+                <tr key={resort.id} className="[&:not(:last-child)>*]:border-b">
+                  <th scope="row" className="sticky left-0 z-10 w-32 border-r bg-background px-4 py-3 text-left font-normal sm:w-auto sm:border-r-0">
                     <Link href={`/resorts/${resort.id}`} className="font-semibold hover:text-primary hover:underline">{resort.name}</Link>
                     <p className="mt-0.5 text-xs text-muted-foreground">{resort.region}</p>
-                    {operation.note ? <p className="mt-1 text-xs leading-5 text-muted-foreground">{operation.note}</p> : null}
-                  </td>
+                  </th>
                   <td className="px-4 py-3">
-                    <StatusBadge tone={statusTone(resort.operationStatus)}>{operationStatusLabel(resort.operationStatus)}</StatusBadge>
+                    <StatusBadge tone={operationStatusTone(resort.operationStatus)}>{operationStatusLabel(resort.operationStatus)}</StatusBadge>
+                    {operation.note ? <p className="mt-1 text-xs leading-5 text-muted-foreground">{operation.note}</p> : null}
                   </td>
                   <td className="px-4 py-3">
                     {operation.openSlopes === null ? (

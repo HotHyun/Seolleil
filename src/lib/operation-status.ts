@@ -6,6 +6,12 @@ export function operationStatusLabel(status: OperationStatus): string {
   return statusLabels[status] ?? status;
 }
 
+export function operationStatusTone(status: OperationStatus): "good" | "warn" | "neutral" {
+  if (status === "operating") return "good";
+  if (status === "unknown") return "neutral";
+  return "warn";
+}
+
 export function operationNotice(status: OperationStatus, resortId?: string) {
   // 스키장별 안내: 재개·개장일이 미확정인 곳은 날짜를 단정하지 않는다.
   if (resortId === "muju") return "12월 6일부터 기상 사정으로 임시 휴장 중이에요. 12월 26일 재개 예정이라는 안내가 있지만 확정되지 않았어요. 출발 전 공식 사이트에서 운영 여부를 꼭 확인해 주세요.";

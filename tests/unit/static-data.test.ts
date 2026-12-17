@@ -1,5 +1,6 @@
 import { getShopStartingPrice } from "@/lib/guides";
 import { describe, expect, it } from "vitest";
+import { officialRentalItems, officialRentalPrice, type OfficialRentalItems } from "@/data/official-rental-prices";
 import { priceRules, rentalPriceRules } from "@/data/prices";
 import { seasonResearchRecords } from "@/data/season-research";
 import { getNearbyLodgingsForResort, nearbyLodgings } from "@/data/resort-map";
@@ -19,6 +20,27 @@ describe("static data validation", () => {
     expect(rentalPriceRules.some((rule) => rule.rentalShopId === "high1-four-season" && rule.representativePrice === 12000)).toBe(true);
     expect(getNearbyLodgingsForResort("high1")).toHaveLength(12);
     expect(getNearbyLodgingsForResort("high1").filter((lodging) => lodging.id.startsWith("high1-kk-"))).toHaveLength(4);
+  });
+
+  it("prices every 26/27 official rental rule from the guide's official rental table", () => {
+    const tables: Record<string, OfficialRentalItems> = officialRentalItems;
+    const rules = rentalPriceRules.filter((rule) => rule.season === "2026-2027" && rule.rentalShopId?.endsWith("-official-rental"));
+    const pricesOf = (items: OfficialRentalItems["equipment"] = []) => items.flatMap((item) => item.prices.map((entry) => entry.price));
+    const mismatched = rules.filter((rule) => {
+      const table = tables[rule.resortId];
+      const equipment = pricesOf(table?.equipment);
+      const clothing = pricesOf(table?.clothing);
+      const allowed = rule.itemType === "equipment" ? equipment
+        : rule.itemType === "clothing" ? clothing
+        : rule.itemType === "equipment_clothing_package" ? equipment.flatMap((left) => clothing.map((right) => left + right))
+        : pricesOf(table?.protective);
+      return !allowed.includes(rule.representativePrice!);
+    });
+    expect(rules.length).toBeGreaterThan(0);
+    expect(mismatched.map((rule) => rule.id)).toEqual([]);
+    // 용평 4시간권 의류는 주간권(33,000원)이 아니라 한 타임 요금이다.
+    expect(rules.find((rule) => rule.id === "yongpyong-official-rental-clothing-4h-26-27")).toMatchObject({ representativePrice: 22_000 });
+    expect(() => officialRentalPrice("konjiam", "equip-full", "없는 라벨")).toThrow();
   });
 
   it("keeps resort, price, rental, and departure data internally consistent", () => {

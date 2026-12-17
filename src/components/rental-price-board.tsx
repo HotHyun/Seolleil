@@ -1,7 +1,7 @@
 import { ExternalLink, Info } from "lucide-react";
 import { AnalyticsLink } from "@/components/analytics-link";
 import { ConfidenceBadge } from "@/components/confidence-badge";
-import type { RentalGuideItem } from "@/data/lift-discounts";
+import type { RentalGuideItem } from "@/data/official-rental-prices";
 import { buildRentalDiscountCards, buildTripExamples, getLiftGuideForBoard, getLiftPriceBoard } from "@/lib/lift-price-board";
 import type { PriceConfidence } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";

@@ -102,19 +102,19 @@ describe("trip cost warning badge", () => {
     expect(html).toContain("대중교통 교통비");
   });
 
-  it("warns on the live case: Yongpyong 2026-12-19, 2 people, own car (total 312,000)", () => {
+  it("warns on the live case: Yongpyong 2026-12-19, 2 people, own car (total 290,000)", () => {
     const live = withCurrentCost(trip("yongpyong", "2026-12-19", "4h"));
     const cost = (live.selectedRecommendation as { cost: CostEstimate }).cost;
-    expect(cost.representative).toBe(312_000);
+    expect(cost.representative).toBe(290_000);
     expect(cost.items).toEqual([
       expect.objectContaining({ key: "lift_ticket", representative: 158_000, confidence: "confirmed" }),
-      expect.objectContaining({ key: "rental", representative: 154_000, confidence: "confirmed" }),
+      expect.objectContaining({ key: "rental", representative: 132_000, confidence: "confirmed" }),
       expect.objectContaining({ key: "transport", representative: 0, confidence: "confirmed", referenceAmount: 75_182 })
     ]);
     expect(getCostWarning(cost.items ?? []).kind).toBeNull();
     const summary = summarizeBudget(cost, { overrides: {}, extras: [] }, 2);
-    expect(summary.total).toBe(312_000);
-    expect(summary.perPerson).toBe(156_000);
+    expect(summary.total).toBe(290_000);
+    expect(summary.perPerson).toBe(145_000);
     // confirmedAmount는 사용자가 직접 확정한(덮어쓴) 금액 기준이라 새 트립은 0이다.
     expect(summary.confirmedAmount).toBe(0);
     expect(summary.referenceAmount).toBe(0);

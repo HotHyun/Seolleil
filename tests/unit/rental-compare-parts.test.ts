@@ -107,6 +107,6 @@ describe("ShopPriceBreakdown with accessory rows", () => {
     expect(html).toContain("₩206,000");
     expect(html).toContain("추가 슬롯 포함");
     // 절약액은 리프트권·장비·의류 기본 구성 기준이라 그대로 둔다.
-    expect(html).toContain("공식 대비 1인 ₩68,000 저렴");
+    expect(html).toContain("공식 대비 1인 ₩57,000 저렴");
   });
 });

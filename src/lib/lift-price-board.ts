@@ -1,5 +1,6 @@
 import { priceRules } from "@/data/prices";
-import { getResortLiftGuide, type DiscountRates, type LiftDiscount, type RentalGuideItem, type ResortLiftGuide } from "@/data/lift-discounts";
+import { getResortLiftGuide, type DiscountRates, type LiftDiscount, type ResortLiftGuide } from "@/data/lift-discounts";
+import type { RentalGuideItem } from "@/data/official-rental-prices";
 import { CURRENT_SEASON, UPCOMING_SEASON, timeSlotLabels } from "@/lib/constants";
 import { seasonLabel } from "@/lib/guides";
 import type { DayType, PriceConfidence, TimeSlot } from "@/lib/types";

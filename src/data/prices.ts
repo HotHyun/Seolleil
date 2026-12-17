@@ -1,6 +1,7 @@
 import { CURRENT_SEASON, UPCOMING_SEASON } from "@/lib/constants";
 import type { PriceConfidence, PriceRule, PriceSourceType, RentalPriceRule, TimeSlot } from "@/lib/types";
 import { rentalShops } from "@/data/resorts";
+import { officialRentalPrice } from "@/data/official-rental-prices";
 import { high1ShopRentalRules2627 } from "@/data/high1-rental-shops-26-27";
 import { jisanShopRentalRules2627 } from "@/data/jisan-rental-shops-26-27";
 import { konjiamShopRentalRules2627 } from "@/data/konjiam-rental-shops-26-27";
@@ -1110,14 +1111,15 @@ const vivaldiUpcomingRentalCommon = {
 };
 
 const vivaldiRentalSlots = [
-  { liftSlot: "5h" as const, rentalHours: 6, weekday: 34000, weekend: 43000, childWeekday: 31000, childWeekend: 39000 },
-  { liftSlot: "6h" as const, rentalHours: 7, weekday: 36000, weekend: 45000, childWeekday: 32000, childWeekend: 40000 },
-  { liftSlot: "7h" as const, rentalHours: 8, weekday: 38000, weekend: 47000, childWeekday: 34000, childWeekend: 42000 }
+  { liftSlot: "5h" as const, rentalHours: 6 },
+  { liftSlot: "6h" as const, rentalHours: 7 },
+  { liftSlot: "7h" as const, rentalHours: 8 }
 ];
 const vivaldiUpcomingRentalRules: RentalPriceRule[] = [
   ...vivaldiRentalSlots.flatMap(slot => (["weekday", "weekend"] as const).flatMap(dayType => (["ski", "snowboard"] as const).map(rideType => {
-    const price = slot[dayType];
-    const childPrice = dayType === "weekday" ? slot.childWeekday : slot.childWeekend;
+    const dayLabel = dayType === "weekday" ? "주중" : "주말";
+    const price = officialRentalPrice("vivaldi", `eq-${slot.rentalHours}h-adult`, dayLabel);
+    const childPrice = officialRentalPrice("vivaldi", `eq-${slot.rentalHours}h-child`, dayLabel);
     return {
       ...vivaldiUpcomingRentalCommon,
       id: `vivaldi-official-rental-equipment-${rideType}-${slot.liftSlot}-${dayType}-26-27`,
@@ -1134,7 +1136,7 @@ const vivaldiUpcomingRentalRules: RentalPriceRule[] = [
     };
   }))),
   ...vivaldiRentalSlots.map(slot => {
-    const price = slot.rentalHours === 6 ? 5000 : slot.rentalHours === 7 ? 6000 : 7000;
+    const price = officialRentalPrice("vivaldi", `helmet-${slot.rentalHours}h`, "요금");
     return {
       ...vivaldiUpcomingRentalCommon,
       id: `vivaldi-official-rental-helmet-${slot.liftSlot}-26-27`,
@@ -1169,8 +1171,8 @@ const konjiamUpcomingRentalCommon = {
   verificationNote: "공식 최신 요금 안내 페이지 기준(2026-12-14 재확인). 리프트 표에는 26/27 카드 할인 안내가 있지만 렌탈 표 자체에는 시즌명이 없어 26/27 현재 요금으로 반영했다. 부분 장비 렌탈은 풀세트 가격과 구분했다. 의류는 풀세트 4시간 이하 28,000원·4시간 초과 36,000원, 부분 22,000원·27,000원이다."
 };
 const konjiamUpcomingRentalRates = [
-  { dayType: "weekday" as const, price: 36000 },
-  { dayType: "weekend" as const, price: 39000 }
+  { dayType: "weekday" as const, price: officialRentalPrice("konjiam", "equip-full", "주중") },
+  { dayType: "weekend" as const, price: officialRentalPrice("konjiam", "equip-full", "주말") }
 ];
 const konjiamUpcomingRentalRules: RentalPriceRule[] = [
   ...konjiamUpcomingRentalRates.flatMap(rate => (["ski", "snowboard"] as const).map(rideType => ({
@@ -1185,12 +1187,12 @@ const konjiamUpcomingRentalRules: RentalPriceRule[] = [
     representativePrice: rate.price,
     priceMin: rate.price,
     priceMax: rate.price,
-    memo: `6시간 풀세트 대여 대인 요금. 주중 36,000원·주말 39,000원. 부분 렌탈은 플레이트/데크 주중 21,000원·주말 26,000원, 부츠 주중 19,000원·주말 23,000원으로 별도 판매.`
+    memo: `6시간 풀세트 대여 대인 요금. 주중 ${officialRentalPrice("konjiam", "equip-full", "주중").toLocaleString()}원·주말 ${officialRentalPrice("konjiam", "equip-full", "주말").toLocaleString()}원. 부분 렌탈은 플레이트/데크 주중 ${officialRentalPrice("konjiam", "equip-plate", "주중").toLocaleString()}원·주말 ${officialRentalPrice("konjiam", "equip-plate", "주말").toLocaleString()}원, 부츠 주중 ${officialRentalPrice("konjiam", "equip-boots", "주중").toLocaleString()}원·주말 ${officialRentalPrice("konjiam", "equip-boots", "주말").toLocaleString()}원으로 별도 판매.`
   }))),
   ...([
-    { timeSlot: "2h", price: 28000, hoursLabel: "4시간 이하" },
-    { timeSlot: "4h", price: 28000, hoursLabel: "4시간 이하" },
-    { timeSlot: "6h", price: 36000, hoursLabel: "4시간 초과" }
+    { timeSlot: "2h", price: officialRentalPrice("konjiam", "cloth-full", "4시간 이하"), hoursLabel: "4시간 이하" },
+    { timeSlot: "4h", price: officialRentalPrice("konjiam", "cloth-full", "4시간 이하"), hoursLabel: "4시간 이하" },
+    { timeSlot: "6h", price: officialRentalPrice("konjiam", "cloth-full", "4시간 초과"), hoursLabel: "4시간 초과" }
   ] as const).map(({ timeSlot, price, hoursLabel }) => ({
     ...konjiamUpcomingRentalCommon,
     id: `konjiam-official-rental-clothing-${timeSlot}-26-27`,
@@ -1206,9 +1208,9 @@ const konjiamUpcomingRentalRules: RentalPriceRule[] = [
     memo: `공식 의류 풀세트 대인 요금 ${price.toLocaleString()}원. 현장 접수만 가능.`
   })),
   ...konjiamUpcomingRentalRates.flatMap(rate => ([
-    { timeSlot: "2h", clothingPrice: 28000 },
-    { timeSlot: "4h", clothingPrice: 28000 },
-    { timeSlot: "6h", clothingPrice: 36000 }
+    { timeSlot: "2h", clothingPrice: officialRentalPrice("konjiam", "cloth-full", "4시간 이하") },
+    { timeSlot: "4h", clothingPrice: officialRentalPrice("konjiam", "cloth-full", "4시간 이하") },
+    { timeSlot: "6h", clothingPrice: officialRentalPrice("konjiam", "cloth-full", "4시간 초과") }
   ] as const).map(({ timeSlot, clothingPrice }) => {
     const price = rate.price + clothingPrice;
     return {
@@ -1227,9 +1229,9 @@ const konjiamUpcomingRentalRules: RentalPriceRule[] = [
     };
   })),
   ...([
-    { timeSlot: "2h", price: 9000, hoursLabel: "4시간 이하" },
-    { timeSlot: "4h", price: 9000, hoursLabel: "4시간 이하" },
-    { timeSlot: "6h", price: 12000, hoursLabel: "4시간 초과" }
+    { timeSlot: "2h", price: officialRentalPrice("konjiam", "helmet", "4시간 이하"), hoursLabel: "4시간 이하" },
+    { timeSlot: "4h", price: officialRentalPrice("konjiam", "helmet", "4시간 이하"), hoursLabel: "4시간 이하" },
+    { timeSlot: "6h", price: officialRentalPrice("konjiam", "helmet", "4시간 초과"), hoursLabel: "4시간 초과" }
   ] as const).map(({ timeSlot, price, hoursLabel }) => ({
     ...konjiamUpcomingRentalCommon,
     id: `konjiam-official-rental-helmet-${timeSlot}-26-27`,
@@ -1242,7 +1244,7 @@ const konjiamUpcomingRentalRules: RentalPriceRule[] = [
     representativePrice: price,
     priceMin: price,
     priceMax: price,
-    memo: "공식 보호장구 요금표 기준. 보호대 렌탈은 10,000원."
+    memo: `공식 보호장구 요금표 기준. 보호대 렌탈은 ${officialRentalPrice("konjiam", "pad", "1회").toLocaleString()}원.`
   })),
   {
     ...konjiamUpcomingRentalCommon,
@@ -1253,9 +1255,9 @@ const konjiamUpcomingRentalRules: RentalPriceRule[] = [
     timeSlot: "all" as const,
     dayType: "all" as const,
     label: "보호대 렌탈",
-    representativePrice: 10000,
-    priceMin: 10000,
-    priceMax: 10000,
+    representativePrice: officialRentalPrice("konjiam", "pad", "1회"),
+    priceMin: officialRentalPrice("konjiam", "pad", "1회"),
+    priceMax: officialRentalPrice("konjiam", "pad", "1회"),
     memo: "공식 보호장구 요금표 기준."
   }
 ];
@@ -1278,8 +1280,8 @@ const phoenixUpcomingRentalCommon = {
 };
 const phoenixUpcomingRentalRules: RentalPriceRule[] = [
   ...([
-    { timeSlot: "4h", price: 38000, hoursLabel: "라이트 패스 4시간" },
-    { timeSlot: "6h", price: 45000, hoursLabel: "스마트 패스 6시간" }
+    { timeSlot: "4h", price: officialRentalPrice("phoenix", "equip-4h", "요금"), hoursLabel: "라이트 패스 4시간" },
+    { timeSlot: "6h", price: officialRentalPrice("phoenix", "equip-6h", "요금"), hoursLabel: "스마트 패스 6시간" }
   ] as const).flatMap(({ timeSlot, price, hoursLabel }) => (["ski", "snowboard"] as const).map(rideType => ({
     ...phoenixUpcomingRentalCommon,
     id: `phoenix-official-rental-equipment-${rideType}-${timeSlot}-26-27`,
@@ -1303,10 +1305,10 @@ const phoenixUpcomingRentalRules: RentalPriceRule[] = [
     timeSlot: "all" as const,
     dayType: "all" as const,
     label: "헬멧 렌탈",
-    representativePrice: 10000,
-    priceMin: 10000,
-    priceMax: 10000,
-    memo: "공식 보호장구 요금표 기준. 일반 헬멧 10,000원, 고급 헬멧 15,000원, 소인 헬멧 3,000원."
+    representativePrice: officialRentalPrice("phoenix", "helmet", "일반"),
+    priceMin: officialRentalPrice("phoenix", "helmet", "일반"),
+    priceMax: officialRentalPrice("phoenix", "helmet", "일반"),
+    memo: `공식 보호장구 요금표 기준. 일반 헬멧 ${officialRentalPrice("phoenix", "helmet", "일반").toLocaleString()}원, 고급 헬멧 ${officialRentalPrice("phoenix", "helmet", "고급").toLocaleString()}원, 소인 헬멧 ${officialRentalPrice("phoenix", "helmet", "소인").toLocaleString()}원.`
   }
 ];
 
@@ -1329,9 +1331,9 @@ const elysianUpcomingRentalCommon = {
 // 공식 렌탈은 4시간 이하·4시간 초과 두 구간이다. 3시간권·4시간권에는 4시간 이하 요금, 6시간권에는 4시간 초과 요금을 묶는다.
 const elysianUpcomingRentalRules: RentalPriceRule[] = [
   ...([
-    { timeSlot: "3h", price: 33000, premiumPrice: 43000, hoursLabel: "4시간 이하" },
-    { timeSlot: "4h", price: 33000, premiumPrice: 43000, hoursLabel: "4시간 이하" },
-    { timeSlot: "6h", price: 38000, premiumPrice: 48000, hoursLabel: "4시간 초과" }
+    { timeSlot: "3h", price: officialRentalPrice("elysian", "eq-set-4h", "대인"), premiumPrice: officialRentalPrice("elysian", "eq-premium-4h", "대인"), hoursLabel: "4시간 이하" },
+    { timeSlot: "4h", price: officialRentalPrice("elysian", "eq-set-4h", "대인"), premiumPrice: officialRentalPrice("elysian", "eq-premium-4h", "대인"), hoursLabel: "4시간 이하" },
+    { timeSlot: "6h", price: officialRentalPrice("elysian", "eq-set-6h", "대인"), premiumPrice: officialRentalPrice("elysian", "eq-premium-6h", "대인"), hoursLabel: "4시간 초과" }
   ] as const).flatMap(({ timeSlot, price, premiumPrice, hoursLabel }) => (["ski", "snowboard"] as const).map(rideType => ({
     ...elysianUpcomingRentalCommon,
     id: `elysian-official-rental-equipment-${rideType}-${timeSlot}-26-27`,
@@ -1344,12 +1346,12 @@ const elysianUpcomingRentalRules: RentalPriceRule[] = [
     representativePrice: price,
     priceMin: price,
     priceMax: price,
-    memo: `공식 장비 풀세트(플레이트·부츠·폴 포함) 일반 대인 요금 ${price.toLocaleString()}원. 소인 ${timeSlot === "6h" ? "35,000" : "30,000"}원. 프리미엄은 대인 ${premiumPrice.toLocaleString()}원·소인 ${timeSlot === "6h" ? "45,000" : "35,000"}원. 부분 렌탈은 플레이트&데크 ${timeSlot === "6h" ? "25,000" : "20,000"}원·부츠 ${timeSlot === "6h" ? "20,000" : "15,000"}원으로 별도 판매(프리미엄 부분 렌탈 없음).`
+    memo: `공식 장비 풀세트(플레이트·부츠·폴 포함) 일반 대인 요금 ${price.toLocaleString()}원. 소인 ${officialRentalPrice("elysian", `eq-set-${timeSlot === "6h" ? "6h" : "4h"}`, "소인").toLocaleString()}원. 프리미엄은 대인 ${premiumPrice.toLocaleString()}원·소인 ${officialRentalPrice("elysian", `eq-premium-${timeSlot === "6h" ? "6h" : "4h"}`, "소인").toLocaleString()}원. 부분 렌탈은 플레이트&데크 ${officialRentalPrice("elysian", `part-plate-${timeSlot === "6h" ? "6h" : "4h"}`, "대인·소인").toLocaleString()}원·부츠 ${officialRentalPrice("elysian", `part-boots-${timeSlot === "6h" ? "6h" : "4h"}`, "대인·소인").toLocaleString()}원으로 별도 판매(프리미엄 부분 렌탈 없음).`
   }))),
   ...([
-    { timeSlot: "3h", price: 25000, premiumPrice: 35000, hoursLabel: "4시간 이하" },
-    { timeSlot: "4h", price: 25000, premiumPrice: 35000, hoursLabel: "4시간 이하" },
-    { timeSlot: "6h", price: 30000, premiumPrice: 40000, hoursLabel: "4시간 초과" }
+    { timeSlot: "3h", price: officialRentalPrice("elysian", "cloth-set-4h", "대인·소인"), premiumPrice: officialRentalPrice("elysian", "cloth-premium-4h", "대인·소인"), hoursLabel: "4시간 이하" },
+    { timeSlot: "4h", price: officialRentalPrice("elysian", "cloth-set-4h", "대인·소인"), premiumPrice: officialRentalPrice("elysian", "cloth-premium-4h", "대인·소인"), hoursLabel: "4시간 이하" },
+    { timeSlot: "6h", price: officialRentalPrice("elysian", "cloth-set-6h", "대인·소인"), premiumPrice: officialRentalPrice("elysian", "cloth-premium-6h", "대인·소인"), hoursLabel: "4시간 초과" }
   ] as const).map(({ timeSlot, price, premiumPrice, hoursLabel }) => ({
     ...elysianUpcomingRentalCommon,
     id: `elysian-official-rental-clothing-${timeSlot}-26-27`,
@@ -1362,12 +1364,12 @@ const elysianUpcomingRentalRules: RentalPriceRule[] = [
     representativePrice: price,
     priceMin: price,
     priceMax: price,
-    memo: `공식 의류 상·하의 세트 일반 요금 ${price.toLocaleString()}원(대·소인 구분 없음). 프리미엄은 ${premiumPrice.toLocaleString()}원. 부분 의류 렌탈은 일반 ${timeSlot === "6h" ? "25,000" : "20,000"}원으로 별도 판매(프리미엄 부분 렌탈 없음).`
+    memo: `공식 의류 상·하의 세트 일반 요금 ${price.toLocaleString()}원(대·소인 구분 없음). 프리미엄은 ${premiumPrice.toLocaleString()}원. 부분 의류 렌탈은 일반 ${officialRentalPrice("elysian", `cloth-part-${timeSlot === "6h" ? "6h" : "4h"}`, "대인·소인").toLocaleString()}원으로 별도 판매(프리미엄 부분 렌탈 없음).`
   })),
   ...([
-    { timeSlot: "3h", equipmentPrice: 33000, clothingPrice: 25000 },
-    { timeSlot: "4h", equipmentPrice: 33000, clothingPrice: 25000 },
-    { timeSlot: "6h", equipmentPrice: 38000, clothingPrice: 30000 }
+    { timeSlot: "3h", equipmentPrice: officialRentalPrice("elysian", "eq-set-4h", "대인"), clothingPrice: officialRentalPrice("elysian", "cloth-set-4h", "대인·소인") },
+    { timeSlot: "4h", equipmentPrice: officialRentalPrice("elysian", "eq-set-4h", "대인"), clothingPrice: officialRentalPrice("elysian", "cloth-set-4h", "대인·소인") },
+    { timeSlot: "6h", equipmentPrice: officialRentalPrice("elysian", "eq-set-6h", "대인"), clothingPrice: officialRentalPrice("elysian", "cloth-set-6h", "대인·소인") }
   ] as const).map(({ timeSlot, equipmentPrice, clothingPrice }) => {
     const price = equipmentPrice + clothingPrice;
     return {
@@ -1386,9 +1388,9 @@ const elysianUpcomingRentalRules: RentalPriceRule[] = [
     };
   }),
   ...([
-    { timeSlot: "3h", price: 5000, childPrice: 3000, hoursLabel: "4시간 이하" },
-    { timeSlot: "4h", price: 5000, childPrice: 3000, hoursLabel: "4시간 이하" },
-    { timeSlot: "6h", price: 8000, childPrice: 5000, hoursLabel: "4시간 초과" }
+    { timeSlot: "3h", price: officialRentalPrice("elysian", "helmet-4h", "대인"), childPrice: officialRentalPrice("elysian", "helmet-4h", "소인"), hoursLabel: "4시간 이하" },
+    { timeSlot: "4h", price: officialRentalPrice("elysian", "helmet-4h", "대인"), childPrice: officialRentalPrice("elysian", "helmet-4h", "소인"), hoursLabel: "4시간 이하" },
+    { timeSlot: "6h", price: officialRentalPrice("elysian", "helmet-6h", "대인"), childPrice: officialRentalPrice("elysian", "helmet-6h", "소인"), hoursLabel: "4시간 초과" }
   ] as const).map(({ timeSlot, price, childPrice, hoursLabel }) => ({
     ...elysianUpcomingRentalCommon,
     id: `elysian-official-rental-helmet-${timeSlot}-26-27`,
@@ -1424,9 +1426,9 @@ const mujuUpcomingRentalCommon = {
 // 공식 렌탈은 4시간·6시간·2일·3일 네 구간이다. 3시간권·4시간권에는 4시간 요금, 6시간권에는 6시간 요금을 묶는다.
 const mujuUpcomingRentalRules: RentalPriceRule[] = [
   ...([
-    { timeSlot: "3h", price: 33000, childPrice: 29000, hoursLabel: "4시간" },
-    { timeSlot: "4h", price: 33000, childPrice: 29000, hoursLabel: "4시간" },
-    { timeSlot: "6h", price: 37000, childPrice: 33000, hoursLabel: "6시간" }
+    { timeSlot: "3h", price: officialRentalPrice("muju", "eq-set-4h", "대인"), childPrice: officialRentalPrice("muju", "eq-set-4h", "소인"), hoursLabel: "4시간" },
+    { timeSlot: "4h", price: officialRentalPrice("muju", "eq-set-4h", "대인"), childPrice: officialRentalPrice("muju", "eq-set-4h", "소인"), hoursLabel: "4시간" },
+    { timeSlot: "6h", price: officialRentalPrice("muju", "eq-set-6h", "대인"), childPrice: officialRentalPrice("muju", "eq-set-6h", "소인"), hoursLabel: "6시간" }
   ] as const).flatMap(({ timeSlot, price, childPrice, hoursLabel }) => (["ski", "snowboard"] as const).map(rideType => ({
     ...mujuUpcomingRentalCommon,
     id: `muju-official-rental-equipment-${rideType}-${timeSlot}-26-27`,
@@ -1439,12 +1441,12 @@ const mujuUpcomingRentalRules: RentalPriceRule[] = [
     representativePrice: price,
     priceMin: price,
     priceMax: price,
-    memo: `공식 장비 풀세트 대인 요금 ${price.toLocaleString()}원, 소인 ${childPrice.toLocaleString()}원. 2일권 대인 55,000원·소인 49,000원, 3일권 대인 70,000원·소인 63,000원. 단품은 스키 ${timeSlot === "6h" ? "25,000" : "21,000"}원, 보드 ${timeSlot === "6h" ? "28,000" : "24,000"}원, 부츠 ${timeSlot === "6h" ? "14,000" : "12,000"}원, 폴 ${timeSlot === "6h" ? "10,000" : "8,000"}원, 카빙플레이트 보드 데크 ${timeSlot === "6h" ? "25,000" : "22,000"}원으로 별도 판매.`
+    memo: `공식 장비 풀세트 대인 요금 ${price.toLocaleString()}원, 소인 ${childPrice.toLocaleString()}원. 2일권 대인 55,000원·소인 49,000원, 3일권 대인 70,000원·소인 63,000원. 단품은 스키 ${officialRentalPrice("muju", `ski-single-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원, 보드 ${officialRentalPrice("muju", `board-single-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원, 부츠 ${officialRentalPrice("muju", `boots-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원, 폴 ${officialRentalPrice("muju", `pole-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원, 카빙플레이트 보드 데크 ${officialRentalPrice("muju", `deck-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원으로 별도 판매.`
   }))),
   ...([
-    { timeSlot: "3h", price: 21000, hoursLabel: "4시간" },
-    { timeSlot: "4h", price: 21000, hoursLabel: "4시간" },
-    { timeSlot: "6h", price: 24000, hoursLabel: "6시간" }
+    { timeSlot: "3h", price: officialRentalPrice("muju", "cloth-set-4h", "대인·소인"), hoursLabel: "4시간" },
+    { timeSlot: "4h", price: officialRentalPrice("muju", "cloth-set-4h", "대인·소인"), hoursLabel: "4시간" },
+    { timeSlot: "6h", price: officialRentalPrice("muju", "cloth-set-6h", "대인·소인"), hoursLabel: "6시간" }
   ] as const).map(({ timeSlot, price, hoursLabel }) => ({
     ...mujuUpcomingRentalCommon,
     id: `muju-official-rental-clothing-${timeSlot}-26-27`,
@@ -1457,12 +1459,12 @@ const mujuUpcomingRentalRules: RentalPriceRule[] = [
     representativePrice: price,
     priceMin: price,
     priceMax: price,
-    memo: `공식 의류 상·하의 세트 요금 ${price.toLocaleString()}원(대·소인 구분 없음). 2일권 35,000원, 3일권 45,000원. 상의 또는 하의 단품은 ${timeSlot === "6h" ? "15,000" : "10,000"}원으로 별도 판매.`
+    memo: `공식 의류 상·하의 세트 요금 ${price.toLocaleString()}원(대·소인 구분 없음). 2일권 35,000원, 3일권 45,000원. 상의 또는 하의 단품은 ${officialRentalPrice("muju", `cloth-part-${timeSlot === "6h" ? "6h" : "4h"}`, "대인·소인").toLocaleString()}원으로 별도 판매.`
   })),
   ...([
-    { timeSlot: "3h", equipmentPrice: 33000, clothingPrice: 21000 },
-    { timeSlot: "4h", equipmentPrice: 33000, clothingPrice: 21000 },
-    { timeSlot: "6h", equipmentPrice: 37000, clothingPrice: 24000 }
+    { timeSlot: "3h", equipmentPrice: officialRentalPrice("muju", "eq-set-4h", "대인"), clothingPrice: officialRentalPrice("muju", "cloth-set-4h", "대인·소인") },
+    { timeSlot: "4h", equipmentPrice: officialRentalPrice("muju", "eq-set-4h", "대인"), clothingPrice: officialRentalPrice("muju", "cloth-set-4h", "대인·소인") },
+    { timeSlot: "6h", equipmentPrice: officialRentalPrice("muju", "eq-set-6h", "대인"), clothingPrice: officialRentalPrice("muju", "cloth-set-6h", "대인·소인") }
   ] as const).map(({ timeSlot, equipmentPrice, clothingPrice }) => {
     const price = equipmentPrice + clothingPrice;
     return {
@@ -1481,9 +1483,9 @@ const mujuUpcomingRentalRules: RentalPriceRule[] = [
     };
   }),
   ...([
-    { timeSlot: "3h", price: 7000 },
-    { timeSlot: "4h", price: 7000 },
-    { timeSlot: "6h", price: 7000 }
+    { timeSlot: "3h", price: officialRentalPrice("muju", "helmet", "대인·소인") },
+    { timeSlot: "4h", price: officialRentalPrice("muju", "helmet", "대인·소인") },
+    { timeSlot: "6h", price: officialRentalPrice("muju", "helmet", "대인·소인") }
   ] as const).map(({ timeSlot, price }) => ({
     ...mujuUpcomingRentalCommon,
     id: `muju-official-rental-helmet-${timeSlot}-26-27`,
@@ -1496,7 +1498,7 @@ const mujuUpcomingRentalRules: RentalPriceRule[] = [
     representativePrice: price,
     priceMin: price,
     priceMax: price,
-    memo: "공식 헬멧 1일 1회 7,000원(대·소인 구분 없음). 고글 가격은 렌탈 표에서 확인되지 않는다."
+    memo: `공식 헬멧 1일 1회 ${price.toLocaleString()}원(대·소인 구분 없음). 고글 가격은 렌탈 표에서 확인되지 않는다.`
   }))
 ];
 
@@ -1520,10 +1522,10 @@ const high1UpcomingRentalCommon = {
 };
 // 공식 대여 시간은 4시간·7시간·종일이다. 리프트 3시간권은 4시간 대여로 묶는다.
 const high1UpcomingRentalRules: RentalPriceRule[] = ([
-  { timeSlot: "3h", price: 28000, hours: "4시간" },
-  { timeSlot: "4h", price: 28000, hours: "4시간" },
-  { timeSlot: "7h", price: 38000, hours: "7시간" },
-  { timeSlot: "full_day", price: 54000, hours: "종일" }
+  { timeSlot: "3h", price: officialRentalPrice("high1", "eq-4h", "요금"), hours: "4시간" },
+  { timeSlot: "4h", price: officialRentalPrice("high1", "eq-4h", "요금"), hours: "4시간" },
+  { timeSlot: "7h", price: officialRentalPrice("high1", "eq-7h", "요금"), hours: "7시간" },
+  { timeSlot: "full_day", price: officialRentalPrice("high1", "eq-day", "요금"), hours: "종일" }
 ] as const).flatMap(({ timeSlot, price, hours }) => (["ski", "snowboard"] as const).map(rideType => ({
   ...high1UpcomingRentalCommon,
   id: `high1-official-rental-equipment-${rideType}-${timeSlot}-26-27`,
@@ -1556,9 +1558,9 @@ const wellihilliUpcomingRentalCommon = {
   verificationNote: "공식 이용요금 페이지의 장비 풀세트·의류 세트(일반) 표 기준(2026-12-14 재확인). 표에 시즌 표기가 없어 26/27로 본 판단이 포함된다(공지 939번이 26/27 WINTER SEASON을 안내). 부분 렌탈·용품은 별도 요금이며 할인 대상이 아니다. 헬멧은 일반 반일 7,000원·주간 10,000원, 프리미엄 반일 10,000원·주간 13,000원이다."
 };
 const wellihilliRentalSlots = [
-  { timeSlot: "4h" as const, equipment: 35000, clothing: 25000, hours: "4시간" },
-  { timeSlot: "7h" as const, equipment: 40000, clothing: 30000, hours: "7시간" },
-  { timeSlot: "night" as const, equipment: 30000, clothing: undefined, hours: "야간(3.5시간)" }
+  { timeSlot: "4h" as const, equipment: officialRentalPrice("wellihilli", "eq-4h", "요금"), clothing: officialRentalPrice("wellihilli", "cloth-4h", "일반"), hours: "4시간" },
+  { timeSlot: "7h" as const, equipment: officialRentalPrice("wellihilli", "eq-7h", "요금"), clothing: officialRentalPrice("wellihilli", "cloth-7h", "일반"), hours: "7시간" },
+  { timeSlot: "night" as const, equipment: officialRentalPrice("wellihilli", "eq-night", "요금"), clothing: undefined, hours: "야간(3.5시간)" }
 ];
 const wellihilliUpcomingRentalRules: RentalPriceRule[] = wellihilliRentalSlots.flatMap(({ timeSlot, equipment, clothing, hours }) => [
   ...(["ski", "snowboard"] as const).map(rideType => ({
@@ -1583,7 +1585,7 @@ const wellihilliUpcomingRentalRules: RentalPriceRule[] = wellihilliRentalSlots.f
     representativePrice: clothing,
     priceMin: clothing,
     priceMax: clothing,
-    memo: `공식 의류 세트(일반) ${hours} ${clothing.toLocaleString()}원. 회원 요금은 ${(clothing - 3000).toLocaleString()}원.`
+    memo: `공식 의류 세트(일반) ${hours} ${clothing.toLocaleString()}원. 회원 요금은 ${officialRentalPrice("wellihilli", `cloth-${timeSlot}`, "회원").toLocaleString()}원.`
   }])
 ]);
 
@@ -1675,10 +1677,10 @@ const alpensiaUpcomingRentalRules = slotRentalRules({
   },
   verificationNote: "공식 렌탈 표(2026-12-14 재확인)에 시즌 표기는 없지만 같은 페이지의 운영 일정이 26/27(2027-03-07 폐장)이다. 당일권(11시간) 장비 50,000원·의류 35,000원은 리프트 시간권 슬롯에 맞지 않아 넣지 않았다.",
   slots: [
-    { timeSlot: "4h", label: "오전·오후권(4시간)", equipment: 32000, childEquipment: 26000, clothing: 20000 },
-    { timeSlot: "night", label: "야간권(3시간)", equipment: 32000, childEquipment: 26000, clothing: 20000 },
-    { timeSlot: "7h", label: "후야권(7시간)", equipment: 40000, childEquipment: 31000, clothing: 30000 },
-    { timeSlot: "full_day", label: "주간권(8시간)", equipment: 40000, childEquipment: 31000, clothing: 30000 }
+    { timeSlot: "4h", label: "오전·오후권(4시간)", equipment: officialRentalPrice("alpensia", "eq-half", "대인"), childEquipment: officialRentalPrice("alpensia", "eq-half", "소인"), clothing: officialRentalPrice("alpensia", "cloth-set", "반일") },
+    { timeSlot: "night", label: "야간권(3시간)", equipment: officialRentalPrice("alpensia", "eq-half", "대인"), childEquipment: officialRentalPrice("alpensia", "eq-half", "소인"), clothing: officialRentalPrice("alpensia", "cloth-set", "반일") },
+    { timeSlot: "7h", label: "후야권(7시간)", equipment: officialRentalPrice("alpensia", "eq-day", "대인"), childEquipment: officialRentalPrice("alpensia", "eq-day", "소인"), clothing: officialRentalPrice("alpensia", "cloth-set", "주간·후야") },
+    { timeSlot: "full_day", label: "주간권(8시간)", equipment: officialRentalPrice("alpensia", "eq-day", "대인"), childEquipment: officialRentalPrice("alpensia", "eq-day", "소인"), clothing: officialRentalPrice("alpensia", "cloth-set", "주간·후야") }
   ]
 });
 
@@ -1695,9 +1697,9 @@ const oakvalleyUpcomingRentalRules = slotRentalRules({
   },
   verificationNote: "공식 요금안내 페이지의 '26/27시즌' 장비렌탈 정상요금 표(2026-12-14 재확인). 의류 렌탈 가격은 페이지에 없다. 오야 복합(13:00~22:00 주중/23:00 주말) 35,000원은 시간권 슬롯에 맞지 않아 넣지 않았다. 렌탈 오후는 13:30 시작(리프트 오후 13:00 시작과 다름).",
   slots: [
-    { timeSlot: "4h", label: "단일 오전·오후(4시간)", equipment: 28000 },
-    { timeSlot: "night", label: "단일 야간", equipment: 28000 },
-    { timeSlot: "full_day", label: "복합 주간(8시간)", equipment: 35000 }
+    { timeSlot: "4h", label: "단일 오전·오후(4시간)", equipment: officialRentalPrice("oakvalley", "eq-4h", "요금") },
+    { timeSlot: "night", label: "단일 야간", equipment: officialRentalPrice("oakvalley", "eq-night", "요금") },
+    { timeSlot: "full_day", label: "복합 주간(8시간)", equipment: officialRentalPrice("oakvalley", "eq-day", "요금") }
   ]
 });
 
@@ -1710,9 +1712,9 @@ const o2OfficialRentalSlots: Array<{
   weekendChildEquipment: number;
   clothing: number;
 }> = [
-  { timeSlot: "4h", label: "반일권", weekdayEquipment: 24000, weekendEquipment: 26000, weekdayChildEquipment: 20000, weekendChildEquipment: 22000, clothing: 21000 },
-  { timeSlot: "night", label: "야간 반일권", weekdayEquipment: 24000, weekendEquipment: 26000, weekdayChildEquipment: 20000, weekendChildEquipment: 22000, clothing: 21000 },
-  { timeSlot: "full_day", label: "주간권", weekdayEquipment: 31000, weekendEquipment: 33000, weekdayChildEquipment: 25000, weekendChildEquipment: 27000, clothing: 26000 }
+  { timeSlot: "4h", label: "반일권", weekdayEquipment: officialRentalPrice("o2", "eq-4h", "주중 대인"), weekendEquipment: officialRentalPrice("o2", "eq-4h", "주말 대인"), weekdayChildEquipment: officialRentalPrice("o2", "eq-4h", "주중 소인"), weekendChildEquipment: officialRentalPrice("o2", "eq-4h", "주말 소인"), clothing: officialRentalPrice("o2", "cloth-4h", "일반") },
+  { timeSlot: "night", label: "야간 반일권", weekdayEquipment: officialRentalPrice("o2", "eq-4h", "주중 대인"), weekendEquipment: officialRentalPrice("o2", "eq-4h", "주말 대인"), weekdayChildEquipment: officialRentalPrice("o2", "eq-4h", "주중 소인"), weekendChildEquipment: officialRentalPrice("o2", "eq-4h", "주말 소인"), clothing: officialRentalPrice("o2", "cloth-4h", "일반") },
+  { timeSlot: "full_day", label: "주간권", weekdayEquipment: officialRentalPrice("o2", "eq-full_day", "주중 대인"), weekendEquipment: officialRentalPrice("o2", "eq-full_day", "주말 대인"), weekdayChildEquipment: officialRentalPrice("o2", "eq-full_day", "주중 소인"), weekendChildEquipment: officialRentalPrice("o2", "eq-full_day", "주말 소인"), clothing: officialRentalPrice("o2", "cloth-full_day", "일반") }
 ];
 
 const o2OfficialRentalCommon = {
@@ -1818,7 +1820,7 @@ rentalPriceRules.push(
     validFrom: "2026-11-22",
     validTo: "2027-03-31",
     lastCheckedAt: "2026-12-14",
-    verificationNote: "공식 페이지의 '26/27시즌 장비(세트) 렌탈 요금'과 의류 렌탈 표 기준(2026-12-14 확인). 대표값은 일반 장비 4시간 대인과 의류 한벌 주간.",
+    verificationNote: "공식 페이지의 '26/27시즌 장비(세트) 렌탈 요금'과 의류 렌탈 표 기준(2026-12-14 확인). 대표값은 일반 장비 4시간 대인과 의류 한벌 한 타임(오전·오후·야간). 6시간·8시간은 의류 한벌 주간.",
     replaces: {
       ski: "yongpyong|yongpyong-official-rental|equipment|all|all|ski|adult|스키 장비 렌탈",
       snowboard: "yongpyong|yongpyong-official-rental|equipment|all|all|snowboard|adult|보드 장비 렌탈",
@@ -1826,9 +1828,9 @@ rentalPriceRules.push(
       package: "yongpyong|yongpyong-official-rental|equipment_clothing_package|all|all|all|adult|장비 + 의류 패키지"
     },
     slots: [
-      { timeSlot: "4h", label: "4시간", equipment: 44000, equipmentMemo: "일반 장비 대인 4시간 44,000원·소인 39,000원.", clothing: 33000, clothingMemo: "의류 한벌 주간(08:30~16:30) 33,000원." },
-      { timeSlot: "6h", label: "6시간", equipment: 49000, equipmentMemo: "일반 장비 대인 6시간 49,000원·소인 44,000원.", clothing: 33000, clothingMemo: "의류 한벌 주간(08:30~16:30) 33,000원." },
-      { timeSlot: "full_day", label: "8시간", equipment: 54000, equipmentMemo: "일반 장비 대인 8시간 54,000원·소인 49,000원.", clothing: 33000, clothingMemo: "의류 한벌 주간(08:30~16:30) 33,000원. 주간+야간(08:30~22:00) 한벌은 50,000원." }
+      { timeSlot: "4h", label: "4시간", equipment: officialRentalPrice("yongpyong", "eq-set-4h", "대인"), equipmentMemo: `일반 장비 대인 4시간 ${officialRentalPrice("yongpyong", "eq-set-4h", "대인").toLocaleString()}원·소인 ${officialRentalPrice("yongpyong", "eq-set-4h", "소인").toLocaleString()}원.`, clothing: officialRentalPrice("yongpyong", "cloth-half", "한벌"), clothingMemo: `의류 한벌 오전·오후·야간 중 한 타임 ${officialRentalPrice("yongpyong", "cloth-half", "한벌").toLocaleString()}원.` },
+      { timeSlot: "6h", label: "6시간", equipment: officialRentalPrice("yongpyong", "eq-set-6h", "대인"), equipmentMemo: `일반 장비 대인 6시간 ${officialRentalPrice("yongpyong", "eq-set-6h", "대인").toLocaleString()}원·소인 ${officialRentalPrice("yongpyong", "eq-set-6h", "소인").toLocaleString()}원.`, clothing: officialRentalPrice("yongpyong", "cloth-day", "한벌"), clothingMemo: `의류 한벌 주간(08:30~16:30) ${officialRentalPrice("yongpyong", "cloth-day", "한벌").toLocaleString()}원.` },
+      { timeSlot: "full_day", label: "8시간", equipment: officialRentalPrice("yongpyong", "eq-set-8h", "대인"), equipmentMemo: `일반 장비 대인 8시간 ${officialRentalPrice("yongpyong", "eq-set-8h", "대인").toLocaleString()}원·소인 ${officialRentalPrice("yongpyong", "eq-set-8h", "소인").toLocaleString()}원.`, clothing: officialRentalPrice("yongpyong", "cloth-day", "한벌"), clothingMemo: `의류 한벌 주간(08:30~16:30) ${officialRentalPrice("yongpyong", "cloth-day", "한벌").toLocaleString()}원. 주간+야간(08:30~22:00) 한벌은 ${officialRentalPrice("yongpyong", "cloth-day-night", "한벌").toLocaleString()}원.` }
     ]
   }),
   ...upcomingOfficialRentalRules({
@@ -1846,8 +1848,8 @@ rentalPriceRules.push(
       package: "edenvalley|edenvalley-official-rental|equipment_clothing_package|all|all|all|adult|장비 + 의류 패키지"
     },
     slots: [
-      { timeSlot: "4h", label: "1회권(4시간)", equipment: 22000, equipmentMemo: "장비 풀세트 1회권 대인 22,000원·소인 18,000원.", clothing: 17000, clothingMemo: "의류 1회권 대인 17,000원·소인 14,000원." },
-      { timeSlot: "full_day", label: "2회권", equipment: 31000, equipmentMemo: "장비 풀세트 2회권 대인 31,000원·소인 25,000원.", clothing: 24000, clothingMemo: "의류 2회권 대인 24,000원·소인 19,000원." }
+      { timeSlot: "4h", label: "1회권(4시간)", equipment: officialRentalPrice("edenvalley", "eq-1", "대인"), equipmentMemo: `장비 풀세트 1회권 대인 ${officialRentalPrice("edenvalley", "eq-1", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "eq-1", "소인").toLocaleString()}원.`, clothing: officialRentalPrice("edenvalley", "cloth-1", "대인"), clothingMemo: `의류 1회권 대인 ${officialRentalPrice("edenvalley", "cloth-1", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "cloth-1", "소인").toLocaleString()}원.` },
+      { timeSlot: "full_day", label: "2회권", equipment: officialRentalPrice("edenvalley", "eq-2", "대인"), equipmentMemo: `장비 풀세트 2회권 대인 ${officialRentalPrice("edenvalley", "eq-2", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "eq-2", "소인").toLocaleString()}원.`, clothing: officialRentalPrice("edenvalley", "cloth-2", "대인"), clothingMemo: `의류 2회권 대인 ${officialRentalPrice("edenvalley", "cloth-2", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "cloth-2", "소인").toLocaleString()}원.` }
     ]
   })
 );

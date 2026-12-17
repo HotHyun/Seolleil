@@ -231,10 +231,10 @@ describe("pricing", () => {
     const yongpyong = resorts.find((resort) => resort.id === "yongpyong")!;
     const estimate = estimateTripCost(yongpyong, tripInput({ visitDate: "2026-12-19", liftTicketTimeSlot: "4h", peopleCount: 2 }));
 
-    // 용평 2026-12-19(토) 2명: 공식 리프트 4시간 79,000원 + 공식 장비·의류 합산 77,000원.
+    // 용평 2026-12-19(토) 2명: 공식 리프트 4시간 79,000원 + 공식 장비·의류 합산 66,000원.
     // 예전 기본값은 가장 싼 샵(비버네 40,000원)이었다.
     expect(estimate.items.find(item => item.key === "lift_ticket")).toMatchObject({ representative: 158000, confidence: "confirmed" });
-    expect(estimate.items.find(item => item.key === "rental")).toMatchObject({ representative: 154000, confidence: "confirmed", sourceName: "모나용평 26/27시즌 장비·의류 렌탈 요금" });
+    expect(estimate.items.find(item => item.key === "rental")).toMatchObject({ representative: 132000, confidence: "confirmed", sourceName: "모나용평 26/27시즌 장비·의류 렌탈 요금" });
   });
 
   it("marks rental unavailable and excludes it from the total when the resort has no official rental price", () => {
@@ -568,11 +568,11 @@ describe("lift and equipment packages", () => {
       createDaysForRange: true
     });
     const estimate = estimateTripCost(yongpyong, input, undefined, undefined, undefined, plan);
-    // 1일 기본 총액 312,000원(공식 리프트 158,000 + 공식 렌탈 154,000 + 자차 0)의 2배.
+    // 1일 기본 총액 290,000원(공식 리프트 158,000 + 공식 렌탈 132,000 + 자차 0)의 2배.
     expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 316_000, confidence: "confirmed" });
-    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 308_000, confidence: "confirmed" });
+    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 264_000, confidence: "confirmed" });
     expect(estimate.items.find((item) => item.key === "transport")).toMatchObject({ representative: 0, confidence: "confirmed" });
-    expect(estimate.representative).toBe(624_000);
+    expect(estimate.representative).toBe(580_000);
     expect(getCostWarning(estimate.items ?? []).kind).toBeNull();
   });
 
@@ -638,10 +638,10 @@ describe("lift and equipment packages", () => {
     const plan3 = rebuildSkiSchedule(plan2, skiDaysForExtendedEndDate(plan2, "2026-12-20", dates, "4h"), "2026-12-19", "2026-12-21");
     expect(plan3.days.map((day) => day.date)).toEqual(["2026-12-19", "2026-12-20", "2026-12-21"]);
     const estimate = estimateTripCost(yongpyong, input, undefined, undefined, undefined, plan3);
-    // 1일 기본 총액 312,000원(공식 리프트 158,000 + 공식 렌탈 154,000 + 자차 0)의 3배.
+    // 1일 기본 총액 290,000원(공식 리프트 158,000 + 공식 렌탈 132,000 + 자차 0)의 3배.
     expect(estimate.items.find((item) => item.key === "lift_ticket")).toMatchObject({ representative: 474_000, confidence: "confirmed" });
-    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 462_000, confidence: "confirmed" });
-    expect(estimate.representative).toBe(936_000);
+    expect(estimate.items.find((item) => item.key === "rental")).toMatchObject({ representative: 396_000, confidence: "confirmed" });
+    expect(estimate.representative).toBe(870_000);
     expect(getCostWarning(estimate.items ?? []).kind).toBeNull();
   });
 

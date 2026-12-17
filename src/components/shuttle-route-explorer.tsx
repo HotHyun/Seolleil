@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, BusFront, CalendarDays, ChevronDown, Clock3, ExternalLink, MapPin, Search, ShieldCheck, TicketCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { getShuttleRegions, getShuttleStopsForDirection, isConfirmedShuttleRoute, routeSupportsShuttleDirection, searchShuttleRoutes } from "@/data/ski-shuttles";
@@ -17,6 +18,7 @@ export function ShuttleRouteExplorer({ routes, destinationName, direction = "out
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(selectedRouteId ?? null);
   const [routePickerOpen, setRoutePickerOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
   const filtered = useMemo(() => searchShuttleRoutes(routes, query, region, direction), [direction, query, region, routes]);
   const selected = filtered.find(route => route.id === selectedId) ?? (filtered.length === 1 ? filtered[0] : null);
   const groupedRoutes = useMemo(() => {
@@ -24,6 +26,13 @@ export function ShuttleRouteExplorer({ routes, destinationName, direction = "out
     for (const route of filtered) groups.set(route.region, [...(groups.get(route.region) ?? []), route]);
     return [...groups.entries()];
   }, [filtered]);
+
+  const selectRoute = (id: string) => {
+    setSelectedId(id);
+    // 넓은 화면은 목록 옆에 상세가 보인다. 한 줄 배치에서는 상세가 긴 목록 아래로 밀려 Drawer로 띄운다.
+    if (!window.matchMedia("(min-width: 1024px)").matches) setDetailOpen(true);
+  };
+  const detail = selected ? <RouteDetail key={`${selected.id}-${direction}`} route={selected} direction={direction} selectedStopId={selected.id === selectedRouteId ? selectedStopId : null} access={access} saveAction={saveAction} canEdit={canEdit} decision={decision} extraFields={extraFields} /> : null;
 
   return <div className="min-w-0 max-w-full space-y-4" data-testid="shuttle-route-explorer">
     <div className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-border bg-[linear-gradient(135deg,hsl(var(--card)),hsl(var(--primary)/.08))] p-4 sm:p-5">
@@ -54,12 +63,19 @@ export function ShuttleRouteExplorer({ routes, destinationName, direction = "out
 
     <div className={compact ? "min-w-0" : "grid min-w-0 gap-3 lg:grid-cols-[minmax(250px,.72fr)_minmax(0,1.28fr)]"}>
       {!compact ? <div className="min-w-0 space-y-2 lg:max-h-[520px] lg:overflow-y-auto lg:pr-1" aria-label="검색된 셔틀 노선">
-        {filtered.map(route => <RouteChoice key={route.id} route={route} direction={direction} selected={selected?.id === route.id} onSelect={() => setSelectedId(route.id)} />)}
+        {filtered.map(route => <RouteChoice key={route.id} route={route} direction={direction} selected={selected?.id === route.id} onSelect={() => selectRoute(route.id)} />)}
         {filtered.length === 0 ? <div className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">등록된 시즌 노선에서 찾지 못했어요.<br />다른 도시명이나 가까운 광역시를 검색해 보세요.</div> : null}
       </div> : null}
 
-      {selected ? <RouteDetail key={`${selected.id}-${direction}`} route={selected} direction={direction} selectedStopId={selected.id === selectedRouteId ? selectedStopId : null} access={access} saveAction={saveAction} canEdit={canEdit} decision={decision} extraFields={extraFields} /> : <div className="hidden min-h-64 place-items-center rounded-2xl border border-dashed bg-muted/20 p-6 text-center lg:grid"><div><MapPin className="mx-auto h-6 w-6 text-primary" /><p className="mt-3 font-semibold">노선을 하나 선택하세요</p><p className="mt-1 text-sm text-muted-foreground">{direction === "outbound" ? "탑승 순서와 운행 조건" : "귀가 출발 정보와 하차지"}가 여기에 표시됩니다.</p></div></div>}
+      {detail ? <div className={compact ? "min-w-0" : "hidden min-w-0 lg:block"}>{detail}</div> : <div className="hidden min-h-64 place-items-center rounded-2xl border border-dashed bg-muted/20 p-6 text-center lg:grid"><div><MapPin className="mx-auto h-6 w-6 text-primary" /><p className="mt-3 font-semibold">노선을 하나 선택하세요</p><p className="mt-1 text-sm text-muted-foreground">{direction === "outbound" ? "탑승 순서와 운행 조건" : "귀가 출발 정보와 하차지"}가 여기에 표시됩니다.</p></div></div>}
     </div>
+    {!compact ? <Drawer open={detailOpen && Boolean(selected)} onOpenChange={setDetailOpen}>
+      <DrawerContent aria-describedby={undefined} className="px-4 pb-0">
+        <DrawerTitle className="sr-only">{selected?.name} 노선 상세</DrawerTitle>
+        {detail}
+        <div className="sticky bottom-0 -mx-4 mt-4 border-t bg-card px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3"><DrawerClose asChild><Button type="button" variant="secondary" className="h-11 w-full">닫고 다른 노선 보기</Button></DrawerClose></div>
+      </DrawerContent>
+    </Drawer> : null}
   </div>;
 }
 

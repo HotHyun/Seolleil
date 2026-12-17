@@ -1,5 +1,5 @@
 import { resorts } from "@/data/resorts";
-import { dayTypeLabels, getRentalGuideRows, getShuttleGuideCoverage, getShuttleGuideRows, guideTopicsForResort, type GuideTopic } from "@/lib/guides";
+import { countShuttleCourses, dayTypeLabels, getRentalGuideRows, getShuttleGuideCoverage, guideTopicsForResort, type GuideTopic } from "@/lib/guides";
 import { getLiftGuideForBoard, getLiftPriceBoard, slotLabelFor } from "@/lib/lift-price-board";
 import type { SkiResort } from "@/lib/types";
 
@@ -18,7 +18,7 @@ export function getGuideSummaryRows(): GuideSummaryRow[] {
     const liftRow = board?.rows.find((row) => row.slot === "4h") ?? board?.rows[0];
     const shops = getRentalGuideRows(resort.id);
     const equipment = shops.flatMap((row) => row.prices.filter((line) => line.kind === "equipment").map((line) => line.price));
-    const routeCount = getShuttleGuideRows(resort.id).length;
+    const routeCount = countShuttleCourses(resort.id);
     return {
       resort,
       topics: guideTopicsForResort(resort),

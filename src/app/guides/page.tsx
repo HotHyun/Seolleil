@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GuideTableTip } from "@/components/guides/guide-table-tip";
 import { StatusBadge } from "@/components/status-badge";
 import { TripGuideLinks } from "@/components/trip-guide-links";
 import { getGuideSummaryRows } from "@/lib/guide-summary";
@@ -40,7 +41,7 @@ export default function GuidesPage() {
           <h2 id="resort-compare" className="text-xl font-semibold">스키장별 가격과 교통</h2>
           <Link href="/guides/operations" className="inline-flex min-h-9 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">운영·슬로프·야간 현황표 보기 →</Link>
         </div>
-        <div className="overflow-x-auto rounded-xl border bg-card" data-testid="guide-summary-table">
+        <div id="guide-summary" className="overflow-x-auto rounded-xl border bg-card" data-testid="guide-summary-table">
           <table className="w-full break-keep text-sm">
             <caption className="sr-only">스키장별 리프트권 정상가, 렌탈샵 장비 시작가, 셔틀 노선 비교</caption>
             <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
@@ -55,7 +56,7 @@ export default function GuidesPage() {
               {rows.map(({ resort, topics, lift, rental, shuttleLabel }) => (
                 <tr key={resort.id} className="align-top">
                   <th scope="row" className="px-3 py-3 text-left font-normal sm:px-4">
-                    <Link href={`/resorts/${resort.id}`} className="font-semibold hover:text-primary hover:underline">{resort.name}</Link>
+                    <Link href={`/resorts/${resort.id}`} className="font-semibold underline decoration-primary/40 underline-offset-4 hover:text-primary hover:decoration-primary">{resort.name}</Link>
                     <span className="mb-1.5 block text-xs leading-5 text-muted-foreground">{resort.region}</span>
                     <StatusBadge tone={operationStatusTone(resort.operationStatus)}>{operationStatusLabel(resort.operationStatus)}</StatusBadge>
                   </th>
@@ -65,7 +66,7 @@ export default function GuidesPage() {
                         <span className="sr-only">{resort.name} 리프트권 가격: </span>
                         <span className="block text-xs leading-5 text-muted-foreground">{lift.slotLabel}</span>
                         {lift.prices.map((item) => (
-                          <span key={item.label ?? "all"} className="block whitespace-nowrap tabular-nums">{item.label ? <span className="mr-1 text-xs text-muted-foreground">{item.label}</span> : null}<span className="font-semibold text-primary group-hover:underline">{formatCurrency(item.price)}</span></span>
+                          <span key={item.label ?? "all"} className="block whitespace-nowrap tabular-nums">{item.label ? <span className="mr-1 text-xs text-muted-foreground">{item.label}</span> : null}<span className="font-semibold text-primary underline decoration-primary/40 underline-offset-4 group-hover:decoration-primary">{formatCurrency(item.price)}</span></span>
                         ))}
                       </Link>
                     ) : <span className="text-muted-foreground">-</span>}
@@ -74,25 +75,26 @@ export default function GuidesPage() {
                     {rental ? (
                       <Link href={`/guides/${resort.id}/rental-shops`} className="group block">
                         <span className="block text-xs leading-5 text-muted-foreground"><span className="sr-only">{resort.name} </span>렌탈샵 {rental.shopCount}곳</span>
-                        <span className="whitespace-nowrap font-semibold tabular-nums text-primary group-hover:underline">{rental.equipmentFrom !== undefined ? `${formatCurrency(rental.equipmentFrom)}~` : "패키지만"}</span>
+                        <span className="whitespace-nowrap font-semibold tabular-nums text-primary underline decoration-primary/40 underline-offset-4 group-hover:decoration-primary">{rental.equipmentFrom !== undefined ? `${formatCurrency(rental.equipmentFrom)}~` : "패키지만"}</span>
                       </Link>
                     ) : null}
-                    {topics.includes("rental-prices") ? <Link href={`/guides/${resort.id}/rental-prices`} className="inline-flex min-h-9 items-center text-xs font-medium text-primary underline-offset-4 hover:underline"><span className="sr-only">{resort.name} </span>공식 요금</Link> : null}
+                    {topics.includes("rental-prices") ? <Link href={`/guides/${resort.id}/rental-prices`} className="inline-flex min-h-9 items-center text-xs font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"><span className="sr-only">{resort.name} </span>공식 요금</Link> : null}
                   </td>
                   <td className="px-3 py-3 sm:px-4">
-                    <Link href={`/guides/${resort.id}/shuttle`} className="font-medium text-primary hover:underline"><span className="sr-only">{resort.name} 스키버스·셔틀: </span>{shuttleLabel}</Link>
+                    <Link href={`/guides/${resort.id}/shuttle`} className="font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"><span className="sr-only">{resort.name} 스키버스·셔틀: </span>{shuttleLabel}</Link>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs leading-5 text-muted-foreground">리프트권은 대인 4시간권 기준이며, 4시간권이 없는 곳은 가장 짧은 시간권이에요. 렌탈은 렌탈샵 장비 시작가로, 대여 시간과 요일 기준은 샵마다 달라요. 셔틀은 제휴 노선 기준이에요.</p>
+        <p className="mt-3 text-xs leading-5 text-muted-foreground">리프트권은 대인 4시간권 기준이며, 4시간권이 없는 곳은 가장 짧은 시간권이에요. 렌탈은 렌탈샵 장비 시작가로, 대여 시간과 요일 기준은 샵마다 달라요. 셔틀은 스키장으로 가는 제휴 노선 수예요.</p>
       </section>
       <section className="mt-12" aria-labelledby="trip-guides">
         <h2 id="trip-guides" className="mb-4 text-xl font-semibold">스키 여행 계획 세우기</h2>
         <TripGuideLinks />
       </section>
+      <GuideTableTip tableId="guide-summary" />
     </main>
   );
 }

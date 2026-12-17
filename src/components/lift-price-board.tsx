@@ -18,8 +18,15 @@ function overallConfidence(board: Board): PriceConfidence {
   return order.find((level) => levels.includes(level)) ?? "confirmed";
 }
 
+// 소인 요금이 대인과 모두 같으면 칸마다 반복하지 않는다.
+function childPriceMode(board: Board): "none" | "same" | "different" {
+  const cells = board.rows.flatMap((row) => Object.values(row.cells)).filter((cell) => cell.childPrice !== undefined);
+  if (!cells.length) return "none";
+  return cells.every((cell) => cell.childPrice === cell.price) ? "same" : "different";
+}
+
 function PriceTable({ board, guide }: { board: Board; guide?: ResortLiftGuide }) {
-  const showChild = board.rows.some((row) => Object.values(row.cells).some((cell) => cell.childPrice !== undefined));
+  const showChild = childPriceMode(board) === "different";
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
       <table className="w-full text-sm">
@@ -106,7 +113,7 @@ function DiscountPriceTable({ board, guide, cards }: { board: Board; guide: Reso
             <tr key={row.slot} className="align-top">
               <th scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-card px-3 py-3 text-left font-semibold">{slotLabelFor(guide, row.slot)}</th>
               <td className="px-3 py-3 text-right tabular-nums">
-                <PriceStack prices={board.columns.map((column) => ({ label: column === "all" ? undefined : columnLabels[column], price: row.cells[column]?.price, child: row.cells[column]?.childPrice, confidence: row.cells[column]?.confidence }))} />
+                <PriceStack prices={board.columns.map((column) => ({ label: column === "all" ? undefined : columnLabels[column], price: row.cells[column]?.price, child: childPriceMode(board) === "different" ? row.cells[column]?.childPrice : undefined, confidence: row.cells[column]?.confidence }))} />
               </td>
               {columns.map(({ discount, period }) => {
                 const prices = period.rows.find((item) => item.slot === row.slot);
@@ -252,7 +259,7 @@ export function LiftPriceBoard({ resortId, variant = "full", guideHref }: { reso
       <section aria-label="정상가">
         <Heading meta={meta}>{board.seasonLabel} 리프트권 {cards.length ? "정상가와 할인가" : "정상가"}</Heading>
         {guide && cards.length ? <DiscountPriceTable board={board} guide={guide} cards={cards} /> : <PriceTable board={board} guide={guide} />}
-        <p className="mt-2 text-xs leading-5 text-muted-foreground">대인 1인 요금이에요(소인 가격이 있으면 함께 표시).{guide?.discounts.length ? " 할인가는 공식 할인율로 계산한 참고값이며, 실제 결제 금액은 판매처에서 확인하세요." : " 실제 결제 금액은 판매처에서 확인하세요."}</p>
+        <p className="mt-2 text-xs leading-5 text-muted-foreground">{childPriceMode(board) === "same" ? "1인 요금이며 대인과 소인이 같아요." : "대인 1인 요금이에요(소인 가격이 있으면 함께 표시)."}{guide?.discounts.length ? " 할인가는 공식 할인율로 계산한 참고값이며, 실제 결제 금액은 판매처에서 확인하세요." : " 실제 결제 금액은 판매처에서 확인하세요."}</p>
         {cards.length ? <DiscountConditions cards={cards} /> : null}
       </section>
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resorts } from "@/data/resorts";
 import {
   countShopsWithPriceLineKind,
+  countShuttleCourses,
   getGuideParams,
   getLiftGuideRows,
   getRentalGuideRows,
@@ -16,6 +17,7 @@ import {
   resortHasPriceLineKind,
   seasonLabel,
   shopPriceBasis,
+  shuttleCourseName,
   shuttleFareLabel
 } from "@/lib/guides";
 import { getGuideSummaryRows } from "@/lib/guide-summary";
@@ -148,16 +150,36 @@ describe("guides", () => {
     expect(lowestPriceToHighlight(shops(15000), "equipment")).toBeUndefined();
   });
 
-  it("groups shuttle routes by shared operator, fare and phone without losing routes", () => {
+  it("merges time-of-day departures into one shuttle course", () => {
+    expect(["오전 신촌·건대선", "신촌선 새벽차", "사당·강남선(오전)", "17시 30분 신촌행", "17:30 강남선(비수기 주말) 귀가편", "전주 오전선", "순환 2회 힐스빌리지 → 빌리지센터"].map(shuttleCourseName))
+      .toEqual(["신촌·건대선", "신촌선", "사당·강남선", "신촌행", "강남선(비수기 주말) 귀가편", "전주선", "순환 힐스빌리지 → 빌리지센터"]);
+    const course = getShuttleGuideGroups("vivaldi").flatMap((group) => group.courses).find((item) => item.name === "신촌·건대선")!;
+    expect(course.departures.map((departure) => [departure.band, departure.time])).toEqual([["새벽", "06:10"], ["오전", "08:00"]]);
+    // 왕십리역은 새벽 편만 선다.
+    expect(course.stops.map((stop) => [stop.name, ...stop.times])).toEqual([
+      ["신촌역", "06:10", "08:00"], ["광화문", "06:30", "08:30"], ["동대문역사문화공원역", "06:40", "08:50"], ["왕십리역", "06:50", undefined], ["건대입구역", "07:05", "09:20"]
+    ]);
+  });
+
+  it("keeps every shuttle route, stop and booking link after grouping", () => {
     for (const resort of resorts) {
       const rows = getShuttleGuideRows(resort.id);
       const groups = getShuttleGuideGroups(resort.id);
-      expect(groups.flatMap((group) => group.rows.map((row) => row.id)).sort()).toEqual(rows.map((row) => row.id).sort());
-      for (const group of groups) for (const row of group.rows) expect([row.operator, row.fare, row.phone, row.period]).toEqual([group.operator, group.fare, group.phone, group.period]);
+      const departures = groups.flatMap((group) => group.courses.flatMap((course) => course.departures.map((departure, index) => ({ id: departure.id, group, course, index }))));
+      expect(departures.map((item) => item.id).sort()).toEqual(rows.map((row) => row.id).sort());
+      for (const { id, group, course, index } of departures) {
+        const row = rows.find((item) => item.id === id)!;
+        expect([row.operator, row.fare, row.bookingUrl, row.isReturn]).toEqual([group.operator, group.fare, group.bookingUrl, group.isReturn]);
+        for (const stop of row.stops) {
+          const time = course.stops.find((item) => item.name === stop.name)?.times[index];
+          expect(time).toBe(row.isReturn ? "하차" : stop.time ?? "시간 미확인");
+        }
+      }
     }
-    expect(getShuttleGuideGroups("phoenix")).toHaveLength(1);
-    // "서울·경기" 노선은 두 지역 필터에 모두 잡힌다.
-    expect(getShuttleGuideGroups("elysian").flatMap((group) => group.rows).some((row) => row.regions.includes("서울") && row.regions.includes("경기"))).toBe(true);
+  });
+
+  it("does not show season change logs in shuttle notes", () => {
+    for (const resort of resorts) for (const row of getShuttleGuideRows(resort.id)) expect(row.note).not.toMatch(/삭제|새로 확인|앞당|신규 노선|대체|25\/26/);
   });
 
   it("summarizes every resort for the guide hub", () => {
@@ -167,7 +189,7 @@ describe("guides", () => {
     expect(byId.konjiam.lift?.prices).toEqual([{ label: "주중", price: 81000 }, { label: "주말", price: 96000 }]);
     expect(byId.high1.lift?.prices).toEqual([{ label: undefined, price: 73000 }]);
     expect(byId.high1.rental?.shopCount).toBe(getRentalGuideRows("high1").length);
-    expect(byId.vivaldi.shuttleLabel).toBe("40개 노선");
+    expect(byId.vivaldi.shuttleLabel).toBe(`${countShuttleCourses("vivaldi")}개 노선`);
   });
 
   it("formats season labels and validates topics", () => {

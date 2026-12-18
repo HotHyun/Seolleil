@@ -584,11 +584,11 @@ export function validateStaticData(): ValidationIssue[] {
       id: rule.id,
       message: "priced rule must include adultPrice, priceMin, or priceMax"
     });
-    pushIf(issues, rule.sourceType !== "phone" && !isUrl(rule.sourceUrl), {
+    pushIf(issues, (rule.sourceType !== "phone" && rule.sourceType !== "provided_photo") && !isUrl(rule.sourceUrl), {
       scope: "price_rule",
       severity: "error",
       id: rule.id,
-      message: "non-phone price rule must include sourceUrl"
+      message: "price rule without phone/photo source must include sourceUrl"
     });
     pushIf(issues, !rule.sourceName, {
       scope: "price_rule",
@@ -672,11 +672,11 @@ export function validateStaticData(): ValidationIssue[] {
       id: rule.id,
       message: "listPrice must not be lower than the representative price"
     });
-    pushIf(issues, rule.sourceType !== "phone" && !isUrl(rule.sourceUrl), {
+    pushIf(issues, (rule.sourceType !== "phone" && rule.sourceType !== "provided_photo") && !isUrl(rule.sourceUrl), {
       scope: "rental_price_rule",
       severity: "error",
       id: rule.id,
-      message: "non-phone rental price rule must include sourceUrl"
+      message: "rental price rule without phone/photo source must include sourceUrl"
     });
     pushIf(issues, !rule.sourceName, {
       scope: "rental_price_rule",

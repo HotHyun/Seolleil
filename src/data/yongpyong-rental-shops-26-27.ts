@@ -2,6 +2,8 @@ import { buildShopRentalRules, verifiedShop, type Price, type ShopRates, type Sh
 import type { RentalPriceRule, TimeSlot } from "@/lib/types";
 
 // 사용자 제공 요금표와 업체 사이트를 바탕으로 정리(2026-12-12), 2026-12-14 라이브 재확인.
+// 2026-12-17 HotHyun 제공 용평 노트(공식 의류·할인표 스크린샷, 화이트스포츠, 스키존 요금표, AVIF 리프트표)로
+// 레인보우 올인원 맨몸 패키지와 스키존 올인원 풀패키지를 묶음상품으로 추가했다.
 // 사용자 제공 값은 26/27 용평 조사 자료로 확인한 것으로 취급했다. 표에 시즌명이 없는 항목은 그 사실을 verificationNote에 남긴다.
 const checkedAt = "2026-12-14";
 const seasonFrom = "2026-11-22";
@@ -151,7 +153,7 @@ const koreaLeisureRates = [
 ];
 
 const whiteSource = "https://white-sports.co.kr/";
-const whiteNote = "사용자가 전달한 화이트스포츠 상품 화면을 26/27 자료로 적용(2026-12-12). 화면의 장비·의류는 1타임 가격으로 4시간에 대응시켰다. 리프트 할인은 사용자 지시에 따라 모나용평 공식가에서 35% 차감했다.";
+const whiteNote = "사용자가 전달한 화이트스포츠 상품 화면을 26/27 자료로 적용(2026-12-12). 화면의 장비·의류는 1타임 가격으로 4시간에 대응시켰다. 리프트 할인은 사용자 지시에 따라 모나용평 공식가에서 35% 차감했다. 2026-12-17 HotHyun 노트로 35% 할인 추정 방식을 재확인했다(공식 리프트권에서 35% 할인된 가격으로 추정). 업체는 고정가 없이 현장판매·35% 이상 할인으로 안내하므로 추정값은 확정가로 승격하지 않는다.";
 const whiteLiftRates = [
   ["4h", 51350, 44850],
   ["6h", 57850, 51350],
@@ -191,7 +193,8 @@ function variantRules(
   verificationNote: string,
   variants: ManualVariant[],
   sourceType: RentalPriceRule["sourceType"] = "official_site",
-  confidence: RentalPriceRule["confidence"] = "confirmed"
+  confidence: RentalPriceRule["confidence"] = "confirmed",
+  checkedAtOverride?: string
 ): RentalPriceRule[] {
   return variants.flatMap(variant => Object.entries(variant.prices).map(([slot, price]) => {
     const [representativePrice, listPrice] = typeof price === "number" ? [price, undefined] : price;
@@ -220,7 +223,7 @@ function variantRules(
       sourceUrl,
       bookingUrl: sourceUrl,
       confidence,
-      lastCheckedAt: checkedAt,
+      lastCheckedAt: checkedAtOverride ?? checkedAt,
       verifiedByHuman: true,
       verificationNote,
       memo: variant.memo
@@ -379,6 +382,12 @@ const extraShopRules = [
   ]),
   ...skiZoneRentalRules,
   ...skiZoneLiftRules,
+  // 2026-12-17 HotHyun 제공 스키존 요금표의 4시간 올인원 풀패키지. 포함 구성은
+  // 노트에 명시되지 않아 장비+의류 묶음으로 분류했다. 구성 확인이 열려 있다.
+  ...variantRules("yongpyong-ski-zone", "용평스키존 26/27 전화 확인 요금표", skiZoneSource, "2026-12-17 HotHyun 제공 스키존 요금표의 4시간 올인원 풀패키지 가격. 포함 구성은 노트에 명시되지 않아 장비+의류 묶음으로 분류했다.", [
+    { key: "all-in-one-ski-package", label: "올인원 스키 풀패키지", itemType: "equipment_clothing_package", rideType: "ski", prices: { "4h": 55000 } },
+    { key: "all-in-one-board-package", label: "올인원 보드 풀패키지", itemType: "equipment_clothing_package", rideType: "snowboard", prices: { "4h": 60000 } }
+  ], "phone", "phone_confirmed", "2026-12-17"),
   ...pointRates,
   ...variantRules("yongpyong-kk-2016256650", "뽀드득 26/27 렌탈 요금표", ppodeudeokSource, ppodeudeokNote, [
     { key: "beginner-equipment", label: "프리미엄 초급자 스키·보드", itemType: "equipment", prices: threeSlots(discounted(20000, 25000), discounted(25000, 30000), discounted(30000, 35000)) },
@@ -402,7 +411,22 @@ const rainbowRates = tierRows("yongpyong-rainbow", "레인보우 렌탈샵 용�
   { timeSlot: "4h", hours: "4시간", equipment: 25000, clothing: 25000, goggles: 5000, protective: 5000 },
   { timeSlot: "6h", hours: "6시간", equipment: 30000, clothing: 30000, goggles: 5000, protective: 5000 },
   { timeSlot: "full_day", hours: "8시간", equipment: 35000, clothing: 35000, goggles: 5000, protective: 5000 }
-], "프리미엄 스키·보드와 상하의 세트 기준. 올인원 패키지는 사용자 제공 자료가 없어 제외. 리프트권은 티켓 페이지에서 2026-12-14 확인해 별도 항목으로 반영.");
+], "프리미엄 스키·보드와 상하의 세트 기준. 올인원 맨몸 패키지 59,900원(전 시간 동일)은 2026-12-17 HotHyun 제공 자료로 별도 묶음 항목에 반영했다. 리프트권은 티켓 페이지에서 2026-12-14 확인해 별도 항목으로 반영.");
+
+const rainbowBundleNote = "2026-12-17 HotHyun 제공 용평 노트 기준 올인원 맨몸 패키지 59,900원(전 시간 동일). 포함 구성은 노트에 명시되지 않아 장비+의류 묶음으로 분류했다.";
+const rainbowBundle: ShopRates = {
+  shopId: "yongpyong-rainbow",
+  sourceName: "레인보우 렌탈샵 용평 요금표",
+  sourceUrl: rainbowSource,
+  verificationNote: rainbowBundleNote,
+  checkedAt: "2026-12-17",
+  bundle: {
+    label: "올인원 맨몸 패키지",
+    memo: "전 시간 동일 59,900원. 주중·주말 구분은 노트에 없어 동일가로 기록했다. 포함 구성은 노트에 명시되지 않았다.",
+    weekday: 59900,
+    weekend: 59900
+  }
+};
 
 const rainbowLiftNote = "레인보우 티켓 페이지의 용평 리프트 판매가를 2026-12-14 확인. 판매 기간 11.22~3.31, 게이트 최초 통과부터 시간 계산, 정설 16:30~18:00 제외.";
 const rainbowLift = liftOnly("yongpyong-rainbow", "레인보우 용평 리프트 요금", "https://rainbowskishop.com/tickets", rainbowLiftNote, {
@@ -418,6 +442,7 @@ const rainbowLift = liftOnly("yongpyong-rainbow", "레인보우 용평 리프트
 const shopRates: ShopRates[] = [
   ...rainbowRates,
   rainbowLift,
+  rainbowBundle,
   ...beaverShopRates,
   ...tatataRates,
   ...koreaLeisureRates,
@@ -438,7 +463,7 @@ export const yongpyongShopUpdates2627: Record<string, ShopUpdate> = {
   "yongpyong-official-rental": verifiedShop(checkedAt)("공식 26/27 장비·의류 렌탈 요금 확인(2026-12-14). 일반 장비 4시간 44,000원·6시간 49,000원·8시간 54,000원, 의류 한벌 주간 33,000원·주간+야간 50,000원.", {
     sourceUrl: "https://www.yongpyong.co.kr/kor/skiNboard/utilizationFee/rentCharge.do", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
   }),
-  "yongpyong-rainbow": verifiedShop(checkedAt)("26/27 개장 공지와 용평 장비·의류 요금표 확인. 리프트권 가격은 티켓 페이지에서 2026-12-14 확인했습니다.", {
+  "yongpyong-rainbow": verifiedShop(checkedAt)("26/27 개장 공지와 용평 장비·의류 요금표 확인. 리프트권 가격은 티켓 페이지에서 2026-12-14 확인했습니다. 올인원 맨몸 패키지 59,900원(전 시간 동일)은 2026-12-17 HotHyun 제공 자료로 추가했습니다.", {
     url: "https://rainbowskishop.com/", sourceUrl: rainbowSource, recommendationTags: ["26/27확인", "의류", "리프트할인"]
   }),
   "yongpyong-beaver": verifiedShop(checkedAt)("사용자가 제공한 26/27 장비·의류·안전장비 및 성수기별 리프트 요금을 반영했습니다.", {
@@ -453,11 +478,11 @@ export const yongpyongShopUpdates2627: Record<string, ShopUpdate> = {
     sourceUrl: koreaSource, phone: "033-335-7787 / 010-3587-3804", liftTicketSalesAvailable: true,
     recommendationTags: ["26/27확인", "리프트할인", "최상급장비"]
   }),
-  "yongpyong-white-sports": verifiedShop(checkedAt)("사용자가 제공한 장비·의류 상품 가격과 모나용평 공식 리프트 정상가의 35% 할인 계산값을 임시 반영했습니다. 업체 안내에는 현장판매·시기별 변동이 적혀 있습니다.", {
+  "yongpyong-white-sports": verifiedShop(checkedAt)("사용자가 제공한 장비·의류 상품 가격과 모나용평 공식 리프트 정상가의 35% 할인 계산값을 반영했습니다. 2026-12-17 HotHyun이 35% 할인 추정 방식을 확인했습니다. 업체 안내에는 현장판매·시기별 변동이 적혀 있어 추정값은 확정가로 승격하지 않습니다.", {
     url: "https://white-sports.co.kr/", sourceUrl: whiteSource, liftTicketSalesAvailable: true,
     recommendationTags: ["26/27확인", "리프트할인", "의류"]
   }),
-  "yongpyong-ski-zone": verifiedShop(checkedAt)("사용자가 업체에 직접 전화해 받은 26/27 장비·의류·악세서리 및 리프트 요금표를 반영했습니다. 리프트는 표에서 강조된 33% 열입니다.", {
+  "yongpyong-ski-zone": verifiedShop(checkedAt)("사용자가 업체에 직접 전화해 받은 26/27 장비·의류·악세서리 및 리프트 요금표를 반영했습니다. 리프트는 표에서 강조된 33% 열입니다. 올인원 스키·보드 풀패키지 4시간 55,000·60,000원은 2026-12-17 HotHyun 제공 요금표로 추가했습니다.", {
     url: skiZoneSource, sourceUrl: skiZoneSource, phone: "033-335-5114 / 010-5375-0216", liftTicketSalesAvailable: true,
     recommendationTags: ["26/27확인", "전화확인", "리프트할인", "특수장비"]
   }),

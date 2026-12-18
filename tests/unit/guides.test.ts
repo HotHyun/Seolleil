@@ -50,8 +50,8 @@ describe("guides", () => {
 
   it("lists only shops with confirmed 26/27 prices, with a per-item price breakdown", () => {
     const expectedCounts: Record<string, number> = {
-      konjiam: 12, jisan: 6, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
-      high1: 18, wellihilli: 5, oakvalley: 3, alpensia: 3, o2: 2, muju: 5, edenvalley: 4
+      konjiam: 11, jisan: 6, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
+      high1: 18, wellihilli: 5, oakvalley: 7, alpensia: 9, o2: 2, muju: 5, edenvalley: 4
     };
     let total = 0;
     for (const resort of resorts) {
@@ -71,7 +71,7 @@ describe("guides", () => {
         }
       }
     }
-    expect(total).toBe(90);
+    expect(total).toBe(99);
   });
 
   it("uses full-set prices for equipment starting prices, not single items", () => {
@@ -92,12 +92,17 @@ describe("guides", () => {
     expect(resortHasPriceLineKind("yongpyong", ["lift_package"])).toBe(false);
     expect(resortHasPriceLineKind("vivaldi", ["lift_package"])).toBe(true);
     expect(resortHasPriceLineKind("high1", ["lift_package"])).toBe(true);
-    expect(resortHasPriceLineKind("konjiam", ["package"])).toBe(true);
-    expect(resortHasPriceLineKind("konjiam", ["lift_package"])).toBe(false);
+    // 곤지암 스키벅스(유일한 equipment_clothing_package)를 26/27 목록에서
+    // 제외해 package 행이 사라지고, 보스·청춘스키·장비좋은집의 리프트 포함
+    // 패키지가 들어와 lift_package 행이 생겼다.
+    expect(resortHasPriceLineKind("konjiam", ["package"])).toBe(false);
+    expect(resortHasPriceLineKind("konjiam", ["lift_package"])).toBe(true);
     // FAQ 의류 개수는 가격 행 기준이다: 용평 9곳, 하이원 16곳(공식 렌탈은 의류 확정가 없음).
     expect(countShopsWithPriceLineKind("yongpyong", "clothing")).toBe(9);
     expect(countShopsWithPriceLineKind("high1", "clothing")).toBe(16);
-    expect(getShopPriceLines("yongpyong-ski-zone").map((line) => line.kind)).toEqual(["equipment", "clothing"]);
+    // 용평스키존: 2026-12-17 HotHyun 제공 요금표로 올인원 스키·보드 풀패키지
+    // 4시간 55,000·60,000원을 묶음상품으로 추가해 패키지 내역이 생겼다.
+    expect(getShopPriceLines("yongpyong-ski-zone").map((line) => line.kind)).toEqual(["equipment", "clothing", "package"]);
     // 용평 뽀드득: 발견 당시 의류 플래그가 false였지만 26/27 의류 확정가가
     // 있어 플래그를 정정했다. 플래그와 가격 행이 일치한다.
     const ppodeudeok = getRentalGuideRows("yongpyong").find((row) => row.id === "yongpyong-kk-2016256650");
@@ -111,6 +116,11 @@ describe("guides", () => {
     expect(worldski).toBeDefined();
     expect(worldski?.prices.map((line) => line.kind)).toEqual(["lift_package"]);
     expect(worldski?.fromPrice).toBe(47800);
+    // 곤지암 보스: 단품 판매 미확인이라 패키지만 26/27 규칙으로 반영한다.
+    // 가이드에는 리프트 포함 패키지 행만 나온다.
+    const boss = getRentalGuideRows("konjiam").find((row) => row.id === "konjiam-kk-21962511");
+    expect(boss?.prices.map((line) => line.kind)).toEqual(["lift_package"]);
+    expect(boss?.fromPrice).toBe(66000);
     // 25/26만 있는 샵은 시작가가 없다.
     expect(getShopStartingPrice("jisan-yg-leports")).toBeUndefined();
     expect(getRentalGuideRows("jisan").some((row) => row.id === "jisan-yg-leports")).toBe(false);
@@ -127,13 +137,14 @@ describe("guides", () => {
     }
   });
 
-  it("flags the on-hold Konjiam Youth Ski shop for recheck", () => {
+  it("no longer flags the Konjiam Youth Ski shop for recheck after the 26/27 confirmation", () => {
+    // 2026-12-18 HotHyun 제공 스크린샷 2장으로 26/27 요금표를 확인해
+    // 확인대기 태그를 뗐다. 곤지암 가이드 행 중 보류 표시가 있는 샵은 없다.
     const rows = getRentalGuideRows("konjiam");
     const youthSki = rows.find((row) => row.id === "konjiam-youthski");
-    expect(youthSki?.needsRecheck).toBe(true);
-    // 25/26만 있는 샵은 가이드 목록에서 아예 제외되므로, 보류 표시는
-    // 확정가가 있으면서 확인 대기 중인 샵에만 붙는다.
-    expect(rows.filter((row) => row.id !== "konjiam-youthski" && row.needsRecheck)).toHaveLength(0);
+    expect(youthSki).toBeDefined();
+    expect(youthSki?.needsRecheck).toBe(false);
+    expect(rows.filter((row) => row.needsRecheck)).toHaveLength(0);
   });
 
   it("describes shuttle fares and falls back when missing", () => {

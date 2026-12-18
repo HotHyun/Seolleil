@@ -27,6 +27,30 @@ export const liftPromotions: LiftPromotion[] = [
     lastCheckedAt: "2026-11-20"
   },
   {
+    id: "jisan-earlybird-26-27",
+    resortId: "jisan",
+    title: "26/27 얼리버드 리프트권",
+    channel: "롯데온",
+    salesFrom: "2026-12-14",
+    salesTo: "2027-02-28",
+    useFrom: "2026-12-18",
+    useTo: "2027-02-28",
+    prices: [
+      { timeSlot: "2h", dayType: "weekday", adultPrice: 40200 },
+      { timeSlot: "3h", dayType: "weekday", adultPrice: 42600 },
+      { timeSlot: "4h", dayType: "weekday", adultPrice: 46200 },
+      { timeSlot: "6h", dayType: "weekday", adultPrice: 48600 },
+      { timeSlot: "2h", dayType: "weekend", adultPrice: 50400 },
+      { timeSlot: "3h", dayType: "weekend", adultPrice: 53400 },
+      { timeSlot: "4h", dayType: "weekend", adultPrice: 56400 },
+      { timeSlot: "6h", dayType: "weekend", adultPrice: 59400 }
+    ],
+    condition: "공식 요금표가 아직 공개되지 않아 롯데온 얼리버드 판매가로 안내합니다. 정가 대비 40% 할인, 한정 수량 소진 시 종료됩니다. 이용은 개장일부터 2027-02-28까지이며, 지산 공식 개장일은 아직 발표되지 않았습니다.",
+    sourceName: "롯데온 26/27 지산 포레스트 리조트 스키 리프트권 얼리버드",
+    sourceUrl: "https://www.lotteon.com/p/product/LO2803020756",
+    lastCheckedAt: "2026-12-18"
+  },
+  {
     id: "yongpyong-opening-day-26-27",
     resortId: "yongpyong",
     title: "26/27 개장 당일 특가",

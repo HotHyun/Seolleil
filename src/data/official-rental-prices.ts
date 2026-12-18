@@ -82,8 +82,8 @@ export const officialRentalItems = {
   },
   muju: {
     equipment: [
-      { id: "eq-set-4h", label: "장비 풀세트 4시간", detail: "스키·보드 풀세트", prices: [{ label: "대인", price: 33_000 }, { label: "소인", price: 29_000 }], discountable: true },
-      { id: "eq-set-6h", label: "장비 풀세트 6시간", detail: "스키·보드 풀세트", prices: [{ label: "대인", price: 37_000 }, { label: "소인", price: 33_000 }], discountable: true },
+      { id: "eq-set-4h", label: "장비 풀세트 4시간", detail: "스키·보드 풀세트", prices: [{ label: "대인", price: 33_000 }, { label: "소인", price: 27_000 }], discountable: true },
+      { id: "eq-set-6h", label: "장비 풀세트 6시간", detail: "스키·보드 풀세트", prices: [{ label: "대인", price: 38_000 }, { label: "소인", price: 30_000 }], discountable: true },
       { id: "ski-single-4h", label: "스키 단품 4시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 21_000 }, { label: "소인", price: 18_000 }], discountable: true },
       { id: "ski-single-6h", label: "스키 단품 6시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 25_000 }, { label: "소인", price: 22_000 }], discountable: true },
       { id: "board-single-4h", label: "보드 단품 4시간", detail: "단품 렌탈", prices: [{ label: "대인", price: 24_000 }, { label: "소인", price: 21_000 }], discountable: true },
@@ -236,16 +236,12 @@ export const officialRentalItems = {
       { id: "eq-7h", label: "장비 풀세트 7시간", detail: "7H", prices: [{ label: "요금", price: 40_000 }], discountable: true },
       { id: "eq-night", label: "장비 풀세트 야간권", detail: "3.5H", prices: [{ label: "요금", price: 30_000 }], discountable: true },
       { id: "eq-night-late", label: "장비 풀세트 야간심야권", detail: "5.5H", prices: [{ label: "요금", price: 30_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" },
-      { id: "eq-2d", label: "장비 풀세트 2일권", detail: "09:00~익일 주간", prices: [{ label: "요금", price: 67_000 }], discountable: false, discountLabel: "이미 할인된 요금이라 할인 대상에서 제외돼요" },
-      { id: "part-plate", label: "플레이트(스키)", detail: "부분 렌탈", prices: [{ label: "4시간", price: 23_000 }, { label: "7시간", price: 27_000 }, { label: "야간", price: 23_000 }], discountable: false },
-      { id: "part-boots", label: "부츠", detail: "부분 렌탈", prices: [{ label: "4시간", price: 20_000 }, { label: "7시간", price: 23_000 }, { label: "야간", price: 20_000 }], discountable: false },
-      { id: "part-poles", label: "스키폴", detail: "부분 렌탈", prices: [{ label: "요금", price: 10_000 }], discountable: false }
+      { id: "eq-2d", label: "장비 풀세트 2일권", detail: "09:00~익일 주간", prices: [{ label: "요금", price: 67_000 }], discountable: false, discountLabel: "이미 할인된 요금이라 할인 대상에서 제외돼요" }
     ],
     clothing: [
       { id: "cloth-4h", label: "의류 세트 4시간", detail: "상의+하의", prices: [{ label: "회원", price: 22_000 }, { label: "일반", price: 25_000 }], discountable: false },
       { id: "cloth-7h", label: "의류 세트 7시간", detail: "상의+하의", prices: [{ label: "회원", price: 25_000 }, { label: "일반", price: 30_000 }], discountable: false },
-      { id: "cloth-2d", label: "의류 세트 2일권", detail: "09:00~익일 주간", prices: [{ label: "회원", price: 38_000 }, { label: "일반", price: 45_000 }], discountable: false },
-      { id: "cloth-part", label: "상의 또는 하의", detail: "부분 렌탈", prices: [{ label: "4시간", price: 15_000 }, { label: "7시간", price: 20_000 }, { label: "2일권", price: 27_000 }], discountable: false }
+      { id: "cloth-2d", label: "의류 세트 2일권", detail: "09:00~익일 주간", prices: [{ label: "회원", price: 38_000 }, { label: "일반", price: 45_000 }], discountable: false }
     ],
     protective: [
       { id: "helmet", label: "헬멧 일반", detail: "의류렌탈(직영)", prices: [{ label: "반일", price: 7_000 }, { label: "주간", price: 10_000 }], discountable: false },
@@ -286,7 +282,7 @@ export const officialRentalItems = {
     equipment: [
       {
         id: "eq-1",
-        label: "장비 렌탈 1회권",
+        label: "장비 렌탈 1타임",
         prices: [
           { label: "대인", price: 22000 },
           { label: "소인", price: 18000 }
@@ -295,7 +291,7 @@ export const officialRentalItems = {
       },
       {
         id: "eq-2",
-        label: "장비 렌탈 2회권",
+        label: "장비 렌탈 2타임",
         prices: [
           { label: "대인", price: 31000 },
           { label: "소인", price: 25000 }
@@ -306,7 +302,7 @@ export const officialRentalItems = {
     clothing: [
       {
         id: "cloth-1",
-        label: "의류 세트 1회권",
+        label: "의류 세트 1타임",
         prices: [
           { label: "대인", price: 17000 },
           { label: "소인", price: 14000 }
@@ -315,7 +311,7 @@ export const officialRentalItems = {
       },
       {
         id: "cloth-2",
-        label: "의류 세트 2회권",
+        label: "의류 세트 2타임",
         prices: [
           { label: "대인", price: 24000 },
           { label: "소인", price: 19000 }

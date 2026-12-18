@@ -12,6 +12,14 @@ describe("lift promotions", () => {
     expect(findLiftPromotion("konjiam", "2h", "2026-12-23", "2026-11-20")).toMatchObject({ adultPrice: 44000, regularPrice: 69000, saving: 25000 });
   });
 
+  it("shows the Jisan LotteOn early-bird price as the official-price substitute", () => {
+    // 2026-12-26은 토요일, 2026-12-23은 수요일
+    expect(findLiftPromotion("jisan", "4h", "2026-12-26", "2026-12-18")).toMatchObject({ adultPrice: 56400, regularPrice: 94000, saving: 37600 });
+    expect(findLiftPromotion("jisan", "2h", "2026-12-23", "2026-12-18")).toMatchObject({ adultPrice: 40200, regularPrice: 67000, saving: 26800 });
+    expect(findLiftPromotion("jisan", "4h", "2026-12-26", "2026-12-13")).toBeUndefined();
+    expect(findLiftPromotion("jisan", "4h", "2027-03-01", "2026-12-18")).toBeUndefined();
+  });
+
   it("matches the regular price the platform calculates", () => {
     const regular = resolveLiftPrice("konjiam", "6h", "2026-12-26");
     expect(findLiftPromotion("konjiam", "6h", "2026-12-26", "2026-11-20")?.regularPrice).toBe(regular?.adultPrice);
@@ -62,6 +70,6 @@ describe("lift promotions", () => {
 
   it("lists resorts that have a promotion on sale today", () => {
     expect(resortsWithActivePromotion("2026-11-20")).toEqual(["konjiam"]);
-    expect(resortsWithActivePromotion("2027-01-01")).toEqual([]);
+    expect(resortsWithActivePromotion("2027-01-01")).toEqual(["jisan"]);
   });
 });

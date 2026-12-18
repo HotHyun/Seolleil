@@ -58,8 +58,8 @@ const liftSeeds: LiftSeed[] = [
     sourceUrl: "https://www.jisanresort.co.kr/m/ski/use/rental.asp",
     sourceType: "official_site",
     verifiedByHuman: true,
-    verificationNote: "공식 25/26 리프트 정상가 표 기준. 대인·소인 통합.",
-    memo: "주중/주말 정상가 범위를 min/max에 기록.",
+    verificationNote: "25/26 시즌 참고용 시드. 공식 25/26 리프트 정상가 표 기준. 대인·소인 통합. 26/27 공식 리프트 규칙(2·3·4·6시간, 확정)이 있어 26/27 방문일에는 폴백이 꺼져 있고(upcomingFallback false) 가격·가이드에 쓰이지 않는다. 전환 보드의 출발 시즌 기준 데이터라 유지한다. 야간·종일권은 26/27에 판매하지 않는다. 2026-12-18 삭제 시도 시 테스트 2건이 깨져(전 리조트 missingTimeSlots 0건 단언, 전환 완료 수 192 단언) 유지한다. 완전 삭제는 검증 로직의 시즌 기준 변경이 선행돼야 한다.",
+    memo: "주중/주말 정상가 범위를 min/max에 기록. 26/27 미판매 슬롯(야간·종일)은 출발 시즌 기준용으로만 남긴다.",
     slots: {
       "2h": { adult: 65000, min: 65000, max: 82000, confidence: "confirmed" },
       "3h": { adult: 69000, min: 69000, max: 87000, confidence: "confirmed" },
@@ -94,8 +94,8 @@ const liftSeeds: LiftSeed[] = [
     sourceUrl: "https://www.elysian.co.kr/about-gangchon/ski",
     sourceType: "official_site",
     verifiedByHuman: false,
-    verificationNote: "8시간권 주중/주말 공개값 기반. 공식 예약 페이지 재검증 필요.",
-    memo: "자료상 8시간권 주중 대인 90,000원, 주말 99,000원.",
+    verificationNote: "25/26 시즌 참고용 시드. 8시간권 주중/주말 공개값 기반 추정치라 공식 예약 페이지 재검증이 필요하다. 26/27 공식 리프트 규칙(3·4·6시간, 확정)이 있어 26/27 방문일에는 폴백이 꺼져 있고(upcomingFallback false) 가격·가이드에 쓰이지 않는다. 전환 보드의 출발 시즌 기준 데이터라 유지한다. 2시간·야간·종일권은 26/27에 판매하지 않는다.",
+    memo: "자료상 8시간권 주중 대인 90,000원, 주말 99,000원. 26/27 미판매 슬롯(2시간·야간·종일)은 출발 시즌 기준용으로만 남긴다.",
     slots: {
       "2h": { adult: 45000, min: 40000, max: 52000 },
       "3h": { adult: 55000, min: 50000, max: 65000 },
@@ -185,8 +185,8 @@ const liftSeeds: LiftSeed[] = [
     sourceUrl: "https://hotdeal.zip/25-26-%EC%98%A4%ED%81%AC%EB%B0%B8%EB%A6%AC-%EB%A6%AC%ED%94%84%ED%8A%B8%EA%B6%8C-%EC%96%BC%EB%A6%AC%EB%B2%84%EB%93%9C-a9cd",
     sourceType: "travel_agency",
     verifiedByHuman: false,
-    verificationNote: "얼리버드/예약처 노출가 기반. 정상가 재검증 필요.",
-    memo: "25/26 예약처 단일권/렌탈 패키지 노출가 기반의 임시 정상가.",
+    verificationNote: "얼리버드/예약처 노출가 기반. 정상가 재검증 필요. 25/26 시즌 참고용 시드. 26/27 확정 규칙(4시간·야간·종일)이 있어 26/27 방문일에는 폴백이 꺼져 있고 가격·가이드에 쓰이지 않는다. 전환 보드의 출발 시즌 기준 데이터라 유지한다. 2·3·6시간권은 26/27에 판매하지 않는다. 2026-12-18 삭제 시도 시 data:validate는 통과했으나 테스트 2건이 깨져(전 리조트 missingTimeSlots 0건 단언, 전환 완료 수 192 단언) 유지한다. 완전 삭제는 검증 로직의 시즌 기준 변경이 선행돼야 한다.",
+    memo: "25/26 예약처 단일권/렌탈 패키지 노출가 기반의 임시 정상가. 삭제 시 테스트가 깨져 유지 중(2026-12-18 확인).",
     slots: {
       "2h": { adult: 35000, min: 19800, max: 42000 },
       "3h": { adult: 45000, min: 35000, max: 52000 },
@@ -203,8 +203,8 @@ const liftSeeds: LiftSeed[] = [
     sourceUrl: "https://kiki02.vacation300.com/2025/11/blog-post_0.html",
     sourceType: "official_site",
     verifiedByHuman: false,
-    verificationNote: "공식 시즌권 페이지와 외부 정리 자료 병행. 리프트권 공식 원문 재검증 필요.",
-    memo: "정리 자료: 4시간 60,000원, 6시간 66,000원, 야간 47,000원.",
+    verificationNote: "공식 시즌권 페이지와 외부 정리 자료 병행. 리프트권 공식 원문 재검증 필요. 25/26 임시 시드 정상가(추정치)이며 26/27 확정 규칙이 있어 26/27 방문일 가격 계산·가이드에는 쓰이지 않는다. 2026-12-18 삭제 테스트: data:validate가 시간권 누락 오류를 내고 static-data 테스트 4건이 깨져(전환 보드 출발 시즌 기준선) 유지했다. 완전 삭제는 검증 로직의 시즌 기준 변경이 먼저 필요하다.",
+    memo: "정리 자료: 4시간 60,000원, 6시간 66,000원, 야간 47,000원. 2·3·6시간권은 26/27에 판매하지 않는다.",
     slots: {
       "2h": { adult: 40000, min: 36000, max: 45000 },
       "3h": { adult: 50000, min: 45000, max: 56000 },
@@ -221,8 +221,8 @@ const liftSeeds: LiftSeed[] = [
     sourceUrl: "https://info.searcheditors.com/2025-2026-%EC%98%A4%ED%88%AC%EB%A6%AC%EC%A1%B0%ED%8A%B8-%EC%8A%A4%ED%82%A4%EC%9E%A5-%EA%B0%9C%EC%9E%A5%EC%9D%BC-%EB%A6%AC%ED%94%84%ED%8A%B8%EA%B6%8C-%ED%95%A0%EC%9D%B8/",
     sourceType: "official_site",
     verifiedByHuman: false,
-    verificationNote: "공식 페이지 텍스트 가격표 확보 전 임시 정상가.",
-    memo: "25/26 요금 정리 자료와 공식 링크 기반의 임시 정상가.",
+    verificationNote: "공식 페이지 텍스트 가격표 확보 전 임시 정상가(추정치). 2026-12-18 삭제 시도 시 data:validate 7건 오류(운영 리조트 리프트 규칙 필요 + 2·3·4·6시간·야간·종일 슬롯 누락)로 유지한다. 26/27 확정 규칙이 있어 26/27 방문일에는 폴백이 꺼져 있고 가격·가이드에 쓰이지 않는다. 전환 보드의 출발 시즌 기준 데이터라 유지한다. 2·3·6시간권은 26/27에 판매하지 않는다.",
+    memo: "25/26 요금 정리 자료와 공식 링크 기반의 임시 정상가. 삭제 시 검증이 깨져 유지 중(2026-12-18 확인).",
     slots: {
       "2h": { adult: 34000, min: 30000, max: 40000 },
       "3h": { adult: 44000, min: 39000, max: 52000 },
@@ -257,8 +257,8 @@ const liftSeeds: LiftSeed[] = [
     sourceUrl: "https://modooski.imweb.me/15",
     sourceType: "official_site",
     verifiedByHuman: false,
-    verificationNote: "리프트 단독 요금표는 이미지 영역이라 예약처/시즌권 약관 재검증 필요.",
-    memo: "25/26 시즌권 약관과 모두스키 리프트/렌탈 페이지 기반의 임시 정상가.",
+    verificationNote: "25/26 임시 시드 정상가(추정치). 리프트 단독 요금표는 이미지 영역이라 예약처/시즌권 약관 재검증 필요. 26/27 확정 규칙(1타임 4시간·2타임 종일 슬롯)이 있어 26/27 방문일에는 폴백이 꺼져 있고 가격·가이드에 쓰이지 않는다. 2026-12-18 삭제 테스트: data:validate는 통과했으나 테스트 2건이 깨져(전 리조트 missingTimeSlots 0건 단언, 전환 완료 수 192 단언) 유지한다. 전환 보드의 출발 시즌 기준 데이터이며, 완전 삭제는 검증 로직의 시즌 기준 변경이 선행돼야 한다. 2·3·6시간·야간권은 26/27에 판매하지 않는다.",
+    memo: "25/26 시즌권 약관과 모두스키 리프트/렌탈 페이지 기반의 임시 정상가. 삭제 시 테스트가 깨져 유지 중(2026-12-18 확인).",
     slots: {
       "2h": { adult: 34000, min: 30000, max: 40000 },
       "3h": { adult: 44000, min: 39000, max: 52000 },
@@ -456,7 +456,6 @@ const rentalSeedOverrides: Record<string, RentalSeed> = {
   "muju-arirang": { shopId: "muju-arirang", sourceType: "official_booking", confidence: "confirmed", verifiedByHuman: true, verificationNote: "25/26 NOL 고급장비·고급의류 단품 가격 기준.", equipment: 15000, clothing: 15000, packagePrice: 30000, maxExtra: 15000 },
   "muju-snowpark": { shopId: "muju-snowpark", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 25/26 가격표의 일반 장비·프리미엄 의류 가격 기준.", equipment: 20000, clothing: 20000, packagePrice: 40000, maxExtra: 10000 },
   "muju-hyundai": { shopId: "muju-hyundai", sourceType: "official_booking", confidence: "confirmed", verifiedByHuman: true, verificationNote: "25/26 NOL 고급 장비·고급 의류와 결합 가격 기준.", equipment: 20000, clothing: 20000, packagePrice: 40000, maxExtra: 20000 },
-  "muju-skilife": { shopId: "muju-skilife", sourceType: "official_site", confidence: "confirmed", verifiedByHuman: true, verificationNote: "업체 현재 공개 페이지의 주중/주말 장비·의류 및 풀세트 가격 기준.", equipment: 15000, clothing: 15000, packagePrice: 40000, maxExtra: 10000 },
   "phoenix-junski": {
     shopId: "phoenix-junski",
     sourceType: "official_booking",
@@ -534,17 +533,6 @@ const rentalSeedOverrides: Record<string, RentalSeed> = {
     packagePrice: 35000,
     maxExtra: 10000
   },
-  "o2-resort-package": {
-    shopId: "o2-resort-package",
-    sourceType: "travel_agency",
-    confidence: "estimated",
-    verifiedByHuman: false,
-    verificationNote: "오투리조트 리프트·렌탈 패키지 보도자료 기반. 세부 가격은 공식 예약 오픈 시 재확인 필요.",
-    equipment: 25000,
-    clothing: 20000,
-    packagePrice: 45000,
-    maxExtra: 12000
-  },
   "muju-baegam": {
     shopId: "muju-baegam",
     sourceType: "official_site",
@@ -567,17 +555,6 @@ const rentalSeedOverrides: Record<string, RentalSeed> = {
     packagePrice: 75000,
     maxExtra: 20000
   },
-  "elysian-worldski": {
-    shopId: "elysian-worldski",
-    sourceType: "official_site",
-    confidence: "estimated",
-    verifiedByHuman: false,
-    verificationNote: "렌탈샵 가격표 일부 텍스트 추출 기반. 방문 전 재확인 필요.",
-    equipment: 15000,
-    clothing: 25000,
-    packagePrice: 35000,
-    maxExtra: 10000
-  },
   "oakvalley-firstclub": {
     shopId: "oakvalley-firstclub",
     sourceType: "official_site",
@@ -594,7 +571,7 @@ const rentalSeedOverrides: Record<string, RentalSeed> = {
     sourceType: "official_site",
     confidence: "confirmed",
     verifiedByHuman: true,
-    verificationNote: "모두스키 페이지의 장비/의류 개별 요금표 텍스트 기준.",
+    verificationNote: "모두스키 페이지의 장비/의류 개별 요금표 텍스트 기준. 2026-12-18 삭제 테스트: 이 항목이 모두스키 25/26 참고가의 유일한 확정 출처라 삭제하면 25/26 규칙이 통째로 사라져 유지한다.",
     equipment: 10000,
     clothing: 10000,
     packagePrice: 20000,
@@ -874,10 +851,10 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     resortName: "비발디파크 스키월드",
     sourceName: "비발디파크 스키월드 공식 요금&할인 안내",
     sourceUrl: "https://www.sonohotelsresorts.com/skiboard/discount",
-    validFrom: "2026-11-01",
+    validFrom: "2026-11-27",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-12-14",
-    verificationNote: "공식 요금&할인 페이지의 현재 리프트 요금을 반영했다(2026-12-14 재확인, 가격 변동 없음). 페이지 자체에는 26/27 시즌 표기가 없어, 현행 26/27 시즌의 공식 가격으로 등록하되 유효 시작일은 개장일 미공지 상태를 고려해 2026-11-01로 두었다. 2026-12-15(화) 개장, 발라드 1개면만 운영(09:00~17:30, 야간·심야 미운영 ~12/23)이며, 공지(2026.12.01) '슬로프 1면' 특별요금(리프트 일반 주중 5H 30,000·6H 32,000·7H 35,000원, 주말 35,000·37,000·40,000원; 회원 25,000·27,000·30,000원 주중, 30,000·32,000·35,000원 주말; 대·소인 균일, 추가 할인 불가)이 정상가와 별도로 적용 중이라 슬롯 가격에는 반영하지 않았다. 시즌 운영 종료일도 미공지라 2027-03-31을 앱 시즌 경계로 사용한다. 공식 주말가는 공휴일도 포함하지만 앱은 평일 공휴일을 주말로 자동 분류하지 않는다.",
+    lastCheckedAt: "2026-12-17",
+    verificationNote: "공식 요금&할인 페이지의 현재 리프트 요금을 반영했다(2026-12-17 재확인, 가격 변동 없음). 페이지 자체에는 26/27 시즌 표기가 없어 현행 26/27 시즌의 공식 가격으로 등록한다. 26/27 시즌은 2026-11-27 개장(발라드·재즈·테크노 3면) 후 기온 상승·강우로 2026-12-08~12-14 임시 휴장, 2026-12-15(화) 발라드 1개면으로 재개장했다. 2026-12-17 공식 오늘의 운영상황 기준 발라드 초급 1개면만 운영 중(주간 09:00~17:30, 야간·심야 미운영), 스노위랜드는 2026-12-18부터 운영 예정. 공지(2026.12.01) '슬로프 1면' 특별요금(리프트 일반 주중 5H 30,000·6H 32,000·7H 35,000원, 주말 35,000·37,000·40,000원; 회원 25,000·27,000·30,000원 주중, 30,000·32,000·35,000원 주말; 대·소인 균일, 추가 할인 불가)은 정상가와 별도 요금이라 슬롯 가격에는 반영하지 않는다 — 2026-12-17 HotHyun 결정(특별요금 종료 시점을 트래킹할 수 없어 반영하지 않음). 시즌 운영 종료일도 미공지라 2027-03-31을 앱 시즌 경계로 사용한다. 공식 주말가는 공휴일도 포함하지만 앱은 평일 공휴일을 주말로 자동 분류하지 않는다.",
     slots: [
       { slot: "5h", dayType: "weekday", adult: 75000, child: 68000, memo: "주중(월~금) 대인 75,000원·소인 68,000원. 소인은 2014~2023년 출생자 기준. 장비 대여는 약관상 리프트권보다 1시간 더 부여된다." },
       { slot: "5h", dayType: "weekend", adult: 91000, child: 82000, memo: "주말·공휴일 대인 91,000원·소인 82,000원. 소인은 2014~2023년 출생자 기준. 장비 대여는 약관상 리프트권보다 1시간 더 부여된다." },
@@ -911,7 +888,7 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
     lastCheckedAt: "2026-12-14",
-    verificationNote: "공식 이용요금 페이지의 리프트·장비 표(2026-12-14 재확인). 표에 시즌 표기가 없어 26/27로 본 판단이 포함된다(공지 939번이 26/27 WINTER SEASON을 안내). 12/13 개장, D1(델타) 1개면만 운영 중이며 주간 09:00~16:30이다. 대인·소인 같은 요금이며 표에 없는 2·3·6시간·종일권은 판매하지 않는 것으로 본다. 야간심야권(5.5시간) 66,000원과 1회권 20,000원은 시간권 슬롯에 맞지 않아 넣지 않았다. 공지 939번(2026.12.12) '3면 오픈 전까지' 이벤트 특가(4시간권 일반 20,000원·회원 15,000원, 7시간권 일반 30,000원·회원 25,000원, 장비렌탈 10,000원)는 정상가가 아니어서 슬롯 가격에는 반영하지 않았다. 할인안내는 lift-discounts.ts 기준(2026-11-26 확인)이다.",
+    verificationNote: "공식 이용요금 페이지의 리프트·장비 표(2026-12-14 재확인). 26/27 시즌으로 확인됐다(2026-12-17 HotHyun 확인; 공지 939번이 26/27 WINTER SEASON을 안내). 12/13 개장, D1(델타) 1개면만 운영 중이며 주간 09:00~16:30이다. 대인·소인 같은 요금이며 표에 없는 2·3·6시간·종일권은 판매하지 않는 것으로 본다. 야간심야권(5.5시간) 66,000원과 1회권 20,000원은 시간권 슬롯에 맞지 않아 슬롯 가격에는 넣지 않고 할인 안내 extras로 안내한다. 공지 939번(2026.12.12) '3면 오픈 전까지' 이벤트 특가(4시간권 일반 20,000원·회원 15,000원, 7시간권 일반 30,000원·회원 25,000원, 장비렌탈 10,000원)는 정상가가 아니어서 슬롯 가격에는 반영하지 않았고, 3면 이상이 되는 시점을 트래킹할 수 없어 2026-12-17에 lift-discounts.ts extras 표시도 제외했다. 할인안내는 lift-discounts.ts 기준(2026-12-17 할인 페이지 스크린샷 기준)이다.",
     slots: [
       { slot: "4h", adult: 76000, child: 76000, memo: "공식 4시간권(대·소인 동일). 리프트권 보증금 1,000원 별도.", replacementKey: "wellihilli|lift_ticket|4h|all|웰리힐리파크 4h 리프트권" },
       { slot: "7h", adult: 91000, child: 91000, memo: "공식 7시간권(대·소인 동일)." },
@@ -925,11 +902,11 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://oakvalley.co.kr/ski/introduction/charge-info",
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-12-14",
-    verificationNote: "공식 요금안내 페이지의 '26/27시즌' 리프트 정상요금 표(2026-12-14 재확인). 개장일이 '오픈일'로만 표기되어 가격 규칙은 시즌 초부터 둔다. 소인 가격은 표에 없다. 표에 없는 2·3·6시간권은 판매하지 않는 것으로 본다. 단일(오전·오후·야간) 66,000원, 복합(주간 8시간·오야) 80,000원이며 오야 복합권(13:00~22:00 주중/23:00 주말)은 시간권 슬롯에 맞지 않아 넣지 않았다. 2026-12-14 기준 미개장(슬로프 5면 전부 CLOSE), 오픈 목표일 2026-12-24(목, I·G·F 3면부터), 폐장일 2027.2.20. 야간 운영은 당일 공지 기준 12/25부터(요금 페이지에는 12/24로 표기).",
+    lastCheckedAt: "2026-12-18",
+    verificationNote: "공식 요금안내 페이지의 '26/27시즌' 리프트 정상요금 표(2026-12-14 재확인). 개장일이 '오픈일'로만 표기되어 가격 규칙은 시즌 초부터 둔다. 소인 가격은 표에 없다. 표에 없는 2·3·6시간권은 판매하지 않는 것으로 본다. 단일(오전·오후·야간) 66,000원, 복합(주간 8시간·오야) 80,000원이며 오야 복합권(13:00~22:00 주중/23:00 주말)은 시간권 슬롯에 맞지 않아 넣지 않았다. 2026-12-14 기준 미개장(슬로프 5면 전부 CLOSE), 오픈 목표일 2026-12-24(목, I·G·F 3면부터), 폐장일 2027.2.20. 야간 운영은 12/24부터(2026-12-18 HotHyun 확인; 요금 페이지 표기와 일치 — 당일 공지 기준 12/25 표기와의 충돌 해소됨).",
     slots: [
       { slot: "4h", adult: 66000, replacementKey: "oakvalley|lift_ticket|4h|all|오크밸리 4h 리프트권", memo: "공식 단일 오전권(09:00~13:00)·오후권(13:00~17:00) 4시간, 가격 동일." },
-      { slot: "night", adult: 66000, replacementKey: "oakvalley|lift_ticket|night|all|오크밸리 night 리프트권", memo: "공식 단일 야간권(주중 18:30~22:00 3.5시간, 주말 18:30~23:00 4.5시간). 야간 운영은 2026-12-25~폐장일(2/15~2/18, 2/21 제외)." },
+      { slot: "night", adult: 66000, replacementKey: "oakvalley|lift_ticket|night|all|오크밸리 night 리프트권", memo: "공식 단일 야간권(주중 18:30~22:00 3.5시간, 주말 18:30~23:00 4.5시간). 야간 운영은 2026-12-24~폐장일(2/15~2/18, 2/21 제외)." },
       { slot: "full_day", adult: 80000, replacementKey: "oakvalley|lift_ticket|full_day|all|오크밸리 full_day 리프트권", memo: "공식 복합 주간권(09:00~17:00, 8시간)." }
     ]
   },
@@ -974,13 +951,13 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://www.alpensia.com/ski/use-cost-lift.do",
     validFrom: "2026-12-01",
     validTo: "2027-03-07",
-    lastCheckedAt: "2026-12-14",
-    verificationNote: "공식 페이지의 '26/27 시즌' 리프트 요금 표(대인·소인) 기준(2026-12-14 라이브 재확인). 스키장은 11월 28일 개장 후 12월 8~11일 임시 휴장, 12월 12일 재개장. 2026년 12월 14일 기준 알파 1면만 운영 중. 개장일은 '오픈일'로만 표기되어 시작일은 12월 1일로 두었다.",
+    lastCheckedAt: "2026-12-18",
+    verificationNote: "공식 페이지의 '26/27 시즌' 리프트 요금 표(대인·소인) 기준(2026-12-14 라이브 재확인, 2026-12-18 HotHyun 제공 공식 요금 스크린샷으로 전 값 재확인, 변동 없음). 스키장은 11월 28일 개장 후 12월 8~11일 임시 휴장, 12월 12일 재개장해 운영 중이다. 운영 기간 해석(2026-12-18 HotHyun 확인): 주간은 오픈일~2027-03-07 전 기간 운영하고, 2026-12-19~2027-02-13에는 야간도 운영한다. 공식 표의 '주간 운영 오픈일~12-18, 2027-02-14~03-07'은 주간만 운영하는 기간 표기다. 슬로프 수는 알파 1면이다(2026-12-18 HotHyun 확인). 개장일은 '오픈일'로만 표기되어 시작일은 12월 1일로 두었다.",
     slots: [
-      { slot: "4h", adult: 59000, child: 48000, memo: "오전권(09:00~13:00)·오후권(13:00~17:00) 4시간, 가격 동일." },
+      { slot: "4h", adult: 59000, child: 48000, memo: "오전권(09:00~13:00)·오후권(13:00~17:00) 4시간, 가격 동일. 정설시간 17:00~18:30." },
       { slot: "night", adult: 46000, child: 35000, memo: "야간권 18:30~21:30(3시간). 야간 운영은 2026-12-19~2027-02-13." },
-      { slot: "full_day", adult: 76000, child: 57000, memo: "주간권 09:00~17:00(8시간). 주간 운영은 오픈일~12-18, 2027-02-14~03-07." },
-      { slot: "7h", adult: 76000, child: 57000, memo: "후야권 13:00~21:30(7시간)." }
+      { slot: "full_day", adult: 76000, child: 57000, memo: "주간권 09:00~17:00(8시간). 주간은 오픈일~2027-03-07 전 기간 운영한다." },
+      { slot: "7h", adult: 76000, child: 57000, memo: "후야권 13:00~21:30(7시간). 야간 운영 기간(2026-12-19~2027-02-13)에 해당한다." }
     ]
   },
   {
@@ -1008,8 +985,8 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://phoenixhnr.co.kr/static/pyeongchang/guide/price/snowpark",
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-12-14",
-    verificationNote: "공식 스노우파크 이용요금 페이지의 일반 리프트 요금(2026-12-14 재확인). 표에 시즌 표기가 없어, 개장 후 게시 중인 현행 요금을 26/27 요금으로 본 판단이 포함된다. 주중·주말 구분과 소인 가격은 표시되지 않는다. 표에 없는 2·3시간·종일권은 판매하지 않는 것으로 본다(준스키 FAQ도 종일권 판매 중단을 확인). 야간 스마트 패스(18:00~23:40, 심야 운영 시) 89,000원은 야간권이 두 종류라 슬롯에는 넣지 않고 할인 안내 extras에 기록했다. 12/1 개장, 12/14 기준 슬로프 4/18면 개방. 오픈 특가(2026-11-23~12-31, 주간 라이트 69,000원·야간 라이트 59,000원·야간 스마트 69,000원)는 이벤트 특가라 정상가에 반영하지 않았다. 카드 할인(하나·BC·농협·우리·삼성 30%), 회원 35%, 투숙·강원 도민 20%는 lift-discounts.ts 기준이다.",
+    lastCheckedAt: "2026-12-18",
+    verificationNote: "공식 스노우파크 이용요금 페이지의 일반 리프트 요금(2026-12-14 재확인). 표에 시즌 표기가 없어, 개장 후 게시 중인 현행 요금을 26/27 요금으로 본 판단이 포함된다. 주중·주말 구분과 소인 가격은 표시되지 않는다. 표에 없는 2·3시간·종일권은 판매하지 않는 것으로 본다(준스키 FAQ도 종일권 판매 중단을 확인). 야간 스마트 패스(18:00~23:40, 심야 운영 시) 89,000원은 야간권이 두 종류라 슬롯에는 넣지 않고 할인 안내 extras에 기록했다. 2026-12-18 HotHyun 확인: 스마트 패스 가격 89,000원 맞고, 심야 일정은 12/25·26, 1/1·2, 1/8·9, 1/15·16, 1/22·23, 1/29·30, 2/5·6, 2/12·13, 2/19·20 금·토요일(12/31 목요일 제외, 공식 운영 안내 공지와 일치)이다. 날짜별 선택은 현재 모델에 없어 슬롯으로 만들지 않았다(TimeSlot에 late_night이 없고, validFrom/validTo는 연속 구간이라 특정 날짜만 지정할 수 없다). 12/1 개장, 12/14 기준 슬로프 4/18면 개방. 오픈 특가(2026-11-23~12-31, 주간 라이트 69,000원·야간 라이트 59,000원·야간 스마트 69,000원)는 이벤트 특가라 정상가에 반영하지 않았다. 카드 할인(하나·BC·농협·우리·삼성 30%), 회원 35%, 투숙·강원 도민 20%는 lift-discounts.ts 기준이다.",
     slots: [
       { slot: "4h", adult: 89000, memo: "공식 라이트 패스 4시간 정상가." },
       { slot: "6h", adult: 99000, memo: "공식 스마트 패스 6시간 정상가." },
@@ -1023,8 +1000,8 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://www.mdysresort.com/ski/charge.asp",
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-12-14",
-    verificationNote: "공식 요금 안내 페이지의 리프트권(곤돌라 미포함) 대인·소인, 주중·주말 표(2026-12-14 재확인). 표에 시즌 표기가 없고 11/19에는 26/27 준비 안내였던 페이지라, 현재 게시 요금을 26/27 요금으로 본 판단이 포함된다. 다만 공지 '26/27 동계시즌 개장안내'(2026-11-25)로 시즌은 확인된다. 소인은 2014-01-01 이후 출생자 기준. 곤돌라 포함권은 3시간 주중 73,000원·주말 87,000원, 4시간 주중 85,000원·주말 99,000원, 6시간 주중 98,000원·주말 112,000원(소인 각 58,000/69,000, 68,000/79,000, 78,000/89,000원). 1회권은 리프트 ONLY 대인 23,000원·소인 19,000원, 곤돌라 포함 28,000원·23,000원. 표에 없는 2시간·야간·종일권은 판매하지 않는 것으로 본다. 2026-12-14 기준 임시휴장 중(12/6~ 별도공지시까지, 기상 악화), 12/26 재개 예정. 개장 특가(리프트 35,000원·렌탈 15,000원, 슬로프 2면 운영시까지)는 휴장 중이라 적용 불가.",
+    lastCheckedAt: "2026-12-18",
+    verificationNote: "공식 요금 안내 페이지의 리프트권(곤돌라 미포함) 대인·소인, 주중·주말 표(2026-12-18 HotHyun 스크린샷 + 공식 페이지 라이브 재확인). 표에 시즌 표기가 없고 11/19에는 26/27 준비 안내였던 페이지라, 현재 게시 요금을 26/27 요금으로 본 판단이 포함된다. 다만 공지 '26/27 동계시즌 개장안내'(2026-11-25)로 시즌은 확인된다. 소인은 2014-01-01 이후 출생자 기준. 곤돌라 포함권은 3시간 주중 73,000원·주말 87,000원, 4시간 주중 85,000원·주말 99,000원, 6시간 주중 98,000원·주말 112,000원(소인 각 58,000/69,000, 68,000/79,000, 78,000/89,000원). 1회권은 리프트 ONLY 대인 23,000원·소인 19,000원, 곤돌라 포함 28,000원·23,000원. 표에 없는 2시간·야간·종일권은 판매하지 않는 것으로 본다. 2026-12-18 기준 임시휴장 중(12/6~ 별도공지시까지, 기상 악화), 재개일은 미정(12/17 업데이트된 2차 확인 기준 12/15까지 재개 공지 없음). 개장 특가(리프트 35,000원·렌탈 15,000원, 슬로프 2면 운영시까지)는 휴장 중이라 적용 불가.",
     slots: [
       { slot: "3h", dayType: "weekday", adult: 63000, child: 50000, replacementKey: "muju|lift_ticket|3h|all|무주 덕유산 리조트 3h 리프트권", memo: "공식 주중 3시간 리프트권(곤돌라 미포함) 대인 63,000원·소인 50,000원." },
       { slot: "3h", dayType: "weekend", adult: 77000, child: 61000, replacementKey: "muju|lift_ticket|3h|all|무주 덕유산 리조트 3h 리프트권", memo: "공식 주말 3시간 리프트권(곤돌라 미포함) 대인 77,000원·소인 61,000원." },
@@ -1041,8 +1018,8 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     sourceUrl: "https://www.o2resort.com/new_m/totalPrice_skiLift.jsp",
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-12-14",
-    verificationNote: "공식 리프트 요금표의 반일권·주간권 대인·소인, 주중·주말 가격(2026-12-14 재확인). 표에 시즌 표기가 없어 사용자 기준에 따라 현재 게시 요금을 26/27 요금으로 분류했다. 소인은 2014년 이후 출생자 기준. 반일권은 09:00~13:00·12:30~16:30·18:00~21:30 세 시간대가 같은 가격이라 4시간·야간 슬롯에 함께 등록했다. 표에 없는 2·3·6시간권은 판매하지 않는 것으로 본다. 2026-12-12(토) 개장, 2026-12-14 기준 주간 12면 중 2면(드림1·글로리2)만 오픈. 야간은 2026-12-18부터 금·토·공휴일 전일에만 운영. 할인가 금액이 표에 있어 리프트 40%·장비 30%·눈썰매·곤도라 20%로 역산했다 (할인율 % 표기는 없음).",
+    lastCheckedAt: "2026-12-18",
+    verificationNote: "공식 리프트 요금표의 반일권·주간권 대인·소인, 주중·주말 가격(2026-12-14 재확인, 2026-12-18 공식 페이지 라이브 재확인 + HotHyun 제공 스크린샷 2장으로 전 값 재확인, 변동 없음). 표에 시즌 표기가 없어 사용자 기준에 따라 현재 게시 요금을 26/27 요금으로 분류했다. 소인은 2014년 이후 출생자 기준. 반일권은 09:00~13:00·12:30~16:30·18:00~21:30 세 시간대가 같은 가격이라 4시간·야간 슬롯에 함께 등록했다. 주간권은 오전+오후 09:00~16:30·오후+야간 12:30~21:30, 정설시간 16:30~18:00. 표에 없는 2·3·6시간권은 판매하지 않는 것으로 본다. 5시간권은 요금표에 없어 신규 없음(별도 렌탈 페이지의 5시간 구간은 메모에만 둔다). 2026-12-12(토) 개장, 2026-12-14 기준 주간 12면 중 2면(드림1·글로리2)만 오픈. 12/18 기준 면 수는 공식 요금표에 없어 직접 확인하지 못했고 12/14 2면을 유지한다. 야간은 2026-12-18(금)부터 금·토·공휴일 전일에만 운영. 할인가 금액이 표에 있어 리프트 40%·장비 30%·눈썰매·곤도라 20%로 역산했다 (할인율 % 표기는 없음).",
     slots: [
       { slot: "4h", dayType: "weekday", adult: 55000, child: 37000, replacementKey: "o2|lift_ticket|4h|all|오투리조트 4h 리프트권", memo: "공식 주중 반일권(09:00~13:00 또는 12:30~16:30) 대인 55,000원·소인 37,000원." },
       { slot: "4h", dayType: "weekend", adult: 65000, child: 47000, replacementKey: "o2|lift_ticket|4h|all|오투리조트 4h 리프트권", memo: "공식 주말 반일권(09:00~13:00 또는 12:30~16:30) 대인 65,000원·소인 47,000원." },
@@ -1060,8 +1037,8 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     // 개장일은 미정이다(2026-12-14 기준 미개장). 롯데온 얼리버드 상품 유효기간이 2026.12.18부터라 개장이 그쯤일 것으로 보이나 확정하지 않았다.
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-12-14",
-    verificationNote: "공식 종합요금안내 페이지가 2026-12-14 확인 시 열리지 않아(직전 페이지로 되돌아감) 공식 페이지 값은 직접 대조하지 못했다. 대신 공식 공지(seq=564)에서 연결된 롯데온 26/27 얼리버드 상품의 정가와 보스·샵알 렌탈샵의 리프트 정가가 4개 시간권 모두 일치해 26/27 정상가로 등록했다(25/26 대비 각 +2,000원). 대·소인 통합, 주중/주말 구분. 야간권·종일권은 26/27 가격을 확인하지 못해 26/27 규칙에 포함하지 않았다(앱에서는 판매하지 않는 것으로 표시됨). 공식 요금 페이지가 열리면 재확인 필요. 2026-12-14 기준 미개장(슬로프 8면·리프트 6기 전부 닫힘). 26/27 시즌권 700,000원·회원 280,000원, 얼리버드는 정가 대비 40% 할인(롯데온, 유효 2026.12.18~2027.02.28).",
+    lastCheckedAt: "2026-12-18",
+    verificationNote: "공식 종합요금안내 페이지는 2026-12-18에도 열리지 않는다(요금 페이지 리뉴얼 중, 직접 추출 시도 시 내용 없음). 공식 페이지 값은 직접 대조하지 못했다. 대신 공식 공지(seq=564)에서 연결된 롯데온 26/27 얼리버드 상품의 정가와 보스·샵알 렌탈샵의 리프트 정가가 4개 시간권 모두 일치해 26/27 정상가로 등록했다(25/26 대비 각 +2,000원). 대·소인 통합, 주중/주말 구분. 야간권·종일권은 26/27 가격을 확인하지 못해 26/27 규칙에 포함하지 않았다(앱에서는 판매하지 않는 것으로 표시됨). 공식 요금 페이지가 열리면 재확인 필요. 2026-12-18 기준 미개장(개장일 미발표). 26/27 시즌권 700,000원·회원 280,000원. 얼리버드 판매가는 정가 대비 40% 할인으로, 총액에는 반영하지 않고 리프트 할인 안내(lift-promotions, 롯데온, 유효 2026.12.18~2027.02.28)로 따로 보여 준다. 롯데온 상품 페이지는 2026-12-18 확인 시 판매 중(InStock)이며 대표 노출가는 2시간 주중 40,200원이다.",
     slots: [
       { slot: "2h", dayType: "weekday", adult: 67000, replacementKey: "jisan|lift_ticket|2h|all|지산 포레스트 리조트 2h 리프트권", memo: "26/27 주중 2시간 정상가(25/26 65,000원에서 +2,000원)." },
       { slot: "2h", dayType: "weekend", adult: 84000, replacementKey: "jisan|lift_ticket|2h|all|지산 포레스트 리조트 2h 리프트권", memo: "26/27 주말 2시간 정상가(25/26 82,000원에서 +2,000원)." },
@@ -1076,17 +1053,17 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
   {
     resortId: "edenvalley",
     resortName: "에덴밸리 리조트",
-    sourceName: "에덴밸리 26/27시즌 권종 및 이용시간",
+    sourceName: "에덴밸리 26/27시즌 권종 및 요금",
     sourceUrl: "https://golf.edenvalley.co.kr/Club/view.asp?location=06",
-    // 26/27시즌은 시간권이 아니라 회권 체계다. 1회권은 4시간 창(오전·오후1·오후2·야간), 2회권은 주간 6.5시간·오후·야간 8시간이다.
-    // 개장일은 미정이다(2026-12-14 기준 미개장, 12월 중순 오픈 예정). 폐장일도 미공지라 앱 시즌 경계를 쓴다.
+    // 26/27시즌은 시간권이 아니라 1타임·2타임 체계다. 1타임은 4시간 창(오전·오후1·오후2·야간), 2타임은 주간 6.5시간·오후저녁 8시간이다.
+    // 개장일은 미정이다(2026-12-18 기준 미개장, 공식 페이지 '오픈일 미정 추후 공지'). 폐장일도 미공지라 앱 시즌 경계를 쓴다.
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-12-14",
-    verificationNote: "공식 요금 페이지의 '26/27시즌 권종 및 이용시간' 표 기준(2026-12-14 라이브 재확인). 26/27시즌은 시간권이 아니라 회권 체계라 1회권은 4시간 슬롯에, 2회권은 종일 슬롯에 대응시켰다. 소인은 초등학생 이하. 리프트 1회(2시간 이내 1회) 25,000원·슬로프 입장권(2시간) 18,000원·보증금 1,000원 별도는 슬롯이 없어 메모에만 둔다. 정가는 주중/주말 구분이 없다. 2026-12-14 기준 미개장(오픈일 미정, 12월 중순 오픈 예정, 베이직/우라누스/주피터).",
+    lastCheckedAt: "2026-12-18",
+    verificationNote: "공식 요금 페이지의 '26/27시즌 권종 및 요금' 표 기준(2026-12-18 HotHyun 제공 사진으로 재확인, 기존 값과 일치). 26/27시즌은 1타임·2타임 체계라 1타임은 4시간 슬롯에, 2타임은 종일 슬롯에 대응시켰다. 소인은 초등학생 이하. 주중/주말 정상가 동일. 패키지A(리프트+장비) 1타임 대인 73,000원·소인 59,000원, 2타임 103,000원·83,000원, 패키지B(리프트+장비+의류) 1타임 85,000원·68,000원, 2타임 119,000원·95,000원은 슬롯 번들로 만들지 않고 할인 가이드 extras에 둔다. 리프트 1회권(입장 후 2시간 이내 1회) 25,000원·슬로프 입장권(2시간) 18,000원·보증금 1,000원 별도도 메모에만 둔다. 운영시간 10:00~22:00, 정설 16:30~18:00. 2026-12-18 기준 미개장(오픈일 미정, 추후 공지).",
     slots: [
-      { slot: "4h", adult: 55000, child: 44000, memo: "26/27 1회권(오전 10:00~14:00 / 오후1 11:00~15:00 / 오후2 12:30~16:30 / 야간 18:00~22:00, 전부 4시간). 대인 55,000원·소인 44,000원." },
-      { slot: "full_day", adult: 77000, child: 62000, memo: "26/27 2회권(주간 10:00~16:30 6.5시간 / 오후·야간 12:30~20:30 8시간). 대인 77,000원·소인 62,000원." }
+      { slot: "4h", adult: 55000, child: 44000, memo: "26/27 1타임(오전 10:00~14:00 / 오후1 11:00~15:00 / 오후2 12:30~16:30 / 야간 18:00~22:00, 전부 4시간). 대인 55,000원·소인 44,000원." },
+      { slot: "full_day", adult: 77000, child: 62000, memo: "26/27 2타임(주간 10:00~16:30 6.5시간 / 오후저녁 12:30~20:30, 정설 16:30~18:00 제외). 대인 77,000원·소인 62,000원." }
     ]
   }
 ];
@@ -1098,16 +1075,16 @@ const vivaldiUpcomingRentalCommon = {
   resortId: "vivaldi",
   providerType: "resort_official" as const,
   season: UPCOMING_SEASON,
-  validFrom: "2026-11-01",
+  validFrom: "2026-11-27",
   validTo: "2027-03-31",
   sourceType: "official_site" as const,
   sourceName: "비발디파크 스키월드 공식 요금&할인 안내",
   sourceUrl: "https://www.sonohotelsresorts.com/skiboard/discount",
   bookingUrl: "https://www.sonohotelsresorts.com/skiboard/discount",
   confidence: "confirmed" as const,
-  lastCheckedAt: "2026-12-14",
+  lastCheckedAt: "2026-12-17",
   verifiedByHuman: true,
-  verificationNote: "공식 현재 요금표 기준(2026-12-14 재확인, 가격 변동 없음). 페이지에는 26/27 표기가 없고, 공식 이용약관은 장비 대여 시간이 리프트권보다 1시간 길다고 명시한다. 의류 렌탈 가격은 표에 없다. 공지(2026.12.01) '슬로프 1면' 특별요금의 장비렌탈(일반 6H 17,000·7H 18,000·8H 20,000원; 회원 12,000·13,000·15,000원)은 정상가와 별도로 적용 중이라 반영하지 않았다. 공식 주말가는 공휴일도 포함하지만 앱은 평일 공휴일을 주말로 자동 분류하지 않는다."
+  verificationNote: "공식 현재 요금표 기준(2026-12-17 재확인, 가격 변동 없음). 페이지에는 26/27 표기가 없고, 공식 이용약관은 장비 대여 시간이 리프트권보다 1시간 길다고 명시한다. 의류 렌탈 가격은 표에 없다. 공지(2026.12.01) '슬로프 1면' 특별요금의 장비렌탈(일반 6H 17,000·7H 18,000·8H 20,000원; 회원 12,000·13,000·15,000원)은 정상가와 별도로 적용 중이라 반영하지 않는다 — 2026-12-17 HotHyun 결정(특별요금 종료 시점을 트래킹할 수 없어 반영하지 않음). 26/27 시즌은 2026-11-27 개장, 2026-12-08~12-14 임시 휴장 후 2026-12-15 재개장. 공식 주말가는 공휴일도 포함하지만 앱은 평일 공휴일을 주말로 자동 분류하지 않는다."
 };
 
 const vivaldiRentalSlots = [
@@ -1274,9 +1251,9 @@ const phoenixUpcomingRentalCommon = {
   sourceUrl: "https://phoenixhnr.co.kr/static/pyeongchang/guide/price/snowpark",
   bookingUrl: "https://phoenixhnr.co.kr/static/pyeongchang/guide/price/snowpark",
   confidence: "confirmed" as const,
-  lastCheckedAt: "2026-12-14",
+  lastCheckedAt: "2026-12-18",
   verifiedByHuman: true,
-  verificationNote: "공식 이용 요금/할인 안내 페이지 기준(2026-12-14 재확인). 요금표에 시즌 표기가 없어 현재 게시된 공식 요금을 26/27 요금으로 반영했다. 장비 렌탈은 라이트 패스 4시간 38,000원·스마트 패스 6시간 45,000원이다. 의류 렌탈은 공식 사이트에 없다."
+  verificationNote: "공식 이용 요금/할인 안내 페이지 기준(2026-12-14 재확인). 요금표에 시즌 표기가 없어 현재 게시된 공식 요금을 26/27 요금으로 반영했다. 장비 렌탈은 라이트 패스 4시간 38,000원·스마트 패스 6시간 45,000원이다. 의류 렌탈은 공식 사이트에 없다. 2026-12-18 HotHyun 제공 공식 장비 렌탈 표 스크린샷으로 재확인 — 라이트 4시간 38,000원·스마트 6시간 45,000원·시간 추가 1시간 10,000원·1일권 50,000원·2일권 60,000원·3일권 70,000원, 부분품 플레이트·부츠 20,000원·스키 폴 10,000원·고급 헬멧 15,000원·일반 헬멧 10,000원·소인 헬멧 3,000원·숏 스키 50,000원 모두 코드와 일치해 값 변경 없음."
 };
 const phoenixUpcomingRentalRules: RentalPriceRule[] = [
   ...([
@@ -1324,9 +1301,9 @@ const elysianUpcomingRentalCommon = {
   sourceUrl: "https://www.elysian.co.kr/about-gangchon/ski",
   bookingUrl: "https://www.elysian.co.kr/about-gangchon/ski",
   confidence: "confirmed" as const,
-  lastCheckedAt: "2026-12-14",
+  lastCheckedAt: "2026-12-18",
   verifiedByHuman: true,
-  verificationNote: "공식 스키 이용요금 페이지의 렌탈(장비 및 의류)·렌탈(헬멧) 표 기준(2026-12-14 재확인). 페이지에 '26/27' 문자 표기는 없지만 운영 기간 2026-11-28~2027-03 폐장일로 26/27 시즌 표다. 장비·의류 요금은 4시간 이하와 4시간 초과 두 구간으로 나뉜다. 부분 렌탈과 헬멧 대여는 할인에서 제외된다. 고글은 대여되지 않는다."
+  verificationNote: "공식 스키 이용요금 페이지의 렌탈(장비 및 의류)·렌탈(헬멧) 표 기준(2026-12-14 재확인, 2026-12-18 HotHyun 제공 스크린샷으로 전 값 재확인, 변동 없음). 페이지에 '26/27' 문자 표기는 없지만 운영 기간 2026-11-28~2027-03 폐장일로 26/27 시즌 표다. 장비·의류 요금은 4시간 이하와 4시간 초과 두 구간으로 나뉜다. 부분 렌탈과 헬멧 대여는 할인에서 제외된다. 고글은 대여되지 않는다."
 };
 // 공식 렌탈은 4시간 이하·4시간 초과 두 구간이다. 3시간권·4시간권에는 4시간 이하 요금, 6시간권에는 4시간 초과 요금을 묶는다.
 const elysianUpcomingRentalRules: RentalPriceRule[] = [
@@ -1419,9 +1396,9 @@ const mujuUpcomingRentalCommon = {
   sourceUrl: "https://www.mdysresort.com/ski/charge.asp",
   bookingUrl: "https://www.mdysresort.com/ski/charge.asp",
   confidence: "confirmed" as const,
-  lastCheckedAt: "2026-12-14",
+  lastCheckedAt: "2026-12-18",
   verifiedByHuman: true,
-  verificationNote: "공식 요금 안내 페이지의 렌탈요금 표 기준(2026-12-14 재확인). 풀세트·단품·의류는 4시간·6시간·2일·3일 네 구간이고, 3시간권·4시간권에는 4시간 요금, 6시간권에는 6시간 요금을 묶는다. 2일·3일 요금은 메모에만 둔다. 헬멧은 1일 1회 7,000원. 고글 가격은 렌탈 표에서 확인되지 않는다. 회원 렌탈 할인 50%는 할인 안내에 둔다."
+  verificationNote: "공식 요금 안내 페이지의 렌탈요금 표 기준. 2026-12-18 HotHyun 스크린샷 + 공식 페이지 라이브 재확인으로 장비 풀세트 값을 정정했다(12/14 기록 4시간 소인 29,000원·6시간 37,000/33,000원·2일권 55,000/49,000원·3일권 70,000/63,000원 → 4시간 소인 27,000원·6시간 38,000/30,000원·2일권 60,000/45,000원·3일권 87,000/65,000원; 최신 공식 표를 기준으로 적용). 풀세트·단품·의류는 4시간·6시간·2일·3일 네 구간이고, 3시간권·4시간권에는 4시간 요금, 6시간권에는 6시간 요금을 묶는다. 2일·3일 요금은 메모에만 둔다. 헬멧은 1일 1회 7,000원. 고글 가격은 렌탈 표에서 확인되지 않는다. 회원 렌탈 할인 50%는 할인 안내에 둔다."
 };
 // 공식 렌탈은 4시간·6시간·2일·3일 네 구간이다. 3시간권·4시간권에는 4시간 요금, 6시간권에는 6시간 요금을 묶는다.
 const mujuUpcomingRentalRules: RentalPriceRule[] = [
@@ -1441,7 +1418,7 @@ const mujuUpcomingRentalRules: RentalPriceRule[] = [
     representativePrice: price,
     priceMin: price,
     priceMax: price,
-    memo: `공식 장비 풀세트 대인 요금 ${price.toLocaleString()}원, 소인 ${childPrice.toLocaleString()}원. 2일권 대인 55,000원·소인 49,000원, 3일권 대인 70,000원·소인 63,000원. 단품은 스키 ${officialRentalPrice("muju", `ski-single-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원, 보드 ${officialRentalPrice("muju", `board-single-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원, 부츠 ${officialRentalPrice("muju", `boots-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원, 폴 ${officialRentalPrice("muju", `pole-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원, 카빙플레이트 보드 데크 ${officialRentalPrice("muju", `deck-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원으로 별도 판매.`
+    memo: `공식 장비 풀세트 대인 요금 ${price.toLocaleString()}원, 소인 ${childPrice.toLocaleString()}원. 2일권 대인 60,000원·소인 45,000원, 3일권 대인 87,000원·소인 65,000원. 2·3일 단품은 부츠 대인 23,000/26,000원·소인 18,000/23,000원, 폴 대인 15,000/18,000원·소인 12,000/15,000원, 카빙덱 대인 45,000/54,000원·소인 36,000/44,000원. 단품은 스키 ${officialRentalPrice("muju", `ski-single-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원, 보드 ${officialRentalPrice("muju", `board-single-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원, 부츠 ${officialRentalPrice("muju", `boots-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원, 폴 ${officialRentalPrice("muju", `pole-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원, 카빙플레이트 보드 데크 ${officialRentalPrice("muju", `deck-${timeSlot === "6h" ? "6h" : "4h"}`, "대인").toLocaleString()}원으로 별도 판매.`
   }))),
   ...([
     { timeSlot: "3h", price: officialRentalPrice("muju", "cloth-set-4h", "대인·소인"), hoursLabel: "4시간" },
@@ -1459,7 +1436,7 @@ const mujuUpcomingRentalRules: RentalPriceRule[] = [
     representativePrice: price,
     priceMin: price,
     priceMax: price,
-    memo: `공식 의류 상·하의 세트 요금 ${price.toLocaleString()}원(대·소인 구분 없음). 2일권 35,000원, 3일권 45,000원. 상의 또는 하의 단품은 ${officialRentalPrice("muju", `cloth-part-${timeSlot === "6h" ? "6h" : "4h"}`, "대인·소인").toLocaleString()}원으로 별도 판매.`
+    memo: `공식 의류 상·하의 세트 요금 ${price.toLocaleString()}원(대·소인 구분 없음). 2일권 35,000원, 3일권 45,000원. 상의 또는 하의 단품은 ${officialRentalPrice("muju", `cloth-part-${timeSlot === "6h" ? "6h" : "4h"}`, "대인·소인").toLocaleString()}원, 2일권 단품 20,000원으로 별도 판매.`
   })),
   ...([
     { timeSlot: "3h", equipmentPrice: officialRentalPrice("muju", "eq-set-4h", "대인"), clothingPrice: officialRentalPrice("muju", "cloth-set-4h", "대인·소인") },
@@ -1555,7 +1532,7 @@ const wellihilliUpcomingRentalCommon = {
   confidence: "confirmed" as const,
   lastCheckedAt: "2026-12-14",
   verifiedByHuman: true,
-  verificationNote: "공식 이용요금 페이지의 장비 풀세트·의류 세트(일반) 표 기준(2026-12-14 재확인). 표에 시즌 표기가 없어 26/27로 본 판단이 포함된다(공지 939번이 26/27 WINTER SEASON을 안내). 부분 렌탈·용품은 별도 요금이며 할인 대상이 아니다. 헬멧은 일반 반일 7,000원·주간 10,000원, 프리미엄 반일 10,000원·주간 13,000원이다."
+  verificationNote: "공식 이용요금 페이지의 장비 풀세트·의류 세트(일반) 표 기준(2026-12-14 재확인). 26/27 시즌으로 확인됐다(2026-12-17 HotHyun 확인). 부분품 렌탈은 확인되지 않아 포함하지 않았다(2026-12-17). 헬멧은 일반 반일 7,000원·주간 10,000원, 프리미엄 반일 10,000원·주간 13,000원이다."
 };
 const wellihilliRentalSlots = [
   { timeSlot: "4h" as const, equipment: officialRentalPrice("wellihilli", "eq-4h", "요금"), clothing: officialRentalPrice("wellihilli", "cloth-4h", "일반"), hours: "4시간" },
@@ -1573,7 +1550,7 @@ const wellihilliUpcomingRentalRules: RentalPriceRule[] = wellihilliRentalSlots.f
     representativePrice: equipment,
     priceMin: equipment,
     priceMax: equipment,
-    memo: `공식 장비 풀세트 ${hours} ${equipment.toLocaleString()}원. 부분 렌탈은 플레이트·부츠·스키폴을 따로 빌릴 때의 별도 요금이다.`
+    memo: `공식 장비 풀세트 ${hours} ${equipment.toLocaleString()}원.`
   })),
   ...(clothing === undefined ? [] : [{
     ...wellihilliUpcomingRentalCommon,
@@ -1730,9 +1707,9 @@ const o2OfficialRentalCommon = {
   sourceUrl: "https://www.o2resort.com/new_m/totalPrice_skiLift.jsp",
   bookingUrl: "https://www.o2resort.com/new_m/totalPrice_skiLift.jsp",
   confidence: "confirmed" as const,
-  lastCheckedAt: "2026-12-14",
+  lastCheckedAt: "2026-12-18",
   verifiedByHuman: true,
-  verificationNote: "공식 스키 이용요금의 렌탈표는 시즌을 따로 표기하지 않는다. 사용자가 정한 기준에 따라 26/27로 분류했다(2026-12-14 확인). 일반가를 사용했으며 투숙객·지역주민·단체 등 조건부 할인가는 반영하지 않았다. 렌탈 요금표는 3·5·7시간 구간이다. 5시간권은 장비 주중 28,000/소인 23,000·주말 30,000/25,000, 부분품 15,000/13,000·16,000/14,000, 스키폴 6,000, 의류 24,000원이나 5시간 슬롯이 없어 메모에만 기록했다. 부분 렌탈은 플레이트/데크+부츠 반일권 주중 대인 13,000/소인 11,000·주말 14,000/12,000, 주간권 16,000/14,000·17,000/15,000원, 스키폴 반일권 4,000·주간권 7,000원. 헬멧·고글·보호장구 렌탈 가격은 페이지에 없다. 의류는 리프트 요금표 주간권 26,000원과 렌탈 요금표 7시간 27,000원이 달라 리프트 요금표의 26,000원을 적용했다. 보관소 시즌락카 싱글 120,000·커플 220,000·패밀리 360,000, 코인보관함 1회 1,000원."
+  verificationNote: "공식 스키 이용요금의 렌탈표는 시즌을 따로 표기하지 않는다. 사용자가 정한 기준에 따라 26/27로 분류했다(2026-12-14 확인, 2026-12-18 공식 페이지 라이브 재확인 + HotHyun 제공 스크린샷 2장으로 전 값 재확인, 변동 없음). 일반가를 사용했으며 투숙객·지역주민·단체 등 조건부 할인가는 반영하지 않았다. 렌탈 요금표는 3·5·7시간 구간이다. 5시간권은 장비 주중 28,000/소인 23,000·주말 30,000/25,000, 부분품 15,000/13,000·16,000/14,000, 스키폴 6,000, 의류 24,000원이나 5시간 슬롯이 없어 메모에만 기록했다. 2026-12-18 HotHyun 제공 요금표 사진에는 5시간권이 없어 신규 5시간권은 없다. 부분 렌탈은 플레이트/데크+부츠 반일권 주중 대인 13,000/소인 11,000·주말 14,000/12,000, 주간권 16,000/14,000·17,000/15,000원, 스키폴 반일권 4,000·주간권 7,000원. 헬멧·고글·보호장구 렌탈 가격은 페이지에 없다. 의류는 리프트 요금표 주간권 26,000원과 렌탈 요금표 7시간 27,000원이 달라 리프트 요금표의 26,000원을 적용했다. 보관소 시즌락카 싱글 120,000·커플 220,000·패밀리 360,000, 코인보관함 1회 1,000원. 스키용품 구매 안내는 장갑 15,000원 선·고글 50,000~70,000원 선·워머 20,000원 선(메모에만 둔다)."
 };
 
 const o2OfficialRentalRules2627: RentalPriceRule[] = o2OfficialRentalSlots.flatMap(slot => {
@@ -1835,12 +1812,12 @@ rentalPriceRules.push(
   }),
   ...upcomingOfficialRentalRules({
     resortId: "edenvalley",
-    sourceName: "에덴밸리 26/27시즌 권종 및 이용시간",
+    sourceName: "에덴밸리 26/27시즌 권종 및 요금",
     sourceUrl: "https://golf.edenvalley.co.kr/Club/view.asp?location=06",
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-12-14",
-    verificationNote: "공식 요금 페이지의 장비·의류 렌탈 표 기준(2026-12-14 라이브 재확인). 대표값은 1회권 대인, 상한은 2회권 대인. 헬멧 3,000원은 슬롯이 없어 할인 가이드에만 둔다.",
+    lastCheckedAt: "2026-12-18",
+    verificationNote: "공식 요금 페이지의 패키지·리프트·렌탈 표 기준(2026-12-18 HotHyun 제공 사진으로 재확인, 기존 값과 일치). 대표값은 1타임 대인, 상한은 2타임 대인. 헬멧 3,000원은 슬롯이 없어 할인 가이드에만 둔다. 패키지A(리프트+장비)·패키지B(리프트+장비+의류) 가격은 할인 가이드 extras에 둔다.",
     replaces: {
       ski: "edenvalley|edenvalley-official-rental|equipment|all|all|ski|adult|스키 장비 렌탈",
       snowboard: "edenvalley|edenvalley-official-rental|equipment|all|all|snowboard|adult|보드 장비 렌탈",
@@ -1848,8 +1825,8 @@ rentalPriceRules.push(
       package: "edenvalley|edenvalley-official-rental|equipment_clothing_package|all|all|all|adult|장비 + 의류 패키지"
     },
     slots: [
-      { timeSlot: "4h", label: "1회권(4시간)", equipment: officialRentalPrice("edenvalley", "eq-1", "대인"), equipmentMemo: `장비 풀세트 1회권 대인 ${officialRentalPrice("edenvalley", "eq-1", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "eq-1", "소인").toLocaleString()}원.`, clothing: officialRentalPrice("edenvalley", "cloth-1", "대인"), clothingMemo: `의류 1회권 대인 ${officialRentalPrice("edenvalley", "cloth-1", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "cloth-1", "소인").toLocaleString()}원.` },
-      { timeSlot: "full_day", label: "2회권", equipment: officialRentalPrice("edenvalley", "eq-2", "대인"), equipmentMemo: `장비 풀세트 2회권 대인 ${officialRentalPrice("edenvalley", "eq-2", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "eq-2", "소인").toLocaleString()}원.`, clothing: officialRentalPrice("edenvalley", "cloth-2", "대인"), clothingMemo: `의류 2회권 대인 ${officialRentalPrice("edenvalley", "cloth-2", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "cloth-2", "소인").toLocaleString()}원.` }
+      { timeSlot: "4h", label: "1타임(4시간)", equipment: officialRentalPrice("edenvalley", "eq-1", "대인"), equipmentMemo: `장비 1타임 대인 ${officialRentalPrice("edenvalley", "eq-1", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "eq-1", "소인").toLocaleString()}원.`, clothing: officialRentalPrice("edenvalley", "cloth-1", "대인"), clothingMemo: `의류 1타임 대인 ${officialRentalPrice("edenvalley", "cloth-1", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "cloth-1", "소인").toLocaleString()}원.` },
+      { timeSlot: "full_day", label: "2타임", equipment: officialRentalPrice("edenvalley", "eq-2", "대인"), equipmentMemo: `장비 2타임 대인 ${officialRentalPrice("edenvalley", "eq-2", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "eq-2", "소인").toLocaleString()}원.`, clothing: officialRentalPrice("edenvalley", "cloth-2", "대인"), clothingMemo: `의류 2타임 대인 ${officialRentalPrice("edenvalley", "cloth-2", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "cloth-2", "소인").toLocaleString()}원.` }
     ]
   })
 );

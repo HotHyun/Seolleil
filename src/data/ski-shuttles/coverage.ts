@@ -19,13 +19,13 @@ export type SkiShuttleCoverage = {
   lastCheckedAt: string;
 };
 
-const noAffiliateServiceLastCheckedAt = new Map([["konjiam", "2026-12-15"]]);
+const noAffiliateServiceLastCheckedAt = new Map([["konjiam", "2026-12-18"]]);
 
 // 26/27 routes not yet confirmed: the resort ran an affiliate shuttle in
 // 25/26, so 0 current-season routes is a hold — never a confirmed schedule.
 // Checked 2026-12-15: Jisan's booking page was unreachable with no 26/27
 // notice; Eden Valley's official timetable was empty with no opening date.
-const onHoldLastCheckedAt = new Map([["jisan", "2026-12-15"], ["edenvalley", "2026-12-15"]]);
+const onHoldLastCheckedAt = new Map([["jisan", "2026-12-18"], ["edenvalley", "2026-12-18"]]);
 
 export function getSkiShuttleCoverage(resort: Pick<SkiResort, "id" | "shuttleUrl" | "lastCheckedAt">, routes: SkiShuttleRoute[]): SkiShuttleCoverage {
   const currentRoutes = routes.filter(route => route.season === CURRENT_SHUTTLE_SEASON);

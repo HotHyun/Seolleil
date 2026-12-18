@@ -63,7 +63,7 @@ describe("pricing", () => {
 
   it("marks a selected shuttle route with an unlisted fare as unavailable, not a generic estimate", () => {
     const high1 = resorts.find((resort) => resort.id === "high1")!;
-    const route = getSkiShuttleRoutes("high1", "26/27").find(item => item.id === "garam-pohang-1-26-27")!;
+    const route = getSkiShuttleRoutes("high1", "26/27").find(item => item.id === "osung-daegu-1-26-27")!;
     expect(route.fare?.type).toBe("unknown");
 
     const direct = estimateTransportCost(high1, tripInput({ transportType: "public_transit" }), route);

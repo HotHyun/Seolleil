@@ -6,6 +6,8 @@
 // - 오픈 슬로프 수: 2026-12-15 공식 현황판·공지 기준 (12/20 개장 현황 릴스 확인과 동일).
 //   엘리시안은 prices.ts 12/14 메모(래빗 1면)와 릴스 12/15 확인(판다+래빗 2면)이 달라
 //   최신 전용 확인(12/15, 공식 슬로프 현황판 12/12–13)을 따랐다. 12/18 아침 재확인에서 다시 볼 것.
+//   휘닉스파크만 2026-12-18 공식 26/27 운영 안내 공지 기준으로 갱신했다
+//   (12/18~ 4면: 호크1·스패로우·챔피언·펭귄, 기상·현장 상황에 따라 변경 가능).
 // - 운영·야간 상태: 2026-12-17 크리스마스 운영 확인 기준
 //   (workspace/goals/seolleil/hidden_files/christmas-1225-check-2026-12-17.md).
 // - 야간 상태는 "당일 야간 운영 여부" 기준이다. resorts.ts의 nightSkiAvailable(시설 유무)과
@@ -73,15 +75,16 @@ export const resortOperations: ResortOperation[] = [
     openSlopesNote: "판다·래빗",
     nightStatus: "pending",
     nightNote: "야간은 드래곤 슬로프 개방 후 — 12/25 야간 여부 미확인",
-    source: "엘리시안 강촌 공식 슬로프 현황판 (2026-12-12–13) + 12/17 운영 확인"
+    source: "엘리시안 강촌 공식 슬로프 현황판 (2026-12-12–13) + 12/17 운영 확인. 12/18 현황판 직접 확인 불가(공식 페이지가 JS 셸만 반환해 브라우저 추출 실패) — 12/16 2차 확인은 래빗 1면만, 주간 09:00–17:00, 야간 미운영이라 면 수 변동 가능성을 메모한다."
   },
   {
     resortId: "phoenix",
     openSlopes: 4,
+    openSlopesNote: "호크1·스패로우·챔피언·펭귄 (12/18~ 계획, 도도는 12/8부터 미운영)",
     nightStatus: "operating",
     nightHours: "18:00–22:00",
-    nightNote: "심야 12/25부터 금·토 23:40까지 (호크1·펭귄)",
-    source: "휘닉스 스노우파크 공식 12월 운영계획 + 야간 재개 공지(2026-12-11)"
+    nightNote: "심야 12/25·26, 1/1·2, 1/8·9, 1/15·16, 1/22·23, 1/29·30, 2/5·6, 2/12·13, 2/19·20 금·토 23:40까지 (호크1·펭귄, 12/31 목 미운영)",
+    source: "휘닉스 스노우파크 공식 26/27 운영 안내 공지 (2026-12-18 확인)"
   },
   {
     resortId: "yongpyong",
@@ -113,9 +116,10 @@ export const resortOperations: ResortOperation[] = [
     resortId: "oakvalley",
     openSlopes: 0,
     nightStatus: "pending",
+    nightHours: "18:30–22:00(주중) · 18:30–23:00(주말)",
     note: "12/24(목) 개장 목표 — 날씨·제설에 따라 변경 가능",
-    nightNote: "야간 시작일 안내 충돌 (요금표 12/24 vs 운영 안내 12/25)",
-    source: "오크밸리 공식 개장 공지(2026-12-14) + 12/17 운영 확인"
+    nightNote: "야간 12/24부터 운영 (2026-12-18 HotHyun 확인)",
+    source: "오크밸리 공식 개장 공지(2026-12-14) + 12/17 운영 확인 + 12/18 야간 시작일 확인"
   },
   {
     resortId: "alpensia",
@@ -123,8 +127,9 @@ export const resortOperations: ResortOperation[] = [
     openSlopesNote: "알파",
     nightStatus: "operating",
     nightHours: "18:30–21:30",
-    nightNote: "12/19부터 야간 운영",
-    source: "알펜시아리조트 공식 안내"
+    nightNote: "야간 12/19~2/13 운영 · 주간은 3/7까지 전 기간",
+    note: "12/12 재개장 후 운영 중. 슬로프 수는 알파 1면(2026-12-18 HotHyun 확인).",
+    source: "알펜시아리조트 공식 안내 + 12/18 운영 확인"
   },
   {
     resortId: "o2",
@@ -133,21 +138,22 @@ export const resortOperations: ResortOperation[] = [
     nightStatus: "operating",
     nightHours: "18:00–21:30",
     nightNote: "금·토·공휴일 전날만 야간 운영 (12/18부터)",
-    source: "오투리조트 공식 요금표·안내"
+    note: "12/18 기준 면 수는 공식 요금표에 없어 직접 확인 불가 — 12/14 2면 유지. 야간은 12/18(금)부터 시작.",
+    source: "오투리조트 공식 요금표·안내 + 12/18 운영 확인"
   },
   {
     resortId: "muju",
     openSlopes: 0,
     nightStatus: "not_operating",
     note: "임시 휴장 중 (12/6부터, 별도 공지 시까지) — 재개일 미정",
-    source: "무주덕유산리조트 공식 휴장 공지(2026-12-06) + 12/17 운영 확인"
+    source: "무주덕유산리조트 공식 휴장 공지(2026-12-06) + 12/18 운영 확인"
   },
   {
     resortId: "edenvalley",
     openSlopes: 0,
     nightStatus: "not_operating",
-    note: "미개장 — 12월 중순 예정이나 날짜 미발표",
-    source: "에덴밸리리조트 공식 안내 + 12/15 운영 확인"
+    note: "미개장 — 오픈일 미정 (추후 공지)",
+    source: "에덴밸리리조트 공식 요금 페이지 + 12/18 운영 확인"
   }
 ];
 

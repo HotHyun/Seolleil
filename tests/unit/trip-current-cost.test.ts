@@ -37,10 +37,10 @@ const costOf = (value: CostableTrip) => (value.selectedRecommendation as { cost:
 describe("current trip cost", () => {
   it("falls back to the official lift price for a stale 25/26 lift selection", () => {
     const current = trip("edenvalley", "2027-01-16", "4h");
-    // 펀박스 리프트권은 26/27 확정 가격이 아니라 25/26 참고가라 26/27 방문일에는 쓸 수 없다.
+    // 25/26 임시 시드 리프트권은 26/27 방문일에는 쓸 수 없다.
     current.skiPlan = {
       ...current.skiPlan,
-      days: [{ ...current.skiPlan.days[0], liftTicketOptionId: "edenvalley-kk-176524732-lift-4h-weekend-26-27" }]
+      days: [{ ...current.skiPlan.days[0], liftTicketOptionId: "edenvalley-lift-4h" }]
     };
     const live = withCurrentCost(current);
     const lift = costOf(live).items.find(item => item.key.startsWith("lift_ticket"));

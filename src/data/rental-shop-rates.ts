@@ -1,5 +1,5 @@
 import { CURRENT_SEASON, UPCOMING_SEASON } from "@/lib/constants";
-import type { DayType, PriceConfidence, RentalPriceRule, RentalShop, TimeSlot } from "@/lib/types";
+import type { DayType, PriceConfidence, PriceSourceType, RentalPriceRule, RentalShop, TimeSlot } from "@/lib/types";
 
 // 리조트별 외부 렌탈샵 26/27 요금표를 가격 규칙으로 바꾸는 공통 부분.
 // 대표 가격은 상시 예약가다. 상시 예약가가 정상가보다 낮은 업체는 [예약가, 정상가]로 적는다.
@@ -13,7 +13,10 @@ type TierKey = keyof Tier;
 export type ShopRates = {
   shopId: string;
   sourceName: string;
-  sourceUrl: string;
+  /** 출처 페이지가 확인되지 않은 경우(제공 사진 등) 비워 둔다. */
+  sourceUrl?: string;
+  /** 기본값 official_site. 제공 사진 기준이면 provided_photo. */
+  sourceType?: PriceSourceType;
   confidence?: PriceConfidence;
   verificationNote: string;
   hours?: { short: string; long: string };
@@ -33,7 +36,7 @@ export type ShopRates = {
   /** 금요일도 주말 요금을 받는 업체. */
   fridayAsWeekend?: boolean;
   /** 업체가 파는 장비+의류 묶음상품. 장비·의류를 따로 빌리는 합계와 함께 보여 준다. */
-  bundle?: { label: string; memo: string; weekday: Price; weekend: Price; /** 일부 시간권에만 파는 경우. */ tiers?: TierKey[] };
+  bundle?: { /** 한 업체에 묶음상품이 여러 개일 때 규칙 id를 나누는 말. */ key?: string; label: string; memo: string; weekday: Price; weekend: Price; /** 일부 시간권에만 파는 경우. */ tiers?: TierKey[] };
   helmet?: Tier;
   goggles?: Tier;
   protective?: Tier;
@@ -117,7 +120,7 @@ function rulesForShop(shop: ShopRates, config: Config): RentalPriceRule[] {
     validTo: shop.referenceOnly ? "2026-03-31" : "2027-03-31",
     dayType: "all" as DayType,
     ageGroup: "adult" as const,
-    sourceType: "official_site" as const,
+    sourceType: shop.sourceType ?? ("official_site" as const),
     sourceName: shop.sourceName,
     sourceUrl: shop.sourceUrl,
     bookingUrl: shop.sourceUrl,
@@ -165,7 +168,7 @@ function rulesForShop(shop: ShopRates, config: Config): RentalPriceRule[] {
     const clothing = shop.weekendClothing ? undefined : shop.clothing?.[tier];
     const bundleRules = shop.bundle === undefined || (shop.bundle.tiers && !shop.bundle.tiers.includes(tier)) ? [] : (["weekday", "weekend"] as const).map(dayType => {
       const bundle = shop.bundle!;
-      return rule(`package-${dayType}`, "equipment_clothing_package", bundle.label, bundle[dayType], { dayType, label: `${bundle.label}${dayType === "weekend" ? " 주말" : " 주중"}`, memo: bundle.memo });
+      return rule(`package${bundle.key ? `-${bundle.key}` : ""}-${dayType}`, "equipment_clothing_package", bundle.label, bundle[dayType], { dayType, label: `${bundle.label}${dayType === "weekend" ? " 주말" : " 주중"}`, memo: bundle.memo });
     });
     const accessories = ([["helmet", "helmet", "헬멧 렌탈"], ["goggles", "goggles", "고글 렌탈"], ["protective", "protective_gear", "보호대 렌탈"]] as const)
       .flatMap(([field, itemType, label]) => {

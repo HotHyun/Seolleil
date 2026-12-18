@@ -10,7 +10,7 @@ const shopRates: ShopRates[] = [
     shopId: "muju-snowpark",
     sourceName: "무주 스노우파크 렌탈·리프트 요금",
     sourceUrl: "https://mujusp.com/%EB%A0%8C%ED%83%88%EC%9A%94%EA%B8%88",
-    verificationNote: "업체 홈페이지의 2026–2027 WINTER 안내와 26/27 리프트 할인표, 예약 렌탈 요금표 기준(2026-12-14 확인). 렌탈 가격표는 주중·주말 요금만 구분하고 시간별 가격 차이는 표시하지 않아 공식 3·4·6시간권에 같은 가격을 적용했다. 정상가는 예약가와 같은 20,000원대로 내려왔다.",
+    verificationNote: "업체 홈페이지의 2026–2027 WINTER 안내와 26/27 리프트 할인표, 예약 렌탈 요금표 기준(2026-12-14 확인). 렌탈 가격표는 주중·주말 요금만 구분하고 시간별 가격 차이는 표시하지 않아 공식 3·4·6시간권에 같은 가격을 적용했다. 정상가는 예약가와 같은 20,000원대로 내려왔다. 2026-12-18 HotHyun 스크린샷 3장으로 리프트·장비·의류·보호구 금액을 재확인했고 값은 그대로였다.",
     slots: mujuSlots,
     hours: { short: "3·4시간", long: "6시간" },
     equipment: { short: [20000, 20000], long: [20000, 20000] },
@@ -30,7 +30,7 @@ const shopRates: ShopRates[] = [
         { timeSlot: "6h", weekday: 61000, weekend: 71000, childWeekday: 48000, childWeekend: 56000 }
       ]
     },
-    memo: "장비·의류의 대표가는 온라인 예약가이며 대괄호 안은 업체가 표시한 정상가. 리프트 할인표의 취소선은 리조트 비교가격이므로 listPrice로 저장하지 않았다. 장비는 고급 스키·보드 기준. 스키에이트·숏스키 예약가는 주중 20,000원·주말 25,000원, 해머데크는 주중 25,000원·주말 30,000원, 버튼 스텝온은 30,000원. 신상·프리미엄 의류는 주중 20,000원·주말 25,000원, 보호대는 엉덩이·무릎 세트 기준."
+    memo: "장비·의류의 대표가는 온라인 예약가이며 대괄호 안은 업체가 표시한 정상가. 리프트 할인표의 취소선은 리조트 비교가격이므로 listPrice로 저장하지 않았다. 장비는 고급 스키·보드 기준. 스키에이트·숏스키 예약가는 주중 20,000원·주말 25,000원, 해머데크는 주중 25,000원·주말 30,000원, 버튼 스텝온은 30,000원. 신상·프리미엄 의류는 주중 20,000원·주말 25,000원, 보호대는 엉덩이·무릎 세트 기준. 바이저(고글+헬멧 일체형) 15,000원, 바이저+보호대 20,000원, 캐릭터 보호대 10,000원(주중·주말 동일). 곤돌라는 리프트 표에 없어 단독 판매하지 않는 것으로 본다(2026-12-18 확인)."
   },
   {
     shopId: "muju-skilife",
@@ -104,7 +104,7 @@ export const mujuShopRentalRules2627: RentalPriceRule[] = buildShopRentalRules({
 const verified = verifiedShop(checkedAt);
 
 export const mujuShopUpdates2627: Record<string, ShopUpdate> = {
-  "muju-official-rental": verified("공식 26/27 장비·의류 렌탈 요금 확인(2026-12-14 재확인). 장비 풀세트 4시간 33,000원·6시간 37,000원, 의류 세트 4시간 21,000원·6시간 24,000원, 헬멧 1일 7,000원.", {
+  "muju-official-rental": verified("공식 26/27 장비·의류 렌탈 요금 확인(2026-12-18 재확인). 장비 풀세트 4시간 대인 33,000원·소인 27,000원, 6시간 대인 38,000원·소인 30,000원, 의류 세트 4시간 21,000원·6시간 24,000원, 헬멧 1일 7,000원.", {
     sourceUrl: "https://www.mdysresort.com/ski/charge.asp", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
   }),
   "muju-snowpark": verified("26/27 장비·의류와 주중·주말 리프트 할인 요금 확인.", {

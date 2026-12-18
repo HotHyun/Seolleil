@@ -170,7 +170,7 @@ describe("refreshed resorts price coverage", () => {
       }
     },
     { resortId: "phoenix", slots: ["4h", "6h", "night"], withoutPrice: [] as string[] },
-    { resortId: "wellihilli", slots: ["4h", "7h", "night"], withoutPrice: [], withoutPriceBySlot: { night: ["wellihilli-ski911"] } },
+    { resortId: "wellihilli", slots: ["4h", "7h", "night"], withoutPrice: [], withoutPriceBySlot: { night: ["wellihilli-daegwallyeong-sports", "wellihilli-ski911"] } },
     {
       resortId: "elysian",
       slots: ["3h", "4h", "6h"],
@@ -184,7 +184,7 @@ describe("refreshed resorts price coverage", () => {
     { resortId: "o2", slots: ["4h", "night", "full_day"], withoutPrice: [] as string[] },
     { resortId: "edenvalley", slots: ["4h", "full_day"], withoutPrice: [] as string[] },
     { resortId: "alpensia", slots: ["4h", "night", "full_day", "7h"], withoutPrice: [] as string[] },
-    { resortId: "oakvalley", slots: ["4h", "night", "full_day"], withoutPrice: [] as string[], withoutPriceBySlot: { full_day: ["oakvalley-advance"] } }
+    { resortId: "oakvalley", slots: ["4h", "night", "full_day"], withoutPrice: [] as string[], withoutPriceBySlot: { full_day: ["oakvalley-advance", "oakvalley-ski1004"] } }
   ] as const;
 
   it.each(cases)("prices every external $resortId shop on its sellable lift slots", testCase => {
@@ -200,10 +200,14 @@ describe("refreshed resorts price coverage", () => {
   });
 
   it("excludes shops without confirmed 26/27 prices from trip rental selection", () => {
-    // 25/26만 있는 샵(닥터스노우·비버네)과 estimated 26/27만 있는 샵(휘닉스 ACE)은
-    // 트립 렌탈 비교·선택에 나오지 않는다. 데이터는 유지되지만 표시·선택에서 제외된다.
+    // 25/26만 있는 샵(닥터스노우, 알펜시아 제외 결정된 스키911·디스커버리·WAUG·용평스키존)과
+    // estimated 26/27만 있는 샵(휘닉스 ACE)은 트립 렌탈 비교·선택에 나오지 않는다.
+    // 데이터는 유지되지만 표시·선택에서 제외된다. 비버네는 2026-12-18 26/27 확정으로 승격됐다.
     expect(getRentalOptionsForResort("yongpyong").some((group) => group.shop.id === "yongpyong-drsnow")).toBe(false);
-    expect(getRentalOptionsForResort("alpensia").some((group) => group.shop.id === "alpensia-beaver")).toBe(false);
+    expect(getRentalOptionsForResort("alpensia").some((group) => group.shop.id === "alpensia-beaver")).toBe(true);
+    for (const excluded of ["alpensia-ski911", "alpensia-discovery", "alpensia-waug-rental", "alpensia-ski-zone"]) {
+      expect(getRentalOptionsForResort("alpensia").some((group) => group.shop.id === excluded)).toBe(false);
+    }
     expect(getRentalOptionsForResort("phoenix").some((group) => group.shop.id === "phoenix-ace")).toBe(false);
     // 남은 그룹의 옵션은 전부 26/27 확정 규칙이다.
     for (const resortId of ["yongpyong", "alpensia", "phoenix", "jisan"]) {

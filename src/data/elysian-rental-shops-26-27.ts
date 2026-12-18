@@ -61,32 +61,73 @@ const shopRates: ShopRates[] = [
     shopId: "elysian-worldski",
     sourceName: "월드스키 리프트권+장비 패키지 계산기",
     sourceUrl: "https://www.gwski.co.kr/package",
-    verificationNote: "업체 계산기에서 성인 1명 기준 평일 2026-12-15·2027-01-05, 주말 2026-12-12·2027-01-09 날짜별 요금을 확인(2026-12-14 재확인). 시즌 표기 없이 비수기·성수기로 구분되어 사용자 기준에 따라 26/27로 처리. 상시 예약 할인 2,000원은 반영하고 비수기 오픈 기념 3,000원 할인은 제외했다. 2026-12-14 재확인에서 계산기에 비수기 오픈 기념 −3,000원 할인이 추가로 적용되고 있으나 한시 특가라 대표가에서 제외한다.",
+    verificationNote: "업체 계산기 가격 마스터(/api/home-pricing, 2026-12-17 생성)와 견적 API(/api/home-quote) 확인(2026-12-18). 대인·학생·소인 3·4·6시간 리프트+장비 패키지와 리프트 단독 가격을 비수기·성수기·주중·주말별로 확인했다. 시즌 달력: 비수기 2026-11-28~12-18, 성수기 2026-12-19~2027-03-07, 비수기(3/8~) 2027-03-08~03-31. 상시 예약 할인 2,000원/인은 견적에서 별도 할인 행으로 확인돼 대표가에 반영하고 정상가를 listPrice로 남겼다(리프트 단독은 예약 할인 미적용 확인). 12월 비수기 오픈 기념 −3,000원 한정 할인은 마스터 가격에 없고 대표가에서 제외한다.",
+    checkedAt: "2026-12-18",
+    lift: [
+      {
+        memo: "리프트 단독 판매가(공식 정상가 대비 할인가). 예약 할인은 적용되지 않는다(견적 확인: 예약 할인 0원).",
+        period: { key: "offseason", label: "비수기", validFrom: "2026-11-28", validTo: "2026-12-18" },
+        prices: [
+          { timeSlot: "3h", weekday: [42000, 70000], weekend: [51600, 86000], childWeekday: [34200, 57000], childWeekend: [41400, 69000] },
+          { timeSlot: "4h", weekday: [45000, 75000], weekend: [54600, 91000], childWeekday: [36600, 61000], childWeekend: [43800, 73000] },
+          { timeSlot: "6h", weekday: [51000, 85000], weekend: [60600, 101000], childWeekday: [41400, 69000], childWeekend: [48600, 81000] }
+        ]
+      },
+      {
+        memo: "리프트 단독 판매가(공식 정상가 대비 할인가). 예약 할인은 적용되지 않는다.",
+        period: { key: "peak", label: "성수기", validFrom: "2026-12-19", validTo: "2027-03-07" },
+        prices: [
+          { timeSlot: "3h", weekday: [42000, 70000], weekend: [51000, 86000], childWeekday: [33500, 57000], childWeekend: [41000, 69000] },
+          { timeSlot: "4h", weekday: [45000, 75000], weekend: [54000, 91000], childWeekday: [36500, 61000], childWeekend: [44000, 73000] },
+          { timeSlot: "6h", weekday: [51000, 85000], weekend: [60000, 101000], childWeekday: [42500, 69000], childWeekend: [50000, 81000] }
+        ]
+      },
+      {
+        memo: "리프트 단독 판매가(공식 정상가 대비 할인가). 3/8~ 비수기 가격은 11~12월 비수기와 동일하다(2027-03-09 견적 확인).",
+        period: { key: "offseason-late", label: "비수기(3/8~)", validFrom: "2027-03-08", validTo: "2027-03-31" },
+        prices: [
+          { timeSlot: "3h", weekday: [42000, 70000], weekend: [51600, 86000], childWeekday: [34200, 57000], childWeekend: [41400, 69000] },
+          { timeSlot: "4h", weekday: [45000, 75000], weekend: [54600, 91000], childWeekday: [36600, 61000], childWeekend: [43800, 73000] },
+          { timeSlot: "6h", weekday: [51000, 85000], weekend: [60600, 101000], childWeekday: [41400, 69000], childWeekend: [48600, 81000] }
+        ]
+      }
+    ],
     liftPackage: [
       {
         key: "offseason",
         includesClothing: false,
-        memo: "비수기 평일·주말 요금. 상시 예약가 2,000원 할인은 정상가와 함께 표시하고, 비수기 오픈 기념 한정 3,000원 할인은 대표가에서 제외했다.",
+        memo: "비수기 평일·주말 요금. 상시 예약가 2,000원 할인은 정상가와 함께 표시하고, 비수기 오픈 기념 한정 3,000원 할인은 대표가에서 제외했다. 학생(중·고·대학생·군인) 가격은 모델에 학생 구분이 없어 메모에만 둔다: 주중 48,300·51,000·61,400원, 주말 56,900·59,600·70,000원(3·4·6시간, 정상가 기준, 예약 시 1인 2,000원 할인).",
         period: { label: "비수기", validFrom: "2026-11-28", validTo: "2026-12-18" },
         prices: [
-          { timeSlot: "3h", weekday: [47800, 49800], weekend: [56400, 58400] },
-          { timeSlot: "4h", weekday: [50500, 52500], weekend: [59100, 61100] },
-          { timeSlot: "6h", weekday: [60900, 62900], weekend: [69500, 71500] }
+          { timeSlot: "3h", weekday: [47800, 49800], weekend: [56400, 58400], childWeekday: [41300, 43300], childWeekend: [47900, 49900] },
+          { timeSlot: "4h", weekday: [50500, 52500], weekend: [59100, 61100], childWeekday: [43500, 45500], childWeekend: [50100, 52100] },
+          { timeSlot: "6h", weekday: [60900, 62900], weekend: [69500, 71500], childWeekday: [52900, 54900], childWeekend: [59500, 61500] }
         ]
       },
       {
         key: "peak",
         includesClothing: false,
-        memo: "성수기 평일·주말 상시 예약가 2,000원 할인을 반영했다. 의류는 포함되지 않고 별도 추가 요금은 공개 계산기에서 확인되지 않았다.",
-        period: { label: "성수기", validFrom: "2026-12-19", validTo: "2027-02-28" },
+        memo: "성수기 평일·주말 상시 예약가 2,000원 할인을 반영했다. 의류는 포함되지 않는다. 학생 가격(메모만): 주중 52,500·55,500·61,500원, 주말 61,500·64,500·70,500원(3·4·6시간, 정상가 기준, 예약 시 1인 2,000원 할인). 야간/심야 패키지는 계산기 마스터에 있으나(야간 4시간 33,000·38,000원, 심야 3시간 30,000원) 페이지 안내상 '야간권 출시 예정'이라 판매 미확인 — 규칙으로 만들지 않고 메모만 남긴다.",
+        period: { label: "성수기", validFrom: "2026-12-19", validTo: "2027-03-07" },
         prices: [
-          { timeSlot: "3h", weekday: [52000, 54000], weekend: [61000, 63000] },
-          { timeSlot: "4h", weekday: [55000, 57000], weekend: [64000, 66000] },
-          { timeSlot: "6h", weekday: [61000, 63000], weekend: [70000, 72000] }
+          { timeSlot: "3h", weekday: [52000, 54000], weekend: [61000, 63000], childWeekday: [43500, 45500], childWeekend: [51000, 53000] },
+          { timeSlot: "4h", weekday: [55000, 57000], weekend: [64000, 66000], childWeekday: [46500, 48500], childWeekend: [54000, 56000] },
+          { timeSlot: "6h", weekday: [61000, 63000], weekend: [70000, 72000], childWeekday: [52500, 54500], childWeekend: [60000, 62000] }
+        ]
+      },
+      {
+        key: "offseason-late",
+        includesClothing: false,
+        memo: "비수기(3/8~) 평일·주말 요금. 11~12월 비수기와 동일 가격이다(2027-03-09 견적 확인). 학생 가격(메모만): 비수기와 동일하다.",
+        period: { label: "비수기(3/8~)", validFrom: "2027-03-08", validTo: "2027-03-31" },
+        prices: [
+          { timeSlot: "3h", weekday: [47800, 49800], weekend: [56400, 58400], childWeekday: [41300, 43300], childWeekend: [47900, 49900] },
+          { timeSlot: "4h", weekday: [50500, 52500], weekend: [59100, 61100], childWeekday: [43500, 45500], childWeekend: [50100, 52100] },
+          { timeSlot: "6h", weekday: [60900, 62900], weekend: [69500, 71500], childWeekday: [52900, 54900], childWeekend: [59500, 61500] }
         ]
       }
     ],
-    memo: "패키지는 리프트+장비만 포함하며 의류 가격은 확인하지 못했다. 일부 날짜의 비수기 오픈 할인은 한정 특가라 대표가에 포함하지 않았다."
+    memo: "패키지는 리프트+장비만 포함한다. 의류는 현장 선택·현장 결제로 예약 금액에 들어가지 않아 규칙으로 만들지 않고 가격만 메모한다: 일반 의류 10,000원·어반그레이 20,000원·점프슈트 30,000원(상의/하의 한 장 일반 7,000원·어반그레이 13,000원, 시간 무관, FAQ 기준). 장비 변경비는 마스터 기준 매장장비 10,000원·숏스키 18,000원·인라인/해머데크 28,000원(메모만). 일부 날짜의 비수기 오픈 할인은 한정 특가라 대표가에 포함하지 않았다."
   }
 ];
 
@@ -124,10 +165,11 @@ export const elysianShopUpdates2627: Record<string, ShopUpdate> = {
     liftTicketSalesAvailable: true,
     recommendationTags: ["26/27확인", "리프트패키지", "장비", "의류"]
   }),
-  "elysian-worldski": verified("업체 계산기의 비수기·성수기 평일·주말 리프트+장비 예약가를 확인했습니다. 시즌 표기가 없어 사용자 기준에 따라 26/27로 처리했고, 비수기 한정 할인은 제외했습니다.", {
+  "elysian-worldski": verified("업체 계산기의 비수기·성수기·비수기(3/8~) 평일·주말 리프트+장비 예약가와 리프트 단독 판매가를 확인했습니다. 대인·소인 가격을 규칙으로 반영했고 학생 가격은 모델에 구분이 없어 메모만 남겼습니다. 시즌 표기가 없어 사용자 기준에 따라 26/27로 처리했고, 비수기 한정 할인은 제외했습니다.", {
     url: "https://www.gwski.co.kr/",
     sourceUrl: "https://www.gwski.co.kr/package",
     phone: "033-263-0075 / 010-2611-8360",
+    lastCheckedAt: "2026-12-18",
     recommendationTags: ["26/27확인", "리프트패키지", "픽업"]
   })
 };

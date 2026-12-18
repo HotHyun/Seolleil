@@ -108,7 +108,9 @@ export type PriceSourceType =
   | "naver_booking"
   | "smartstore"
   | "travel_agency"
-  | "phone";
+  | "phone"
+  /** HotHyun이 제공한 업체 요금표 사진. 출처 URL이 없을 수 있다. */
+  | "provided_photo";
 
 export type SkiResort = {
   id: string;

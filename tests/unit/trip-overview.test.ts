@@ -49,7 +49,7 @@ describe("trip cost warning badge", () => {
     const html = render("edenvalley", "2027-01-16", "4h", (current) => {
       current.skiPlan = {
         ...current.skiPlan,
-        days: [{ ...current.skiPlan.days[0], liftTicketOptionId: "edenvalley-kk-176524732-lift-4h-weekend-26-27" }]
+        days: [{ ...current.skiPlan.days[0], liftTicketOptionId: "edenvalley-lift-4h" }]
       };
     });
     expect(html).not.toContain("참고가 포함");

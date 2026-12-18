@@ -260,11 +260,11 @@ export const verifiedRentalShops2526: RentalShop[] = [
     recommendationTags: ["25/26이용확인", "특수장비", "리프트할인"], sourceUrl: "https://www.tripinfo.co.kr/info.html?content_id=513977&content_type_id=28", lastCheckedAt: checkedAt
   },
   {
-    id: "vivaldi-jamesboard", resortId: "vivaldi", name: "제임스보드", url: "https://www.jamesboardski.co.kr/",
+    id: "vivaldi-jamesboard", resortId: "vivaldi", name: "제임스보드", url: "https://jamesboard.co.kr/",
     mapLinks: { naver: "https://map.naver.com/p/search/%EB%B9%84%EB%B0%9C%EB%94%94%ED%8C%8C%ED%81%AC%20%EC%A0%9C%EC%9E%84%EC%8A%A4%EB%B3%B4%EB%93%9C" },
     equipmentRentalAvailable: true, clothingRentalAvailable: true, pickupAvailable: true, deliveryAvailable: false, liftTicketSalesAvailable: true,
-    dataStatus: "verified_25_26", serviceNote: "장비 25,000원부터, 의류 15,000원부터, 보호구와 리프트 결합 가격 및 무료 픽업 확인.",
-    recommendationTags: ["가격확인", "무료픽업", "리프트패키지"], sourceUrl: "https://www.jamesboardski.co.kr/", lastCheckedAt: checkedAt
+    dataStatus: "verified_25_26", serviceNote: "장비 25,000원부터, 의류 15,000원부터, 보호구와 리프트 결합 가격 및 무료 픽업 확인. 구 주소 jamesboardski.co.kr은 DNS 실패라 2026-12-17 현 주소 jamesboard.co.kr로 교체.",
+    recommendationTags: ["가격확인", "무료픽업", "리프트패키지"], sourceUrl: "https://jamesboard.co.kr/", lastCheckedAt: checkedAt
   },
   {
     id: "vivaldi-tomato", resortId: "vivaldi", name: "토마토 렌탈샵", url: "https://v-tomato.com/",

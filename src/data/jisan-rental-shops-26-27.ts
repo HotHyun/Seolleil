@@ -1,7 +1,7 @@
 import { buildShopRentalRules, flat, verifiedShop, type Price, type ShopRates, type ShopUpdate } from "@/data/rental-shop-rates";
-import type { RentalPriceRule, TimeSlot } from "@/lib/types";
+import type { RentalPriceRule, RentalShop, TimeSlot } from "@/lib/types";
 
-// 지산 외부 렌탈샵 26/27 요금(2026-12-14 재확인, 이지레포츠·눈사람은 2026-12-18 HotHyun 제공 스크린샷으로 재확인, 25/26 참고가 업체는 2026-11-30 확인 유지). 조사 기록: docs/product/jisan-26-27-rental-survey.md
+// 지산 외부 렌탈샵 26/27 요금(2026-12-14 재확인, 이지레포츠·눈사람은 2026-12-18 HotHyun 제공 스크린샷으로 재확인, 룰렛은 2026-12-20 업체 제보 메일·요금 페이지로 추가, 25/26 참고가 업체는 2026-11-30 확인 유지). 조사 기록: docs/product/jisan-26-27-rental-survey.md
 // referenceOnly 업체는 지난 시즌(25/26) 요금이라 26/27 방문일에 참고가로 보여 준다.
 
 const checkedAt = "2026-12-14";
@@ -182,6 +182,45 @@ const shopRates: ShopRates[] = [
     memo: "고급 의류 20,000원, 프리미엄 의류 30,000원. 26/27 시즌렌탈(새 데크+바인딩+부츠) 250,000원(작년과 동일, 한정수량), 엣징/왁싱 각 20,000원·엣징+왁싱 30,000원(인스타그램 2026-12-10·11-18 확인). 눈사람 페이지에 안내된 지산리조트 렌탈가격은 스키·보드 대인 30,000원·소인 27,000원(시즌 표기 없음, 26/27 미확인 — 공식 렌탈 섹션이 없어 규칙으로 넣지 않음)."
   },
   {
+    shopId: "jisan-roulette",
+    sourceName: "룰렛 렌탈샵 26/27 대여 요금",
+    sourceUrl: "https://rouletteski.kr/guides/rental",
+    verificationNote: "2026-12-20 업체 제보 메일과 업체 요금 페이지(26/27 시즌 품목별 할인 전 금액)로 확인. 제보 메일은 스키 부츠·폴, 보드 부츠·바인딩 포함이라 했으나 업체 페이지는 부츠·폴 포함 여부를 매장에 확인하라고 안내한다. 리프트+장비 패키지는 업체 특별 할인가 표(평일 야간·주말) 기준이다.",
+    checkedAt: "2026-12-20",
+    equipment: { short: 10000, long: 15000 },
+    clothing: { short: 20000, long: 30000 },
+    helmet: { short: 10000, long: 15000 },
+    protective: flat(5000),
+    liftPackage: {
+      includesClothing: false,
+      memo: "리프트권+새 스키 또는 새 보드 1세트. 의류는 별도. 평일 가격은 평일 야간 기준이며, 희망 날짜의 이용 가능 여부는 매장에 확인해야 한다.",
+      prices: liftPrices([
+        ["2h", [49000, 77000], [59000, 94000]],
+        ["3h", [52000, 81000], [63000, 99000]],
+        ["4h", [55000, 87000], [65000, 104000]]
+      ])
+    },
+    memo: "신형 스키·보드와 신상 상하의 세트 기준. 숏스키 15,000원(6시간 20,000원), 신형 해머보드·인라인스키 20,000원(30,000원), 신상 점프슈트 30,000원(40,000원). 헬멧은 고글 일체형이며 보호대는 시간 제한 없이 5,000원. 매장 앞 주차 무료."
+  },
+  {
+    // 리프트 추정가만 따로 둔다. 장비·의류·패키지 확정 규칙과 confidence를 섞지 않기 위해서다.
+    shopId: "jisan-roulette",
+    sourceName: "룰렛 렌탈샵 리프트권 할인 안내",
+    sourceUrl: "https://rouletteski.kr/guides/rental",
+    confidence: "estimated",
+    verificationNote: "업체 안내상 리프트권은 공식 리프트가의 40%가량 할인이나 날짜에 따라 변동될 수 있어, 2026-12-20 HotHyun 지시로 26/27 공식 정상가(주중 2·3·4·6시간 67,000·71,000·77,000·81,000원, 주말 84,000·89,000·94,000·99,000원)의 60%를 계산한 추정가다. 업체가 게시한 확정 판매가가 아니므로 확정가로 승격하지 않는다.",
+    checkedAt: "2026-12-20",
+    lift: {
+      memo: "공식 리프트가 40% 할인 계산값(추정). 날짜별 변동이 있을 수 있어 매장 확인이 필요하다. 공식 요금은 샵 listPrice로 저장하지 않았다.",
+      prices: liftPrices([
+        ["2h", 40200, 50400],
+        ["3h", 42600, 53400],
+        ["4h", 46200, 56400],
+        ["6h", 48600, 59400]
+      ])
+    }
+  },
+  {
     shopId: "jisan-yg-leports",
     sourceName: "YG레포츠 25/26 리프트+장비 패키지",
     sourceUrl: "https://ygleports.co.kr/",
@@ -293,3 +332,26 @@ export const jisanShopUpdates2627: Record<string, ShopUpdate> = {
     sourceUrl: "https://www.r-jisan.com/price-info", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "픽업", "리프트할인"]
   })
 };
+
+// 2026-12-20 업체 제보로 새로 추가한 업체. YG레포츠와 같은 건물(지산로 210) C동이다. 지도 장소 ID가 확인되지 않아 좌표는 넣지 않는다.
+export const jisanAddedRentalShops: RentalShop[] = [
+  {
+    id: "jisan-roulette",
+    resortId: "jisan",
+    name: "룰렛 렌탈샵",
+    url: "https://rouletteski.kr/guides/rental",
+    mapLinks: { naver: "https://m.site.naver.com/2mV5N" },
+    equipmentRentalAvailable: true,
+    clothingRentalAvailable: true,
+    pickupAvailable: false,
+    deliveryAvailable: false,
+    liftTicketSalesAvailable: true,
+    address: "경기도 이천시 마장면 지산로 210 C동",
+    phone: "0507-1362-6509",
+    dataStatus: "verified_26_27",
+    serviceNote: "26/27 장비·의류·고글 일체형 헬멧·보호대 가격과 리프트+장비 패키지 확인. 리프트권 단품은 공식가 40% 할인 추정가입니다. 매장 앞 주차 무료.",
+    recommendationTags: ["26/27확인", "리프트패키지", "무료주차"],
+    sourceUrl: "https://rouletteski.kr/guides/rental",
+    lastCheckedAt: "2026-12-20"
+  }
+];

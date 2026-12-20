@@ -578,6 +578,15 @@ describe("static data validation", () => {
     expect(rule("jisan-snowland-clothing-all-26-27")).toMatchObject({ representativePrice: 10000, listPrice: 15000 });
     expect(rentalPriceRules.some((item) => item.rentalShopId === "jisan-snowland" && item.itemType === "lift_ticket")).toBe(false);
     expect(rule("jisan-snowman-lift-6h-weekend-26-27")).toMatchObject({ representativePrice: 82000 });
+    // 룰렛(2026-12-20 업체 제보): 장비·의류·패키지는 확정, 리프트 단품은 공식가 40% 할인 추정가로 분리한다.
+    expect(rule("jisan-roulette-equipment-ski-4h-26-27")).toMatchObject({ representativePrice: 10000, confidence: "confirmed", lastCheckedAt: "2026-12-20" });
+    expect(rule("jisan-roulette-clothing-6h-26-27")).toMatchObject({ representativePrice: 30000, confidence: "confirmed" });
+    expect(rule("jisan-roulette-helmet-4h-26-27")).toMatchObject({ representativePrice: 10000 });
+    expect(rule("jisan-roulette-lift-package-4h-weekday-26-27")).toMatchObject({ representativePrice: 55000, listPrice: 87000, includesClothing: false, confidence: "confirmed" });
+    expect(rule("jisan-roulette-lift-package-2h-weekend-26-27")).toMatchObject({ representativePrice: 59000, listPrice: 94000 });
+    expect(rule("jisan-roulette-lift-package-6h-weekday-26-27")).toBeUndefined();
+    expect(rule("jisan-roulette-lift-4h-weekday-26-27")).toMatchObject({ representativePrice: 46200, confidence: "estimated", verifiedByHuman: false });
+    expect(rule("jisan-roulette-lift-6h-weekend-26-27")).toMatchObject({ representativePrice: 59400, confidence: "estimated" });
     expect(rule("jisan-snowman-equipment-ski-2h-26-27")?.lastCheckedAt).toBe("2026-12-18");
     expect(rule("jisan-yg-leports-lift-package-4h-weekday-25-26")).toMatchObject({ representativePrice: 63000, includesClothing: false, upcomingFallback: true });
     expect(rule("jisan-kk-21692268-lift-package-2h-weekend-25-26")).toMatchObject({ representativePrice: 72400, listPrice: 108000, includesClothing: true });

@@ -50,7 +50,7 @@ describe("guides", () => {
 
   it("lists only shops with confirmed 26/27 prices, with a per-item price breakdown", () => {
     const expectedCounts: Record<string, number> = {
-      konjiam: 11, jisan: 6, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
+      konjiam: 11, jisan: 7, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
       high1: 18, wellihilli: 5, oakvalley: 7, alpensia: 9, o2: 2, muju: 5, edenvalley: 4
     };
     let total = 0;
@@ -71,7 +71,7 @@ describe("guides", () => {
         }
       }
     }
-    expect(total).toBe(99);
+    expect(total).toBe(100);
   });
 
   it("uses full-set prices for equipment starting prices, not single items", () => {

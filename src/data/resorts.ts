@@ -2,7 +2,7 @@ import { high1ShopUpdates2627 } from "@/data/high1-rental-shops-26-27";
 import { yongpyongShopUpdates2627 } from "@/data/yongpyong-rental-shops-26-27";
 import { phoenixAddedRentalShops, phoenixShopUpdates2627 } from "@/data/phoenix-rental-shops-26-27";
 import { wellihilliShopUpdates2627 } from "@/data/wellihilli-rental-shops-26-27";
-import { jisanShopUpdates2627 } from "@/data/jisan-rental-shops-26-27";
+import { jisanAddedRentalShops, jisanShopUpdates2627 } from "@/data/jisan-rental-shops-26-27";
 import { vivaldiAddedRentalShops, vivaldiShopUpdates2627 } from "@/data/vivaldi-rental-shops-26-27";
 import { konjiamShopUpdates2627 } from "@/data/konjiam-rental-shops-26-27";
 import { elysianShopUpdates2627 } from "@/data/elysian-rental-shops-26-27";
@@ -391,6 +391,7 @@ export const rentalShops: RentalShop[] = [
   ...o2AddedRentalShops,
   ...edenvalleyAddedRentalShops,
   ...alpensiaAddedRentalShops,
+  ...jisanAddedRentalShops,
   {
     id: "yongpyong-drsnow",
     resortId: "yongpyong",

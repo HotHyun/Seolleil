@@ -21,3 +21,6 @@ test-results
 firebasekey.json
 share-token-key.txt
 .DS_Store
+
+# 릴스 영상 결과물 (용량이 커서 로컬에만 보관)
+marketing/videos/**/*.mp4

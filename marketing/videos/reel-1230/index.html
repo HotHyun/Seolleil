@@ -1,0 +1,113 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(../../../public/fonts/PretendardVariable.woff2);font-weight:45 920}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;background:#f5f7fb;font-family:P;color:#141a26;letter-spacing:-.03em;word-break:keep-all}
+.scene,.abs{position:absolute}.scene{inset:0;visibility:hidden}
+.head{position:absolute;left:80px;right:80px;top:236px;font-size:88px;font-weight:800;line-height:1.22}
+.head em,.blue{font-style:normal;color:#2f6bff}
+.line{display:block}
+.num{display:inline-flex;width:76px;height:76px;border-radius:24px;background:#2f6bff;color:#fff;align-items:center;justify-content:center;font-size:50px;margin-right:22px;vertical-align:8px}
+.step{font-size:70px;white-space:nowrap}
+.b{position:absolute;font-size:50px;font-weight:600;padding:28px 40px;border-radius:44px;background:#fff;box-shadow:0 8px 30px rgba(20,26,38,.07);white-space:nowrap;transform-origin:0 100%}
+.b.me{background:#2f6bff;color:#fff;right:80px;transform-origin:100% 100%;border-bottom-right-radius:12px}
+.b.you{left:180px;border-bottom-left-radius:12px}
+.av{position:absolute;left:80px;width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700}
+.tile{position:absolute;width:420px;padding:38px 40px;border-radius:36px;background:#fff;box-shadow:0 14px 44px rgba(20,26,38,.1);font-size:46px;font-weight:700}
+.tile small,.note{display:block;font-size:32px;font-weight:500;color:#5b6678;margin-top:8px;letter-spacing:-.02em}
+.win{position:absolute;left:164px;top:372px;width:752px;height:1600px;border-radius:104px;background:#11151d;box-shadow:inset 0 0 0 3px #4a5365,0 50px 110px rgba(20,26,38,.3);visibility:hidden;transform-origin:50% 0}
+.win>i{position:absolute;width:7px;border-radius:4px;background:#11151d}
+.screen{position:absolute;inset:16px;border-radius:88px;overflow:hidden;background:#fff}
+.screen #vid{position:absolute;left:0;top:88px;width:720px;height:1480px}
+.bar{position:absolute;left:0;top:0;width:720px;height:88px;overflow:hidden}
+.bar img{position:absolute;left:0;top:0;width:720px;height:1480px;transform-origin:0 0;transform:scaleY(40)}
+.bar b{position:absolute;left:62px;top:27px;font-size:32px;font-weight:700;letter-spacing:0}
+.bar svg{position:absolute;right:52px;top:32px}
+.isle{position:absolute;left:262px;top:22px;width:196px;height:52px;border-radius:26px;background:#05070b}
+.mask{position:absolute;left:0;right:0;top:0;height:420px;background:linear-gradient(#f5f7fb 84%,rgba(245,247,251,0));visibility:hidden}
+.dim{position:absolute;inset:0;background:#141a26}
+.card{position:absolute;background:#fff;border-radius:44px;box-shadow:0 30px 80px rgba(20,26,38,.28)}
+.row{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap}
+.sub{position:absolute;left:0;right:0;top:1425px;text-align:center;visibility:hidden}
+.sub span{display:inline-block;background:#141a26;color:#fff;font-size:50px;font-weight:700;padding:20px 38px;border-radius:26px;white-space:nowrap}
+.link{display:flex;align-items:center;gap:28px;background:#fff;border-radius:44px;padding:34px 40px;box-shadow:0 20px 60px rgba(20,26,38,.16);white-space:nowrap}
+.link img{width:104px;height:104px}.link b{font-size:50px;display:block}.link i{font-style:normal;font-size:36px;color:#5b6678}
+.info{left:130px;top:1080px;width:820px;padding:38px 48px;visibility:hidden}
+.info .t{font-size:40px;font-weight:700;color:#5b6678}.info .v{font-size:92px;font-weight:800;color:#2f6bff;line-height:1.2;white-space:nowrap}
+.info .r{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap}.info .r .t{font-size:46px;color:#141a26}
+.info .f{font-size:30px;font-weight:500;color:#5b6678;margin-top:12px;letter-spacing:-.02em}
+.item{position:absolute;left:80px;width:920px;display:flex;align-items:center;gap:34px;background:#fff;border-radius:44px;padding:40px 44px;box-shadow:0 14px 44px rgba(20,26,38,.1);font-size:56px;font-weight:800;white-space:nowrap}
+.item .num{margin:0;flex:none;vertical-align:0}.item small{display:block;font-size:38px;font-weight:500;color:#5b6678;margin-top:4px}
+.row{position:absolute;left:80px;width:920px;height:190px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:44px;padding:0 48px;box-shadow:0 14px 44px rgba(20,26,38,.1);white-space:nowrap}
+.row b{font-size:56px;font-weight:800;display:block}.row small{font-size:34px;font-weight:500;color:#5b6678;display:block;margin-top:4px}.row .p{font-size:72px;font-weight:800}
+.tag{position:absolute;right:120px;font-size:38px;font-weight:800;color:#fff;border-radius:999px;padding:12px 30px;white-space:nowrap}
+.note{position:absolute;left:80px;width:920px;font-size:31px;font-weight:500;color:#5b6678;line-height:1.5;letter-spacing:-.02em}
+</style>
+<body>
+<div class="scene" id="hook"><div class="head" style="font-size:100px"><span class="line">스키장, <em>리프트 값</em>만</span><span class="line">보고 고르세요?</span></div><div class="row" id="k1" style="top:620px"><div><b>비발디파크</b><small>리프트 2명</small></div><span class="p">190,000원</span></div><div class="row" id="k2" style="top:835px"><div><b>휘닉스파크</b><small>리프트 2명</small></div><span class="p">198,000원</span></div><div class="row" id="k3" style="top:1050px"><div><b>엘리시안</b><small>리프트 2명</small></div><span class="p">202,000원</span></div><div class="tag" id="k4" style="top:588px;background:#2f6bff">여기가 제일 싸네?</div></div>
+<div class="scene" id="promise"><div class="head"><span class="line">리프트가 제일 비싼 곳이</span><span class="line"><em>총액은 제일 쌀</em> 수도</span></div><div class="item" style="top:600px"><span class="num">1</span><div>장비값까지 더하기<small>순위가 바뀌어요</small></div></div><div class="item" style="top:810px"><span class="num">2</span><div>주변 렌탈샵 보기<small>더 크게 줄어요</small></div></div><div class="item" style="top:1020px"><span class="num">3</span><div>한 번에 비교하기<small>날짜랑 출발지만 있으면 돼요</small></div></div></div>
+<div class="win" id="win"><i style="left:-6px;top:300px;height:70px"></i><i style="left:-6px;top:410px;height:120px"></i><i style="right:-6px;top:380px;height:180px"></i>
+  <div class="screen"><img id="vid"><div class="bar" id="bar"><img id="top"><b>9:41</b><svg width="78" height="28" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 23v-5M10 23v-9M17 23V9M24 23V4" stroke-width="4.5" stroke-linecap="round"/><rect x="36" y="4" width="34" height="19" rx="6"/><rect x="40.500" y="8.500" width="25" height="10" rx="2.500" fill="currentColor" stroke="none"/><path d="M75 11v5" stroke-linecap="round"/></svg></div><div class="dim" id="dim"></div><div class="isle"></div></div></div>
+<div class="mask" id="mask"></div>
+<div class="scene head step" id="h1" style="inset:auto;top:250px;left:80px"><span class="num">1</span><em>장비값</em>까지 더하기</div>
+<div class="scene head step" id="h2" style="inset:auto;top:250px;left:80px"><span class="num">2</span><em>주변 렌탈샵</em>도 보기</div>
+<div class="scene head step" id="h3" style="inset:auto;top:250px;left:80px"><span class="num">3</span><em>한 번에</em> 비교하기</div>
+<div class="scene" id="board"><div class="head" style="top:440px;font-size:64px"><span id="bt1">리프트만 보면</span></div><div class="head" style="top:440px;font-size:64px"><span id="bt2">장비까지 <em>더하면</em></span></div><div class="row" id="r1"><div><b>비발디파크</b><small></small></div><span class="p"></span></div><div class="row" id="r2"><div><b>휘닉스파크</b><small></small></div><span class="p"></span></div><div class="row" id="r3"><div><b>엘리시안</b><small></small></div><span class="p"></span></div><div class="tag" id="g1" style="top:978px;background:#141a26">리프트는 제일 비쌈</div><div class="tag" id="g2" style="top:554px;background:#2f6bff">합치면 제일 쌈</div><div class="note" style="top:1235px">1월 9일(토), 2명, 6시간권, 장비만 대여, 26/27 공식 요금 기준<br>12월 19일 설레일 화면, 기름값과 통행료는 별도</div></div>
+<div class="card abs info" id="i1" style="top:1010px"><div class="r"><span class="t">비발디 공식 요금</span><span class="v" style="font-size:76px;color:#141a26">280,000원</span></div><div class="r" id="q1"><span class="t">주변 렌탈샵</span><span class="v" style="font-size:76px">150,000원</span></div><div id="q2" style="background:#2f6bff;color:#fff;border-radius:28px;padding:20px;text-align:center;font-size:52px;font-weight:800;margin-top:12px">2명에 130,000원 차이</div><div class="f">1월 9일(토) 리프트 6시간 + 장비, 하루 전 입금 조건</div></div>
+<div class="card abs info" id="i2"><div class="r" id="q3"><span class="t">비발디</span><span style="font-size:38px;color:#5b6678;font-weight:600;margin-left:auto;margin-right:26px">1시간 35분</span><span class="v" style="font-size:54px;line-height:1.45;color:#141a26">280,000원</span></div><div class="r" id="q4"><span class="t">엘리시안</span><span style="font-size:38px;color:#5b6678;font-weight:600;margin-left:auto;margin-right:26px">1시간 35분</span><span class="v" style="font-size:54px;line-height:1.45">278,000원</span></div><div class="r" id="q5"><span class="t">휘닉스</span><span style="font-size:38px;color:#5b6678;font-weight:600;margin-left:auto;margin-right:26px">2시간 30분</span><span class="v" style="font-size:54px;line-height:1.45;color:#141a26">288,000원</span></div><div class="f">26/27 시즌 참고 가격이에요. 예약 전에 꼭 확인하세요</div></div>
+<div class="scene" id="bait1" style="background:#2f6bff;color:#fff"><div class="abs" style="left:80px;top:700px;font-size:116px;font-weight:800;line-height:1.2"><span class="line" id="b1">근데 더 크게</span><span class="line" id="b2">줄일 데가 남았어요</span></div></div>
+<div class="scene" id="bait2" style="background:#141a26;color:#fff"><div class="abs" style="left:80px;top:700px;font-size:100px;font-weight:800;line-height:1.2"><span class="line" id="b3">이걸 스키장마다</span><span class="line" id="b4">다 찾아봐야 하냐고요?</span></div></div>
+<div class="scene" id="end" style="background:#0f1a33 url(../../../public/images/ski-hero-1440.webp) center/cover;color:#fff">
+  <div class="abs" style="inset:0;background:linear-gradient(rgba(10,20,45,.72),rgba(10,20,45,.5) 55%,rgba(10,20,45,.82))"></div>
+  <div class="head" style="top:420px;font-size:108px"><span class="line" id="e1">어디서</span><span class="line" id="e2">출발하세요?</span><span class="line" id="e4" style="font-size:76px;margin-top:24px">댓글로 남겨주세요</span></div>
+  <div class="abs" id="e3" style="left:80px;top:960px;display:flex;align-items:center;gap:34px"><span style="width:150px;height:150px;border-radius:40px;background:#fff;display:flex;align-items:center;justify-content:center"><img src="../../../src/app/icon.svg" style="width:104px"></span><span><b style="font-size:84px;font-weight:800;display:block;line-height:1.15">설레일</b><span style="font-size:46px;font-weight:600">스키장 추천과 비용 비교, seolleil.com</span></span></div>
+</div>
+<div class="sub" id="sub"><span></span></div>
+<script>
+const $=(i)=>document.getElementById(i), cl=(x)=>Math.max(0,Math.min(1,x)), prog=(t,a,d)=>cl((t-a)/d);
+const out=(x)=>1-(1-x)**3, io=(x)=>x<.5?4*x**3:1-(-2*x+2)**3/2, back=(x)=>x<=0?0:x>=1?1:1+2.2*(x-1)**3+1.2*(x-1)**2;
+const show=(e,on)=>{e.style.visibility=on?'visible':'hidden';if(!on)return false;return true};
+const rise=(e,t,a,dy=50)=>{const k=out(prog(t,a,.4));e.style.opacity=k;e.style.transform=`translateY(${(1-k)*dy}px)`};
+// Narration starts; mix.sh uses the same numbers. Phrase offsets are measured on the raw voice, which plays at 1.166x.
+const V=[.10,2.68,9.45,17.17,19.70,26.30,28.54,37.16], at=(i,s)=>V[i]+s/1.166;
+const CUT={promise:2.6,one:9.35,board:11.95,bait1:17.07,two:19.6,bait2:26.2,three:28.44,end:37.06};
+window.DURATION=41.4; window.SPEED=1;
+const pop=(bs,t)=>bs.forEach((b)=>b.els.forEach((e)=>{const k=prog(t,b.t,.28);e.style.opacity=cl(k*3);e.style.transform=`scale(${.7+.3*back(k)})`}));
+const P=[['지','#ffd9c7'],['민','#cfe3ff'],['현','#d3f0dd']];
+const SUB=[[at(2,0),at(2,2.5),'첫 번째, 장비값까지 더해보세요'],[at(2,3),at(2,5.1),'세 곳을 비교했더니'],[at(2,5.2),at(2,7.45),'엘리시안이 리프트는 제일 비싼데'],[at(2,7.5),at(2,8.95),'합치면 제일 싸요'],
+ [at(4,0),at(4,2.6),'두 번째, 주변 렌탈샵도 보세요'],[at(4,2.7),at(4,4.7),'비발디는 공식 요금보다'],[at(4,4.7),at(4,7.6),'두 명에 13만 원 낮은 곳도 있어요'],
+ [at(6,0),at(6,3.85),'설레일에 날짜랑 출발지를 넣으세요'],[at(6,4.1),at(6,6.6),'조건에 맞는 스키장 세 곳을'],[at(6,6.8),at(6,8.7),'이동 시간이랑 예상 총액까지'],[at(6,8.7),at(6,9.85),'비교해줘요']];
+// Screen shots: [from, to, clip, clipStart, rate, camera, clipHold]. Camera keys: [time, scale, app y (css px) to center]; without y the phone top stays in view.
+const Z=1.2, X=at(6,6.6), SH=[[CUT.one,CUT.board,'table',.2,1.2,[[9.35],[10],[10.7,Z,440]],6.6],
+ [CUT.two,CUT.bait2,'shop',.3,1.15,[[19.6],[20.6],[21.4,Z,400]],7.8],
+ [CUT.three,X,'form',.1,1.12,[[28.44],[29]],9.5],
+ [X,CUT.end,'table',.4,1.3,[[X],[X+.5,Z,440]],6.6]];
+// Ranking board: [row, name index order by lift, by total, lift + gear, total]
+const R=[['r1',0,1,190,90],['r2',1,2,198,90],['r3',2,0,202,76]], won=(n)=>(Math.round(n)*1000).toLocaleString('ko-KR')+'원', Y=(k)=>585+215*k;
+const cam=(k)=>[k[1]??.94,k[2]?498-(104+2*k[2])*k[1]:0];
+const cur=(t)=>SH.find((s)=>t>=s[0]&&t<s[1]);
+window.srcFrame=(t)=>{const s=cur(t);if(!s)return null;return [s[2],Math.max(1,Math.round(Math.min(s[6],s[3]+(t-s[0])*s[4])*30))]};
+window.render=(t)=>{
+  if(show($('hook'),t<CUT.promise)){['k1','k2','k3'].forEach((id,i)=>rise($(id),t,.12+i*.14,60));const k=back(prog(t,1.25,.35));$('k4').style.opacity=t<1.25?0:1;$('k4').style.transform=`scale(${k})`;$('k1').style.boxShadow=t<1.25?'':'0 0 0 8px #2f6bff'}
+  if(show($('promise'),t>=CUT.promise&&t<CUT.one)){const e=document.querySelectorAll('.item'),l=document.querySelectorAll('#promise .line');rise(l[0],t,2.6);rise(l[1],t,4.0);[5.2,6.5,7.5].forEach((a,i)=>rise(e[i],t,a,70))}
+  for(const[id,a,b]of[['h1',CUT.one,CUT.bait1],['h2',CUT.two,CUT.bait2],['h3',CUT.three,CUT.end]])if(show($(id),t>=a&&t<b))rise($(id),t,a);
+  const s=cur(t);
+  show($('mask'),!!s);
+  if(show($('win'),!!s)){
+    const K=s[5];let i=K.length-1;while(i>0&&t<K[i][0])i--;const A=cam(K[i]),n=K[i+1],B=n?cam(n):A,e=n?io(prog(t,K[i][0],n[0]-K[i][0])):0;
+    const k=SH.some((x)=>x[1]===s[0])?1:out(prog(t,s[0],.4)), c=Math.min(s[6],s[3]+(t-s[0])*s[4]);
+    $('win').style.opacity=k;$('win').style.transform=`translateY(${A[1]+(B[1]-A[1])*e+(1-k)*90}px) scale(${A[0]+(B[0]-A[0])*e})`;
+    $('bar').style.color='#141a26';$('dim').style.opacity=0;
+  }
+  if(show($('board'),t>=CUT.board&&t<CUT.bait1)){const T=at(2,7.0),k=io(prog(t,T,.6)),g=out(prog(t,T-.1,.5));
+    R.forEach(([id,a,b,l,q],i)=>{const e=$(id);e.style.top=Y(a+(b-a)*k)+'px';e.style.zIndex=id==='r3'?2:1;e.querySelector('.p').textContent=won(l+q*g);e.querySelector('.p').style.color=id==='r3'&&k>.5?'#2f6bff':'';e.querySelector('small').textContent=k>.5?`리프트 ${l/10}만 + 장비 ${q/10}만`:'리프트 2명';rise(e,t,CUT.board+.05+i*.1,50)});
+    $('bt1').style.opacity=k<.5?1:0;$('bt2').style.opacity=k<.5?0:1;
+    const p1=t>=at(2,5.6)&&k===0,p2=t>=T+.6;$('g1').style.opacity=p1?1:0;$('g1').style.zIndex=$('g2').style.zIndex=3;$('g1').style.transform=`scale(${back(prog(t,at(2,5.6),.3))})`;$('g2').style.opacity=p2?1:0;$('g2').style.transform=`scale(${back(prog(t,T+.6,.3))})`;$('r3').style.boxShadow=p1?'0 0 0 8px #141a26':p2?'0 0 0 8px #2f6bff':''}
+  for(const[id,a,b]of[['i1',at(4,2.8),CUT.bait2],['i2',at(6,6.9),CUT.end]])if(show($(id),t>=a&&t<b))rise($(id),t,a,70);
+  rise($('q1'),t,at(4,4),20);rise($('q2'),t,at(4,4.9),20);['q3','q4','q5'].forEach((q,i)=>rise($(q),t,at(6,7)+i*.35,20));
+  if(show($('bait1'),t>=CUT.bait1&&t<CUT.two)){rise($('b1'),t,17.08);rise($('b2'),t,at(3,1.1))}
+  if(show($('bait2'),t>=CUT.bait2&&t<CUT.three)){rise($('b3'),t,26.22);rise($('b4'),t,at(5,1.0))}
+  if(show($('end'),t>=CUT.end)){rise($('e1'),t,37.08);rise($('e2'),t,37.4);rise($('e4'),t,at(7,1.6));rise($('e3'),t,39.2);$('end').style.backgroundSize=`auto ${108+1.2*(t-37.06)}%`}
+  const c=SUB.find((x)=>t>=x[0]&&t<x[1]);if(show($('sub'),!!c)){$('sub').firstChild.textContent=c[2];const k=out(prog(t,c[0],.16));$('sub').style.transform=`translateY(${(1-k)*14}px)`}
+};
+</script></body></html>

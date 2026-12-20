@@ -8,7 +8,7 @@
 //   12/18 공식 재확인에서 래빗 1면으로 확정해 1면으로 고쳤다.
 //   휘닉스파크만 2026-12-18 공식 26/27 운영 안내 공지 기준으로 갱신했다
 //   (12/18~ 4면: 호크1·스패로우·챔피언·펭귄, 기상·현장 상황에 따라 변경 가능).
-// - 운영·야간 상태: 2026-12-17 크리스마스 운영 확인 기준
+// - 운영·야간 상태: 2026-12-17 크리스마스 운영 확인 기준, 비발디·엘리시안·오크밸리는 2026-12-20 공식 페이지 재확인
 //   (workspace/goals/seolleil/hidden_files/christmas-1225-check-2026-12-17.md).
 // - 야간 상태는 "당일 야간 운영 여부" 기준이다. resorts.ts의 nightSkiAvailable(시설 유무)과
 //   다르다. 휴장·미개장 리조트는 야간도 미운영이다.
@@ -42,7 +42,7 @@ export type ResortOperation = {
 };
 
 /** 운영·야간 상태 마지막 확인일. */
-export const resortOperationsCheckedAt = "2026-12-17";
+export const resortOperationsCheckedAt = "2026-12-20";
 /** 오픈 슬로프 수 마지막 확인일. */
 export const resortSlopesCheckedAt = "2026-12-15";
 
@@ -65,25 +65,27 @@ export const resortOperations: ResortOperation[] = [
     resortId: "vivaldi",
     openSlopes: 1,
     openSlopesNote: "발라드 1면",
-    nightStatus: "daytime_only",
-    nightNote: "주간만 운영 (09:00–17:30), 야간·심야 미운영",
-    source: "비발디파크 공식 일일 운영표 (2026-12-16 확인)"
+    nightStatus: "operating",
+    nightHours: "19:00–23:00",
+    nightNote: "심야 23:00–익일 03:00 (12/23부터, 12/20~22는 심야 미운영) · 주간 09:00–17:30",
+    source: "비발디파크 공식 일일 운영표 (2026-12-20 확인, 12/20~26 일정)"
   },
   {
     resortId: "elysian",
     openSlopes: 1,
     openSlopesNote: "래빗 1면",
-    nightStatus: "pending",
-    nightNote: "야간은 드래곤 슬로프 개방 후 — 12/25 야간 여부 미확인",
-    source: "엘리시안 강촌 공식 슬로프 현황판 (2026-12-18 재확인, 래빗 1면). 12/15 확인 때는 판다·래빗 2면이었으나 12/16 2차 확인과 12/18 공식 재확인 모두 래빗 1면만 운영."
+    nightStatus: "operating",
+    nightHours: "18:30–24:00",
+    nightNote: "12/25(금) 팬더·래빗 야간 18:30–24:00 (00:00–03:00은 미운영)",
+    source: "엘리시안 강촌 공식 슬로프 현황판 (2026-12-20 확인, 12/25 일정). 오픈 슬로프 수는 12/18 재확인 기준 래빗 1면(12/15 판다·래빗 2면 → 12/16·12/18 래빗 1면)."
   },
   {
     resortId: "phoenix",
     openSlopes: 4,
     openSlopesNote: "호크1·스패로우·챔피언·펭귄 (12/18~ 계획, 도도는 12/8부터 미운영)",
     nightStatus: "operating",
-    nightHours: "18:00–22:00",
-    nightNote: "심야 12/25·26, 1/1·2, 1/8·9, 1/15·16, 1/22·23, 1/29·30, 2/5·6, 2/12·13, 2/19·20 금·토 23:40까지 (호크1·펭귄, 12/31 목 미운영)",
+    nightHours: "18:00–23:40",
+    nightNote: "야간 18:00–22:00 + 심야 12/25·26, 1/1·2, 1/8·9, 1/15·16, 1/22·23, 1/29·30, 2/5·6, 2/12·13, 2/19·20 금·토 23:40까지 (호크1·펭귄, 12/31 목 미운영)",
     source: "휘닉스 스노우파크 공식 26/27 운영 안내 공지 (2026-12-18 확인)"
   },
   {
@@ -116,10 +118,10 @@ export const resortOperations: ResortOperation[] = [
     resortId: "oakvalley",
     openSlopes: 0,
     nightStatus: "pending",
-    nightHours: "18:30–22:00(주중) · 18:30–23:00(주말)",
-    note: "12/24(목) 개장 목표 — 날씨·제설에 따라 변경 가능",
-    nightNote: "야간 12/24부터 운영 (2026-12-18 HotHyun 확인)",
-    source: "오크밸리 공식 개장 공지(2026-12-14) + 12/17 운영 확인 + 12/18 야간 시작일 확인"
+    nightHours: "18:30–22:00 · 야간 연장 18:30–23:00",
+    note: "12/24(목) 개장 목표 — 날씨·제설에 따라 변경 가능 (12/20 현재 슬로프 전면 CLOSE)",
+    nightNote: "야간 연장은 12/25~2/6 매주 금·토, 추가 운영 12/24·12/31 — 12/25(금)은 23:00까지",
+    source: "오크밸리 공식 슬로프/리프트 페이지(2026-12-20 확인) + 12/14 개장 공지"
   },
   {
     resortId: "alpensia",
@@ -161,14 +163,13 @@ export const resortOperations: ResortOperation[] = [
 export const christmasOperationsNotice = {
   date: "2026-12-25",
   dateLabel: "2026년 12월 25일(금) 크리스마스",
-  checkedAt: "2026-12-17",
+  checkedAt: "2026-12-20",
   operatingCount: 9,
   closedCount: 4,
   points: [
     "13곳 중 9곳 운영, 4곳 미운영 — 무주(임시 휴장), 곤지암·지산·에덴밸리(미개장)는 크리스마스 당일 문을 닫아요.",
-    "휘닉스 심야 운영은 12/25(금)부터 금·토 23:40까지.",
+    "13곳 중 9곳 모두 12/25(금) 야간 운영. 22:00를 넘기는 곳: 비발디(19:00–03:00), 엘리시안(18:30–24:00), 휘닉스(18:00–23:40), 오크밸리(18:30–23:00).",
     "오투는 12/25(금) 야간 운영 (18:00–21:30).",
-    "비발디는 주간만 운영 (09:00–17:30), 야간·심야 없음.",
-    "오크밸리는 12/24(목) 개장 목표 — 날씨·제설에 따라 변경 가능."
+    "오크밸리는 12/24(목) 개장 목표 — 날씨·제설에 따라 변경 가능. 야간 연장은 12/25(금)부터."
   ]
 };

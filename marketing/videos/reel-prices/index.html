@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Pretendard; src: url("../../../public/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 100 900; }
+:root { --blue: #2f6bff; --ink: #141a26; --bg: #f5f7fb; --muted: #5b6577; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); font-family: Pretendard, sans-serif; color: var(--ink); letter-spacing: -0.03em; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+/* A: hook */
+#a { background: #0b1220; }
+#a .bg { position: absolute; inset: -40px; background: url("../../../public/images/ski-hero-1440.webp") center/cover; filter: brightness(.45) saturate(1.1); }
+#a .lines { position: absolute; left: 90px; right: 90px; top: 640px; }
+#a .line { font-size: 100px; font-weight: 800; line-height: 1.22; color: #fff; overflow: hidden; }
+#a .line span { display: inline-block; }
+.hl { background: var(--blue); color: #fff; padding: 0 22px; border-radius: 18px; }
+#a .tag { position: absolute; left: 90px; top: 540px; font-size: 40px; font-weight: 600; color: rgba(255,255,255,.75); }
+/* B: problem */
+#b .q { position: absolute; left: 90px; right: 90px; top: 250px; font-size: 84px; font-weight: 800; line-height: 1.25; }
+#b .q small { display: block; font-size: 42px; font-weight: 600; color: var(--muted); margin-bottom: 24px; }
+.tab { position: absolute; left: 50%; top: 0; display: flex; align-items: center; gap: 18px; padding: 30px 40px; background: #fff; border-radius: 28px;
+  box-shadow: 0 18px 50px rgba(20,26,38,.12), 0 2px 6px rgba(20,26,38,.06); font-size: 46px; font-weight: 700; white-space: nowrap; }
+.tab i { width: 22px; height: 22px; border-radius: 50%; background: #d8dde7; flex: none; }
+.tab b { margin-left: 10px; font-weight: 500; color: #9aa3b2; font-size: 40px; }
+/* C: solution */
+#c .head { position: absolute; left: 0; right: 0; top: 120px; text-align: center; }
+#c .kicker { display: inline-flex; align-items: center; gap: 16px; font-size: 40px; font-weight: 700; color: var(--blue); }
+#c .kicker img { width: 52px; height: 52px; }
+#c .title { position: relative; height: 130px; margin-top: 22px; }
+#c .title div { position: absolute; inset: 0; font-size: 92px; font-weight: 800; }
+.phone { position: absolute; left: 50%; top: 440px; width: 760px; height: 1351px; margin-left: -380px; border-radius: 88px; background: #0d1117; padding: 22px;
+  box-shadow: 0 60px 120px rgba(20,26,38,.28), 0 0 0 3px #2a3140 inset; }
+.phone .screen { width: 100%; height: 100%; border-radius: 68px; overflow: hidden; background: #fff; position: relative; }
+.phone .screen img { width: 100%; height: 100%; display: block; }
+.steps { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 14px; }
+/* D: result */
+#d { background: var(--blue); color: #fff; }
+#d .wrap { position: absolute; left: 90px; right: 90px; top: 560px; }
+#d .meta { font-size: 46px; font-weight: 600; opacity: .85; }
+#d .label { margin-top: 60px; font-size: 52px; font-weight: 700; }
+#d .price { font-size: 200px; font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#d .per { margin-top: 20px; font-size: 48px; font-weight: 600; opacity: .9; line-height: 1.45; }
+#d .note { position: absolute; left: 90px; right: 90px; bottom: 220px; font-size: 34px; opacity: .75; line-height: 1.5; }
+/* E: CTA */
+#e .wrap { position: absolute; left: 0; right: 0; top: 650px; text-align: center; }
+#e .logo { display: inline-flex; align-items: center; gap: 30px; font-size: 120px; font-weight: 800; }
+#e .logo img { width: 150px; height: 150px; }
+#e .sub { margin-top: 50px; font-size: 58px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+#e .url { display: inline-block; margin-top: 90px; padding: 34px 64px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 54px; font-weight: 700; letter-spacing: -0.01em; }
+#e .free { margin-top: 36px; font-size: 38px; color: var(--muted); font-weight: 500; }
+</style>
+</head>
+<body>
+<section class="scene" id="a">
+  <div class="bg"></div>
+  <div class="tag">곤지암 가기 전 가격 찾는 중이라면</div>
+  <div class="lines">
+    <div class="line"><span>렌탈 가격 하나 보려고</span></div>
+    <div class="line"><span><span class="hl">블로그 후기</span> 뒤졌죠?</span></div>
+  </div>
+</section>
+
+<section class="scene" id="b">
+  <div class="q"><small>스키장 가격 찾을 때 생기는 일</small>작년 가격인지 올해 건지<br>어디가 싼지도 모르겠고</div>
+  <div class="tab"><i></i>리프트권 정가<b>공식 홈페이지</b></div>
+  <div class="tab"><i></i>심야 할인 되나?<b>공지사항</b></div>
+  <div class="tab"><i></i>렌탈샵 A 가격<b>작년 블로그</b></div>
+  <div class="tab"><i></i>렌탈샵 B 가격<b>카페 후기</b></div>
+  <div class="tab"><i></i>리프트 패키지<b>전화 문의</b></div>
+  <div class="tab"><i></i>올 시즌 가격 맞아?<b>???</b></div>
+</section>
+
+<section class="scene" id="c">
+  <div class="head">
+    <div class="kicker"><img src="../../../src/app/icon.svg" alt="">설레일에서는</div>
+    <div class="title"><div>리프트권 정가·할인 한 표로</div><div>주변 렌탈샵 11곳 비교</div><div>26/27 시즌 기준으로 정리</div></div>
+  </div>
+  <div class="phone"><div class="screen"><img id="vid" alt=""></div></div>
+</section>
+
+<section class="scene" id="d">
+  <div class="wrap">
+    <div class="meta">곤지암리조트 · 26/27 시즌 정상가</div>
+    <div class="label">리프트권 2시간권 주중</div>
+    <div class="price" id="price">₩0</div>
+    <div class="per">주말 ₩83,000 · 심야 할인 35%<br>주변 렌탈 장비 4시간 ₩10,000~</div>
+  </div>
+  <div class="note">26/27 시즌 공식·업체 확인 가격 기준 참고 금액이에요.<br>실제 요금은 예약 전에 꼭 확인하세요.</div>
+</section>
+
+<section class="scene" id="e">
+  <div class="wrap">
+    <div class="logo"><img src="../../../src/app/icon.svg" alt="">설레일</div>
+    <div class="sub">리프트권·렌탈 가격 비교부터<br>준비물 체크까지 한 화면에서</div>
+    <div class="url">seolleil.com</div>
+    <div class="free">로그인 없이 바로 시작</div>
+  </div>
+</section>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = (x) => 1 - (1 - x) ** 3;
+const outBack = (x) => { const c = 1.6; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const inOut = (x) => (x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+// scene window with fade in/out
+const vis = (el, t, a, b, f = 0.25) => { el.style.opacity = Math.min(prog(t, a, a + f), 1 - prog(t, b - f, b)); };
+
+const tabs = $$('#b .tab');
+const tabPos = [[-330, 760, -4], [-40, 900, 3], [-360, 1060, 2], [-60, 1210, -3], [-300, 1370, 4], [-120, 1540, -2]];
+const titles = $$('#c .title div');
+const SRC_START = 1.4, SRC_RATE = 1.5, SRC_FRAMES = 449;
+window.srcFrame = (t) => Math.min(SRC_FRAMES, Math.max(1, Math.round((SRC_START + Math.max(0, t - 5) * SRC_RATE) * 30) + 1));
+
+window.render = (t) => {
+  // A: hook 0 - 2.6
+  vis($('#a'), t, -1, 2.6, 0.3);
+  $('#a .bg').style.transform = `scale(${1.08 - 0.06 * prog(t, 0, 2.6)})`;
+  $('#a .tag').style.opacity = outCubic(prog(t, 0.1, 0.5));
+  $$('#a .line > span').forEach((s, i) => {
+    const p = outCubic(prog(t, 0.2 + i * 0.25, 0.75 + i * 0.25));
+    s.style.transform = `translateY(${(1 - p) * 110}%)`;
+  });
+  const hl = $('#a .hl'); const hp = outBack(prog(t, 1.0, 1.35));
+  hl.style.display = 'inline-block'; hl.style.transform = `scale(${0.6 + 0.4 * hp})`;
+
+  // B: problem 2.4 - 5.2
+  vis($('#b'), t, 2.4, 5.2, 0.25);
+  $('#b .q').style.transform = `translateY(${(1 - outCubic(prog(t, 2.4, 2.9))) * 40}px)`;
+  const collapse = inOut(prog(t, 4.5, 5.1));
+  tabs.forEach((el, i) => {
+    const [x, y, r] = tabPos[i];
+    const p = outBack(prog(t, 2.75 + i * 0.22, 3.1 + i * 0.22));
+    const cx = x * (1 - collapse), cy = y + (1150 - y) * collapse;
+    el.style.opacity = clamp(p * 3) * (1 - collapse);
+    el.style.transform = `translate(${cx}px, ${cy}px) rotate(${r * (1 - collapse)}deg) scale(${(0.5 + 0.5 * p) * (1 - 0.5 * collapse)})`;
+  });
+
+  // C: solution 5.0 - 14.2
+  vis($('#c'), t, 5.0, 14.2, 0.3);
+  const ph = outCubic(prog(t, 5.0, 5.7));
+  $('.phone').style.transform = `translateY(${(1 - ph) * 500}px) scale(${0.92 + 0.08 * ph})`;
+  $('#c .kicker').style.opacity = prog(t, 5.2, 5.5);
+  const tWin = [[5.3, 8.2], [8.2, 10.2], [10.2, 14.2]];
+  titles.forEach((el, i) => {
+    const [a, b] = tWin[i];
+    const pin = outCubic(prog(t, a, a + 0.35)), pout = i < 2 ? prog(t, b - 0.2, b) : 0;
+    el.style.opacity = pin * (1 - pout);
+    el.style.transform = `translateY(${(1 - pin) * 50 - pout * 40}px)`;
+  });
+
+  // D: result 14.0 - 16.9
+  vis($('#d'), t, 14.0, 16.9, 0.25);
+  const cp = outCubic(prog(t, 14.3, 15.4));
+  $('#price').textContent = '₩' + (Math.round(69000 * cp / 1000) * 1000).toLocaleString('ko-KR');
+  $('#d .wrap').style.transform = `translateY(${(1 - outCubic(prog(t, 14.0, 14.5))) * 60}px)`;
+  $('#d .note').style.opacity = prog(t, 15.0, 15.4);
+
+  // E: CTA 16.7 - end
+  vis($('#e'), t, 16.7, 99, 0.25);
+  const lp = outBack(prog(t, 16.8, 17.3));
+  $('#e .logo').style.transform = `scale(${0.7 + 0.3 * lp})`;
+  $('#e .sub').style.opacity = prog(t, 17.2, 17.6);
+  const up = outBack(prog(t, 17.5, 17.9));
+  $('#e .url').style.transform = `scale(${0.8 + 0.2 * up})`; $('#e .url').style.opacity = clamp(up * 2);
+  $('#e .free').style.opacity = prog(t, 17.8, 18.1);
+};
+</script>
+</body>
+</html>

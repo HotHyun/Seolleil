@@ -154,7 +154,7 @@ export const resortOperations: ResortOperation[] = [
     openSlopesNote: "스피츠 하단·커넥션",
     nightStatus: "operating",
     nightHours: "18:00–22:00",
-    nightNote: "12/22(화) 재개장 — 12:00 스피츠 하단, 18:00 커넥션 추가 오픈, 22:00 운영 종료. 12/25 자정(22:00–24:00) 운영 여부는 미확인이라 단정하지 않는다.",
+    nightNote: "12/22(화) 재개장 — 12:00 스피츠 하단, 18:00 커넥션 추가 오픈, 22:00 운영 종료. 12/25 자정(22:00–24:00) 운영은 아직 공지가 없어요.",
     note: "12/22(화) 재개장 (12/6부터 임시 휴장 후)",
     source: "무주덕유산리조트 공식 인스타그램(@mdysresort_official) 재개장 확정 안내 (2026-12-21 확인)"
   },

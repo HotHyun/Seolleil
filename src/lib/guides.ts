@@ -220,14 +220,10 @@ export type RentalGuideRow = {
   mapUrl?: string;
 };
 
-/** 지산처럼 공식 가격이 아직 공개되지 않은 경우, 가이드 주제별 안내 문구. */
+/** 공식 가격이 아직 공개되지 않은 경우, 가이드 주제별 안내 문구. */
 export function getGuideTopicNote(resortId: string, topic: GuideTopic): string | undefined {
-  if (resortId === "jisan" && topic === "rental-prices") {
-    return "지산 공식 렌탈 요금은 아직 공개되지 않았어요. 공식 종합요금안내 페이지가 2026-12-14 확인 시 열리지 않아 26/27 공식 렌탈 가격을 확인하지 못했어요. 우대 할인 안내도 공식 할인 페이지가 열리지 않아 등록하지 않았어요. 공식 가격이 게시되면 안내할게요.";
-  }
-  if (resortId === "jisan" && topic === "rental-shops") {
-    return "지산 공식 렌탈 요금은 아직 공개되지 않았어요. 아래 가격은 외부 렌탈샵에서 확인한 값이에요.";
-  }
+  void resortId;
+  void topic;
   return undefined;
 }
 

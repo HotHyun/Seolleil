@@ -34,7 +34,7 @@ import {
 } from "@/lib/guides";
 import { instrumentalParticle, topicParticle } from "@/lib/korean-particles";
 import { operationStatusLabel, operationStatusTone } from "@/lib/operation-status";
-import { absoluteUrl, jsonLd, ogImagePath } from "@/lib/seo";
+import { absoluteUrl, guideOgImagePath, jsonLd } from "@/lib/seo";
 import { getResortLiftGuide } from "@/data/lift-discounts";
 import { getLiftGuideForBoard, getLiftPriceBoard } from "@/lib/lift-price-board";
 import { timeSlotLabels } from "@/lib/constants";
@@ -107,8 +107,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: copy.title,
     description: copy.description,
     alternates: { canonical: path },
-    openGraph: { type: "article", locale: "ko_KR", siteName: "설레일", url: path, title: copy.title, description: copy.description, images: [{ url: ogImagePath, width: 1200, height: 630, alt: `${copy.heading} - 설레일` }] },
-    twitter: { card: "summary_large_image", title: copy.title, description: copy.description, images: [ogImagePath] }
+    openGraph: { type: "article", locale: "ko_KR", siteName: "설레일", url: path, title: copy.title, description: copy.description, images: [{ url: guideOgImagePath(resortId, topic), width: 1200, height: 630, alt: `${copy.heading} - 설레일` }] },
+    twitter: { card: "summary_large_image", title: copy.title, description: copy.description, images: [guideOgImagePath(resortId, topic)] }
   };
 }
 

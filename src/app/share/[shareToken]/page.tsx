@@ -19,6 +19,7 @@ import { getShareLinkByTokenHash, getTripByShareTokenHash, getTripDisplayName, r
 import { withCurrentCost } from "@/lib/trip-current-cost";
 import { summarizeTripCost } from "@/lib/trip-cost-summary";
 import { getResort } from "@/data/resorts";
+import { shareOgImagePath } from "@/lib/seo";
 import { getRentalOptionsForResort } from "@/lib/pricing";
 import { getNearbyLodgingsForResort } from "@/data/resort-map";
 
@@ -36,9 +37,9 @@ export const metadata: Metadata = {
     siteName: "설레일",
     title: sharePreviewTitle,
     description: sharePreviewDescription,
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "설레일 - 스키 트립 공유" }]
+    images: [{ url: shareOgImagePath, width: 1200, height: 630, alt: "설레일 - 스키 트립 공유" }]
   },
-  twitter: { card: "summary_large_image", title: sharePreviewTitle, description: sharePreviewDescription, images: ["/og-image.png"] },
+  twitter: { card: "summary_large_image", title: sharePreviewTitle, description: sharePreviewDescription, images: [shareOgImagePath] },
   robots: {
     index: false,
     follow: false
@@ -75,7 +76,7 @@ export default async function SharePage({ params, searchParams }: { params: Prom
         badges={<StatusBadge tone="good">{canEdit ? "함께 편집" : "보기 전용"}</StatusBadge>}
         title={<h1 data-trip-workspace-title tabIndex={-1} className="break-keep text-2xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-3xl">{getTripDisplayName(trip)}</h1>}
       /></div> : canEdit ? <div className="mb-3"><StatusBadge tone="good">함께 편집</StatusBadge></div> : null}
-          {!canEdit ? <div className="mb-4"><ReadOnlyAccessBanner compact={activeView !== "overview"} /></div> : null}
+          {!canEdit ? <div className="mb-4"><ReadOnlyAccessBanner compact={activeView !== "overview"} showCta /></div> : null}
           {activeView === "overview" ? (
             <div className="space-y-5">
               <TripDashboard trip={trip} basePath={`/share/${shareToken}`} canEdit={canEdit} costWarning={costSummary?.costWarning ?? null} />

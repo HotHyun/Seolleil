@@ -11,7 +11,7 @@
 - `src/app/robots.ts`, `src/app/sitemap.ts`(스키장 상세는 `resorts` 데이터에서 자동 생성, lastmod는 시즌 조사 최신 확인일).
 - 루트 `layout.tsx`: 기본 title/description, Open Graph, Twitter, canonical. 페이지별로 title/description/canonical/OG를 덮어쓴다(`/resorts`, `/resorts/[id]`, 약관·방침).
 - JSON-LD: 홈 `WebSite`+`Organization`, 스키장 상세 `SkiResort`+`BreadcrumbList`(`jsonLd()`가 `<`를 이스케이프).
-- 공유 이미지: `public/og-image.png`(1200x630), 아이콘: `src/app/icon.svg`, `src/app/apple-icon.png`.
+- 공유 이미지(1200x630 정적 PNG): 기본 `public/og-image.png`, 공유 `public/og/share.png`, 리조트 `public/og/resorts/{id}.png`, 가이드 `public/og/guides/{id}-{topic}.png`. `pnpm og:generate`(Playwright)로 생성하며 리조트·가이드·디자인이 바뀌면 다시 실행해 함께 커밋한다. 아이콘: `src/app/icon.svg`, `src/app/apple-icon.png`.
 
 ## 사람이 해야 하는 것
 

@@ -14,7 +14,7 @@ export function operationStatusTone(status: OperationStatus): "good" | "warn" | 
 
 export function operationNotice(status: OperationStatus, resortId?: string) {
   // 스키장별 안내: 재개·개장일이 미확정인 곳은 날짜를 단정하지 않는다.
-  if (resortId === "muju") return "12월 6일부터 기상 사정으로 임시 휴장 중이에요. 재개일은 아직 정해지지 않았어요. 출발 전 공식 사이트에서 운영 여부를 꼭 확인해 주세요.";
+  if (resortId === "jisan") return "12월 24일(목) 개장 예정이에요. 운영시간은 09:00–23:00이고, 오픈 슬로프는 1번·2번·뉴오렌지예요(뉴오렌지는 기상에 따라 바뀔 수 있어요).";
   if (resortId === "konjiam") return "가뭄과 고온으로 개장이 연기됐어요. 개장일이 아직 정해지지 않았고 제설 작업 중이에요. 공식 사이트에서 개장 공지를 확인해 주세요.";
   if (resortId === "oakvalley") return "12월 24일 개장 예정이에요. 공식 사이트에서 개장 공지를 확인해 주세요.";
   if (status === "unknown") return "26/27 시즌 운영 공지를 아직 확인하지 못해 추천에서는 제외했어요. 아래 가격은 26/27 공식 요금표 기준이며, 예약 전 공식 사이트에서 운영 여부를 꼭 확인해 주세요.";

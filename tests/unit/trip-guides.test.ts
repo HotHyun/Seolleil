@@ -11,14 +11,14 @@ describe("trip guides", () => {
     const vivaldi = rows.find((row) => row.resort.id === "vivaldi")!;
     expect(vivaldi.weekend).toEqual({ lift: 182000, equipment: 86000 });
     expect(vivaldi.weekday.equipment).toBe(68000);
-    expect(rows.find((row) => row.resort.id === "jisan")!.weekend).toEqual({ lift: 188000, equipment: undefined });
+    expect(rows.find((row) => row.resort.id === "jisan")!.weekend).toEqual({ lift: 188000, rental: 114000, total: 302000 });
   });
 
   it("sorts complete totals first, then equipment-only, then lift-only, cheapest first", () => {
     const rows = getTripCostRows();
     const totals = rows.map((row) => row.weekend.total ?? Infinity);
     expect(totals).toEqual([...totals].sort((a, b) => a - b));
-    expect(rows.slice(-5).map((row) => row.resort.id)).toEqual(["oakvalley", "high1", "phoenix", "vivaldi", "jisan"]);
+    expect(rows.slice(-5).map((row) => row.resort.id)).toEqual(["konjiam", "oakvalley", "high1", "phoenix", "vivaldi"]);
   });
 
   it("compares every resort and keeps near-Seoul rows within 110 minutes", () => {

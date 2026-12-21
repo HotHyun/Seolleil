@@ -215,7 +215,7 @@ describe("static data validation", () => {
     const mujuGuide = getResortLiftGuide("muju");
     expect(mujuGuide?.discounts.some((discount) => discount.id === "guest" && discount.rates.rental === 50)).toBe(true);
     expect(mujuGuide?.discounts.find((discount) => discount.id === "member")?.notes[0]).toContain("의류는 회원 30%");
-    expect(mujuGuide?.notices.some((notice) => notice.includes("재개일은 미정"))).toBe(true);
+    expect(mujuGuide?.notices.some((notice) => notice.includes("12/22(화) 12:00 재개장"))).toBe(true);
     expect(getSellableLiftSlots("muju", "2027-01-13")).toEqual(["3h", "4h", "6h"]);
     expect(getSellableLiftSlots("muju", "2027-01-16")).toEqual(["3h", "4h", "6h"]);
   });
@@ -681,8 +681,8 @@ describe("static data validation", () => {
       targetSeason: "2026-2027",
       sourceShuttleSeason: "26/27",
       targetShuttleSeason: "26/27",
-      completedTargetCount: 228,
-      progressPercent: 37,
+      completedTargetCount: 232,
+      progressPercent: 38,
       researchRecordCount: 39,
       priorityOneResearchCount: 12,
       priorityTwoResearchCount: 15,

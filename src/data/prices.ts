@@ -1001,7 +1001,7 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
     lastCheckedAt: "2026-12-18",
-    verificationNote: "공식 요금 안내 페이지의 리프트권(곤돌라 미포함) 대인·소인, 주중·주말 표(2026-12-18 HotHyun 스크린샷 + 공식 페이지 라이브 재확인). 표에 시즌 표기가 없고 11/19에는 26/27 준비 안내였던 페이지라, 현재 게시 요금을 26/27 요금으로 본 판단이 포함된다. 다만 공지 '26/27 동계시즌 개장안내'(2026-11-25)로 시즌은 확인된다. 소인은 2014-01-01 이후 출생자 기준. 곤돌라 포함권은 3시간 주중 73,000원·주말 87,000원, 4시간 주중 85,000원·주말 99,000원, 6시간 주중 98,000원·주말 112,000원(소인 각 58,000/69,000, 68,000/79,000, 78,000/89,000원). 1회권은 리프트 ONLY 대인 23,000원·소인 19,000원, 곤돌라 포함 28,000원·23,000원. 표에 없는 2시간·야간·종일권은 판매하지 않는 것으로 본다. 2026-12-18 기준 임시휴장 중(12/6~ 별도공지시까지, 기상 악화), 재개일은 미정(12/17 업데이트된 2차 확인 기준 12/15까지 재개 공지 없음). 개장 특가(리프트 35,000원·렌탈 15,000원, 슬로프 2면 운영시까지)는 휴장 중이라 적용 불가.",
+    verificationNote: "공식 요금 안내 페이지의 리프트권(곤돌라 미포함) 대인·소인, 주중·주말 표(2026-12-18 HotHyun 스크린샷 + 공식 페이지 라이브 재확인). 표에 시즌 표기가 없고 11/19에는 26/27 준비 안내였던 페이지라, 현재 게시 요금을 26/27 요금으로 본 판단이 포함된다. 다만 공지 '26/27 동계시즌 개장안내'(2026-11-25)로 시즌은 확인된다. 소인은 2014-01-01 이후 출생자 기준. 곤돌라 포함권은 3시간 주중 73,000원·주말 87,000원, 4시간 주중 85,000원·주말 99,000원, 6시간 주중 98,000원·주말 112,000원(소인 각 58,000/69,000, 68,000/79,000, 78,000/89,000원). 1회권은 리프트 ONLY 대인 23,000원·소인 19,000원, 곤돌라 포함 28,000원·23,000원. 표에 없는 2시간·야간·종일권은 판매하지 않는 것으로 본다. 12/6부터 임시 휴장했다가 공식 인스타그램 안내(2026-12-21 확인)로 12/22(화) 12:00 재개장이 확정됐다(스피츠 하단, 18:00 커넥션 추가, 22:00 종료). 개장 특가(리프트 35,000원·렌탈 15,000원, 슬로프 2면 운영시까지)는 종료 시점을 트래킹할 수 없어 슬롯 가격에 반영하지 않는다.",
     slots: [
       { slot: "3h", dayType: "weekday", adult: 63000, child: 50000, replacementKey: "muju|lift_ticket|3h|all|무주 덕유산 리조트 3h 리프트권", memo: "공식 주중 3시간 리프트권(곤돌라 미포함) 대인 63,000원·소인 50,000원." },
       { slot: "3h", dayType: "weekend", adult: 77000, child: 61000, replacementKey: "muju|lift_ticket|3h|all|무주 덕유산 리조트 3h 리프트권", memo: "공식 주말 3시간 리프트권(곤돌라 미포함) 대인 77,000원·소인 61,000원." },
@@ -1032,13 +1032,14 @@ const upcomingLiftSeeds: UpcomingLiftSeed[] = [
   {
     resortId: "jisan",
     resortName: "지산 포레스트 리조트",
-    sourceName: "지산리조트 26/27 리프트권 정가 (롯데온 얼리버드 상품·렌탈샵 대조)",
-    sourceUrl: "https://www.lotteon.com/p/product/LO2803020756",
-    // 개장일은 미정이다(2026-12-14 기준 미개장). 롯데온 얼리버드 상품 유효기간이 2026.12.18부터라 개장이 그쯤일 것으로 보이나 확정하지 않았다.
+    sourceName: "지산리조트 공식 요금표",
+    sourceUrl: "https://www.jisanresort.co.kr/m/ski/use/rental.asp",
+    // 개장일 2026-12-24(목) 공식 개장 안내 확정 (2026-12-21 확인). 가격 유효기간은 시즌 기준이고
+    // 개장 전 날짜 제한은 season-openings가 담당한다.
     validFrom: "2026-11-01",
     validTo: "2027-03-31",
-    lastCheckedAt: "2026-12-18",
-    verificationNote: "공식 종합요금안내 페이지는 2026-12-18에도 열리지 않는다(요금 페이지 리뉴얼 중, 직접 추출 시도 시 내용 없음). 공식 페이지 값은 직접 대조하지 못했다. 대신 공식 공지(seq=564)에서 연결된 롯데온 26/27 얼리버드 상품의 정가와 보스·샵알 렌탈샵의 리프트 정가가 4개 시간권 모두 일치해 26/27 정상가로 등록했다(25/26 대비 각 +2,000원). 대·소인 통합, 주중/주말 구분. 야간권·종일권은 26/27 가격을 확인하지 못해 26/27 규칙에 포함하지 않았다(앱에서는 판매하지 않는 것으로 표시됨). 공식 요금 페이지가 열리면 재확인 필요. 2026-12-18 기준 미개장(개장일 미발표). 26/27 시즌권 700,000원·회원 280,000원. 얼리버드 판매가는 정가 대비 40% 할인으로, 총액에는 반영하지 않고 리프트 할인 안내(lift-promotions, 롯데온, 유효 2026.12.18~2027.02.28)로 따로 보여 준다. 롯데온 상품 페이지는 2026-12-18 확인 시 판매 중(InStock)이며 대표 노출가는 2시간 주중 40,200원이다.",
+    lastCheckedAt: "2026-12-21",
+    verificationNote: "공식 요금표 사진(2026-12-21 HotHyun 제공)으로 전 값 재확인 — 기존 롯데온 얼리버드·렌탈샵 대조값과 4개 시간권 모두 일치해 가격 변동은 없고 출처만 공식 요금표로 교체했다(25/26 대비 각 +2,000원). 대·소인 통합, 주중(월–금)/주말(토·일) 구분, 주중 공휴일은 주중 요금 적용(앱은 평일 공휴일을 자동 분류하지 않는다). 리프트 보증금은 폐지됐다. 정설시간 17:00–18:30, 정설과 겹치면 그만큼 연장되고 시간권은 게이트 최초 통과부터 적용된다. 야간·심야 별도 시간권은 표에 없어 26/27 규칙에 포함하지 않았다(주중 야간·심야 온라인 할인은 할인 가이드에 둔다). 시즌 오픈 이벤트(12/24~추후 공지까지 리프트·장비렌탈 50%, 중복 불가)는 종료 시점을 트래킹할 수 없어 가격에 반영하지 않고 노트로만 남긴다. 얼리버드 판매가는 정가 대비 40% 할인으로 총액에 반영하지 않고 lift-promotions로 따로 보여 준다.",
     slots: [
       { slot: "2h", dayType: "weekday", adult: 67000, replacementKey: "jisan|lift_ticket|2h|all|지산 포레스트 리조트 2h 리프트권", memo: "26/27 주중 2시간 정상가(25/26 65,000원에서 +2,000원)." },
       { slot: "2h", dayType: "weekend", adult: 84000, replacementKey: "jisan|lift_ticket|2h|all|지산 포레스트 리조트 2h 리프트권", memo: "26/27 주말 2시간 정상가(25/26 82,000원에서 +2,000원)." },
@@ -1827,6 +1828,27 @@ rentalPriceRules.push(
     slots: [
       { timeSlot: "4h", label: "1타임(4시간)", equipment: officialRentalPrice("edenvalley", "eq-1", "대인"), equipmentMemo: `장비 1타임 대인 ${officialRentalPrice("edenvalley", "eq-1", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "eq-1", "소인").toLocaleString()}원.`, clothing: officialRentalPrice("edenvalley", "cloth-1", "대인"), clothingMemo: `의류 1타임 대인 ${officialRentalPrice("edenvalley", "cloth-1", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "cloth-1", "소인").toLocaleString()}원.` },
       { timeSlot: "full_day", label: "2타임", equipment: officialRentalPrice("edenvalley", "eq-2", "대인"), equipmentMemo: `장비 2타임 대인 ${officialRentalPrice("edenvalley", "eq-2", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "eq-2", "소인").toLocaleString()}원.`, clothing: officialRentalPrice("edenvalley", "cloth-2", "대인"), clothingMemo: `의류 2타임 대인 ${officialRentalPrice("edenvalley", "cloth-2", "대인").toLocaleString()}원·소인 ${officialRentalPrice("edenvalley", "cloth-2", "소인").toLocaleString()}원.` }
+    ]
+  }),
+  ...upcomingOfficialRentalRules({
+    resortId: "jisan",
+    sourceName: "지산리조트 공식 요금표",
+    sourceUrl: "https://www.jisanresort.co.kr/m/ski/use/rental.asp",
+    validFrom: "2026-11-01",
+    validTo: "2027-03-31",
+    lastCheckedAt: "2026-12-21",
+    verificationNote: "공식 요금표 사진(2026-12-21 HotHyun 제공) 기준. 장비·의류 모두 대인·소인 통합 요금이다. 의류 렌탈은 2·4·6시간만 있고 3시간이 없어, 3시간 일정은 4시간 스키복 set 요금으로 계산한다. 부분렌탈 18,000원·부분렌탈(폴) 5,000원, 보호대·고글·헬멧 2시간 5,000원·4시간 7,000원·6시간 10,000원은 슬롯이 없어 할인 가이드에만 둔다. 시즌 오픈 이벤트(12/24~추후 공지까지 장비렌탈 50%)는 종료 시점을 트래킹할 수 없어 반영하지 않는다.",
+    replaces: {
+      ski: "jisan|jisan-official-rental|equipment|all|all|ski|adult|스키 장비 렌탈",
+      snowboard: "jisan|jisan-official-rental|equipment|all|all|snowboard|adult|보드 장비 렌탈",
+      clothing: "jisan|jisan-official-rental|clothing|all|all|all|adult|의류 세트 렌탈",
+      package: "jisan|jisan-official-rental|equipment_clothing_package|all|all|all|adult|장비 + 의류 패키지"
+    },
+    slots: [
+      { timeSlot: "2h", label: "2시간", equipment: officialRentalPrice("jisan", "eq-2h", "요금"), equipmentMemo: "공식 장비 렌탈 2시간 27,000원(대인·소인 통합).", clothing: officialRentalPrice("jisan", "cloth-set-2h", "요금"), clothingMemo: "스키복 set 2시간 20,000원." },
+      { timeSlot: "3h", label: "3시간", equipment: officialRentalPrice("jisan", "eq-3h", "요금"), equipmentMemo: "공식 장비 렌탈 3시간 29,000원(대인·소인 통합).", clothing: officialRentalPrice("jisan", "cloth-set-4h", "요금"), clothingMemo: "의류 렌탈 3시간은 없어 스키복 set 4시간 25,000원으로 계산한다." },
+      { timeSlot: "4h", label: "4시간", equipment: officialRentalPrice("jisan", "eq-4h", "요금"), equipmentMemo: "공식 장비 렌탈 4시간 32,000원(대인·소인 통합).", clothing: officialRentalPrice("jisan", "cloth-set-4h", "요금"), clothingMemo: "스키복 set 4시간 25,000원." },
+      { timeSlot: "6h", label: "6시간", equipment: officialRentalPrice("jisan", "eq-6h", "요금"), equipmentMemo: "공식 장비 렌탈 6시간 35,000원(대인·소인 통합).", clothing: officialRentalPrice("jisan", "cloth-set-6h", "요금"), clothingMemo: "스키복 set 6시간 30,000원." }
     ]
   })
 );

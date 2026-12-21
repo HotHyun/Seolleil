@@ -77,6 +77,8 @@ export type ResortLiftGuide = {
   slotLabels?: Partial<Record<string, string>>;
   /** 할인 적용 결제금액을 이 단위로 반올림한다. 기본 1원 */
   roundTo?: number;
+  /** 공식 할인가 표가 절사 기준일 때 "floor". 기본은 반올림 */
+  discountRounding?: "round" | "floor";
   discounts: LiftDiscount[];
   /** 정상가 표 밖에서 따로 파는 상품 */
   extras: { label: string; value: string; note?: string }[];
@@ -613,7 +615,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     notices: [
       "표의 가격은 할인 적용 전 정상가예요. 보증금 1,000원이 별도로 추가되고 환급돼요.",
       "소인은 2014년 1월 1일 이후 출생자, 대인은 2013년 12월 31일 이전 출생자예요.",
-      "2026-12-18 기준 임시휴장 중이에요(12/6~ 별도공지시까지, 기상 악화). 재개일은 미정이에요(12/15까지 재개 공지 없음).",
+      "12/6부터 임시 휴장했다가 12/22(화) 12:00 재개장해요(스피츠 하단, 18:00 커넥션 추가 오픈, 22:00 운영 종료).",
       "장애인·경로는 리프트·렌탈 할인이 없고 관광곤도라·사우나 회원요금만 적용돼요.",
       "무주군민 할인은 할인안내 페이지에서 확인되지 않았어요.",
       "시간권은 게이트 통과 시점부터 계산하고 정설시간(16:00~18:00)은 포함되지 않아요. 당일만 사용해요."
@@ -1391,6 +1393,119 @@ export const resortLiftGuides: ResortLiftGuide[] = [
       "소인은 초등학생 이하예요. 주중/주말 정상가는 같아요.",
       "스키장 운영시간은 10:00~22:00, 정설시간 16:30~18:00에는 이용할 수 없어요. 발권은 각 권종 시작 30분 전부터예요.",
       "주중은 월~금, 주말은 토·일·공휴일이에요. 할인은 중복 적용되지 않고, 할인요금은 백원 단위로 반올림돼요."
+    ]
+  },
+  {
+    resortId: "jisan",
+    season: "2026-2027",
+    sourceName: "지산리조트 공식 요금표",
+    sourceUrl: "https://www.jisanresort.co.kr/m/ski/use/rental.asp",
+    lastCheckedAt: "2026-12-21",
+    // 공식 요금표 사진(2026-12-21 확인) 기준. 온라인 할인가 표는 100원 단위 절사라
+    // 계산값이 공식 표와 같아지도록 roundTo 100 + floor를 쓴다.
+    roundTo: 100,
+    discountRounding: "floor",
+    discounts: [
+      {
+        id: "online",
+        group: "anyone",
+        title: "온라인예매",
+        target: "지산 홈페이지 · 플레이스토리 몰 예매",
+        rates: { lift: 25, rental: 25 },
+        highlight: true,
+        notes: [
+          "예약처는 지산 홈페이지 또는 플레이스토리 몰이에요. 발권은 현장 무인발권기(키오스크)를 이용해요.",
+          "전시간·야간 온라인 할인은 주중·주말 동일하게 25%예요."
+        ]
+      },
+      {
+        id: "online-weekday-night",
+        group: "anyone",
+        title: "온라인 주중 야간·심야",
+        target: "주중 야간·심야 18:30–02:00 온라인 예매",
+        rates: { lift: 35, rental: 30 },
+        weekdayOnly: true,
+        highlight: true,
+        notes: [
+          "주중 야간·심야(18:30–02:00) 온라인 예매는 리프트 35%, 장비렌탈 30% 할인돼요.",
+          "온라인 예매 시 주중야간은 17시부터 키오스크 발권이 가능하고, 18:30부터 게이트 통과가 가능해요."
+        ]
+      },
+      {
+        id: "veteran",
+        group: "verified",
+        title: "국가유공자",
+        target: "본인 · 해당기관 증명서류 + 신분증",
+        rates: { lift: 50, rental: 50 },
+        notes: ["보훈보상대상자도 가능해요. 가족·유가족 동반할인은 안 돼요."]
+      },
+      {
+        id: "disabled",
+        group: "verified",
+        title: "장애인",
+        target: "본인 · 복지카드",
+        rates: { lift: 50, rental: 50 },
+        notes: ["복지카드 소지자는 종합안내실에서 헬멧을 대여해드려요."]
+      },
+      {
+        id: "birthday",
+        group: "verified",
+        title: "생일자",
+        target: "본인 · 성인 신분증 (2008년생 이하 등본·의료보험카드)",
+        rates: { lift: 50, rental: 50 },
+        notes: ["주민등록상 생일날 전후 1주일(음력 불가), 26/27 시즌 중 1회에 한해요."]
+      },
+      {
+        id: "student",
+        group: "verified",
+        title: "수험생",
+        target: "27학년도 수능생·수시합격자 본인",
+        rates: { lift: 40, rental: 40 },
+        notes: ["27학년도 수능 수험표, 논술 수험표+신분증, 수시접수증+신분증, 수시합격증+신분증 중 하나가 필요해요."]
+      },
+      {
+        id: "season-pass-companion",
+        group: "verified",
+        title: "시즌권자 동반",
+        target: "시즌권자 동반 3인 · 지산시즌권·X6+시즌권",
+        rates: { lift: 30, rental: 30 },
+        notes: ["시즌권자 본인이 매표소에 방문해야 할인 가능해요. 동반자가 본인 없이 시즌권만 지참하면 안 돼요."]
+      }
+    ],
+    rental: {
+      label: "장비·의류 렌탈",
+      discountNote: "의류·보호구·부분렌탈은 우대 할인 안내에 없어요.",
+      discountCardItemIds: ["eq-2h", "eq-3h", "eq-4h", "eq-6h"],
+      example: {
+        liftSlot: "4h",
+        equipmentId: "eq-4h",
+        clothingId: "cloth-set-4h",
+        equipmentPriceLabels: { all: "요금" },
+        clothingPriceLabel: "요금",
+        description: "4시간권 + 공식 장비 렌탈(4시간) + 스키복 set(4시간)를 한 번에 빌리는 경우예요. 의류는 할인 없이 계산했어요."
+      },
+      equipmentBasis: "2시간 · 3시간 · 4시간 · 6시간 기준",
+      ...officialRentalItems.jisan,
+      howTo: [],
+      location: [],
+      notices: [
+        "장비 렌탈은 대인·소인 통합 요금이에요. 부분렌탈 18,000원, 부분렌탈(폴) 5,000원이에요.",
+        "의류 렌탈은 2시간·4시간·6시간만 있어요(3시간 없음). 리프트·장비 할인에 의류 렌탈 할인은 포함되지 않아요.",
+        "정설시간 17:00–18:30에는 슬로프 이용이 불가능하고, 이용 시간이 정설시간과 겹치면 그만큼 연장돼요."
+      ]
+    },
+    extras: [
+      {
+        label: "시즌 오픈 이벤트",
+        value: "12/24(목)부터 추후 공지 시까지 리프트권·장비렌탈 50% 할인",
+        note: "종료 시점이 정해지지 않은 이벤트라 가격 계산에는 반영하지 않았어요. 다른 할인과 중복 적용은 안 돼요."
+      }
+    ],
+    notices: [
+      "리프트 요금은 대인·소인 통합이에요. 리프트 보증금은 폐지됐어요.",
+      "주중 공휴일은 주중 요금이 적용돼요.",
+      "시간권은 게이트 최초 통과부터 적용되고, 정설시간(17:00–18:30)과 겹치면 그만큼 연장돼요.",
+      "12/24(목) 09:00–23:00 개장해요. 오픈 슬로프는 1번·2번·뉴오렌지(뉴오렌지는 기상에 따라 변경 가능)예요."
     ]
   }
 ];

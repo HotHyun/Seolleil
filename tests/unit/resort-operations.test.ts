@@ -33,7 +33,9 @@ describe("resort operations table", () => {
       if (row.operation.nightStatus === "operating") {
         expect(row.operation.nightHours).toBeTruthy();
       }
-      if (row.resort.operationStatus !== "operating") {
+      // 개장일이 확정된 오픈 예정 리조트(지산 12/24)는 개장일부터의 야간 운영을 미리 보여 준다.
+      // 휴장·확인 필요 상태에서는 야간 운영으로 표시하지 않는다.
+      if (row.resort.operationStatus !== "operating" && row.resort.operationStatus !== "season_pending") {
         expect(row.operation.nightStatus).not.toBe("operating");
       }
     }
@@ -42,6 +44,9 @@ describe("resort operations table", () => {
   it("shows the christmas notice counts adding up to all resorts", () => {
     expect(christmasOperationsNotice.date).toBe("2026-12-25");
     expect(christmasOperationsNotice.operatingCount + christmasOperationsNotice.closedCount).toBe(resorts.length);
+    // 2026-12-21 확정: 무주 12/22 재개장, 지산 12/24 개장 → 11곳 운영, 곤지암·에덴밸리만 미운영.
+    expect(christmasOperationsNotice.operatingCount).toBe(11);
+    expect(christmasOperationsNotice.closedCount).toBe(2);
     expect(resortOperationsCheckedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(resortSlopesCheckedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });

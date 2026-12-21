@@ -67,4 +67,28 @@ describe("lift price board", () => {
     expect(example[0].weekday).toMatchObject({ lift: 75_000, equipment: 34_000, total: 109_000 });
     expect(example[0].weekday?.clothing).toBeUndefined();
   });
+
+  it("matches the Jisan official online discount table (100 won floor)", () => {
+    const board = getLiftPriceBoard("jisan")!;
+    expect(board.rows.map((row) => [row.slot, row.cells.weekday?.price, row.cells.weekend?.price])).toEqual([
+      ["2h", 67_000, 84_000],
+      ["3h", 71_000, 89_000],
+      ["4h", 77_000, 94_000],
+      ["6h", 81_000, 99_000]
+    ]);
+    const guide = getLiftGuideForBoard("jisan", board)!;
+    const cards = Object.fromEntries(buildDiscountCards(board, guide).map((card) => [card.discount.id, card.periods[0].rows]));
+    // 공식 온라인 할인가 표: 전시간 25%, 주중야간 35% (100원 단위 절사).
+    expect(cards.online.map((row) => [row.weekday, row.weekend])).toEqual([
+      [50_200, 63_000],
+      [53_200, 66_700],
+      [57_700, 70_500],
+      [60_700, 74_200]
+    ]);
+    expect(cards["online-weekday-night"].map((row) => row.weekday)).toEqual([43_500, 46_100, 50_000, 52_600]);
+    expect(cards["online-weekday-night"].every((row) => row.weekend === undefined)).toBe(true);
+    const rentalCards = Object.fromEntries(buildRentalDiscountCards(guide).map((card) => [card.discount.id, card.periods[0].rows]));
+    expect(rentalCards.online.map((row) => row.prices[0].price)).toEqual([20_200, 21_700, 24_000, 26_200]);
+    expect(rentalCards["online-weekday-night"].map((row) => row.prices[0].price)).toEqual([18_900, 20_300, 22_400, 24_500]);
+  });
 });

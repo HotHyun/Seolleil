@@ -19,7 +19,7 @@ import { getRentalGuideRows, guideTopicLabels, guideTopicsForResort, isRentalSho
 import { instrumentalParticle } from "@/lib/korean-particles";
 import { operationNotice, operationStatusLabel } from "@/lib/operation-status";
 import { tripGuideSlugsForResort } from "@/lib/trip-guides";
-import { absoluteUrl, jsonLd, ogImagePath } from "@/lib/seo";
+import { absoluteUrl, jsonLd, resortOgImagePath } from "@/lib/seo";
 import { formatCurrency } from "@/lib/utils";
 
 type PageProps = { params: Promise<{ id: string }> };
@@ -38,8 +38,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { type: "website", locale: "ko_KR", siteName: "설레일", url: path, title, description, images: [{ url: ogImagePath, width: 1200, height: 630, alt: `${resort.name} - 설레일` }] },
-    twitter: { card: "summary_large_image", title, description, images: [ogImagePath] }
+    openGraph: { type: "website", locale: "ko_KR", siteName: "설레일", url: path, title, description, images: [{ url: resortOgImagePath(resort.id), width: 1200, height: 630, alt: `${resort.name} - 설레일` }] },
+    twitter: { card: "summary_large_image", title, description, images: [resortOgImagePath(resort.id)] }
   };
 }
 

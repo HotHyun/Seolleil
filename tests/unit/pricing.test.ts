@@ -101,7 +101,7 @@ describe("pricing", () => {
 
   it("limits trip rental selection to shops with confirmed 26/27 prices", () => {
     const expectedGroups: Record<string, number> = {
-      konjiam: 11, jisan: 7, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
+      konjiam: 11, jisan: 8, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
       high1: 18, wellihilli: 5, oakvalley: 7, alpensia: 9, o2: 2, muju: 5, edenvalley: 4
     };
     let total = 0;
@@ -117,7 +117,7 @@ describe("pricing", () => {
         }
       }
     }
-    expect(total).toBe(100);
+    expect(total).toBe(101);
   });
 
   it("uses date-specific lift rules before all-day fallback rules", () => {
@@ -237,16 +237,13 @@ describe("pricing", () => {
     expect(estimate.items.find(item => item.key === "rental")).toMatchObject({ representative: 132000, confidence: "confirmed", sourceName: "모나용평 26/27시즌 장비·의류 렌탈 요금" });
   });
 
-  it("marks rental unavailable and excludes it from the total when the resort has no official rental price", () => {
+  it("defaults Jisan rental to the official price now that the 26/27 table is published", () => {
     const jisan = resorts.find((resort) => resort.id === "jisan")!;
     const estimate = estimateTripCost(jisan, tripInput({ visitDate: "2027-01-16", liftTicketTimeSlot: "4h", peopleCount: 2 }));
 
+    // 지산 2027-01-16(토) 2명: 공식 장비 4시간 32,000원 + 스키복 set 4시간 25,000원.
     const rental = estimate.items.find(item => item.key === "rental");
-    const lift = estimate.items.find(item => item.key === "lift_ticket");
-    const transport = estimate.items.find(item => item.key === "transport");
-    expect(rental).toMatchObject({ confidence: "unavailable" });
-    expect(rental?.representative).toBeUndefined();
-    expect(estimate.representative).toBe((lift?.representative ?? 0) + (transport?.representative ?? 0));
+    expect(rental).toMatchObject({ representative: 114000, confidence: "confirmed" });
   });
 
   it("defaults equipment-only rental to the official equipment price", () => {

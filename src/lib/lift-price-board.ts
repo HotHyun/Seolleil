@@ -62,9 +62,10 @@ export function getLiftPriceBoard(resortId: string): LiftPriceBoard | undefined 
   };
 }
 
-/** 정상가에서 할인율(%)만큼 뺀 금액. roundTo원 단위로 반올림한다(기본 1원). */
-export function discountedPrice(price: number, ratePercent: number, roundTo = 1) {
-  return Math.round((price * (1 - ratePercent / 100)) / roundTo) * roundTo;
+/** 정상가에서 할인율(%)만큼 뺀 금액. roundTo원 단위로 반올림한다(기본 1원). 공식 표가 절사면 rounding="floor". */
+export function discountedPrice(price: number, ratePercent: number, roundTo = 1, rounding: "round" | "floor" = "round") {
+  const scaled = (price * (1 - ratePercent / 100)) / roundTo;
+  return (rounding === "floor" ? Math.floor(scaled) : Math.round(scaled)) * roundTo;
 }
 
 export type PeriodBlock<Row> = { label?: string; range?: string; rows: Row[] };
@@ -100,10 +101,10 @@ export function buildDiscountCards(board: LiftPriceBoard, guide: ResortLiftGuide
           if (weekday === undefined && weekend === undefined && single === undefined) return [];
           return [{
             slot: row.slot,
-            weekday: weekday === undefined ? undefined : discountedPrice(weekday, rate, guide.roundTo),
-            weekend: discount.weekdayOnly || weekend === undefined ? undefined : discountedPrice(weekend, rate, guide.roundTo),
-            single: single === undefined || discount.weekdayOnly || weekendRate !== undefined ? undefined : discountedPrice(single, rate, guide.roundTo)
-          }].map((entry) => single !== undefined && weekendRate !== undefined && !discount.weekdayOnly ? { ...entry, weekday: discountedPrice(single, rate, guide.roundTo), weekend: discountedPrice(single, weekendRate, guide.roundTo) } : entry);
+            weekday: weekday === undefined ? undefined : discountedPrice(weekday, rate, guide.roundTo, guide.discountRounding),
+            weekend: discount.weekdayOnly || weekend === undefined ? undefined : discountedPrice(weekend, rate, guide.roundTo, guide.discountRounding),
+            single: single === undefined || discount.weekdayOnly || weekendRate !== undefined ? undefined : discountedPrice(single, rate, guide.roundTo, guide.discountRounding)
+          }].map((entry) => single !== undefined && weekendRate !== undefined && !discount.weekdayOnly ? { ...entry, weekday: discountedPrice(single, rate, guide.roundTo, guide.discountRounding), weekend: discountedPrice(single, weekendRate, guide.roundTo, guide.discountRounding) } : entry);
         });
         return { label, range, rows };
       })
@@ -120,15 +121,15 @@ export function slotLabelFor(guide: ResortLiftGuide | undefined, slot: TimeSlot)
   return guide?.slotLabels?.[slot] ?? timeSlotLabels[slot];
 }
 
-function discountedItemPrices(item: RentalGuideItem, rates: DiscountRates, roundTo?: number) {
+function discountedItemPrices(item: RentalGuideItem, rates: DiscountRates, roundTo?: number, rounding?: "round" | "floor") {
   const base = rates.rental ?? 0;
   const weekend = rates.weekend?.rental;
-  if (weekend === undefined || weekend === base) return item.prices.map((entry) => ({ label: entry.label, price: discountedPrice(entry.price, base, roundTo) }));
+  if (weekend === undefined || weekend === base) return item.prices.map((entry) => ({ label: entry.label, price: discountedPrice(entry.price, base, roundTo, rounding) }));
   // 주중·주말 할인율이 다르면 주중·주말 할인가를 따로 보여 준다.
   const single = item.prices.length === 1;
   return item.prices.flatMap((entry) => [
-    { label: single ? "주중" : `주중 ${entry.label}`, price: discountedPrice(entry.price, base, roundTo) },
-    { label: single ? "주말" : `주말 ${entry.label}`, price: discountedPrice(entry.price, weekend, roundTo) }
+    { label: single ? "주중" : `주중 ${entry.label}`, price: discountedPrice(entry.price, base, roundTo, rounding) },
+    { label: single ? "주말" : `주말 ${entry.label}`, price: discountedPrice(entry.price, weekend, roundTo, rounding) }
   ]);
 }
 
@@ -149,7 +150,7 @@ export function buildRentalDiscountCards(guide: ResortLiftGuide): RentalDiscount
       periods: periodRates(guide, discount).map(({ label, range, rates }) => ({
         label,
         range,
-        rows: items.map((item) => ({ item, prices: discountedItemPrices(item, rates, guide.roundTo) }))
+        rows: items.map((item) => ({ item, prices: discountedItemPrices(item, rates, guide.roundTo, guide.discountRounding) }))
       }))
     }));
 }
@@ -173,8 +174,8 @@ export function buildTripExamples(board: LiftPriceBoard, guide: ResortLiftGuide)
   const scenario = (title: string, rates: { lift: number; rental: number }, weekendRates?: { lift: number; rental: number }): TripExample => {
     const build = (liftPrice: number | undefined, equipmentPrice: number | undefined, useRates = rates): TripExampleCell | undefined => {
       if (liftPrice === undefined || equipmentPrice === undefined) return undefined;
-      const l = discountedPrice(liftPrice, useRates.lift, guide.roundTo);
-      const e = discountedPrice(equipmentPrice, useRates.rental, guide.roundTo);
+      const l = discountedPrice(liftPrice, useRates.lift, guide.roundTo, guide.discountRounding);
+      const e = discountedPrice(equipmentPrice, useRates.rental, guide.roundTo, guide.discountRounding);
       return { lift: l, equipment: e, clothing, total: l + e + (clothing ?? 0) };
     };
     if (weekendRates && lift.cells.all) {

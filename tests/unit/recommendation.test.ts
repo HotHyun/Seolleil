@@ -33,11 +33,12 @@ describe("recommendation", () => {
     expect(isOpeningTooUncertain(konjiam, "2026-12-30", "2026-12-17")).toBe(true);
     expect(isOpeningTooUncertain(konjiam, "2026-12-31", "2026-12-17")).toBe(false);
     expect(ids("2027-01-16")).toEqual(expect.arrayContaining(["oakvalley", "konjiam", "jisan"]));
-    expect(ids("2027-01-16")).not.toContain("muju");
+    expect(ids("2027-01-16")).toContain("muju"); // 12/22 재개장 확정 (2026-12-21)
 
     const label = (id: string) => openingLabel(resorts.find((resort) => resort.id === id)!);
     expect(label("oakvalley")).toBe("12/24(목) 개장 예정");
     expect(label("konjiam")).toBe("개장일 미정");
+    expect(label("jisan")).toBe("12/24(목) 개장 예정");
     expect(label("vivaldi")).toBeUndefined();
   });
 

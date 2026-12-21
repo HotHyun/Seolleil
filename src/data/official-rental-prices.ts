@@ -322,6 +322,30 @@ export const officialRentalItems = {
     protective: [
       { id: "helmet", label: "헬멧", prices: [{ label: "요금", price: 3000 }], discountable: true }
     ]
+  },
+  // 지산 공식 요금표 사진 기준 (2026-12-21 확인). 대인·소인 통합 요금.
+  jisan: {
+    equipment: [
+      { id: "eq-2h", label: "장비 렌탈 2시간", prices: [{ label: "요금", price: 27_000 }], discountable: true },
+      { id: "eq-3h", label: "장비 렌탈 3시간", prices: [{ label: "요금", price: 29_000 }], discountable: true },
+      { id: "eq-4h", label: "장비 렌탈 4시간", prices: [{ label: "요금", price: 32_000 }], discountable: true },
+      { id: "eq-6h", label: "장비 렌탈 6시간", prices: [{ label: "요금", price: 35_000 }], discountable: true },
+      { id: "eq-part", label: "부분렌탈", prices: [{ label: "요금", price: 18_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" },
+      { id: "eq-part-pole", label: "부분렌탈(폴)", prices: [{ label: "요금", price: 5_000 }], discountable: false, discountLabel: "할인 적용 여부는 공식 안내에 없어요" }
+    ],
+    clothing: [
+      { id: "cloth-set-2h", label: "스키복 set 2시간", prices: [{ label: "요금", price: 20_000 }], discountable: false },
+      { id: "cloth-set-4h", label: "스키복 set 4시간", detail: "3시간 의류 렌탈은 없어요", prices: [{ label: "요금", price: 25_000 }], discountable: false },
+      { id: "cloth-set-6h", label: "스키복 set 6시간", prices: [{ label: "요금", price: 30_000 }], discountable: false },
+      { id: "cloth-part-2h", label: "의류 부분 2시간", prices: [{ label: "요금", price: 15_000 }], discountable: false },
+      { id: "cloth-part-4h", label: "의류 부분 4시간", prices: [{ label: "요금", price: 20_000 }], discountable: false },
+      { id: "cloth-part-6h", label: "의류 부분 6시간", prices: [{ label: "요금", price: 25_000 }], discountable: false }
+    ],
+    protective: [
+      { id: "protective-2h", label: "보호대·고글·헬멧 2시간", prices: [{ label: "요금", price: 5_000 }], discountable: false },
+      { id: "protective-4h", label: "보호대·고글·헬멧 4시간", prices: [{ label: "요금", price: 7_000 }], discountable: false },
+      { id: "protective-6h", label: "보호대·고글·헬멧 6시간", prices: [{ label: "요금", price: 10_000 }], discountable: false }
+    ]
   }
 } satisfies Record<string, OfficialRentalItems>;
 

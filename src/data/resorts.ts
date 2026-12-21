@@ -350,7 +350,8 @@ export const resorts: SkiResort[] = [
     transportScore: 50,
     rentalConvenienceScore: 78,
     tags: ["남부권", "대형", "1박"],
-    operationStatus: "temporarily_closed",
+    // 2026-12-21 공식 안내: 12/22(화) 12:00 재개장 확정.
+    operationStatus: "operating",
     lastCheckedAt: checkedAt
   },
   {

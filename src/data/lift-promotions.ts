@@ -45,7 +45,7 @@ export const liftPromotions: LiftPromotion[] = [
       { timeSlot: "4h", dayType: "weekend", adultPrice: 56400 },
       { timeSlot: "6h", dayType: "weekend", adultPrice: 59400 }
     ],
-    condition: "공식 요금표가 아직 공개되지 않아 롯데온 얼리버드 판매가로 안내합니다. 정가 대비 40% 할인, 한정 수량 소진 시 종료됩니다. 이용은 개장일부터 2027-02-28까지이며, 지산 공식 개장일은 아직 발표되지 않았습니다.",
+    condition: "정가 대비 40% 할인, 한정 수량 소진 시 종료됩니다. 이용은 개장일(2026-12-24)부터 2027-02-28까지입니다.",
     sourceName: "롯데온 26/27 지산 포레스트 리조트 스키 리프트권 얼리버드",
     sourceUrl: "https://www.lotteon.com/p/product/LO2803020756",
     lastCheckedAt: "2026-12-18"

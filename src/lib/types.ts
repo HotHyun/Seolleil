@@ -109,7 +109,7 @@ export type PriceSourceType =
   | "smartstore"
   | "travel_agency"
   | "phone"
-  /** HotHyun이 제공한 업체 요금표 사진. 출처 URL이 없을 수 있다. */
+  /** 운영자가 제공받은 업체 요금표 사진. 출처 URL이 없을 수 있다. */
   | "provided_photo";
 
 export type SkiResort = {
@@ -330,6 +330,8 @@ export type Recommendation = {
   travelMinutes?: number;
   travelKm?: number;
   cost: CostEstimate;
+  /** 비용 계산에 쓴 시간권. 고른 시간권을 팔지 않는 스키장은 판매하는 시간권으로 바뀐다. */
+  liftTicketTimeSlot: TimeSlot;
   requiredTasks: string[];
   rentalShops: RentalShop[];
 };

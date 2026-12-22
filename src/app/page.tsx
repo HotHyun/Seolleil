@@ -7,11 +7,11 @@ import { HeroQuickForm } from "@/components/ui/hero-quick-form";
 import { TripResultPreviewCard, type SampleRow } from "@/components/ui/trip-result-preview-card";
 import { seasonResearchRecords } from "@/data/season-research";
 import { rentalShops, resorts } from "@/data/resorts";
-import { costTotalLabel } from "@/lib/pricing";
+import { costRangeLabel, costTotalLabel } from "@/lib/pricing";
 import { getRecommendations } from "@/lib/recommendation";
-import { nextSaturdayOnOrAfter, todayKst } from "@/lib/season-open";
+import { getSeasonOpening, nextSaturdayOnOrAfter, openingNote, todayKst } from "@/lib/season-open";
 import { absoluteUrl, jsonLd, siteDescription } from "@/lib/seo";
-import { formatCurrency, formatMinutes } from "@/lib/utils";
+import { formatMinutes } from "@/lib/utils";
 
 const latestCheckedAt = seasonResearchRecords.reduce((latest, record) => (record.lastCheckedAt > latest ? record.lastCheckedAt : latest), "");
 
@@ -37,14 +37,14 @@ function buildSample(): { rows: SampleRow[]; label: string } {
       transportType: "car",
       priorities: ["beginner", "close", "rental"],
       liftTicketTimeSlot: "4h"
-    }).filter((item) => item.resort.operationStatus === "operating").slice(0, 3);
+    }).filter((item) => item.resort.operationStatus === "operating" || getSeasonOpening(item.resort.id)?.status === "official").slice(0, 3);
     if (recommendations.length < 3) throw new Error("not enough recommendations");
     return {
       rows: recommendations.map((item) => ({
         id: item.resort.id,
         name: item.resort.name,
         time: formatMinutes(item.travelMinutes),
-        cost: costTotalLabel(item.cost, `${formatCurrency(item.cost.min)}~${formatCurrency(item.cost.max)}`),
+        cost: costTotalLabel(item.cost, costRangeLabel(item.cost)),
         confidence: item.cost.confidence
       })),
       label: `강남 출발 · 2명 · ${visitDate.slice(5).replace("-", "/")}(토)`
@@ -83,7 +83,9 @@ export default function HomePage() {
   return (
     <main id="main-content" className="bg-background" tabIndex={-1}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
-      <CinematicHero resorts={resorts.filter(resort => resort.operationStatus === "operating").map(({ id, name, region }) => ({ id, name, region }))} />
+      <CinematicHero resorts={[...resorts]
+        .sort((a, b) => Number(b.operationStatus === "operating") - Number(a.operationStatus === "operating"))
+        .map(resort => ({ id: resort.id, name: resort.name, region: resort.region, opening: openingNote(resort) }))} />
 
       <section aria-label="수록 데이터" className="page-shell">
         <dl className="grid grid-cols-3 gap-4 border-y py-5 sm:py-6">
@@ -156,7 +158,7 @@ export default function HomePage() {
         <div className="page-shell grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
           <div>
             <h2 className="text-balance text-2xl font-semibold leading-tight sm:text-3xl">어디 갈지 모르겠다면 추천받아요</h2>
-            <p className="mt-2 text-muted-foreground">날짜와 출발지만 있으면 이동 시간과 리프트·렌탈·교통 예상 총액으로 스키장을 비교해 드려요. 로그인은 나중에 해도 괜찮아요.</p>
+            <p className="mt-2 text-muted-foreground">날짜와 출발지만 있으면 이동 시간과 리프트·렌탈 예상 금액으로 스키장을 비교해 드려요. 로그인은 나중에 해도 괜찮아요.</p>
             <HeroQuickForm />
             <p className="mt-4 text-sm text-muted-foreground">
               인원·장비 같은 조건을 직접 정하려면{" "}

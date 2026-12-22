@@ -40,14 +40,14 @@ const shopRates: ShopRates[] = [
     goggles: { short: 5000 },
     protective: { short: 5000 },
     checkedAt: "2026-12-18",
-    memo: "바이저헬멧 +15,000원. 1타임은 오전/오후/야간 중 택1, 2타임은 오전+오후/오후+야간 중 택1. 강습권 150,000원. 리프트권은 '최저가 보장'만 명시하고 가격은 미게시 — 리프트권 가격을 넣지 않음(2026-12-18 HotHyun 확인)."
+    memo: "바이저헬멧 +15,000원. 1타임은 오전/오후/야간 중 택1, 2타임은 오전+오후/오후+야간 중 택1. 강습권 150,000원. 리프트권은 '최저가 보장'만 명시하고 가격은 미게시 — 리프트권 가격을 넣지 않음(2026-12-18 확인)."
   },
   {
     shopId: "oakvalley-ski1004",
     sourceName: "넌스키난보드 26/27 렌탈 요금",
     sourceUrl: "https://ski1004.com/",
     checkedAt: "2026-12-18",
-    verificationNote: "업체 요금 안내 페이지 기준. 2026-12-18 HotHyun 제공 스크린샷으로 26/27 확인(12/10 조사 때는 시즌 표기가 없어 미반영). 모든 렌탈 요금은 1타임 기준. 이용 시간대별 타임 구분은 예약 문의 시 안내. 리프트권 가격은 표기 없음.",
+    verificationNote: "업체 요금 안내 페이지 기준. 2026-12-18 스크린샷으로 26/27 확인(12/10 조사 때는 시즌 표기가 없어 미반영). 모든 렌탈 요금은 1타임 기준. 이용 시간대별 타임 구분은 예약 문의 시 안내. 리프트권 가격은 표기 없음.",
     hours: { short: "1타임", long: "2타임" },
     equipment: { short: 15000 },
     clothing: { short: 15000 },
@@ -61,7 +61,7 @@ const shopRates: ShopRates[] = [
     sourceName: "더 잘타짐 네이버 예약 26/27 렌탈 요금",
     sourceUrl: "https://nol.yanolja.com/recommend/list?display=DOMESTIC_STAY_PDP___LEISURE&itemId=1000103984&itemType=DOMESTIC_STAY",
     checkedAt: "2026-12-18",
-    verificationNote: "2026-12-18 HotHyun 제공 노트(네이버 예약 가격 확인) 기준. 1타임은 단일권(오전 09:00~13:00·오후 13:00~17:00·야간 18:30~22:00/주말 23:00 중 택1, 3.5~4.5시간)이라 오크밸리 4h 슬롯에, 2타임은 복합권(주간권 09:00~17:00 또는 오야권 13:00~22:00/주말 23:00 중 택1, 7.5~8.5시간)이라 full_day 슬롯에 매핑했다. 스키·보드 공통, 대인·소인 공통, 이용 당일 정비 완료 보증. 취소선 가격은 예약 페이지 표기 정상가.",
+    verificationNote: "2026-12-18 노트(네이버 예약 가격 확인) 기준. 1타임은 단일권(오전 09:00~13:00·오후 13:00~17:00·야간 18:30~22:00/주말 23:00 중 택1, 3.5~4.5시간)이라 오크밸리 4h 슬롯에, 2타임은 복합권(주간권 09:00~17:00 또는 오야권 13:00~22:00/주말 23:00 중 택1, 7.5~8.5시간)이라 full_day 슬롯에 매핑했다. 스키·보드 공통, 대인·소인 공통, 이용 당일 정비 완료 보증. 취소선 가격은 예약 페이지 표기 정상가.",
     hours: { short: "1타임", long: "2타임" },
     equipment: { short: [15000, 20000], long: [20000, 35000] },
     clothing: { short: [15000, 20000], long: [20000, 35000] },
@@ -95,7 +95,7 @@ const shopRates: ShopRates[] = [
     sourceName: "SNB 스키보드 렌탈샵 26/27 렌탈 요금",
     sourceUrl: "https://nol.yanolja.com/recommend/list?display=DOMESTIC_STAY_PDP___LEISURE&itemId=1000103984&itemType=DOMESTIC_STAY",
     checkedAt: "2026-12-18",
-    verificationNote: "2026-12-18 HotHyun 제공 스크린샷 2장으로 26/27 확인. 1타임은 단일권, 2타임은 복합권에 대응해 오크밸리 4h/full_day 슬롯에 매핑했다.",
+    verificationNote: "2026-12-18 스크린샷 2장으로 26/27 확인. 1타임은 단일권, 2타임은 복합권에 대응해 오크밸리 4h/full_day 슬롯에 매핑했다.",
     hours: { short: "1타임", long: "2타임" },
     equipment: { short: 15000, long: 20000 },
     clothing: { short: 15000, long: 20000 },
@@ -116,7 +116,7 @@ const shopRates: ShopRates[] = [
     sourceName: "스키타는야옹이 렌탈가격 정보",
     sourceUrl: "https://pandarank.net/contents/695b442dde98049214e605c0",
     checkedAt: "2026-12-18",
-    verificationNote: "2026-12-18 HotHyun 제공 스크린샷(JPEG 요금표)으로 26/27 확인. 1타임은 단일권(오전/오후/야간), 2타임은 복합권(주간/오야)에 대응해 오크밸리 4h/full_day 슬롯에 매핑했다. 리프트권은 요금표에 없어 넣지 않았다.",
+    verificationNote: "2026-12-18 스크린샷(JPEG 요금표)으로 26/27 확인. 1타임은 단일권(오전/오후/야간), 2타임은 복합권(주간/오야)에 대응해 오크밸리 4h/full_day 슬롯에 매핑했다. 리프트권은 요금표에 없어 넣지 않았다.",
     hours: { short: "1타임", long: "2타임" },
     equipment: { short: 15000, long: 20000 },
     clothing: { short: 15000, long: 20000 },
@@ -141,17 +141,17 @@ export const oakvalleyShopUpdates2627: Record<string, ShopUpdate> = {
     sourceUrl: "https://oakvalley.co.kr/ski/introduction/charge-info", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
   }),
   "oakvalley-advance": verified("26/27 장비·의류·보호구 가격과 1타임 리프트권 가격 확인.", { url: "https://smartstore.naver.com/junjinski", sourceUrl: "https://smartstore.naver.com/junjinski", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트권"] }),
-  "oakvalley-kang-pro": verified("26/27 장비·의류·보호구 가격 확인. 리프트권은 '최저가 보장'만 명시하고 가격 미게시(2026-12-18 HotHyun 확인).", { url: "https://smartstore.naver.com/kangproshop", sourceUrl: "https://smartstore.naver.com/kangproshop", clothingRentalAvailable: true, lastCheckedAt: "2026-12-18", recommendationTags: ["26/27확인", "의류"] }),
-  "oakvalley-ski1004": verified("26/27 장비·의류·보호구 가격 확인(2026-12-18 HotHyun 제공 스크린샷). 리프트권 가격은 표기 없음.", { url: "https://ski1004.com/", sourceUrl: "https://ski1004.com/", clothingRentalAvailable: true, liftTicketSalesAvailable: false, lastCheckedAt: "2026-12-18", recommendationTags: ["26/27확인", "의류"] }),
-  "oakvalley-better-ski": verified("26/27 장비·의류·보호구 가격과 리프트 포함 패키지 가격 확인(2026-12-18 HotHyun 제공 노트, 네이버 예약).", { sourceUrl: "https://nol.yanolja.com/recommend/list?display=DOMESTIC_STAY_PDP___LEISURE&itemId=1000103984&itemType=DOMESTIC_STAY", clothingRentalAvailable: true, liftTicketSalesAvailable: true, lastCheckedAt: "2026-12-18", recommendationTags: ["26/27확인", "의류", "리프트권"] }),
-  "oakvalley-snb": verified("26/27 장비·의류·보호구 가격과 리프트권 할인가 확인(2026-12-18 HotHyun 제공 스크린샷 2장).", { sourceUrl: "https://nol.yanolja.com/recommend/list?display=DOMESTIC_STAY_PDP___LEISURE&itemId=1000103984&itemType=DOMESTIC_STAY", clothingRentalAvailable: true, liftTicketSalesAvailable: true, lastCheckedAt: "2026-12-18", recommendationTags: ["26/27확인", "의류", "리프트권"] }),
-  "oakvalley-cat-ski": verified("26/27 장비·의류·보호구 가격 확인(2026-12-18 HotHyun 제공 스크린샷). 리프트권은 판매하지 않음.", { sourceUrl: "https://pandarank.net/contents/695b442dde98049214e605c0", clothingRentalAvailable: true, liftTicketSalesAvailable: false, lastCheckedAt: "2026-12-18", recommendationTags: ["26/27확인", "의류"] }),
+  "oakvalley-kang-pro": verified("26/27 장비·의류·보호구 가격 확인. 리프트권은 '최저가 보장'만 명시하고 가격 미게시(2026-12-18 확인).", { url: "https://smartstore.naver.com/kangproshop", sourceUrl: "https://smartstore.naver.com/kangproshop", clothingRentalAvailable: true, lastCheckedAt: "2026-12-18", recommendationTags: ["26/27확인", "의류"] }),
+  "oakvalley-ski1004": verified("26/27 장비·의류·보호구 가격 확인(2026-12-18 스크린샷). 리프트권 가격은 표기 없음.", { url: "https://ski1004.com/", sourceUrl: "https://ski1004.com/", clothingRentalAvailable: true, liftTicketSalesAvailable: false, lastCheckedAt: "2026-12-18", recommendationTags: ["26/27확인", "의류"] }),
+  "oakvalley-better-ski": verified("26/27 장비·의류·보호구 가격과 리프트 포함 패키지 가격 확인(2026-12-18 노트, 네이버 예약).", { sourceUrl: "https://nol.yanolja.com/recommend/list?display=DOMESTIC_STAY_PDP___LEISURE&itemId=1000103984&itemType=DOMESTIC_STAY", clothingRentalAvailable: true, liftTicketSalesAvailable: true, lastCheckedAt: "2026-12-18", recommendationTags: ["26/27확인", "의류", "리프트권"] }),
+  "oakvalley-snb": verified("26/27 장비·의류·보호구 가격과 리프트권 할인가 확인(2026-12-18 스크린샷 2장).", { sourceUrl: "https://nol.yanolja.com/recommend/list?display=DOMESTIC_STAY_PDP___LEISURE&itemId=1000103984&itemType=DOMESTIC_STAY", clothingRentalAvailable: true, liftTicketSalesAvailable: true, lastCheckedAt: "2026-12-18", recommendationTags: ["26/27확인", "의류", "리프트권"] }),
+  "oakvalley-cat-ski": verified("26/27 장비·의류·보호구 가격 확인(2026-12-18 스크린샷). 리프트권은 판매하지 않음.", { sourceUrl: "https://pandarank.net/contents/695b442dde98049214e605c0", clothingRentalAvailable: true, liftTicketSalesAvailable: false, lastCheckedAt: "2026-12-18", recommendationTags: ["26/27확인", "의류"] }),
   "oakvalley-mongski": {
-    serviceNote: "26/27 렌탈샵 목록에서 제외(2026-12-18 HotHyun 결정: 가격이 25/26에 멈춰 있고 현재 강습만 진행). 25/26 가격은 조사 문서에만 유지한다.",
+    serviceNote: "26/27 렌탈샵 목록에서 제외(2026-12-18: 가격이 25/26에 멈춰 있고 현재 강습만 진행). 25/26 가격은 조사 문서에만 유지한다.",
     lastCheckedAt: "2026-12-18"
   },
   "oakvalley-maru": {
-    serviceNote: "26/27 렌탈샵 목록에서 제외(2026-12-18 HotHyun 결정: 강습 위주). 25/26 정보는 조사 문서에만 유지한다.",
+    serviceNote: "26/27 렌탈샵 목록에서 제외(2026-12-18: 강습 위주). 25/26 정보는 조사 문서에만 유지한다.",
     lastCheckedAt: "2026-12-18"
   }
 };

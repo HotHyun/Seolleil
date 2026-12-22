@@ -1,5 +1,5 @@
 import { departureLocations, resorts } from "@/data/resorts";
-import { timeSlotLabels } from "@/lib/constants";
+import { MISSING_CLOTHING_KEY, timeSlotLabels } from "@/lib/constants";
 import { getShuttleGuideRows } from "@/lib/guides";
 import { estimateOwnCarReferenceForDeparture, estimateTripCost, getSellableLiftSlots, resolveLiftPrice } from "@/lib/pricing";
 import { isConfirmedUpcomingRule } from "@/lib/season-fallback";
@@ -81,7 +81,10 @@ function officialRental(resort: SkiResort, date: string, slot: TimeSlot, equipme
     priorities: ["beginner"],
     liftTicketTimeSlot: slot
   };
-  const rental = estimateTripCost(resort, input).items.find((item) => item.key === "rental");
+  const { items } = estimateTripCost(resort, input);
+  // 공식 의류 요금이 없으면 장비 금액만 있으므로 장비+의류 요금으로 쓰지 않는다.
+  if (items.some((item) => item.key === MISSING_CLOTHING_KEY)) return undefined;
+  const rental = items.find((item) => item.key === "rental");
   return rental && (rental.confidence === "confirmed" || rental.confidence === "phone_confirmed") ? rental.representative : undefined;
 }
 

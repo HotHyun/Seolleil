@@ -62,9 +62,24 @@ export function isOpeningTooUncertain(resort: SkiResort, visitDate: string, toda
   return visitDate < earliest.toISOString().slice(0, 10);
 }
 
-/** 아직 열지 않은 스키장에 붙이는 개장 안내. 운영 중이면 undefined. */
-export function openingLabel(resort: SkiResort, openings: SeasonOpening[] = seasonOpenings) {
+/**
+ * 운영 중이 아닌 스키장 옆에 붙이는 짧은 안내. 정적 페이지에 그대로 남으므로
+ * 개장일이 지난 뒤에도 틀리지 않게 "예정" 대신 날짜만 쓴다. 운영 중이면 undefined.
+ */
+export function openingNote(resort: SkiResort, openings: SeasonOpening[] = seasonOpenings) {
+  if (resort.operationStatus === "operating") return undefined;
+  if (resort.operationStatus !== "season_pending") return "운영 확인 필요";
+  const opening = getSeasonOpening(resort.id, openings);
+  if (!opening) return "개장일 미정";
+  return `${formatOpenDate(opening.openDate)} ${opening.status === "official" ? "개장" : "개장 목표"}`;
+}
+
+/** 아직 열지 않은 스키장에 붙이는 개장 안내. 운영 중이거나 공식 개장일이 됐으면 undefined. */
+export function openingLabel(resort: SkiResort, openings: SeasonOpening[] = seasonOpenings, today: string = todayKst()) {
   if (resort.operationStatus !== "season_pending") return undefined;
   const opening = getSeasonOpening(resort.id, openings);
-  return opening ? `${formatOpenDate(opening.openDate)} 개장 예정` : "개장일 미정";
+  if (!opening) return "개장일 미정";
+  if (opening.openDate > today) return `${formatOpenDate(opening.openDate)} 개장 예정`;
+  // 목표일은 날씨로 밀릴 수 있어 날짜가 지나도 열었다고 단정하지 않는다.
+  return opening.status === "official" ? undefined : `${formatOpenDate(opening.openDate)} 개장 목표 · 공식 확인 필요`;
 }

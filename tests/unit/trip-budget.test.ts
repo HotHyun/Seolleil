@@ -12,6 +12,13 @@ const cost: CostEstimate = {
 };
 
 describe("trip budget", () => {
+  it("drops the missing clothing item once the rental amount is confirmed", () => {
+    const withClothing: CostEstimate = { ...cost, items: [...cost.items, { key: "rental", label: "장비", representative: 40_000, confidence: "confirmed" }, { key: "rental_clothing", label: "의류 렌탈", confidence: "unavailable" }] };
+    const keys = (rental?: number) => calculateTripBudget(withClothing, { overrides: { rental }, extras: [] }, 1).items.map(item => item.key);
+    expect(keys()).toContain("rental_clothing");
+    expect(keys(70_000)).not.toContain("rental_clothing");
+  });
+
   it("uses confirmed overrides, extras and rounds an equal split upward", () => {
     const result = calculateTripBudget(cost, { overrides: { lift_ticket: 90_000 }, extras: [{ id: "meal", category: "meal", title: "저녁", amount: 31_001 }] }, 3);
     expect(result.total).toBe(181_001);

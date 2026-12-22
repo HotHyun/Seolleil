@@ -9,6 +9,7 @@ import type {
   TripInput
 } from "@/lib/types";
 import { isBeforeOpening, isOpeningTooUncertain } from "@/lib/season-open";
+import { sellableLiftSlot } from "@/lib/lift-slots";
 import { normalizeTransportType } from "@/lib/transport";
 
 const priorityWeight = [3, 2, 1];
@@ -77,17 +78,22 @@ function createReasons(resort: SkiResort, input: TripInput, travelMinutes?: numb
 export function getRecommendations(input: TripInput): Recommendation[] {
   const departure = departureLocations.find((location) => location.id === input.departureLocation);
   const candidates = resorts.filter((resort) => hardFilter(resort, input));
-  const candidateDetails = candidates.map((resort) => ({
-    resort,
-    cost: estimateTripCost(resort, input),
-    distance: departure?.distances[resort.id]
-  }));
+  const candidateDetails = candidates.map((resort) => {
+    // 트립을 만들 때와 같이, 고른 시간권을 팔지 않는 스키장은 판매하는 시간권으로 계산한다.
+    const liftTicketTimeSlot = sellableLiftSlot(resort.id, input.visitDate, input.liftTicketTimeSlot);
+    return {
+      resort,
+      liftTicketTimeSlot,
+      cost: estimateTripCost(resort, { ...input, liftTicketTimeSlot }),
+      distance: departure?.distances[resort.id]
+    };
+  });
   const knownTravelTimes = candidateDetails.flatMap(({ distance }) => distance ? [distance.minutes] : []);
   const shortestTravelTime = knownTravelTimes.length ? Math.min(...knownTravelTimes) : 40;
   const longestTravelTime = knownTravelTimes.length ? Math.max(...knownTravelTimes) : 320;
 
   return candidateDetails
-    .map(({ resort, cost, distance }) => {
+    .map(({ resort, cost, distance, liftTicketTimeSlot }) => {
       const accessScore = distance
         ? normalizeLowerIsBetter(distance.minutes, shortestTravelTime, longestTravelTime)
         : resort.accessScore;
@@ -110,6 +116,7 @@ export function getRecommendations(input: TripInput): Recommendation[] {
         travelMinutes: distance?.minutes,
         travelKm: distance?.km,
         cost,
+        liftTicketTimeSlot,
         requiredTasks: buildRequiredTasks(input),
         // 추천 비교에 보이는 "렌탈 후보"는 26/27 확정 가격 라인이 있는 샵만 센다.
         rentalShops: getRentalOptionsForResort(resort.id).map((group) => group.shop),
@@ -167,7 +174,7 @@ export function getCategoryRecommendations(input: TripInput): RecommendationCate
     {
       id: "cheap",
       label: "저렴한 곳 TOP 3",
-      description: "리프트권, 렌탈, 교통 포함 예상 총액 기준",
+      description: "리프트권·렌탈 예상 금액 기준, 자차 교통비 별도",
       recommendations: topThree(byCost)
     },
     {

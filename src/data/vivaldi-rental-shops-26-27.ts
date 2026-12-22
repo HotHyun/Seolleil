@@ -31,7 +31,7 @@ const shopRates: ShopRates[] = [
     // 슬롯 가격은 타임권(09:00~03:00, 자유 시작, 정설시간 17:30~19:00 미차감) 기준. 3시간은 타임권이 없어 지정시간권(10:30~13:30, 14:30~17:30, 19:00~22:00, 뉴야간 20:00~22:50) 기준.
     // 4시간 타임권 리프트+장비+의류 70,000원(주말 75,000원)은 2026-12-17 HotHyun 제공 깨끗한 사진으로 확인했다.
     // 결제·입금처 정보는 코드에 기록하지 않는다.
-    verificationNote: `업체 요금표의 고급 장비·의류와 패키지 가격. 요금표에 시즌 표기는 없다. ${operatorNote} 2026-12-14 라이브 재확인 시도했으나 사이트 인증서 오류로 접속 불가. 2026-12-17 HotHyun 제공 스크린샷(가격표는 2026-12-04자 카카오톡 전달 이미지)으로 재확인: 타임권 기준 리프트 4시간 40,000·5시간 41,000·6시간 45,000·7시간 50,000원, 장비+의류 포함 5시간 81,000·6시간 85,000·7시간 86,000원. 3시간은 지정시간권 기준 35,000원. 4시간 타임권 장비+의류 포함 70,000원(주말 75,000원)은 같은 날 받은 깨끗한 사진으로 확인했다.`,
+    verificationNote: `업체 요금표의 고급 장비·의류와 패키지 가격. 요금표에 시즌 표기는 없다. ${operatorNote} 2026-12-14 라이브 재확인 시도했으나 사이트 인증서 오류로 접속 불가. 2026-12-17 스크린샷(가격표는 2026-12-04자 카카오톡 전달 이미지)으로 재확인: 타임권 기준 리프트 4시간 40,000·5시간 41,000·6시간 45,000·7시간 50,000원, 장비+의류 포함 5시간 81,000·6시간 85,000·7시간 86,000원. 3시간은 지정시간권 기준 35,000원. 4시간 타임권 장비+의류 포함 70,000원(주말 75,000원)은 같은 날 받은 깨끗한 사진으로 확인했다.`,
     hours: { short: "4시간 이하", long: "5~8시간" },
     equipment: { short: 15000, long: 20000 },
     clothing: { short: 15000, long: 20000 },
@@ -138,7 +138,7 @@ const shopRates: ShopRates[] = [
     sourceName: "리더스스키 25/26 요금 안내",
     sourceUrl: "https://place.map.kakao.com/15185675",
     checkedAt: "2026-11-30",
-    verificationNote: `업체가 25/26 시즌으로 안내한 요금 이미지. 해상도가 낮은 이미지에서 옮겼고 5·6시간 값은 운영자가 바로잡았다. ${operatorNote} 2026-12-17 HotHyun 결정: 25/26 값만 있어 현재(26/27) 렌탈샵 목록(가이드·트립 선택)에서 제외한다. 데이터는 지난 시즌 참고용으로만 유지한다(확정-전용 정책상 가이드·트립 선택지에는 이미 뜨지 않음을 2026-12-17 실행 확인).`,
+    verificationNote: `업체가 25/26 시즌으로 안내한 요금 이미지. 해상도가 낮은 이미지에서 옮겼고 5·6시간 값은 운영자가 바로잡았다. ${operatorNote} 2026-12-17: 25/26 값만 있어 현재(26/27) 렌탈샵 목록(가이드·트립 선택)에서 제외한다. 데이터는 지난 시즌 참고용으로만 유지한다(확정-전용 정책상 가이드·트립 선택지에는 이미 뜨지 않음을 2026-12-17 실행 확인).`,
     referenceOnly: true,
     lift: {
       memo: "리프트권 단독 이용권. 3시간은 오전·오후·야간 지정권.",
@@ -180,7 +180,7 @@ const shopRates: ShopRates[] = [
     shopId: "vivaldi-snowview",
     sourceName: "스노우뷰 렌탈·패키지 요금",
     sourceUrl: "https://snowview.kr/price",
-    verificationNote: "업체의 26/27 요금 페이지 기준(2026-12-14 재확인). 2026-12-17 HotHyun 제공 공식 요금표 + 패키지 스크린샷으로 갱신: 리프트 주말 4h 55,000·5h 58,000·6h 60,000·7h 65,000원(12/14 확인값보다 5,000원 높음), 5시간 주중 48,000원(12/14 47,000원보다 1,000원 높음), 장비·의류 3~4h 15,000·5h 20,000·6~7h 25,000원(12/14 확인값보다 5,000원 낮음), 패키지 리프트+장비 4h 58,000/68,000·5h 65,000/75,000·6h 68,000/78,000·7h 70,000/80,000원, 리프트+장비+의류 4h 73,000/83,000·5h 85,000/95,000·6h 88,000/98,000·7h 90,000/100,000원. 렌탈샵협의회 결정에 따라 바뀔 수 있다고 안내한다.",
+    verificationNote: "업체의 26/27 요금 페이지 기준(2026-12-14 재확인). 2026-12-17 공식 요금표 + 패키지 스크린샷으로 갱신: 리프트 주말 4h 55,000·5h 58,000·6h 60,000·7h 65,000원(12/14 확인값보다 5,000원 높음), 5시간 주중 48,000원(12/14 47,000원보다 1,000원 높음), 장비·의류 3~4h 15,000·5h 20,000·6~7h 25,000원(12/14 확인값보다 5,000원 낮음), 패키지 리프트+장비 4h 58,000/68,000·5h 65,000/75,000·6h 68,000/78,000·7h 70,000/80,000원, 리프트+장비+의류 4h 73,000/83,000·5h 85,000/95,000·6h 88,000/98,000·7h 90,000/100,000원. 렌탈샵협의회 결정에 따라 바뀔 수 있다고 안내한다.",
     slots: { short: ["2h", "3h", "4h"], long: ["6h", "7h"] },
     hours: { short: "3~4시간", long: "6~7시간" },
     equipment: { short: 15000, long: 25000 },
@@ -209,7 +209,7 @@ const shopRates: ShopRates[] = [
     shopId: "vivaldi-snowview",
     sourceName: "스노우뷰 렌탈·패키지 요금",
     sourceUrl: "https://snowview.kr/price",
-    verificationNote: "업체의 26/27 요금 페이지 기준(2026-12-14 재확인). 2026-12-17 HotHyun 제공 공식 요금표 기준 5시간 장비·의류 20,000원.",
+    verificationNote: "업체의 26/27 요금 페이지 기준(2026-12-14 재확인). 2026-12-17 공식 요금표 기준 5시간 장비·의류 20,000원.",
     slots: { short: ["5h"], long: [] },
     hours: { short: "5시간", long: "" },
     equipment: { short: 20000 },
@@ -383,7 +383,7 @@ export const vivaldiShopUpdates2627: Record<string, ShopUpdate> = {
   "vivaldi-official-rental": verified("공식 26/27 장비 렌탈 요금 확인(2026-12-14 재확인). 6시간 34,000원·7시간 36,000원·8시간 38,000원(주중, 주말 +9,000원), 헬멧 5,000원·6,000원·7,000원. 의류 렌탈 가격은 공식 표에 없어요.", {
     sourceUrl: "https://www.sonohotelsresorts.com/skiboard/discount", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
   }),
-  "vivaldi-vision": verified("장비·의류·보호구와 리프트권·묶음상품 가격 확인. 2026-12-17 HotHyun 제공 스크린샷 기준(사이트 접속 불가).", { url: "https://vivaldivision.co.kr/", sourceUrl: "https://vivaldivision.co.kr/lift01/lift02/", phone: "033-434-1948", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트패키지"], lastCheckedAt: "2026-12-17" }),
+  "vivaldi-vision": verified("장비·의류·보호구와 리프트권·묶음상품 가격 확인. 2026-12-17 스크린샷 기준(사이트 접속 불가).", { url: "https://vivaldivision.co.kr/", sourceUrl: "https://vivaldivision.co.kr/lift01/lift02/", phone: "033-434-1948", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트패키지"], lastCheckedAt: "2026-12-17" }),
   "vivaldi-jamesboard": verified("장비·리프트권·묶음상품 가격 확인. 의류는 묶음상품으로만 가격이 있습니다.", { liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "리프트패키지"] }),
   "vivaldi-boardyoon": verified("장비·의류·보호구와 리프트권·묶음상품 가격 확인. 리프트권 단독 구매가는 부가세를 더한 금액입니다.", { url: "https://boardyoon.com/", sourceUrl: "https://boardyoon.com/theme/home/sub/package_01.php", phone: "010-4644-6443", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트패키지"], lastCheckedAt: "2026-12-16" }),
   "vivaldi-jjijjippong": verified("26/27 장비·의류·보호구와 리프트권 가격 확인.", { url: "https://zzbbong.kr/", sourceUrl: "https://zzbbong.kr/#price", phone: "010-4158-6415", liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"] }),

@@ -1,3 +1,4 @@
+import { MISSING_CLOTHING_KEY } from "@/lib/constants";
 import type { CostEstimate } from "@/lib/types";
 
 export type TripExpenseCategory = "meal" | "fuel" | "toll" | "parking" | "transport" | "lodging" | "other";
@@ -30,7 +31,8 @@ export function parseTripBudget(value: unknown): TripBudgetState {
 }
 
 export function calculateTripBudget(cost: CostEstimate | null, budget: TripBudgetState, splitCount: number) {
-  const baseItems = cost?.items ?? [];
+  // 렌탈 금액을 직접 확정하면 의류까지 포함한 금액으로 보고 의류 미확인 항목을 뺀다.
+  const baseItems = (cost?.items ?? []).filter(item => item.key !== MISSING_CLOTHING_KEY || budget.overrides.rental === undefined);
   const items = baseItems.map((item) => ({
     key: item.key,
     label: item.label,

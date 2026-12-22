@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export type PickerResort = { id: string; name: string; region: string };
+export type PickerResort = { id: string; name: string; region: string; opening?: string };
 
 // 홈 히어로의 스키장 선택. 이미 갈 곳을 정한 사용자가 바로 해당 스키장의 준비 화면으로 가도록 한다.
 export function HeroResortPicker({ resorts }: { resorts: PickerResort[] }) {
@@ -15,7 +15,7 @@ export function HeroResortPicker({ resorts }: { resorts: PickerResort[] }) {
               className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-medium transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {resort.name}
-              <span className="text-xs font-normal text-muted-foreground">{resort.region}</span>
+              <span className="text-xs font-normal text-muted-foreground">{resort.opening ? `${resort.region} · ${resort.opening}` : resort.region}</span>
             </Link>
           </li>
         ))}

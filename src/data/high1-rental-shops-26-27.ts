@@ -377,7 +377,7 @@ const shopRates: ShopRates[] = [
     shopId: "high1-wolnam",
     sourceName: "월남스키 26/27 요금",
     sourceUrl: "https://place.map.kakao.com/12624780",
-    verificationNote: "자체 사이트가 없어 HotHyun이 수집한 업체 26/27 요금표 스크린샷(2026-12-17) 기준. 준성수기 11/27~12/17·2/22~폐장, 성수기 12/18~2/21.",
+    verificationNote: "자체 사이트가 없어 직접 수집한 업체 26/27 요금표 스크린샷(2026-12-17) 기준. 준성수기 11/27~12/17·2/22~폐장, 성수기 12/18~2/21.",
     checkedAt: checkedAt1217,
     hours: { short: "3~4시간", long: "5~7시간" },
     equipment: { short: 15000, long: 20000 },
@@ -435,7 +435,7 @@ const shopRates: ShopRates[] = [
     shopId: "high1-kk-1221061846",
     sourceName: "스타스키샵 이용 요금 안내",
     sourceUrl: "https://place.map.kakao.com/1221061846",
-    verificationNote: "자체 사이트가 없어 HotHyun이 수집한 업체 이용 요금 안내 스크린샷(2026-12-17) 기준. 성수기 12/19~2/21. 준성수기 시작일은 표에 없어 다른 샵과 같은 11/27로 적었다.",
+    verificationNote: "자체 사이트가 없어 직접 수집한 업체 이용 요금 안내 스크린샷(2026-12-17) 기준. 성수기 12/19~2/21. 준성수기 시작일은 표에 없어 다른 샵과 같은 11/27로 적었다.",
     checkedAt: checkedAt1217,
     hours: shortLongHours,
     equipment: { short: 15000, long: 20000 },
@@ -469,7 +469,7 @@ const shopRates: ShopRates[] = [
     shopId: "high1-sereno",
     sourceName: "쎄레노 스키샵 장비·리프트 요금",
     sourceUrl: "https://place.map.kakao.com/336790624",
-    verificationNote: "자체 사이트가 없어 HotHyun이 수집한 업체 요금표 스크린샷(2026-12-17) 기준. 준성수기 11/27~12/17·2/22~폐장, 성수기 12/18~2/21. 리프트 7시간 정상가는 86,000원으로 적혀 있어 공식 88,000원과 다르다.",
+    verificationNote: "자체 사이트가 없어 직접 수집한 업체 요금표 스크린샷(2026-12-17) 기준. 준성수기 11/27~12/17·2/22~폐장, 성수기 12/18~2/21. 리프트 7시간 정상가는 86,000원으로 적혀 있어 공식 88,000원과 다르다.",
     checkedAt: checkedAt1217,
     hours: { short: "3~4시간", long: "5~7시간" },
     equipment: { short: 15000, long: 20000 },
@@ -493,7 +493,7 @@ const shopRates: ShopRates[] = [
     shopId: "high1-kk-1240262483",
     sourceName: "베스트스키 리프트·장비·의류 요금",
     sourceUrl: "https://place.map.kakao.com/1240262483",
-    verificationNote: "자체 사이트가 없어 HotHyun이 수집한 업체 요금표 스크린샷(2026-12-17) 기준. 성수기 12/20~2/22, 준성수기 11/27~12/17·2/22~폐장 — 샵 표가 성수기 종료일과 준성수기 시작일을 모두 2/22로 적어 2/22는 성수기가로 적용했다.",
+    verificationNote: "자체 사이트가 없어 직접 수집한 업체 요금표 스크린샷(2026-12-17) 기준. 성수기 12/20~2/22, 준성수기 11/27~12/17·2/22~폐장 — 샵 표가 성수기 종료일과 준성수기 시작일을 모두 2/22로 적어 2/22는 성수기가로 적용했다.",
     checkedAt: checkedAt1217,
     hours: shortLongHours,
     equipment: { short: 15000, long: 20000 },
@@ -672,7 +672,7 @@ export const high1ShopUpdates2627: Record<string, ShopUpdate> = {
   "high1-noonnara": verified1217("26/27 장비·의류·보호구와 시즌별 리프트 할인 가격 확인.", {
     url: "https://www.noonnara.com/", sourceUrl: "https://www.noonnara.com/", phone: "033-591-1221 / 010-4926-7100", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"]
   }),
-  "high1-seolleim": verified1217("26/27 장비·의류·보호구와 시즌별 리프트 할인 가격 확인. 주소는 HotHyun 확인(2026-12-17) 및 네이버 장소 기준 고한리 120-4이다. 도로명 주소 고한로 47 경빌딩 1층과 같은 건물이다. 좌표는 네이버 장소(12442892) 기준 37.2071625, 128.844448이다.", {
+  "high1-seolleim": verified1217("26/27 장비·의류·보호구와 시즌별 리프트 할인 가격 확인. 주소는 확인(2026-12-17) 및 네이버 장소 기준 고한리 120-4이다. 도로명 주소 고한로 47 경빌딩 1층과 같은 건물이다. 좌표는 네이버 장소(12442892) 기준 37.2071625, 128.844448이다.", {
     url: "http://www.xn--hj2b14p69e.kr/", sourceUrl: "http://www.xn--hj2b14p69e.kr/", phone: "033-591-4609", address: "강원특별자치도 정선군 고한읍 고한리 120-4", clothingRentalAvailable: true, liftTicketSalesAvailable: true, recommendationTags: ["26/27확인", "의류", "리프트할인"]
   })
 };

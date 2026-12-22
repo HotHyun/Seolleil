@@ -31,7 +31,7 @@ export function TripResultPreviewCard({ rows, label, className }: { rows: Sample
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-xs text-muted-foreground">리프트·렌탈·교통 합계. 시즌 참고가예요.</p>
+      <p className="mt-3 text-xs text-muted-foreground">리프트·렌탈 합계이고 자차 교통비는 별도예요. 시즌 참고가예요.</p>
     </article>
   );
 }

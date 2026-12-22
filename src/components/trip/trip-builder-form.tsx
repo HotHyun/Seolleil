@@ -7,7 +7,7 @@ import { useFirebaseSession } from "@/components/auth/firebase-session-sync";
 import { CreateTripSubmit } from "@/components/trip/create-trip-submit";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DatePicker } from "@/components/ui/date-picker";
-import { earliestSelectableDate, formatOpenDate, getSeasonOpening } from "@/lib/season-open";
+import { earliestSelectableDate, formatOpenDate, getSeasonOpening, openingNote } from "@/lib/season-open";
 import { Field, Input } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select-field";
 import { departureLocations, resorts } from "@/data/resorts";
@@ -26,7 +26,7 @@ export const recommendChoice = "recommend";
 const resortChoiceOptions = [
   ...[...resorts]
     .sort((a, b) => Number(b.operationStatus === "operating") - Number(a.operationStatus === "operating") || a.name.localeCompare(b.name, "ko"))
-    .map(resort => ({ value: resort.id, label: resort.operationStatus === "operating" ? `${resort.name} · ${resort.region}` : `${resort.name} · ${resort.region} (운영 확인 필요)` })),
+    .map(resort => ({ value: resort.id, label: [resort.name, resort.region, openingNote(resort)].filter(Boolean).join(" · ") })),
   { value: recommendChoice, label: "스키장 추천받을래요" }
 ];
 

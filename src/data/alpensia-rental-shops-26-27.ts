@@ -16,7 +16,7 @@ const shopRates: ShopRates[] = [
     shopId: "alpensia-beaver",
     sourceName: "비버네렌탈샵 렌탈·리프트 요금",
     sourceUrl: "https://beavers.kr/bbs/board.php?bo_table=yb_package01",
-    verificationNote: "업체 공식 요금표 기준(2026-12-14 라이브 재확인, 가격 일치). 요금표에 26/27 표기가 없어 참고가로 분류했으나, 2026-12-18 HotHyun이 26/27 요금인 것으로 판명됐다고 확인해 26/27 확정으로 승격했다. 1·2타임 가격을 알펜시아 공식 판매 시간권에 대응했다.",
+    verificationNote: "업체 공식 요금표 기준(2026-12-14 라이브 재확인, 가격 일치). 요금표에 26/27 표기가 없어 참고가로 분류했으나, 2026-12-18 26/27 요금인 것으로 판명됐다고 확인해 26/27 확정으로 승격했다. 1·2타임 가격을 알펜시아 공식 판매 시간권에 대응했다.",
     checkedAt: checkedAt18,
     slots: alpensiaSlots,
     hours: alpensiaHours,
@@ -61,7 +61,7 @@ const shopRates: ShopRates[] = [
     shopId: "alpensia-kind-ski",
     sourceName: "친절한렌탈샵 장비·의류 요금",
     sourceUrl: "https://www.kindski.kr/newpage/newpage.php?f_id=lift_gear",
-    verificationNote: "2026-12-18 HotHyun 제공 스크린샷 2장(리프트 요금안내·스키/보드 의류 렌탈 요금안내) 기준. HotHyun이 26/27 시즌 가격이라고 확인해 26/27 확정으로 승격했다. 좋은 등급 장비·의류 1타임 20,000원·2타임 25,000원으로 기존 코드 값과 일치한다. 리프트는 '정상가격 대비 최저가 보장, 전화 문의'만 안내하고 할인 가격을 게시하지 않아 리프트 가격 규칙은 만들지 않았다. 스크린샷 리프트 표의 정상가(오전·오후 54,000원 등)는 구 요금이라 쓰지 않았다.",
+    verificationNote: "2026-12-18 스크린샷 2장(리프트 요금안내·스키/보드 의류 렌탈 요금안내) 기준. 26/27 시즌 가격이라고 확인해 26/27 확정으로 승격했다. 좋은 등급 장비·의류 1타임 20,000원·2타임 25,000원으로 기존 코드 값과 일치한다. 리프트는 '정상가격 대비 최저가 보장, 전화 문의'만 안내하고 할인 가격을 게시하지 않아 리프트 가격 규칙은 만들지 않았다. 스크린샷 리프트 표의 정상가(오전·오후 54,000원 등)는 구 요금이라 쓰지 않았다.",
     checkedAt: checkedAt18,
     slots: alpensiaSlots,
     hours: alpensiaHours,
@@ -88,7 +88,7 @@ const shopRates: ShopRates[] = [
     shopId: "alpensia-kk-2016256650",
     sourceName: "뽀드득 알펜시아 렌탈·리프트 요금",
     sourceUrl: "https://bboski.co.kr/rates/rental/",
-    verificationNote: "업체 공식 사이트의 명시적 26/27 장비·의류·리프트 요금표 기준(2026-12-14 라이브 재확인, 2026-12-18 HotHyun 제공 스크린샷 2장으로 전 값 재확인, 변동 없음). 리프트 할인은 이용 하루 전 예약 조건이다.",
+    verificationNote: "업체 공식 사이트의 명시적 26/27 장비·의류·리프트 요금표 기준(2026-12-14 라이브 재확인, 2026-12-18 스크린샷 2장으로 전 값 재확인, 변동 없음). 리프트 할인은 이용 하루 전 예약 조건이다.",
     checkedAt: checkedAt18,
     slots: alpensiaSlots,
     hours: alpensiaHours,
@@ -114,7 +114,7 @@ const shopRates: ShopRates[] = [
     shopId: "alpensia-white-sports",
     sourceName: "화이트스포츠 알펜시아 렌탈 요금",
     sourceUrl: "https://white-sports.co.kr/product/용평-알펜시아-일반스키-렌탈-1타임/87/",
-    verificationNote: "업체 사이트의 용평·알펜시아 상품에서 일반 장비·의류 1·2타임 가격을 확인했다(2026-12-14 라이브 재확인, 가격 일치). 2026-12-18 HotHyun이 장비·의류는 용평 조사와 동일하다고 확인해 26/27 확정으로 승격했다. 같은 날 후속 확인: 2타임은 25,000원이며 스키 같은 장비 항목도 2타임이면 모두 1타임보다 5,000원 비싸다는 기준을 확인했다(장비·의류 1타임 20,000원·2타임 25,000원이 이 기준과 일치). 안전장비 가격은 확인된 값이 없어 규칙을 만들지 않았다. 리프트권은 알펜시아 공식 리프트권의 40% 할인으로 안내한다고 해 추정가로만 기록했다(아래 별도 항목).",
+    verificationNote: "업체 사이트의 용평·알펜시아 상품에서 일반 장비·의류 1·2타임 가격을 확인했다(2026-12-14 라이브 재확인, 가격 일치). 2026-12-18 장비·의류는 용평 조사와 동일하다고 확인해 26/27 확정으로 승격했다. 같은 날 후속 확인: 2타임은 25,000원이며 스키 같은 장비 항목도 2타임이면 모두 1타임보다 5,000원 비싸다는 기준을 확인했다(장비·의류 1타임 20,000원·2타임 25,000원이 이 기준과 일치). 안전장비 가격은 확인된 값이 없어 규칙을 만들지 않았다. 리프트권은 알펜시아 공식 리프트권의 40% 할인으로 안내한다고 해 추정가로만 기록했다(아래 별도 항목).",
     checkedAt: checkedAt18,
     slots: alpensiaSlots,
     hours: alpensiaHours,
@@ -128,7 +128,7 @@ const shopRates: ShopRates[] = [
     sourceName: "화이트스포츠 알펜시아 리프트 할인 안내",
     sourceUrl: "https://white-sports.co.kr/",
     confidence: "estimated",
-    verificationNote: "2026-12-18 HotHyun 노트: 리프트권은 알펜시아 공식 리프트권의 40% 할인으로 해준다고 해 공식가(오전·오후 59,000/48,000원, 야간 46,000/35,000원, 주간·후야 76,000/57,000원)의 60%를 계산한 추정가다. 업체가 게시한 확정 판매가가 아니므로 확정가로 승격하지 않는다.",
+    verificationNote: "2026-12-18 노트: 리프트권은 알펜시아 공식 리프트권의 40% 할인으로 해준다고 해 공식가(오전·오후 59,000/48,000원, 야간 46,000/35,000원, 주간·후야 76,000/57,000원)의 60%를 계산한 추정가다. 업체가 게시한 확정 판매가가 아니므로 확정가로 승격하지 않는다.",
     checkedAt: checkedAt18,
     slots: alpensiaSlots,
     hours: alpensiaHours,
@@ -146,7 +146,7 @@ const shopRates: ShopRates[] = [
     shopId: "alpensia-point-ski",
     sourceName: "포인트스키 알펜시아 렌탈·리프트 요금",
     sourceUrl: "https://pointski.org/rental",
-    verificationNote: "2026-12-18 HotHyun 제공 스크린샷 2장(공식 홈페이지 pointski.org의 알펜시아 2026/27 WINTER SEASON 리프트 할인표와 장비·의류 요금 안내) 기준. 장비·의류는 4시간·8시간 값을 1·2타임에 대응했고 6시간 값은 알펜시아 시간권에 없어 메모에만 둔다. 리프트는 25~50% 할인표에서 강조된 40% 열(대인 오전·오후 35,500원·야간 28,000원·주간·후야 46,000원)을 반영했다. 소인 리프트 가격은 표에 없다.",
+    verificationNote: "2026-12-18 스크린샷 2장(공식 홈페이지 pointski.org의 알펜시아 2026/27 WINTER SEASON 리프트 할인표와 장비·의류 요금 안내) 기준. 장비·의류는 4시간·8시간 값을 1·2타임에 대응했고 6시간 값은 알펜시아 시간권에 없어 메모에만 둔다. 리프트는 25~50% 할인표에서 강조된 40% 열(대인 오전·오후 35,500원·야간 28,000원·주간·후야 46,000원)을 반영했다. 소인 리프트 가격은 표에 없다.",
     checkedAt: checkedAt18,
     slots: alpensiaSlots,
     hours: alpensiaHours,
@@ -167,7 +167,7 @@ const shopRates: ShopRates[] = [
     shopId: "alpensia-tatata",
     sourceName: "타타타 알펜시아 렌탈·리프트 요금",
     sourceUrl: "https://www.tatataski.com/17",
-    verificationNote: "2026-12-18 HotHyun 제공 스크린샷 3장(리뉴얼 홈페이지 tatataski.com의 렌탈 품목·패키지요금·알펜시아 리프트 할인가) 기준. 장비·의류는 4시간·8시간 값을 1·2타임에 대응했고 6시간 값은 메모에만 둔다. 리프트는 타타타 할인가 표의 대인·소인 값을 그대로 반영했다.",
+    verificationNote: "2026-12-18 스크린샷 3장(리뉴얼 홈페이지 tatataski.com의 렌탈 품목·패키지요금·알펜시아 리프트 할인가) 기준. 장비·의류는 4시간·8시간 값을 1·2타임에 대응했고 6시간 값은 메모에만 둔다. 리프트는 타타타 할인가 표의 대인·소인 값을 그대로 반영했다.",
     checkedAt: checkedAt18,
     slots: alpensiaSlots,
     hours: alpensiaHours,
@@ -195,7 +195,7 @@ const shopRates: ShopRates[] = [
     shopId: "alpensia-tatata",
     sourceName: "타타타 알펜시아 패키지 요금",
     sourceUrl: "https://www.tatataski.com/17",
-    verificationNote: "2026-12-18 HotHyun 제공 패키지요금 스크린샷 기준. 렌탈패키지(신상 장비+신상 의류+픽업서비스+리프트 할인권) 1타임(4시간) 49,900원. 주말·성수기 추가 요금 없음으로 안내해 주중·주말 동일가로 입력했다.",
+    verificationNote: "2026-12-18 패키지요금 스크린샷 기준. 렌탈패키지(신상 장비+신상 의류+픽업서비스+리프트 할인권) 1타임(4시간) 49,900원. 주말·성수기 추가 요금 없음으로 안내해 주중·주말 동일가로 입력했다.",
     checkedAt: checkedAt18,
     slots: alpensiaSlots,
     hours: alpensiaHours,
@@ -212,7 +212,7 @@ const shopRates: ShopRates[] = [
     shopId: "alpensia-tatata",
     sourceName: "타타타 알펜시아 패키지 요금",
     sourceUrl: "https://www.tatataski.com/17",
-    verificationNote: "2026-12-18 HotHyun 제공 패키지요금 스크린샷 기준. 렌탈패키지(신상 장비+신상 의류+픽업서비스+리프트 할인권) 2타임(8시간) 59,900원. 주말·성수기 추가 요금 없음으로 안내해 주중·주말 동일가로 입력했다.",
+    verificationNote: "2026-12-18 패키지요금 스크린샷 기준. 렌탈패키지(신상 장비+신상 의류+픽업서비스+리프트 할인권) 2타임(8시간) 59,900원. 주말·성수기 추가 요금 없음으로 안내해 주중·주말 동일가로 입력했다.",
     checkedAt: checkedAt18,
     slots: alpensiaSlots,
     hours: alpensiaHours,
@@ -229,7 +229,7 @@ const shopRates: ShopRates[] = [
     shopId: "alpensia-tatata",
     sourceName: "타타타 알펜시아 패키지 요금",
     sourceUrl: "https://www.tatataski.com/17",
-    verificationNote: "2026-12-18 HotHyun 제공 패키지요금 스크린샷 기준. 타타타패키지(신상 장비+신상 의류+신상보호장구(엉덩이+무릎+헬멧)+픽업서비스+리프트 할인권) 1타임(4시간) 69,900원. 주말·성수기 추가 요금 없음으로 안내해 주중·주말 동일가로 입력했다.",
+    verificationNote: "2026-12-18 패키지요금 스크린샷 기준. 타타타패키지(신상 장비+신상 의류+신상보호장구(엉덩이+무릎+헬멧)+픽업서비스+리프트 할인권) 1타임(4시간) 69,900원. 주말·성수기 추가 요금 없음으로 안내해 주중·주말 동일가로 입력했다.",
     checkedAt: checkedAt18,
     slots: alpensiaSlots,
     hours: alpensiaHours,
@@ -246,7 +246,7 @@ const shopRates: ShopRates[] = [
     shopId: "alpensia-tatata",
     sourceName: "타타타 알펜시아 패키지 요금",
     sourceUrl: "https://www.tatataski.com/17",
-    verificationNote: "2026-12-18 HotHyun 제공 패키지요금 스크린샷 기준. 타타타패키지(신상 장비+신상 의류+신상보호장구(엉덩이+무릎+헬멧)+픽업서비스+리프트 할인권) 2타임(8시간) 74,900원. 주말·성수기 추가 요금 없음으로 안내해 주중·주말 동일가로 입력했다.",
+    verificationNote: "2026-12-18 패키지요금 스크린샷 기준. 타타타패키지(신상 장비+신상 의류+신상보호장구(엉덩이+무릎+헬멧)+픽업서비스+리프트 할인권) 2타임(8시간) 74,900원. 주말·성수기 추가 요금 없음으로 안내해 주중·주말 동일가로 입력했다.",
     checkedAt: checkedAt18,
     slots: alpensiaSlots,
     hours: alpensiaHours,
@@ -263,7 +263,7 @@ const shopRates: ShopRates[] = [
     shopId: "alpensia-winter-story",
     sourceName: "겨울이야기 알펜시아 렌탈·리프트 요금",
     sourceType: "provided_photo",
-    verificationNote: "2026-12-18 HotHyun 제공 사진 3장(26/27 알펜시아리조트 리프트권 표, 렌탈 요금표, 장비+의류 특가 표)이 최신 가격이라고 확인해 26/27 확정으로 반영했다. 장비·의류는 4시간·8시간 값을 1·2타임에 대응했고 6시간 값은 메모에만 둔다. 렌탈 표의 열 제목은 '정상가격'이며 별도 할인가 표기는 없다. 리프트 표에는 대인·소인 구분이 없고 정상가가 알펜시아 공식 대인 정상가와 일치해 대인 판매가로 반영했다. 소인 리프트 가격은 사진에 없어 미확인이다.",
+    verificationNote: "2026-12-18 사진 3장(26/27 알펜시아리조트 리프트권 표, 렌탈 요금표, 장비+의류 특가 표)이 최신 가격이라고 확인해 26/27 확정으로 반영했다. 장비·의류는 4시간·8시간 값을 1·2타임에 대응했고 6시간 값은 메모에만 둔다. 렌탈 표의 열 제목은 '정상가격'이며 별도 할인가 표기는 없다. 리프트 표에는 대인·소인 구분이 없고 정상가가 알펜시아 공식 대인 정상가와 일치해 대인 판매가로 반영했다. 소인 리프트 가격은 사진에 없어 미확인이다.",
     checkedAt: checkedAt18,
     slots: alpensiaSlots,
     hours: alpensiaHours,
@@ -299,14 +299,14 @@ export const alpensiaShopUpdates2627: Record<string, ShopUpdate> = {
   "alpensia-official-rental": verified("공식 26/27 장비·의류 렌탈 요금 확인(2026-12-14 재확인). 장비 4시간·야간 32,000원·7시간·주간 40,000원, 의류 set 20,000원·30,000원, 헬멧 5,000원.", {
     sourceUrl: "https://www.alpensia.com/ski/use-cost-rental.do", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
   }),
-  "alpensia-beaver": verified18("비버네렌탈샵 공식 사이트 요금표가 26/27 요금인 것으로 확인됐습니다(2026-12-18 HotHyun 확인, 가격은 2026-12-14 라이브 재확인과 일치). 장비·의류·리프트 및 리프트 묶음 가격을 반영했습니다.", {
+  "alpensia-beaver": verified18("비버네렌탈샵 공식 사이트 요금표가 26/27 요금인 것으로 확인됐습니다(2026-12-18 확인, 가격은 2026-12-14 라이브 재확인과 일치). 장비·의류·리프트 및 리프트 묶음 가격을 반영했습니다.", {
     url: "https://beavers.kr/",
     sourceUrl: "https://beavers.kr/bbs/board.php?bo_table=yb_rental01",
     phone: "010-5532-6172",
     liftTicketSalesAvailable: true,
     recommendationTags: ["26/27확인", "리프트패키지", "픽업"]
   }),
-  "alpensia-kind-ski": verified18("친절한렌탈샵 26/27 시즌 장비·의류·안전장비 가격을 반영했습니다(2026-12-18 HotHyun 제공 스크린샷). 리프트 할인은 최저가 보장·전화 문의만 안내해 확정 가격은 입력하지 않았습니다.", {
+  "alpensia-kind-ski": verified18("친절한렌탈샵 26/27 시즌 장비·의류·안전장비 가격을 반영했습니다(2026-12-18 스크린샷). 리프트 할인은 최저가 보장·전화 문의만 안내해 확정 가격은 입력하지 않았습니다.", {
     url: "https://www.kindski.kr/",
     sourceUrl: "https://www.kindski.kr/newpage/newpage.php?f_id=lift_gear",
     phone: "010-7541-4443",
@@ -314,7 +314,7 @@ export const alpensiaShopUpdates2627: Record<string, ShopUpdate> = {
     recommendationTags: ["26/27확인", "장비", "의류", "리프트할인"]
   }),
   "alpensia-ski-zone": {
-    serviceNote: "26/27 렌탈샵 목록에서 제외(2026-12-18 HotHyun 결정: 스키존 리프트권이 명확하게 나와 있지 않음). 2026-12-18 병합 때 장비·의류는 용평 요금표와 동일(일반 스키 통부츠 15,000/25,000원, 일반 의류 20,000/30,000원)하다고 확인했고 리프트는 제공 요금표의 대인 40% 열(오전·오후 36,000원·야간 28,000원·주간·후야 46,000원)과 소인 25% 열(36,000/27,000/43,000원)을 가정해 반영했으나, 할인 열 선택이 확정되지 않아 26/27 규칙을 내렸다. 25/26 데이터는 참고용으로만 유지한다.",
+    serviceNote: "26/27 렌탈샵 목록에서 제외(2026-12-18: 스키존 리프트권이 명확하게 나와 있지 않음). 2026-12-18 병합 때 장비·의류는 용평 요금표와 동일(일반 스키 통부츠 15,000/25,000원, 일반 의류 20,000/30,000원)하다고 확인했고 리프트는 제공 요금표의 대인 40% 열(오전·오후 36,000원·야간 28,000원·주간·후야 46,000원)과 소인 25% 열(36,000/27,000/43,000원)을 가정해 반영했으나, 할인 열 선택이 확정되지 않아 26/27 규칙을 내렸다. 25/26 데이터는 참고용으로만 유지한다.",
     lastCheckedAt: checkedAt18
   },
   "alpensia-korea-leisure": verified("코리아레저스쿨 예약 상품의 26/27 유효기간과 알펜시아 장비·의류·바이저 헬멧 가격을 확인했습니다(2026-12-14 라이브 재확인). 불명확한 패키지 구성은 가격 비교에서 제외했습니다.", {
@@ -331,7 +331,7 @@ export const alpensiaShopUpdates2627: Record<string, ShopUpdate> = {
     liftTicketSalesAvailable: true,
     recommendationTags: ["26/27확인", "리프트할인", "예약할인", "의류"]
   }),
-  "alpensia-white-sports": verified18("화이트스포츠 장비·의류 가격은 용평 조사와 동일해 26/27로 반영했습니다(2026-12-18 HotHyun 확인). 리프트권은 공식가 40% 할인 안내를 계산한 추정가만 기록해 확정가로 승격하지 않습니다.", {
+  "alpensia-white-sports": verified18("화이트스포츠 장비·의류 가격은 용평 조사와 동일해 26/27로 반영했습니다(2026-12-18 확인). 리프트권은 공식가 40% 할인 안내를 계산한 추정가만 기록해 확정가로 승격하지 않습니다.", {
     url: "https://white-sports.co.kr/",
     sourceUrl: "https://white-sports.co.kr/product/용평-알펜시아-일반스키-렌탈-1타임/87/",
     address: "강원특별자치도 평창군 대관령면 올림픽로 32",
@@ -339,34 +339,34 @@ export const alpensiaShopUpdates2627: Record<string, ShopUpdate> = {
     liftTicketSalesAvailable: true,
     recommendationTags: ["26/27확인", "장비", "의류", "리프트할인"]
   }),
-  "alpensia-point-ski": verified18("포인트스키 공식 홈페이지의 알펜시아 2026/27 장비·의류 요금과 리프트 할인표(강조 40% 열)를 반영했습니다(2026-12-18 HotHyun 제공 스크린샷).", {
+  "alpensia-point-ski": verified18("포인트스키 공식 홈페이지의 알펜시아 2026/27 장비·의류 요금과 리프트 할인표(강조 40% 열)를 반영했습니다(2026-12-18 스크린샷).", {
     url: "https://pointski.org/",
     sourceUrl: "https://pointski.org/rental",
     phone: "033-336-0297",
     liftTicketSalesAvailable: true,
     recommendationTags: ["26/27확인", "장비", "의류", "리프트할인"]
   }),
-  "alpensia-tatata": verified18("타타타 리뉴얼 홈페이지의 알펜시아 장비·의류·악세사리 요금과 리프트 할인가를 반영했습니다(2026-12-18 HotHyun 제공 스크린샷). 렌탈패키지·타타타패키지는 슬롯에서 고를 수 있는 번들로 반영했고, 픽업서비스·리프트 할인권은 포함 혜택으로 표시합니다(리프트 할인권은 리프트권 자체가 아닙니다).", {
+  "alpensia-tatata": verified18("타타타 리뉴얼 홈페이지의 알펜시아 장비·의류·악세사리 요금과 리프트 할인가를 반영했습니다(2026-12-18 스크린샷). 렌탈패키지·타타타패키지는 슬롯에서 고를 수 있는 번들로 반영했고, 픽업서비스·리프트 할인권은 포함 혜택으로 표시합니다(리프트 할인권은 리프트권 자체가 아닙니다).", {
     url: "https://www.tatataski.com/17",
     sourceUrl: "https://www.tatataski.com/17",
     liftTicketSalesAvailable: true,
     recommendationTags: ["26/27확인", "장비", "의류", "리프트할인", "패키지"]
   }),
-  "alpensia-winter-story": verified18("겨울이야기 최신 가격 사진 3장(26/27 리프트권·렌탈·장비+의류 특가)을 반영했습니다(2026-12-18 HotHyun 제공). 리프트 표에 대인·소인 구분이 없어 대인 판매가로 반영했고 소인 가격은 미확인입니다.", {
+  "alpensia-winter-story": verified18("겨울이야기 최신 가격 사진 3장(26/27 리프트권·렌탈·장비+의류 특가)을 반영했습니다(2026-12-18 제공 자료). 리프트 표에 대인·소인 구분이 없어 대인 판매가로 반영했고 소인 가격은 미확인입니다.", {
     phone: "010-8143-2334",
     liftTicketSalesAvailable: true,
     recommendationTags: ["26/27확인", "장비", "의류", "리프트할인"]
   }),
   "alpensia-ski911": {
-    serviceNote: "26/27 렌탈샵 목록에서 제외(2026-12-18 HotHyun 결정: 알펜시아 운영 여부가 정확히 나와 있지 않음). 25/26 가격은 참고용으로만 유지한다.",
+    serviceNote: "26/27 렌탈샵 목록에서 제외(2026-12-18: 알펜시아 운영 여부가 정확히 나와 있지 않음). 25/26 가격은 참고용으로만 유지한다.",
     lastCheckedAt: checkedAt18
   },
   "alpensia-discovery": {
-    serviceNote: "26/27 렌탈샵 목록에서 제외(2026-12-18 HotHyun 결정: 사이트가 닫혀 있고 리뷰도 23/24시즌 것뿐이라 문을 닫은 것으로 보임). 25/26 가격은 참고용으로만 유지한다.",
+    serviceNote: "26/27 렌탈샵 목록에서 제외(2026-12-18: 사이트가 닫혀 있고 리뷰도 23/24시즌 것뿐이라 문을 닫은 것으로 보임). 25/26 가격은 참고용으로만 유지한다.",
     lastCheckedAt: checkedAt18
   },
   "alpensia-waug-rental": {
-    serviceNote: "26/27 렌탈샵 목록에서 제외(2026-12-18 HotHyun 결정: 렌탈샵을 묶어 보여주는 예약처라 고려 대상이 아님).",
+    serviceNote: "26/27 렌탈샵 목록에서 제외(2026-12-18: 렌탈샵을 묶어 보여주는 예약처라 고려 대상이 아님).",
     lastCheckedAt: checkedAt18
   }
 };

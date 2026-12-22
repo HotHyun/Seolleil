@@ -14,13 +14,14 @@ import { CreateTripSubmit } from "@/components/trip/create-trip-submit";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { SelectField } from "@/components/ui/select-field";
-import { costTotalLabel, estimateTripCost, getRentalOptionsForResort, hasCostAmount, resolveLiftPrice, unpricedCostItems } from "@/lib/pricing";
+import { costRangeLabel, costTotalLabel, estimateTripCost, getRentalOptionsForResort, hasCostAmount, ownCarCostNote, resolveLiftPrice, unpricedCostItems } from "@/lib/pricing";
 import { getRecommendations } from "@/lib/recommendation";
 import { optionAppliesToDay } from "@/lib/trip-ski-plan";
 import { departureLocations } from "@/data/departure-locations";
 import { resorts } from "@/data/resorts";
 import { defaultVisitDate, formatOpenDate, getNotYetOpenResorts, isOpeningTooUncertain, openingLabel } from "@/lib/season-open";
 import { normalizeTransportType } from "@/lib/transport";
+import { timeSlotLabels } from "@/lib/constants";
 import { useFirebaseSession } from "@/components/auth/firebase-session-sync";
 import type { CostEstimate, CostItem, Priority, RentalPriceRule, RentalShop, SkiResort, TimeSlot, TripDuration, TripInput } from "@/lib/types";
 import { formatCurrency, formatMinutes } from "@/lib/utils";
@@ -98,6 +99,8 @@ function RecommendationsContent() {
             </CardContent>
           </Card>
         ) : recommendations.slice(0, 3).map((recommendation, index) => {
+          const resortInput = { ...input, liftTicketTimeSlot: recommendation.liftTicketTimeSlot };
+          const carNote = ownCarCostNote(recommendation.cost);
           const card = (
             <Card key={recommendation.resort.id} className={index === 0 ? "overflow-hidden" : "overflow-hidden rounded-none border-0 shadow-none"}>
               <div className="grid lg:grid-cols-[1fr_320px]">
@@ -155,15 +158,21 @@ function RecommendationsContent() {
                     {unpricedCostItems(recommendation.cost).length ? (
                       <p className="mt-1 text-xs text-muted-foreground">합계에서 빠진 항목: {unpricedCostItems(recommendation.cost).map((item) => item.label).join(", ")}</p>
                     ) : (
-                      <p className="mt-1 text-xs text-muted-foreground">범위 {costRange(recommendation.cost)} · 리프트·렌탈·교통</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{recommendation.cost.min !== recommendation.cost.max ? `범위 ${costRangeLabel(recommendation.cost)} · ` : ""}{carNote ? "리프트·렌탈" : "리프트·렌탈·교통"}</p>
                     )}
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {recommendation.liftTicketTimeSlot === input.liftTicketTimeSlot
+                        ? `${timeSlotLabels[recommendation.liftTicketTimeSlot]} 기준`
+                        : `${timeSlotLabels[input.liftTicketTimeSlot]}을 팔지 않아 ${timeSlotLabels[recommendation.liftTicketTimeSlot]}으로 계산했어요`}
+                    </p>
+                    {carNote ? <p className="mt-1 text-xs text-muted-foreground">{carNote}</p> : null}
                   </div>
-                  <LiftPromoNote resortId={recommendation.resort.id} timeSlot={input.liftTicketTimeSlot} visitDate={input.visitDate} />
+                  <LiftPromoNote resortId={recommendation.resort.id} timeSlot={recommendation.liftTicketTimeSlot} visitDate={input.visitDate} />
                   <CreateTripSubmit isAuthenticated={isAuthenticated} />
                 </form>
               </div>
               <div className="border-t p-4 md:p-6">
-                <RentalCostComparison resort={recommendation.resort} input={input} baseEstimate={recommendation.cost} expanded={index === 0} />
+                <RentalCostComparison resort={recommendation.resort} input={resortInput} baseEstimate={recommendation.cost} expanded={index === 0} />
               </div>
             </Card>
           );
@@ -174,7 +183,7 @@ function RecommendationsContent() {
                 <span className="w-4 text-sm tabular-nums text-muted-foreground">{index + 1}</span>
                 <span className="min-w-0 flex-1 basis-40"><span className="block truncate text-lg font-semibold">{recommendation.resort.name}</span><span className="block text-sm text-muted-foreground">{recommendation.resort.region} · 이동 {formatMinutes(recommendation.travelMinutes)}</span></span>
                 <OpeningBadge resort={recommendation.resort} />
-                <span className="text-sm font-medium tabular-nums">{costTotalLabel(recommendation.cost, costRange(recommendation.cost))}</span>
+                <span className="text-sm font-medium tabular-nums">{costTotalLabel(recommendation.cost, costRangeLabel(recommendation.cost))}</span>
                 <ConfidenceBadge confidence={recommendation.cost.confidence} />
                 <span className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-primary group-open:hidden">자세히 <ChevronDown aria-hidden="true" className="h-4 w-4" /></span>
                 <span className="ml-auto hidden text-sm font-medium text-muted-foreground group-open:inline">접기</span>
@@ -302,7 +311,7 @@ function RentalScenarioCard({ scenario, peopleCount }: { scenario: RentalCostSce
 }
 
 function ScenarioCostLine({ item }: { item: CostItem }) {
-  const label = item.key.startsWith("lift_ticket") ? "리프트권" : item.key.startsWith("rental") ? "장비·의류" : item.key.startsWith("transport") ? "교통" : item.label;
+  const label = item.key.startsWith("lift_ticket") ? "리프트권" : item.key === "rental" ? "장비·의류" : item.key.startsWith("transport") ? "교통" : item.label;
   const amount = hasCostAmount(item) ? formatCostItem(item) : "가격 확인 필요";
   return (
     <div className="flex items-start justify-between gap-2 py-2 text-xs">
@@ -394,10 +403,6 @@ function hasCompleteCost(estimate: CostEstimate) {
   return estimate.items.length > 0 && estimate.items.every(hasCostAmount);
 }
 
-function costRange(estimate: CostEstimate) {
-  return `${formatCurrency(estimate.min)}~${formatCurrency(estimate.max)}`;
-}
-
 function OpeningBadge({ resort }: { resort: SkiResort }) {
   const label = openingLabel(resort);
   return label ? <StatusBadge tone="warn">{label}</StatusBadge> : null;
@@ -415,6 +420,7 @@ function ScenarioTotals({ official, external }: { official?: RentalCostScenario;
 }
 
 function formatCostItem(item: CostItem) {
+  if (item.referenceAmount !== undefined) return `별도 · 약 ${formatCurrency(item.referenceAmount)}`;
   if (item.min !== undefined && item.max !== undefined && item.min !== item.max) {
     return `${formatCurrency(item.min)}~${formatCurrency(item.max)}`;
   }
@@ -430,7 +436,9 @@ function RecommendationComparison({ recommendations }: { recommendations: Return
           <thead className="text-xs text-muted-foreground"><tr><th className="sticky left-0 z-10 bg-card px-5 py-3 font-medium">기준</th>{recommendations.map((item, index) => <th key={item.resort.id} className={`px-4 py-3 text-sm font-semibold text-foreground ${index === 0 ? "bg-primary/5" : ""}`}>{item.resort.name}</th>)}</tr></thead>
           <tbody className="divide-y">
             <ComparisonRow label="예상 이동" values={recommendations.map((item) => formatMinutes(item.travelMinutes))} />
-            <ComparisonRow label="예상 총액" strong values={recommendations.map((item) => costTotalLabel(item.cost, costRange(item.cost)))} />
+            <ComparisonRow label="예상 총액" strong values={recommendations.map((item) => costTotalLabel(item.cost, costRangeLabel(item.cost)))} />
+            <ComparisonRow label="리프트권 기준" values={recommendations.map((item) => timeSlotLabels[item.liftTicketTimeSlot])} />
+            {recommendations.some((item) => ownCarCostNote(item.cost)) ? <ComparisonRow label="자차 교통비" values={recommendations.map((item) => ownCarCostNote(item.cost)?.replace("자차 교통비 ", "") ?? "확인 필요")} /> : null}
             <ComparisonRow label="가격 신뢰도" values={recommendations.map((item) => <ConfidenceBadge key={item.resort.id} confidence={item.cost.confidence} />)} />
             <ComparisonRow label="렌탈 후보" values={recommendations.map((item) => `${item.rentalShops.length}곳`)} />
             <ComparisonRow label="추천 이유" values={recommendations.map((item) => item.reasons[0] ?? "조건 확인 필요")} />
@@ -438,7 +446,7 @@ function RecommendationComparison({ recommendations }: { recommendations: Return
         </table>
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-card to-transparent md:hidden" /></div>
-      <p className="border-t px-5 py-3 text-xs text-muted-foreground">이동 시간과 자차 교통비는 출발지 대표 지점 기준의 추정치예요</p>
+      <p className="border-t px-5 py-3 text-xs text-muted-foreground">이동 시간과 자차 교통비는 출발지 대표 지점 기준의 추정치이고, 자차 교통비는 예상 총액에 들어가지 않아요</p>
     </section>
   );
 }

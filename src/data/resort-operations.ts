@@ -135,7 +135,7 @@ export const resortOperations: ResortOperation[] = [
     nightStatus: "operating",
     nightHours: "18:30–21:30",
     nightNote: "야간 12/19~2/13 운영 · 주간은 3/7까지 전 기간",
-    note: "12/12 재개장 후 운영 중. 슬로프 수는 알파 1면(2026-12-18 HotHyun 확인).",
+    note: "12/12 재개장 후 운영 중. 알파 1면 운영(2026-12-18 확인).",
     source: "알펜시아리조트 공식 안내 + 12/18 운영 확인"
   },
   {
@@ -145,7 +145,7 @@ export const resortOperations: ResortOperation[] = [
     nightStatus: "operating",
     nightHours: "18:00–21:30",
     nightNote: "금·토·공휴일 전날만 야간 운영 (12/18부터)",
-    note: "12/18 기준 면 수는 공식 요금표에 없어 직접 확인 불가 — 12/14 2면 유지. 야간은 12/18(금)부터 시작.",
+    note: "슬로프 2면은 12/14 확인 기준이에요. 야간은 12/18(금)부터 시작.",
     source: "오투리조트 공식 요금표·안내 + 12/18 운영 확인"
   },
   {

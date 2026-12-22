@@ -16,7 +16,7 @@ import type {
 } from "@/lib/types";
 import { optionAppliesToDay, rentalOptionIds, type TripSkiPlan } from "@/lib/trip-ski-plan";
 import { normalizeTransportType } from "@/lib/transport";
-import { CURRENT_SEASON, CURRENT_SHUTTLE_SEASON, PREVIOUS_SHUTTLE_SEASON, timeSlotLabels } from "@/lib/constants";
+import { CURRENT_SEASON, CURRENT_SHUTTLE_SEASON, MISSING_CLOTHING_KEY, PREVIOUS_SHUTTLE_SEASON, timeSlotLabels } from "@/lib/constants";
 import { isConfirmedUpcomingRule, isPricableForDate, isUpcomingSeasonDate, ruleForDate } from "@/lib/season-fallback";
 
 function appendToIndex<T>(index: Map<string, T[]>, key: string, value: T) {
@@ -151,7 +151,8 @@ function pickOfficialRentalPart(
 
 // 렌탈 미선택 시 기본값: 26/27 확정 공식 렌탈. 장비·의류가 둘 다 필요하면
 // 패키지(별도 대여 합산 포함) 규칙을 먼저 보고, 없으면 장비+의류 공식 규칙을
-// 합친다. 공식 가격이 없는 항목은 undefined를 돌려줘 합계에서 뺀다.
+// 합친다. 공식 의류 가격만 없으면 장비 규칙을 돌려주고 의류는 missingClothingItem으로 따로 알린다.
+// 장비 가격이 없으면 undefined를 돌려줘 합계에서 뺀다.
 function resolveOfficialRentalDefault(
   resortId: string,
   input: TripInput,
@@ -165,7 +166,7 @@ function resolveOfficialRentalDefault(
     if (packaged) return packaged;
     const equipment = pickOfficialRentalPart(resortId, "equipment", input, date, timeSlot);
     const clothing = pickOfficialRentalPart(resortId, "clothing", input, date, timeSlot);
-    if (!equipment || !clothing) return undefined;
+    if (!equipment || !clothing) return equipment;
     const equipmentPrice = equipment.representativePrice ?? 0;
     const clothingPrice = clothing.representativePrice ?? 0;
     return {
@@ -181,6 +182,13 @@ function resolveOfficialRentalDefault(
     };
   }
   return pickOfficialRentalPart(resortId, need.equipment ? "equipment" : "clothing", input, date, timeSlot);
+}
+
+// 장비·의류를 모두 빌려야 하는데 기본값이 공식 장비뿐이면, 빠진 의류를 금액 없는 항목으로 돌려준다.
+function missingClothingItem(input: TripInput, fallback: RentalPriceRule): CostItem | undefined {
+  const need = rentalNeedFor(input);
+  if (!need.equipment || !need.clothing || fallback.itemType !== "equipment") return undefined;
+  return { key: MISSING_CLOTHING_KEY, label: "의류 렌탈", confidence: "unavailable" };
 }
 
 function resolveRentalPrice(
@@ -451,6 +459,8 @@ export function estimateTripCost(
       referenceSeason: rental.referenceSeason,
       note: rental.memo
     });
+    const missingClothing = selectedRentalOptionId ? undefined : missingClothingItem(input, rental);
+    if (missingClothing) items.push(missingClothing);
   } else {
     // 렌탈이 필요한데 공식 가격도, 고른 상품의 확정 가격도 없다. 금액 없이
     // 합계에서 빼고, 총액 옆 "일부 금액 미포함" 한 줄로만 알린다.
@@ -532,6 +542,7 @@ function markShuttleReference(item: CostItem, resortId: string, input: TripInput
 function estimateSkiPlanItems(resort: SkiResort, input: TripInput, plan: TripSkiPlan, people: number) {
   const liftItems: CostItem[] = [];
   const rentalItems: CostItem[] = [];
+  let missingClothing: CostItem | undefined;
   const resortRentalRules = rentalRulesByResort.get(resort.id) ?? [];
 
   for (const day of plan.days) {
@@ -597,6 +608,7 @@ function estimateSkiPlanItems(resort: SkiResort, input: TripInput, plan: TripSki
     } else {
       const fallback = resolveRentalPrice(resort.id, { ...input, visitDate: day.date, liftTicketTimeSlot: day.timeSlot }, undefined, true);
       if (fallback) {
+        missingClothing ??= missingClothingItem(input, fallback);
         rentalItems.push({
           key: `rental:${day.date}`,
           label: `${day.date} · ${fallback.label}`,
@@ -615,6 +627,7 @@ function estimateSkiPlanItems(resort: SkiResort, input: TripInput, plan: TripSki
   const result: CostItem[] = [];
   result.push(aggregatePlanItems("lift_ticket", `${plan.days.length}일 리프트권`, liftItems));
   if (rentalItems.length) result.push(aggregatePlanItems("rental", `${plan.days.length}일 장비·의류 렌탈`, rentalItems));
+  if (missingClothing) result.push(missingClothing);
   return result;
 }
 
@@ -650,10 +663,22 @@ export function unpricedCostItems(estimate: CostEstimate) {
   return estimate.items.filter((item) => !hasCostAmount(item));
 }
 
-/** 빠진 항목이 있으면 합계를 총액처럼 보이지 않게 쓴다. 아는 금액이 없으면 ₩0 대신 가격 미공개. */
+/** 빠진 항목이 있으면 합계를 총액처럼 보이지 않게 쓴다. 의류만 빠지면 의류 별도, 아는 금액이 없으면 ₩0 대신 가격 미공개. */
 export function costTotalLabel(estimate: CostEstimate, amount = formatCurrency(estimate.representative)) {
-  if (!unpricedCostItems(estimate).length) return amount;
+  const missing = unpricedCostItems(estimate);
+  if (!missing.length) return amount;
+  if (missing.every((item) => item.key === MISSING_CLOTHING_KEY)) return `${amount} · 의류 별도`;
   return estimate.max > 0 ? `확인 항목 ${amount}` : "가격 미공개";
+}
+
+export function costRangeLabel({ min, max }: CostEstimate) {
+  return min === max ? formatCurrency(min) : `${formatCurrency(min)}~${formatCurrency(max)}`;
+}
+
+/** 자차 이동 비용은 합계에 넣지 않으므로 참고 추정치를 따로 알린다. 자차가 아니면 undefined. */
+export function ownCarCostNote(estimate: CostEstimate) {
+  const amount = estimate.items.find((item) => item.key === "transport")?.referenceAmount;
+  return amount === undefined ? undefined : `자차 교통비 별도 (왕복 약 ${formatCurrency(amount)})`;
 }
 
 export function getRentalOptionsForResort(resortId: string) {

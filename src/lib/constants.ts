@@ -38,3 +38,6 @@ export const timeSlotLabels: Record<TimeSlot, string> = {
   full_day: "종일권",
   all: "전체"
 };
+
+/** 공식 의류 요금이 없어 합계에서 빠진 의류 렌탈 항목의 key. */
+export const MISSING_CLOTHING_KEY = "rental_clothing";

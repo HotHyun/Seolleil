@@ -35,26 +35,33 @@ describe("recommendation", () => {
     expect(ids("2027-01-16")).toEqual(expect.arrayContaining(["oakvalley", "konjiam", "jisan"]));
     expect(ids("2027-01-16")).toContain("muju"); // 12/22 재개장 확정 (2026-12-21)
 
-    const label = (id: string) => openingLabel(resorts.find((resort) => resort.id === id)!);
+    const label = (id: string, today?: string) => openingLabel(resorts.find((resort) => resort.id === id)!, undefined, today);
     expect(label("oakvalley")).toBe("12/24(목) 개장 예정");
     expect(label("konjiam")).toBe("개장일 미정");
     expect(label("jisan")).toBe("12/24(목) 개장 예정");
     expect(label("vivaldi")).toBeUndefined();
+    // 공식 개장일이 되면 안내를 내리고, 목표일은 열었다고 단정하지 않는다.
+    expect(label("jisan", "2026-12-24")).toBeUndefined();
+    expect(label("oakvalley", "2026-12-24")).toContain("공식 확인 필요");
   });
 
   it("does not let missing prices win on price or show as a total", () => {
     const input = tripInput({ priorities: ["cheap", "close", "beginner"], liftTicketTimeSlot: "4h" });
     const recommendations = getRecommendations(input);
+    // 비발디는 4시간권을 팔지 않아 5시간권으로 계산하고, 공식 의류 요금만 빠진다.
     const vivaldi = recommendations.find((item) => item.resort.id === "vivaldi")!;
-    expect(unpricedCostItems(vivaldi.cost).map((item) => item.key)).toEqual(["lift_ticket", "rental"]);
-    expect(costTotalLabel(vivaldi.cost)).toBe("가격 미공개");
+    expect(vivaldi.liftTicketTimeSlot).toBe("5h");
+    expect(vivaldi.cost.representative).toBeGreaterThan(0);
+    expect(unpricedCostItems(vivaldi.cost).map((item) => item.key)).toEqual(["rental_clothing"]);
+    expect(costTotalLabel(vivaldi.cost)).toMatch(/^₩[\d,]+ · 의류 별도$/);
     expect(recommendations[0].resort.id).not.toBe("vivaldi");
 
     const cheap = getCategoryRecommendations(input).find((category) => category.id === "cheap")!;
     expect(cheap.recommendations.every((item) => unpricedCostItems(item.cost).length === 0)).toBe(true);
 
     const phoenix = estimateTripCost(resorts.find((resort) => resort.id === "phoenix")!, input);
-    expect(costTotalLabel(phoenix)).toBe("확인 항목 ₩178,000");
+    expect(costTotalLabel(phoenix)).toMatch(/ · 의류 별도$/);
+    expect(phoenix.items.find((item) => item.key === "rental")?.representative).toBeGreaterThan(0);
   });
 
   it("still compares lift and rental prices when only the transit fare is unknown", () => {

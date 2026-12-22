@@ -37,7 +37,7 @@ export const wellihilliShopUpdates2627: Record<string, ShopUpdate> = {
     }
   ),
   "wellihilli-daegwallyeong-sports": verify1217(
-    "2026-12-17 HotHyun 전화 확인: 4시간권·7시간권만 판매한다. 4시간권은 의류·장비 각 20,000원, 리프트권 38,000원. 7시간권은 의류·장비 각 30,000원, 리프트권 49,500원. 이전 요금표의 8시간·1일권·프리미엄·보호장비 가격은 26/27로 확인되지 않아 26/27 표시·규칙에서 제외했다. Google 검색에서 연결된 대관령 사이트와 기존 대관령스포츠는 대표자·사업자등록번호·전화가 일치한다.",
+    "2026-12-17 전화 확인: 4시간권·7시간권만 판매한다. 4시간권은 의류·장비 각 20,000원, 리프트권 38,000원. 7시간권은 의류·장비 각 30,000원, 리프트권 49,500원. 이전 요금표의 8시간·1일권·프리미엄·보호장비 가격은 26/27로 확인되지 않아 26/27 표시·규칙에서 제외했다. Google 검색에서 연결된 대관령 사이트와 기존 대관령스포츠는 대표자·사업자등록번호·전화가 일치한다.",
     {
       url: "https://www.xn--sm2bt3aa575evwhklppsa38lhvm.com/",
       sourceUrl: "https://www.xn--sm2bt3aa575evwhklppsa38lhvm.com/rentalshop",
@@ -90,13 +90,13 @@ const wellihilliShopRates: ShopRates[] = [
     sourceName: "대관령 장비·의류·리프트 렌탈",
     sourceUrl: "https://www.xn--sm2bt3aa575evwhklppsa38lhvm.com/rentalshop",
     checkedAt: "2026-12-17",
-    verificationNote: "2026-12-17 HotHyun 전화 확인: 4시간권·7시간권만 판매한다. 장비·의류는 4시간 각 20,000원, 7시간 각 30,000원이고 리프트권은 4시간 38,000원, 7시간 49,500원이다. 이전 요금표의 8시간·1일권·프리미엄·보호장비 가격은 26/27로 확인되지 않아 26/27 규칙에서 제외했다(이전 표의 비고에는 23/24 리뉴얼 문구가 있었다). 야간권은 판매하지 않아 야간 규칙을 만들지 않았다.",
+    verificationNote: "2026-12-17 전화 확인: 4시간권·7시간권만 판매한다. 장비·의류는 4시간 각 20,000원, 7시간 각 30,000원이고 리프트권은 4시간 38,000원, 7시간 49,500원이다. 이전 요금표의 8시간·1일권·프리미엄·보호장비 가격은 26/27로 확인되지 않아 26/27 규칙에서 제외했다(이전 표의 비고에는 23/24 리뉴얼 문구가 있었다). 야간권은 판매하지 않아 야간 규칙을 만들지 않았다.",
     equipment: { short: 20000, long: 30000 },
     clothing: { short: 20000, long: 30000 },
     slots: { short: ["4h"], long: ["7h"] },
     hours: { short: "4시간", long: "7시간" },
     lift: {
-      memo: "2026-12-17 HotHyun 전화 확인. 4시간권·7시간권만 판매한다.",
+      memo: "2026-12-17 전화 확인. 4시간권·7시간권만 판매한다.",
       prices: [
         { timeSlot: "4h", weekday: 38000, weekend: 38000 },
         { timeSlot: "7h", weekday: 49500, weekend: 49500 }

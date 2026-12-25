@@ -24,11 +24,15 @@ describe("resort operations table", () => {
     }
   });
 
-  it("operating resorts have open slopes and night hours", () => {
+  it("operating resorts have open slopes or an unconfirmed-count note, and night hours", () => {
     for (const row of getOperationsRows()) {
       if (row.resort.operationStatus === "operating") {
-        expect(row.operation.openSlopes).not.toBeNull();
-        expect(row.operation.openSlopes).toBeGreaterThan(0);
+        // 전체 면수를 공식 출처로 확정하지 못한 곳(하이원·비발디)은 null + 확인된 슬로프 비고로 둔다.
+        if (row.operation.openSlopes === null) {
+          expect(row.operation.openSlopesNote).toBeTruthy();
+        } else {
+          expect(row.operation.openSlopes).toBeGreaterThan(0);
+        }
       }
       if (row.operation.nightStatus === "operating") {
         expect(row.operation.nightHours).toBeTruthy();

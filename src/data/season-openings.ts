@@ -21,6 +21,7 @@ export const seasonOpenings: SeasonOpening[] = [
   { resortId: "alpensia", openDate: "2026-11-28", status: "official", source: "알펜시아 공식 공지 '26/27 동계시즌 스키장 운영 일정 안내'(2026-11-27)", checkedAt: "2026-11-29" },
   { resortId: "elysian", openDate: "2026-11-28", status: "official", source: "엘리시안 강촌 공식 공지 '26/27 동계시즌 스키장 오픈 안내'(2026-11-25)", checkedAt: "2026-11-29" },
   { resortId: "wellihilli", openDate: "2026-12-04", status: "official", source: "웰리힐리파크 공식 공지 '26/27 웰리힐리 스노우파크 오픈 안내'(2026-11-26, 12/4 09:00)", checkedAt: "2026-11-29" },
-  { resortId: "oakvalley", openDate: "2026-12-24", status: "target", source: "오크밸리 공식 공지(2026-12-14) 12/24 개장 목표, 눈놀이동산 12/25 — 날씨·제설에 따라 변경 가능", checkedAt: "2026-12-16" },
-  { resortId: "jisan", openDate: "2026-12-24", status: "official", source: "지산 포레스트 리조트 공식 2026/27 시즌 개장 안내(12/24 09:00–23:00, 슬로프 1·2·뉴오렌지)", checkedAt: "2026-12-21" }
+  { resortId: "oakvalley", openDate: "2026-12-24", status: "official", source: "오크밸리 공식 공지(2026-12-14) 12/24 개장 목표 — 12/24 개장 확인(I슬로프 운영)", checkedAt: "2026-12-24" },
+  { resortId: "jisan", openDate: "2026-12-24", status: "official", source: "지산 포레스트 리조트 공식 2026/27 시즌 개장 안내(12/24 09:00–23:00, 슬로프 1·2·뉴오렌지)", checkedAt: "2026-12-21" },
+  { resortId: "konjiam", openDate: "2026-12-26", status: "official", source: "곤지암리조트 공식 공지(2026-12-22) 26/27 시즌 개장 안내: 12/26 09:00, 익시오·씽큐2 09:00–24:00", checkedAt: "2026-12-25" }
 ];

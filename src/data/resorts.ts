@@ -71,7 +71,7 @@ export const resorts: SkiResort[] = [
     transportScore: 64,
     rentalConvenienceScore: 88,
     tags: ["수도권", "저예산", "초보"],
-    operationStatus: "season_pending",
+    operationStatus: "operating",
     lastCheckedAt: checkedAt
   },
   {
@@ -266,7 +266,7 @@ export const resorts: SkiResort[] = [
     transportScore: 66,
     rentalConvenienceScore: 74,
     tags: ["가족", "원주", "초보"],
-    operationStatus: "season_pending",
+    operationStatus: "operating",
     lastCheckedAt: checkedAt
   },
   {

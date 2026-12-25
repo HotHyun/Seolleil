@@ -30,19 +30,18 @@ describe("recommendation", () => {
     const soon = ids("2026-12-19");
     for (const id of ["oakvalley", "konjiam", "jisan"]) expect(soon).not.toContain(id);
     const konjiam = resorts.find((resort) => resort.id === "konjiam")!;
-    expect(isOpeningTooUncertain(konjiam, "2026-12-30", "2026-12-17")).toBe(true);
-    expect(isOpeningTooUncertain(konjiam, "2026-12-31", "2026-12-17")).toBe(false);
+    // 곤지암 개장일(12/26)이 공식 확정돼 미정 제외 대상이 아니다.
+    expect(isOpeningTooUncertain(konjiam, "2026-12-30", "2026-12-17")).toBe(false);
     expect(ids("2027-01-16")).toEqual(expect.arrayContaining(["oakvalley", "konjiam", "jisan"]));
     expect(ids("2027-01-16")).toContain("muju"); // 12/22 재개장 확정 (2026-12-21)
 
     const label = (id: string, today?: string) => openingLabel(resorts.find((resort) => resort.id === id)!, undefined, today);
-    expect(label("oakvalley")).toBe("12/24(목) 개장 예정");
-    expect(label("konjiam")).toBe("개장일 미정");
-    expect(label("jisan")).toBe("12/24(목) 개장 예정");
+    // 지산·오크밸리는 12/24 개장 확인으로 operating, 곤지암은 12/26 개장 예정.
+    expect(label("oakvalley")).toBeUndefined();
+    expect(label("konjiam")).toBe("12/26(토) 개장 예정");
+    expect(label("jisan")).toBeUndefined();
     expect(label("vivaldi")).toBeUndefined();
-    // 공식 개장일이 되면 안내를 내리고, 목표일은 열었다고 단정하지 않는다.
-    expect(label("jisan", "2026-12-24")).toBeUndefined();
-    expect(label("oakvalley", "2026-12-24")).toContain("공식 확인 필요");
+    expect(label("konjiam", "2026-12-26")).toBeUndefined();
   });
 
   it("does not let missing prices win on price or show as a total", () => {

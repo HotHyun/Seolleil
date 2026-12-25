@@ -44,7 +44,7 @@ export type ResortOperation = {
 };
 
 /** 운영·야간 상태 마지막 확인일. */
-export const resortOperationsCheckedAt = "2026-12-21";
+export const resortOperationsCheckedAt = "2026-12-25";
 /** 오픈 슬로프 수 마지막 확인일. */
 export const resortSlopesCheckedAt = "2026-12-15";
 
@@ -53,8 +53,8 @@ export const resortOperations: ResortOperation[] = [
     resortId: "konjiam",
     openSlopes: 0,
     nightStatus: "not_operating",
-    note: "미개장 — 개장일 미정 (12/9 공지: 기온 상승·겨울 장마로 지연)",
-    source: "곤지암리조트 공식 공지(2026-12-09) + 12/17 운영 확인"
+    note: "12/26(토) 개장 예정 — 익시오·씽큐2 09:00–24:00 (정설 18:00–19:00)",
+    source: "곤지암리조트 공식 공지(2026-12-22) 26/27 시즌 개장 안내 (2026-12-25 확인)"
   },
   {
     resortId: "jisan",
@@ -63,8 +63,8 @@ export const resortOperations: ResortOperation[] = [
     nightStatus: "operating",
     nightHours: "18:30–23:00",
     nightNote: "12/24(목) 개장일부터 운영 09:00–23:00 · 정설 17:00–18:30",
-    note: "12/24(목) 개장 예정 — 오픈 리프트 레몬·오렌지·뉴오렌지",
-    source: "지산 포레스트 리조트 공식 2026/27 시즌 개장 안내 (2026-12-21 확인)"
+    note: "12/24(목) 개장 — 오픈 리프트 레몬·오렌지·뉴오렌지",
+    source: "지산 포레스트 리조트 공식 2026/27 시즌 개장 안내 + 12/24 개장 확인"
   },
   {
     resortId: "vivaldi",
@@ -121,12 +121,13 @@ export const resortOperations: ResortOperation[] = [
   },
   {
     resortId: "oakvalley",
-    openSlopes: 0,
-    nightStatus: "pending",
+    openSlopes: 1,
+    openSlopesNote: "I슬로프만 운영 (축소 운영)",
+    nightStatus: "operating",
     nightHours: "18:30–22:00 · 야간 연장 18:30–23:00",
-    note: "12/24(목) 개장 목표 — 날씨·제설에 따라 변경 가능 (12/20 현재 슬로프 전면 CLOSE)",
+    note: "12/24(목) 개장 — I슬로프만 운영",
     nightNote: "야간 연장은 12/25~2/6 매주 금·토, 추가 운영 12/24·12/31 — 12/25(금)은 23:00까지",
-    source: "오크밸리 공식 슬로프/리프트 페이지(2026-12-20 확인) + 12/14 개장 공지"
+    source: "오크밸리 공식 슬로프/리프트 페이지 + 12/24 개장 확인"
   },
   {
     resortId: "alpensia",

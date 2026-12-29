@@ -101,7 +101,7 @@ describe("pricing", () => {
 
   it("limits trip rental selection to shops with confirmed 26/27 prices", () => {
     const expectedGroups: Record<string, number> = {
-      konjiam: 11, jisan: 8, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
+      konjiam: 11, jisan: 9, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
       high1: 18, wellihilli: 5, oakvalley: 7, alpensia: 9, o2: 2, muju: 5, edenvalley: 4
     };
     let total = 0;
@@ -117,7 +117,7 @@ describe("pricing", () => {
         }
       }
     }
-    expect(total).toBe(101);
+    expect(total).toBe(102);
   });
 
   it("uses date-specific lift rules before all-day fallback rules", () => {

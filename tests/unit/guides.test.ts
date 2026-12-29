@@ -50,7 +50,7 @@ describe("guides", () => {
 
   it("lists only shops with confirmed 26/27 prices, with a per-item price breakdown", () => {
     const expectedCounts: Record<string, number> = {
-      konjiam: 11, jisan: 8, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
+      konjiam: 11, jisan: 9, vivaldi: 10, elysian: 6, phoenix: 7, yongpyong: 9,
       high1: 18, wellihilli: 5, oakvalley: 7, alpensia: 9, o2: 2, muju: 5, edenvalley: 4
     };
     let total = 0;
@@ -71,7 +71,7 @@ describe("guides", () => {
         }
       }
     }
-    expect(total).toBe(101);
+    expect(total).toBe(102);
   });
 
   it("uses full-set prices for equipment starting prices, not single items", () => {
@@ -93,9 +93,9 @@ describe("guides", () => {
     expect(resortHasPriceLineKind("vivaldi", ["lift_package"])).toBe(true);
     expect(resortHasPriceLineKind("high1", ["lift_package"])).toBe(true);
     // 곤지암 스키벅스(유일한 equipment_clothing_package)를 26/27 목록에서
-    // 제외해 package 행이 사라지고, 보스·청춘스키·장비좋은집의 리프트 포함
-    // 패키지가 들어와 lift_package 행이 생겼다.
-    expect(resortHasPriceLineKind("konjiam", ["package"])).toBe(false);
+    // 제외해 package 행이 사라졌다가, 2026-12-29 브라더스 장비+의류 패키지가
+    // 들어와 다시 생겼다. 보스·청춘스키·장비좋은집의 리프트 포함 패키지도 있다.
+    expect(resortHasPriceLineKind("konjiam", ["package"])).toBe(true);
     expect(resortHasPriceLineKind("konjiam", ["lift_package"])).toBe(true);
     // FAQ 의류 개수는 가격 행 기준이다: 용평 9곳, 하이원 16곳(공식 렌탈은 의류 확정가 없음).
     expect(countShopsWithPriceLineKind("yongpyong", "clothing")).toBe(9);

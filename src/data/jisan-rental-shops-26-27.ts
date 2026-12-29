@@ -1,7 +1,7 @@
 import { buildShopRentalRules, flat, verifiedShop, type Price, type ShopRates, type ShopUpdate } from "@/data/rental-shop-rates";
 import type { RentalPriceRule, RentalShop, TimeSlot } from "@/lib/types";
 
-// 지산 외부 렌탈샵 26/27 요금(2026-12-14 재확인, 이지레포츠·눈사람은 2026-12-18 HotHyun 제공 스크린샷으로 재확인, 룰렛은 2026-12-20 업체 제보 메일·요금 페이지로 추가, 25/26 참고가 업체는 2026-11-30 확인 유지). 조사 기록: docs/product/jisan-26-27-rental-survey.md
+// 지산 외부 렌탈샵 26/27 요금(2026-12-14 재확인, 이지레포츠·눈사람은 2026-12-18 HotHyun 제공 스크린샷으로 재확인, 룰렛은 2026-12-20 업체 제보 메일·요금 페이지로 추가, 브라더스는 2026-12-29 업체 제보 메일·요금 페이지로 추가, 25/26 참고가 업체는 2026-11-30 확인 유지). 조사 기록: docs/product/jisan-26-27-rental-survey.md
 // referenceOnly 업체는 지난 시즌(25/26) 요금이라 26/27 방문일에 참고가로 보여 준다.
 
 const checkedAt = "2026-12-14";
@@ -221,6 +221,29 @@ const shopRates: ShopRates[] = [
     }
   },
   {
+    shopId: "jisan-brothers",
+    sourceName: "지산 브라더스 26/27 요금안내",
+    sourceUrl: "https://www.brothers-jisan.com/bbs/content.php?co_id=rates",
+    verificationNote: "2026-12-29 업체 제보 메일과 업체 요금 페이지('2026/27 예약 할인') 대조. 장비+신상 의류 패키지 30,000원(5시간)은 단품 합과 같아 bundle 규칙을 따로 만들지 않았다. 공휴일 구분(표는 주말=토·일만)과 부가세 포함 여부는 페이지에 표기가 없어 메모에만 남긴다. 픽업 안내는 확인되지 않았다.",
+    checkedAt: "2026-12-29",
+    hours: { short: "5시간", long: "7시간" },
+    equipment: { short: 10000, long: 15000 },
+    clothing: { short: 20000, long: 30000 },
+    helmet: { short: 5000, long: 10000 },
+    goggles: { short: 10000, long: 15000 },
+    protective: { short: 5000, long: 10000 },
+    lift: {
+      memo: "렌탈 고객 40% 할인가. 현금·송금만 가능. 공휴일 적용 구분은 요금표에 없어 매장 확인이 필요하다.",
+      prices: liftPrices([
+        ["2h", 40000, 50000],
+        ["3h", 42500, 53000],
+        ["4h", 46000, 56000],
+        ["6h", 48500, 59000]
+      ])
+    },
+    memo: "스키·스텝온 보드 장비와 프리미엄 의류 기준. 장비+신상 의류 패키지는 30,000원(5시간)으로 단품 합과 같다."
+  },
+  {
     shopId: "jisan-yg-leports",
     sourceName: "YG레포츠 25/26 리프트+장비 패키지",
     sourceUrl: "https://ygleports.co.kr/",
@@ -333,7 +356,8 @@ export const jisanShopUpdates2627: Record<string, ShopUpdate> = {
   })
 };
 
-// 2026-12-20 업체 제보로 새로 추가한 업체. YG레포츠와 같은 건물(지산로 210) C동이다. 지도 장소 ID가 확인되지 않아 좌표는 넣지 않는다.
+// 업체 제보로 새로 추가한 업체들. 룰렛은 YG레포츠와 같은 건물(지산로 210) C동이고 지도 장소 ID가 확인되지 않아 좌표는 넣지 않는다.
+// 브라더스는 카카오 장소 수집 기록(ID 62157016, 지산로 226)의 좌표를 쓴다.
 export const jisanAddedRentalShops: RentalShop[] = [
   {
     id: "jisan-roulette",
@@ -353,5 +377,29 @@ export const jisanAddedRentalShops: RentalShop[] = [
     recommendationTags: ["26/27확인", "리프트패키지", "무료주차"],
     sourceUrl: "https://rouletteski.kr/guides/rental",
     lastCheckedAt: "2026-12-20"
+  },
+  {
+    id: "jisan-brothers",
+    resortId: "jisan",
+    name: "지산 브라더스",
+    url: "https://www.brothers-jisan.com/",
+    mapLinks: { kakao: "https://place.map.kakao.com/62157016" },
+    equipmentRentalAvailable: true,
+    clothingRentalAvailable: true,
+    pickupAvailable: false,
+    deliveryAvailable: false,
+    liftTicketSalesAvailable: true,
+    address: "경기도 이천시 마장면 지산로 226",
+    phone: "010-8982-3982",
+    latitude: 37.215753386554,
+    longitude: 127.351875934626,
+    kakaoPlaceId: "62157016",
+    locationSource: "place_search",
+    locationCheckedAt: "2026-12-29",
+    dataStatus: "verified_26_27",
+    serviceNote: "26/27 장비·프리미엄 의류·보호장구 가격과 렌탈 고객 리프트권 40% 할인가 확인(2026-12-29 업체 제보·요금 페이지 대조). 리프트권은 현금·송금만 가능합니다.",
+    recommendationTags: ["26/27확인", "의류", "리프트할인"],
+    sourceUrl: "https://www.brothers-jisan.com/bbs/content.php?co_id=rates",
+    lastCheckedAt: "2026-12-29"
   }
 ];

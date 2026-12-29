@@ -846,7 +846,9 @@ export const resortLiftGuides: ResortLiftGuide[] = [
     season: "2026-2027",
     sourceName: "하이원리조트 스키 이용요금",
     sourceUrl: "https://www.high1.com/ski/contents.do?key=750",
-    lastCheckedAt: "2026-11-26",
+    // 2026-12-29 재확인: 공식 카드별 할인 페이지(www/contents.do?key=1810)에
+    // 제휴카드가 신한·NH·하나만 있고 BC 행이 없어 BC를 뺐다. 같은 날 제휴카드 릴스도 동일하게 수정.
+    lastCheckedAt: "2026-12-29",
     // 할인율이 기간별로 달라지는 건 군인·경찰·소방·문화누리(비수기·준성수기 40% → 성수기 30%)뿐이다.
     // 성수기 날짜(12/18~2/21)는 공식 할인 페이지에 날짜가 없어 렌탈샵 제휴가 시즌표(12/18~2/21)와 2026-12-10 할인 안내 확인을 근거로 적었다.
     periods: [
@@ -858,7 +860,7 @@ export const resortLiftGuides: ResortLiftGuide[] = [
         id: "card",
         group: "anyone",
         title: "제휴카드",
-        target: "신한·NH농협·하나·BC카드 · 4인",
+        target: "신한·NH농협·하나카드 · 4인",
         rates: { lift: 30, rental: 30 },
         altRates: { lift: 30, rental: 30 },
         highlight: true,

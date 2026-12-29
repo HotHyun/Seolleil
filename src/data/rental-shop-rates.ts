@@ -35,8 +35,8 @@ export type ShopRates = {
   slots?: Record<TierKey, readonly TimeSlot[]>;
   /** 금요일도 주말 요금을 받는 업체. */
   fridayAsWeekend?: boolean;
-  /** 업체가 파는 장비+의류 묶음상품. 장비·의류를 따로 빌리는 합계와 함께 보여 준다. */
-  bundle?: { /** 한 업체에 묶음상품이 여러 개일 때 규칙 id를 나누는 말. */ key?: string; label: string; memo: string; weekday: Price; weekend: Price; /** 일부 시간권에만 파는 경우. */ tiers?: TierKey[] };
+  /** 업체가 파는 장비+의류 묶음상품. 장비·의류를 따로 빌리는 합계와 함께 보여 준다. 시간 구분마다 가격이 다르면 배열로 나눠 적는다. */
+  bundle?: ShopBundle | ShopBundle[];
   helmet?: Tier;
   goggles?: Tier;
   protective?: Tier;
@@ -60,6 +60,17 @@ export type ShopLift = {
   period?: { key: string; label: string; validFrom: string; validTo: string };
   memo: string;
   prices: Array<{ timeSlot: TimeSlot; weekday: Price; weekend: Price; childWeekday?: Price; childWeekend?: Price }>;
+};
+
+export type ShopBundle = {
+  /** 한 업체에 묶음상품이 여러 개일 때 규칙 id를 나누는 말. */
+  key?: string;
+  label: string;
+  memo: string;
+  weekday: Price;
+  weekend: Price;
+  /** 일부 시간권에만 파는 경우. */
+  tiers?: TierKey[];
 };
 
 export type LiftPackage = {
@@ -166,10 +177,12 @@ function rulesForShop(shop: ShopRates, config: Config): RentalPriceRule[] {
       ];
     });
     const clothing = shop.weekendClothing ? undefined : shop.clothing?.[tier];
-    const bundleRules = shop.bundle === undefined || (shop.bundle.tiers && !shop.bundle.tiers.includes(tier)) ? [] : (["weekday", "weekend"] as const).map(dayType => {
-      const bundle = shop.bundle!;
-      return rule(`package${bundle.key ? `-${bundle.key}` : ""}-${dayType}`, "equipment_clothing_package", bundle.label, bundle[dayType], { dayType, label: `${bundle.label}${dayType === "weekend" ? " 주말" : " 주중"}`, memo: bundle.memo });
-    });
+    const bundles = shop.bundle === undefined ? [] : Array.isArray(shop.bundle) ? shop.bundle : [shop.bundle];
+    const bundleRules = bundles
+      .filter(bundle => !bundle.tiers || bundle.tiers.includes(tier))
+      .flatMap(bundle => (["weekday", "weekend"] as const).map(dayType =>
+        rule(`package${bundle.key ? `-${bundle.key}` : ""}-${dayType}`, "equipment_clothing_package", bundle.label, bundle[dayType], { dayType, label: `${bundle.label}${dayType === "weekend" ? " 주말" : " 주중"}`, memo: bundle.memo })
+      ));
     const accessories = ([["helmet", "helmet", "헬멧 렌탈"], ["goggles", "goggles", "고글 렌탈"], ["protective", "protective_gear", "보호대 렌탈"]] as const)
       .flatMap(([field, itemType, label]) => {
         const price = shop[field]?.[tier];

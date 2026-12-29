@@ -124,7 +124,16 @@ describe("static data validation", () => {
     // 타고놀자 리프트는 '상담 문의'만 표시돼 26/27 규칙에서 제외했다.
     expect(rule("konjiam-kk-1780581840-lift-6h-weekend-26-27")).toBeUndefined();
     expect(rule("konjiam-kk-1780581840-lift-4h-weekday-26-27")).toBeUndefined();
-    expect(rule("konjiam-brothers-lift-4h-weekday-26-27")).toMatchObject({ representativePrice: 66000, listPrice: 81000, label: "리프트권 4시간 주중 (부가세 포함)" });
+    // 2026-12-29 업체 제보·요금 페이지 대조로 현재 예약가(부가세 포함)로 교체하고 장비+의류 패키지를 추가했다.
+    expect(rule("konjiam-brothers-lift-4h-weekday-26-27")).toMatchObject({ representativePrice: 62700, listPrice: 81000, label: "리프트권 4시간 주중 (부가세 포함)", lastCheckedAt: "2026-12-29" });
+    expect(rule("konjiam-brothers-lift-4h-weekend-26-27")).toMatchObject({ representativePrice: 73700, listPrice: 96000 });
+    expect(rule("konjiam-brothers-package-short-weekday-4h-26-27")).toMatchObject({ itemType: "equipment_clothing_package", representativePrice: 25000, dayType: "weekday" });
+    expect(rule("konjiam-brothers-package-long-weekend-6h-26-27")).toMatchObject({ itemType: "equipment_clothing_package", representativePrice: 35000, dayType: "weekend" });
+    // 지산 브라더스는 2026-12-29 업체 제보로 추가한 26/27 확정 업체다.
+    expect(rule("jisan-brothers-equipment-ski-4h-26-27")).toMatchObject({ representativePrice: 10000, confidence: "confirmed", lastCheckedAt: "2026-12-29" });
+    expect(rule("jisan-brothers-separate-sum-4h-26-27")).toMatchObject({ representativePrice: 30000 });
+    expect(rule("jisan-brothers-lift-4h-weekday-26-27")).toMatchObject({ itemType: "lift_ticket", representativePrice: 46000, confidence: "confirmed" });
+    expect(rule("jisan-brothers-lift-4h-weekend-26-27")).toMatchObject({ representativePrice: 56000 });
     expect(rule("konjiam-ganjiboarder-lift-2h-weekend-26-27")).toMatchObject({ representativePrice: 65000, confidence: "confirmed" });
     expect(rule("konjiam-wski-lift-6h-weekend-26-27")).toMatchObject({ representativePrice: 79000, listPrice: 105000 });
     // 2026-12-18 HotHyun 제공 사진 기준 리프트권·패키지(보스·청춘스키·장비좋은집).
@@ -850,7 +859,7 @@ describe("static data validation", () => {
   it("keeps verified rental coordinates and exact place links together", () => {
     const located = rentalShops.filter((shop) => shop.latitude !== undefined && shop.longitude !== undefined);
     expect(located.length).toBeGreaterThanOrEqual(80);
-    const kakaoCheckedAt = ["2026-07-16", "2026-11-19", "2026-11-30", "2026-12-12", "2026-12-14"];
+    const kakaoCheckedAt = ["2026-07-16", "2026-11-19", "2026-11-30", "2026-12-12", "2026-12-14", "2026-12-29"];
     // 좌표가 있는 샵은 카카오 장소나 네이버 장소 중 하나로 확인돼야 한다. 설래임은 카카오 장소가 없어 네이버 장소(12442892)로 확인했다.
     expect(located.every((shop) =>
       (shop.kakaoPlaceId && kakaoCheckedAt.includes(shop.locationCheckedAt ?? "")) ||

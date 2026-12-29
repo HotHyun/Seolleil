@@ -1,7 +1,7 @@
 import { buildShopRentalRules, flat, verifiedShop, type Price, type ShopRates, type ShopUpdate } from "@/data/rental-shop-rates";
 import type { RentalPriceRule, TimeSlot } from "@/lib/types";
 
-// 곤지암 외부 렌탈샵 26/27 요금(2026-12-14 재확인; 2026-12-18 HotHyun 제공 노트·스크린샷 기준 병합). 조사 기록: docs/product/konjiam-26-27-rental-survey.md
+// 곤지암 외부 렌탈샵 26/27 요금(2026-12-14 재확인; 2026-12-18 HotHyun 제공 노트·스크린샷 기준 병합; 브라더스는 2026-12-29 업체 제보 메일·요금 페이지 대조로 수정). 조사 기록: docs/product/konjiam-26-27-rental-survey.md
 // 대표 가격은 상시 예약가다. 상시 예약가가 정상가보다 낮은 업체는 [예약가, 정상가]로 적는다.
 // 개장 전까지만 파는 얼리버드·한정 특가는 대표 가격에 넣지 않고 메모로만 남긴다.
 
@@ -16,23 +16,28 @@ const shopRates: ShopRates[] = [
     shopId: "konjiam-brothers",
     sourceName: "곤지암 브라더스 26/27 요금안내",
     sourceUrl: "https://www.brothers-gonjiam.com/bbs/content.php?co_id=rates",
-    verificationNote: "업체 26/27 요금표의 홈페이지·전화 예약가와 정상가 기준.",
+    verificationNote: "2026-12-29 업체 제보 메일과 업체 요금 페이지('2026/27 패키지 할인 이벤트', '26/27 예약가') 대조. 기존 표시 리프트가는 옛 요금이라 현재 예약가로 교체했고, 장비+의류 패키지를 추가했다. 장비·의류·보호구 단품은 기존 값과 일치. 메일의 무료 픽업·현금 기준 주장은 요금 페이지에서 확인되지 않아 반영하지 않았다.",
+    checkedAt: "2026-12-29",
     hours: { short: "5시간(리프트 4시간)", long: "7시간(리프트 6시간)" },
     equipment: { short: [15000, 50000], long: [20000, 70000] },
     clothing: { short: [20000, 40000], long: [25000, 60000] },
+    bundle: [
+      { key: "short", label: "장비+의류 패키지 5시간", memo: "렌탈 5시간(리프트 4시간 기준) 장비+의류 패키지. 헬멧·리프트권은 별도.", tiers: ["short"], weekday: 25000, weekend: 25000 },
+      { key: "long", label: "장비+의류 패키지 7시간", memo: "렌탈 7시간 장비+의류 패키지. 헬멧·리프트권은 별도.", tiers: ["long"], weekday: 35000, weekend: 35000 }
+    ],
     helmet: flat(5000),
     goggles: flat(10000),
     protective: flat(5000),
     lift: {
       condition: "부가세 포함",
-      memo: "업체 요금표는 부가세 별도라 10%를 더한 금액이다. 렌탈·강습을 이용하는 일행만 살 수 있다. 월~목 심야권(부가세 포함) 48,400원·57,200원·61,600원. 얼리버드(부가세 포함) 주중 52,800원·61,600원·66,000원, 주말 63,800원·73,700원·80,300원.",
+      memo: "업체 요금표는 부가세 별도라 10%를 더한 금액이다. 전날까지 예약(홈페이지·네이버 예약·네이버 쇼핑)하면 4·6시간 30% 할인(수량 소진 시 25%), 당일·무예약 방문은 25% 할인으로 주중 57,200원·67,100원·71,500원, 주말 68,200원·79,200원·86,900원이다. 렌탈·강습을 이용하는 일행만 살 수 있다. 월~목 심야(19시 이후) 35% 할인권은 부가세 포함 49,500원·58,300원·62,700원.",
       prices: [
-        { timeSlot: "2h", weekday: [56100, 69000], weekend: [68200, 83000] },
-        { timeSlot: "4h", weekday: [66000, 81000], weekend: [79200, 96000] },
-        { timeSlot: "6h", weekday: [71500, 87000], weekend: [85800, 105000] }
+        { timeSlot: "2h", weekday: [57200, 69000], weekend: [68200, 83000] },
+        { timeSlot: "4h", weekday: [62700, 81000], weekend: [73700, 96000] },
+        { timeSlot: "6h", weekday: [67100, 87000], weekend: [81400, 105000] }
       ]
     },
-    memo: "홈페이지·전화 예약가. 개장 전날까지 예약하는 장비+의류 얼리버드는 30,000원(5시간)·40,000원(7시간)."
+    memo: "홈페이지·전화 예약가. 장비+의류 패키지 25,000원(5시간)·35,000원(7시간)."
   },
   {
     shopId: "konjiam-skibucks",
@@ -272,8 +277,8 @@ export const konjiamShopUpdates2627: Record<string, ShopUpdate> = {
   "konjiam-official-rental": verified("공식 26/27 렌탈 요금 확인(2026-12-14 재확인). 장비 풀세트 6시간 주중 36,000원·주말 39,000원, 의류 풀세트 4시간 이하 28,000원·초과 36,000원, 헬멧 9,000원·12,000원.", {
     sourceUrl: "https://m.konjiamresort.co.kr/ski/skiInfo.dev", liftTicketSalesAvailable: true, recommendationTags: ["공식", "26/27확인", "리조트내"]
   }),
-  "konjiam-brothers": verified("26/27 홈페이지 예약가와 정상가 확인. 리프트권은 부가세 포함 금액이며 렌탈·강습 이용자만 살 수 있습니다.", {
-    liftTicketSalesAvailable: true, url: "https://www.brothers-gonjiam.com/", sourceUrl: "https://www.brothers-gonjiam.com/", recommendationTags: ["26/27확인", "의류", "리프트할인"]
+  "konjiam-brothers": verified("26/27 예약가와 장비+의류 패키지 확인(2026-12-29 업체 제보·요금 페이지 대조). 리프트권은 부가세 포함 금액이며 렌탈·강습 이용자만 살 수 있습니다.", {
+    liftTicketSalesAvailable: true, url: "https://www.brothers-gonjiam.com/", sourceUrl: "https://www.brothers-gonjiam.com/", lastCheckedAt: "2026-12-29", recommendationTags: ["26/27확인", "의류", "리프트할인"]
   }),
   "konjiam-skibucks": verified("26/27 목록에서 제외(2026-12-18: 사이트 폐쇄, 곤지암 미개장으로 이용 후기 없음). 25/26 장비·의류·보호구와 리프트권 할인가를 참고용으로만 유지한다. 6시간은 올렌탈 종일권 요금입니다.", {
     dataStatus: "verified_25_26", lastCheckedAt: recheckedAt, recommendationTags: ["25/26확인", "특수장비", "리프트할인"]

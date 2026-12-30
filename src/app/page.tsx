@@ -13,7 +13,8 @@ import { getSeasonOpening, nextSaturdayOnOrAfter, openingNote, todayKst } from "
 import { absoluteUrl, jsonLd, siteDescription } from "@/lib/seo";
 import { formatMinutes } from "@/lib/utils";
 
-const latestCheckedAt = seasonResearchRecords.reduce((latest, record) => (record.lastCheckedAt > latest ? record.lastCheckedAt : latest), "");
+// 가격 확인일은 리프트 시즌 조사와 렌탈샵 가격 확인 중 가장 최근 날짜를 쓴다.
+const latestCheckedAt = [...seasonResearchRecords, ...rentalShops].reduce((latest, record) => (record.lastCheckedAt > latest ? record.lastCheckedAt : latest), "");
 
 const fallbackRows: SampleRow[] = [
   { id: "konjiam", name: "곤지암리조트", time: "45분", cost: "₩17,984~₩22,979", confidence: "confirmed" },

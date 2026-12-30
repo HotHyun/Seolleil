@@ -23,5 +23,6 @@ export const seasonOpenings: SeasonOpening[] = [
   { resortId: "wellihilli", openDate: "2026-12-04", status: "official", source: "웰리힐리파크 공식 공지 '26/27 웰리힐리 스노우파크 오픈 안내'(2026-11-26, 12/4 09:00)", checkedAt: "2026-11-29" },
   { resortId: "oakvalley", openDate: "2026-12-24", status: "official", source: "오크밸리 공식 공지(2026-12-14) 12/24 개장 목표 — 12/24 개장 확인(I슬로프 운영)", checkedAt: "2026-12-24" },
   { resortId: "jisan", openDate: "2026-12-24", status: "official", source: "지산 포레스트 리조트 공식 2026/27 시즌 개장 안내(12/24 09:00–23:00, 슬로프 1·2·뉴오렌지)", checkedAt: "2026-12-21" },
-  { resortId: "konjiam", openDate: "2026-12-26", status: "official", source: "곤지암리조트 공식 공지(2026-12-22) 26/27 시즌 개장 안내: 12/26 09:00, 익시오·씽큐2 09:00–24:00", checkedAt: "2026-12-25" }
+  { resortId: "konjiam", openDate: "2026-12-26", status: "official", source: "곤지암리조트 공식 공지(2026-12-22) 26/27 시즌 개장 안내: 12/26 09:00, 익시오·씽큐2 09:00–24:00", checkedAt: "2026-12-25" },
+  { resortId: "edenvalley", openDate: "2026-12-30", status: "official", source: "에덴밸리 직영 스키학교 공식 안내(2026-12-27): 12/30 10:00 베이직 슬로프·눈썰매장 개장 확정 (리조트 홈페이지 공지는 없음)", checkedAt: "2026-12-30" }
 ];

@@ -39,7 +39,7 @@ describe("trip guides", () => {
     for (const slug of tripGuideSlugs) {
       const faq = getTripGuideFaq(slug);
       expect(faq.length).toBeGreaterThan(0);
-      expect(JSON.stringify(faq)).not.toContain("에덴밸리");
+      // 에덴밸리는 12/30 개장으로 운영 중이라 비용 FAQ 최저가에 포함될 수 있다.
       expect(JSON.stringify(faq)).not.toMatch(/undefined|NaN/);
     }
   });

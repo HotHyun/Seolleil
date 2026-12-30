@@ -44,7 +44,7 @@ export const resorts: SkiResort[] = [
     transportScore: 70,
     rentalConvenienceScore: 86,
     tags: ["수도권", "당일치기", "초보"],
-    operationStatus: "season_pending",
+    operationStatus: "operating",
     lastCheckedAt: checkedAt
   },
   {
@@ -379,7 +379,8 @@ export const resorts: SkiResort[] = [
     transportScore: 46,
     rentalConvenienceScore: 70,
     tags: ["남부권", "부산근교"],
-    operationStatus: "unknown",
+    // 2026-12-30 개장: 직영 스키학교 공식 안내(12/27 "12/30 10시 개장 확정", 베이직 1면).
+    operationStatus: "operating",
     lastCheckedAt: checkedAt
   }
 ];

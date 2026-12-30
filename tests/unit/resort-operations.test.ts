@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { christmasOperationsNotice, resortOperations, resortOperationsCheckedAt, resortSlopesCheckedAt } from "@/data/resort-operations";
+import { currentOperationsNotice, resortOperations, resortOperationsCheckedAt, resortSlopesCheckedAt } from "@/data/resort-operations";
 import { resorts } from "@/data/resorts";
 import { validateStaticData } from "@/lib/data-validation";
 import { getOperationsRows } from "@/lib/resort-operations";
@@ -45,12 +45,12 @@ describe("resort operations table", () => {
     }
   });
 
-  it("shows the christmas notice counts adding up to all resorts", () => {
-    expect(christmasOperationsNotice.date).toBe("2026-12-25");
-    expect(christmasOperationsNotice.operatingCount + christmasOperationsNotice.closedCount).toBe(resorts.length);
-    // 2026-12-21 확정: 무주 12/22 재개장, 지산 12/24 개장 → 11곳 운영, 곤지암·에덴밸리만 미운영.
-    expect(christmasOperationsNotice.operatingCount).toBe(11);
-    expect(christmasOperationsNotice.closedCount).toBe(2);
+  it("shows the current notice counts adding up to all resorts", () => {
+    expect(currentOperationsNotice.date).toBe("2026-12-30");
+    expect(currentOperationsNotice.operatingCount + currentOperationsNotice.closedCount).toBe(resorts.length);
+    // 에덴밸리 12/30 개장으로 13곳 전부 운영.
+    expect(currentOperationsNotice.operatingCount).toBe(13);
+    expect(currentOperationsNotice.closedCount).toBe(0);
     expect(resortOperationsCheckedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(resortSlopesCheckedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });

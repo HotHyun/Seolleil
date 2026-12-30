@@ -1,5 +1,5 @@
 import { priceRules, rentalPriceRules } from "@/data/prices";
-import { christmasOperationsNotice, resortOperations } from "@/data/resort-operations";
+import { currentOperationsNotice, resortOperations } from "@/data/resort-operations";
 import { departureLocations, rentalShops, resorts } from "@/data/resorts";
 import { seasonResearchRecords } from "@/data/season-research";
 import { getAllSkiShuttleRoutes, isConfirmedShuttleRoute, routeSupportsShuttleDirection, skiShuttleRoutes } from "@/data/ski-shuttles";
@@ -398,17 +398,17 @@ export function validateStaticData(): ValidationIssue[] {
       message: "operations entry must record its source"
     });
   }
-  pushIf(issues, !isDateString(christmasOperationsNotice.date) || !isDateString(christmasOperationsNotice.checkedAt), {
+  pushIf(issues, !isDateString(currentOperationsNotice.date) || !isDateString(currentOperationsNotice.checkedAt), {
     scope: "resort_operation",
     severity: "error",
-    id: "christmas-notice",
-    message: "christmas notice date and checkedAt must be YYYY-MM-DD"
+    id: "current-notice",
+    message: "current notice date and checkedAt must be YYYY-MM-DD"
   });
-  pushIf(issues, christmasOperationsNotice.operatingCount + christmasOperationsNotice.closedCount !== resorts.length, {
+  pushIf(issues, currentOperationsNotice.operatingCount + currentOperationsNotice.closedCount !== resorts.length, {
     scope: "resort_operation",
     severity: "error",
-    id: "christmas-notice",
-    message: "christmas notice operating + closed counts must equal the resort count"
+    id: "current-notice",
+    message: "current notice operating + closed counts must equal the resort count"
   });
 
   for (const resort of resorts) {

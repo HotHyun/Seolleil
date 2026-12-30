@@ -10,9 +10,9 @@ describe("recommendation", () => {
   beforeEach(() => void vi.useFakeTimers({ now: new Date("2026-12-17T03:00:00Z") }));
   afterEach(() => void vi.useRealTimers());
 
-  it("keeps a resort without a confirmed 26/27 operation notice out of recommendations", () => {
-    expect(resorts.find((resort) => resort.id === "edenvalley")?.operationStatus).toBe("unknown");
-    expect(getRecommendations(tripInput()).some((item) => item.resort.id === "edenvalley")).toBe(false);
+  it("includes Eden Valley after its 2026-12-30 opening", () => {
+    expect(resorts.find((resort) => resort.id === "edenvalley")?.operationStatus).toBe("operating");
+    expect(getRecommendations(tripInput({ visitDate: "2027-01-16" })).some((item) => item.resort.id === "edenvalley")).toBe(true);
   });
 
   it("returns open or opening resorts with explanations and cost", () => {
@@ -36,9 +36,9 @@ describe("recommendation", () => {
     expect(ids("2027-01-16")).toContain("muju"); // 12/22 재개장 확정 (2026-12-21)
 
     const label = (id: string, today?: string) => openingLabel(resorts.find((resort) => resort.id === id)!, undefined, today);
-    // 지산·오크밸리는 12/24 개장 확인으로 operating, 곤지암은 12/26 개장 예정.
+    // 지산·오크밸리 12/24, 곤지암 12/26 개장 확인으로 모두 operating.
     expect(label("oakvalley")).toBeUndefined();
-    expect(label("konjiam")).toBe("12/26(토) 개장 예정");
+    expect(label("konjiam")).toBeUndefined();
     expect(label("jisan")).toBeUndefined();
     expect(label("vivaldi")).toBeUndefined();
     expect(label("konjiam", "2026-12-26")).toBeUndefined();

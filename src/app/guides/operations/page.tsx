@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { StatusBadge } from "@/components/status-badge";
-import { christmasOperationsNotice, resortOperationsCheckedAt, resortSlopesCheckedAt } from "@/data/resort-operations";
+import { currentOperationsNotice, resortOperationsCheckedAt, resortSlopesCheckedAt } from "@/data/resort-operations";
 import { operationStatusLabel, operationStatusTone } from "@/lib/operation-status";
 import { getOperationsRows, nightOperationLabel } from "@/lib/resort-operations";
 import { absoluteUrl, jsonLd, ogImagePath } from "@/lib/seo";
@@ -50,13 +50,13 @@ export default function OperationsPage() {
         </p>
       </header>
 
-      <section className="mt-8 max-w-3xl rounded-2xl border bg-card p-5" aria-labelledby="christmas-operations">
-        <h2 id="christmas-operations" className="text-lg font-semibold">{christmasOperationsNotice.dateLabel} 운영 안내</h2>
+      <section className="mt-8 max-w-3xl rounded-2xl border bg-card p-5" aria-labelledby="current-operations">
+        <h2 id="current-operations" className="text-lg font-semibold">{currentOperationsNotice.dateLabel} 운영 안내</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          {christmasOperationsNotice.operatingCount}곳 운영 · {christmasOperationsNotice.closedCount}곳 미운영 ({christmasOperationsNotice.checkedAt} 확인 기준)
+          {currentOperationsNotice.operatingCount}곳 운영 · {currentOperationsNotice.closedCount}곳 미운영 ({currentOperationsNotice.checkedAt} 확인 기준)
         </p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6">
-          {christmasOperationsNotice.points.map((point) => (
+          {currentOperationsNotice.points.map((point) => (
             <li key={point}>{point}</li>
           ))}
         </ul>

@@ -116,7 +116,13 @@ describe("static data validation", () => {
     expect(rule("konjiam-kk-21962511-lift-4h-weekend-26-27")).toMatchObject({ itemType: "lift_ticket", representativePrice: 72000, listPrice: 96000, confidence: "confirmed" });
     expect(rule("konjiam-kk-21962511-lift-4h-weekend-26-27")?.referenceSeason).toBeUndefined();
     expect(rule("konjiam-kk-21962511-lift-2h-weekday-26-27")).toMatchObject({ representativePrice: 51000, listPrice: 69000, confidence: "confirmed" });
-    expect(rule("konjiam-vski-lift-2h-weekday-26-27")).toMatchObject({ representativePrice: 54000, referenceSeason: "2025-2026" });
+    // 2027-01-01 업체 정정 메일·요금 페이지 대조로 V스키 리프트권은 26/27 확정가가 됐고 실속세트가 추가됐다.
+    expect(rule("konjiam-vski-lift-2h-weekday-26-27")).toMatchObject({ representativePrice: 52000, listPrice: 69000, confidence: "confirmed", lastCheckedAt: "2027-01-01" });
+    expect(rule("konjiam-vski-lift-2h-weekday-26-27")?.referenceSeason).toBeUndefined();
+    expect(rule("konjiam-vski-lift-4h-weekday-26-27")).toMatchObject({ representativePrice: 60000, listPrice: 81000 });
+    expect(rule("konjiam-vski-package-short-weekday-4h-26-27")).toMatchObject({ itemType: "equipment_clothing_package", representativePrice: 25000 });
+    expect(rule("konjiam-vski-package-long-weekend-6h-26-27")).toMatchObject({ itemType: "equipment_clothing_package", representativePrice: 35000 });
+    expect(rule("konjiam-vski-lift-package-4h-weekday-clothing-26-27")).toMatchObject({ itemType: "lift_equipment_package", representativePrice: 85000 });
     // 스키벅스 리프트도 25/26 참고 규칙이 된다.
     expect(rule("konjiam-skibucks-lift-2h-weekday-26-27")).toBeUndefined();
     expect(rule("konjiam-skibucks-lift-2h-weekday-25-26")).toMatchObject({ representativePrice: 52000, confidence: "confirmed" });

@@ -269,13 +269,14 @@ describe("pricing", () => {
     expect(estimate.items.find(item => item.key === "rental")).toMatchObject({ representative: 60000, confidence: "confirmed" });
   });
 
-  it("charges V스키 weekend equipment prices from Friday", () => {
+  it("charges V스키 equipment at one price regardless of day", () => {
     const vski = getRentalOptionsForResort("konjiam").find(group => group.shop.id === "konjiam-vski")!;
     const equipmentOn = (date: string) => vski.options
       .filter(option => option.itemType === "equipment" && option.rideType === "ski" && optionAppliesToDay(option, { date, timeSlot: "4h" }))
       .map(option => option.representativePrice);
 
-    expect(equipmentOn("2026-12-24")).toEqual([10000]);
+    // 2027-01-01 업체 정정: 장비 4시간 15,000원, 요일 구분 없음.
+    expect(equipmentOn("2026-12-24")).toEqual([15000]);
     expect(equipmentOn("2026-12-25")).toEqual([15000]);
     expect(equipmentOn("2026-12-26")).toEqual([15000]);
   });

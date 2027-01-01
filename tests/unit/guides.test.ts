@@ -165,9 +165,10 @@ describe("guides", () => {
   it("compares shop lift tickets on the same 4-hour ticket", () => {
     const lift = (resortId: string, name: string) => getRentalGuideRows(resortId).find((row) => row.name === name)!.lift;
     expect(lift("konjiam", "보스")).toEqual({ weekday: { min: 60000, max: 60000 }, weekend: { min: 72000, max: 72000 }, condition: undefined });
-    // 기간별 요금은 범위로, 참고가(estimated)만 있는 샵은 가격 없이 둔다.
+    // 기간별 요금은 범위로 보여 준다.
     expect(lift("yongpyong", "비버네렌탈샵")?.weekday).toEqual({ min: 44000, max: 53000 });
-    expect(lift("konjiam", "V스키")).toBeUndefined();
+    // V스키 리프트권은 2027-01-01 정정으로 26/27 확정가(4시간 주중 60,000원·주말 72,000원)가 됐다.
+    expect(lift("konjiam", "V스키")).toEqual({ weekday: { min: 60000, max: 60000 }, weekend: { min: 72000, max: 72000 }, condition: undefined });
     expect(getRentalGuideRows("muju").some((row) => row.lift?.condition === "렌탈 예약 시")).toBe(true);
     expect(lowestLiftPriceToHighlight(getRentalGuideRows("yongpyong"), "weekday")).toBeUndefined();
     expect(lowestLiftPriceToHighlight(getRentalGuideRows("konjiam"), "weekday")).toBe(60000);

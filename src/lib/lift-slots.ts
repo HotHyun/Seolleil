@@ -3,6 +3,19 @@ import { getSellableLiftSlots } from "@/lib/pricing";
 import type { TimeSlot } from "@/lib/types";
 
 /**
+ * draft 복원·URL 파라미터처럼 타입 밖에서 온 시간권 값인지 확인한다.
+ * 검증 없이 TimeSlot으로 캐스팅하면 빈 값/알 수 없는 값이 라벨 조회에서
+ * undefined가 돼 조사 처리 등에서 터진다(Sentry KOREAN-SKI-S/N).
+ */
+export function isTimeSlot(value: unknown): value is TimeSlot {
+  return typeof value === "string" && Object.hasOwn(timeSlotLabels, value);
+}
+
+export function normalizeTimeSlot(value: unknown, fallback: TimeSlot = "4h"): TimeSlot {
+  return isTimeSlot(value) ? value : fallback;
+}
+
+/**
  * 리프트 시간권 선택지. 스키장이 그 날짜에 판매하는 시간권만 보여 준다.
  * 판매 시간권을 알 수 없으면(요금 자료 없음) 전체를 보여 주고, 이미 저장된 시간권이 판매 목록에 없으면 미판매로 표시해 남겨 둔다.
  */

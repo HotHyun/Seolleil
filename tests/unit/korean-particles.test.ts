@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { instrumentalParticle, objectParticle, topicParticle, withTopicParticle } from "@/lib/korean-particles";
+import { instrumentalParticle, objectParticle, topicParticle, withObjectParticle, withTopicParticle } from "@/lib/korean-particles";
 
 describe("korean particles", () => {
   it("picks 은/는 by the final consonant", () => {
@@ -38,5 +38,17 @@ describe("korean particles", () => {
     expect(instrumentalParticle("6시간권")).toBe("으로");
     expect(instrumentalParticle("렌탈")).toBe("로");
     expect(instrumentalParticle("교통비")).toBe("로");
+  });
+
+  // Sentry KOREAN-SKI-S/N: 라벨 조회가 undefined를 돌려준 값이 그대로 들어와
+  // text.trim()에서 터졌다. 빈 값은 받침 없는 것으로 보고 기본 조사를 돌려준다.
+  it("does not throw on missing text (Sentry trim regression)", () => {
+    expect(objectParticle(undefined)).toBe("를");
+    expect(objectParticle(null)).toBe("를");
+    expect(objectParticle("")).toBe("를");
+    expect(topicParticle(undefined)).toBe("는");
+    expect(instrumentalParticle(undefined)).toBe("로");
+    expect(withTopicParticle(undefined)).toBe("");
+    expect(withObjectParticle(undefined)).toBe("");
   });
 });

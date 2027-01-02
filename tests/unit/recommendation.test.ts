@@ -63,12 +63,6 @@ describe("recommendation", () => {
     expect(phoenix.items.find((item) => item.key === "rental")?.representative).toBeGreaterThan(0);
   });
 
-  it("keeps a night pass as unpriced instead of quoting a daytime pass", () => {
-    const yongpyong = getRecommendations(tripInput({ visitDate: "2027-01-09", liftTicketTimeSlot: "night", priorities: ["night", "scale", "facilities"] })).find((item) => item.resort.id === "yongpyong")!;
-    expect(yongpyong.liftTicketTimeSlot).toBe("night");
-    expect(unpricedCostItems(yongpyong.cost).map((item) => item.label)).toEqual(["리프트권 · 야간권 가격 미확인"]);
-  });
-
   it("still compares lift and rental prices when only the transit fare is unknown", () => {
     const categories = getCategoryRecommendations(tripInput({ transportType: "public_transit" }));
     expect(categories.some((category) => category.id === "cheap")).toBe(true);

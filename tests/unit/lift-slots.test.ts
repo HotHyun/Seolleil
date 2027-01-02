@@ -1,4 +1,4 @@
-import { sellableLiftSlot } from "@/lib/lift-slots";
+import { isTimeSlot, normalizeTimeSlot, sellableLiftSlot } from "@/lib/lift-slots";
 import { tripInputSchema } from "@/lib/trip-input";
 import { describe, expect, it } from "vitest";
 import { liftSlotOptions } from "@/lib/lift-slots";
@@ -32,6 +32,25 @@ describe("sellableLiftSlot", () => {
   it("keeps the chosen slot when the sellable slots are unknown", () => {
     expect(sellableLiftSlot(undefined, "2027-01-13", "4h")).toBe("4h");
     expect(sellableLiftSlot("vivaldi", "", "4h")).toBe("4h");
+  });
+});
+
+describe("normalizeTimeSlot", () => {
+  it("keeps a valid slot as-is", () => {
+    for (const slot of ["2h", "3h", "4h", "5h", "6h", "7h", "night", "full_day", "all"]) {
+      expect(isTimeSlot(slot)).toBe(true);
+      expect(normalizeTimeSlot(slot)).toBe(slot);
+    }
+  });
+
+  // Sentry KOREAN-SKI-S/N: draft 복원·URL 등에서 온 빈 값/알 수 없는 값이
+  // 검증 없이 TimeSlot으로 캐스팅돼 라벨 조회가 undefined가 됐다.
+  it("falls back to 4h for empty or unknown values (Sentry trim regression)", () => {
+    for (const value of ["", "foo", "4시간", "toString", undefined, null, 4, {}]) {
+      expect(isTimeSlot(value)).toBe(false);
+      expect(normalizeTimeSlot(value)).toBe("4h");
+    }
+    expect(normalizeTimeSlot("", "6h")).toBe("6h");
   });
 });
 

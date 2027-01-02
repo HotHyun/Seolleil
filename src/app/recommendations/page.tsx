@@ -21,9 +21,10 @@ import { departureLocations } from "@/data/departure-locations";
 import { resorts } from "@/data/resorts";
 import { defaultVisitDate, formatOpenDate, getNotYetOpenResorts, isOpeningTooUncertain, openingLabel } from "@/lib/season-open";
 import { normalizeTransportType } from "@/lib/transport";
+import { normalizeTimeSlot } from "@/lib/lift-slots";
 import { timeSlotLabels } from "@/lib/constants";
 import { useFirebaseSession } from "@/components/auth/firebase-session-sync";
-import type { CostEstimate, CostItem, Priority, RentalPriceRule, RentalShop, SkiResort, TimeSlot, TripDuration, TripInput } from "@/lib/types";
+import type { CostEstimate, CostItem, Priority, RentalPriceRule, RentalShop, SkiResort, TripDuration, TripInput } from "@/lib/types";
 import { formatCurrency, formatMinutes } from "@/lib/utils";
 
 export default function RecommendationsPage() {
@@ -475,7 +476,7 @@ function parseParams(params: Record<string, string | string[] | undefined>): Tri
     budgetMin: Number(value("budgetMin", "0")) || undefined,
     budgetMax: Number(value("budgetMax", "0")) || undefined,
     priorities: [value("priority1", "beginner"), value("priority2", "close"), value("priority3", "rental")] as Priority[],
-    liftTicketTimeSlot: value("liftTicketTimeSlot", "4h") as TimeSlot,
+    liftTicketTimeSlot: normalizeTimeSlot(value("liftTicketTimeSlot", "4h")),
     lodgingCostInput: Number(value("lodgingCostInput", "0")) || undefined
   };
 }

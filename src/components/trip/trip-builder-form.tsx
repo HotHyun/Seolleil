@@ -12,7 +12,7 @@ import { Field, Input } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select-field";
 import { departureLocations, resorts } from "@/data/resorts";
 import { priorityLabels, timeSlotLabels } from "@/lib/constants";
-import { liftSlotOptions, sellableLiftSlot } from "@/lib/lift-slots";
+import { isTimeSlot, liftSlotOptions, normalizeTimeSlot, sellableLiftSlot } from "@/lib/lift-slots";
 import { resolveLiftPrice } from "@/lib/pricing";
 import type { TimeSlot } from "@/lib/types";
 import { cn, formatCurrency } from "@/lib/utils";
@@ -93,7 +93,9 @@ export function TripBuilderForm({
   const slotDate = visitDate || draftValue("visitDate", "")!;
   const slotResortId = slotDate ? selectedResort?.id : undefined;
   // 기본 4시간권이 그 날짜에 팔리지 않으면 더 긴 시간권으로 바꾼다. 바뀐 경우 사용자에게 알린다.
-  const preferredLiftSlot = pickedLiftSlot ?? draftValue("liftTicketTimeSlot", "4h") as TimeSlot;
+  // draft 복원값은 타입 밖에서 오므로 검증 없이 캐스팅하지 않는다. 빈 값/알 수 없는
+  // 값이면 라벨이 undefined가 돼 안내 문구에서 터졌다(Sentry KOREAN-SKI-S/N).
+  const preferredLiftSlot = normalizeTimeSlot(pickedLiftSlot ?? draftValue("liftTicketTimeSlot", "4h"));
   const liftSlot = sellableLiftSlot(slotResortId, slotDate, preferredLiftSlot);
   const liftSlotReplaced = Boolean(slotResortId && slotDate && preferredLiftSlot !== "all" && liftSlot !== preferredLiftSlot);
   const liftPreview = slotResortId && slotDate ? resolveLiftPrice(slotResortId, liftSlot, slotDate) : undefined;
@@ -334,7 +336,7 @@ export function TripBuilderForm({
                   <SelectField
                     name="liftTicketTimeSlot"
                     value={liftSlot}
-                    onValueChange={value => setPickedLiftSlot(value as TimeSlot)}
+                    onValueChange={value => { if (isTimeSlot(value)) setPickedLiftSlot(value); }}
                     options={liftSlotOptions(slotResortId, slotDate)}
                   />
                   {liftSlotReplaced ? (

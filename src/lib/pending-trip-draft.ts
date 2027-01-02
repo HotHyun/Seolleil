@@ -32,7 +32,16 @@ export function parsePendingTripDraft(raw: string | null, returnTo: string, now 
       now - draft.savedAt > PENDING_TRIP_DRAFT_TTL_MS
     ) return null;
 
-    return draft as PendingTripDraft;
+    // 열지 않은 Radix Select는 숨은 native select에 option이 없어 FormData
+    // 값이 ""로 저장된다. 빈 값이 복원되면 기본값 fallback(??)을 그대로
+    // 통과해 시간권 라벨 조회가 undefined가 됐다(Sentry KOREAN-SKI-S/N).
+    // 빈 값과 비문자열은 버려서 복원 쪽 기본값이 적용되게 한다.
+    const values: Record<string, string> = {};
+    for (const [key, value] of Object.entries(draft.values)) {
+      if (typeof value === "string" && value !== "") values[key] = value;
+    }
+
+    return { version: PENDING_TRIP_DRAFT_VERSION, savedAt: draft.savedAt, returnTo: draft.returnTo, values };
   } catch {
     return null;
   }

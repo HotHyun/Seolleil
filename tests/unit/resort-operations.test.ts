@@ -46,7 +46,7 @@ describe("resort operations table", () => {
   });
 
   it("shows the current notice counts adding up to all resorts", () => {
-    expect(currentOperationsNotice.date).toBe("2026-12-30");
+    expect(currentOperationsNotice.date).toBe("2027-01-03");
     expect(currentOperationsNotice.operatingCount + currentOperationsNotice.closedCount).toBe(resorts.length);
     // 에덴밸리 12/30 개장으로 13곳 전부 운영.
     expect(currentOperationsNotice.operatingCount).toBe(13);
